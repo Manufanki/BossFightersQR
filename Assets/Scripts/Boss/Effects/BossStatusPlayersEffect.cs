@@ -1,10 +1,10 @@
 using System;
 
-// Gives status effect points to players (tracked on their physical counters).
+// Gives status effect points to players (all players, the currently active player, or a random player).
 [Serializable]
 public class BossStatusPlayersEffect : BossEffect
 {
+    public BossTargetMode targetMode = BossTargetMode.AllPlayers;
     public StatusEffectType statusEffect;
-    public EffectValue tokens;
-    public bool hitAllPlayers = true;
+    public BossEffectValue tokens;
 }

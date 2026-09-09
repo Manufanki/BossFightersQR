@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 // Executes the modular boss triggers configured on BossData: each trigger subclass has
 // its own condition (round parity, HP threshold, shield-break event, heavy-hit reaction)
@@ -8,20 +9,18 @@ public class BossAbilitySystem
 {
     private readonly BossController _boss;
     private readonly IReadOnlyList<Player> _players;
+    private readonly Func<Player> _getCurrentPlayer;
+    private readonly Action<BossTrigger> _onTriggerDue;
     private readonly HashSet<int> _firedOneShots = new HashSet<int>();
     private readonly HashSet<string> _firedThisPhase = new HashSet<string>();
     private readonly HashSet<int> _firedShieldBreaks = new HashSet<int>();
-    private readonly HashSet<int> _hitThresholdMetThisRound = new HashSet<int>();
 
-    public event Action<BossTrigger> OnTriggerDue;
-    // Set when a shield-break trigger fired while it could not be shown yet; the owner
-    // (GameManager) calls FlushQueuedTriggers at a safe point to re-emit them.
-    public bool HasDeferredTriggers { get; private set; }
-
-    public BossAbilitySystem(BossController boss, IReadOnlyList<Player> players)
+    public BossAbilitySystem(BossController boss, IReadOnlyList<Player> players, Func<Player> getCurrentPlayer, Action<BossTrigger> onTriggerDue)
     {
         _boss = boss;
         _players = players;
+        _getCurrentPlayer = getCurrentPlayer;
+        _onTriggerDue = onTriggerDue;
 
         _boss.OnShieldDestroyed += HandleShieldDestroyed;
         _boss.OnHitTaken += HandleHitTaken;
@@ -43,26 +42,11 @@ public class BossAbilitySystem
                 continue;
 
             _firedShieldBreaks.Add(i);
-            // Deferred: fired synchronously inside card resolution; surfaced between effects.
-            _queuedShieldBreakTriggers.Add(trigger);
-            HasDeferredTriggers = true;
+            _onTriggerDue(trigger);
         }
     }
 
-    private readonly List<BossTrigger> _queuedShieldBreakTriggers = new List<BossTrigger>();
-
-    // Re-emits shield-break triggers queued while a card was resolving. Call only when
-    // no popup is open and no card is mid-resolution.
-    public void FlushQueuedTriggers()
-    {
-        HasDeferredTriggers = false;
-
-        foreach (BossTrigger trigger in _queuedShieldBreakTriggers)
-            OnTriggerDue?.Invoke(trigger);
-
-        _queuedShieldBreakTriggers.Clear();
-    }
-
+    // Hit reaction triggers fire immediately when a single hit deals >= threshold damage.
     private void HandleHitTaken(int damage)
     {
         if (_boss.Data?.modularTriggers == null)
@@ -70,15 +54,22 @@ public class BossAbilitySystem
 
         for (int i = 0; i < _boss.Data.modularTriggers.Count; i++)
         {
-            if (_boss.Data.modularTriggers[i] is BossHitReactionTrigger trigger && damage >= trigger.hitThreshold)
-                _hitThresholdMetThisRound.Add(i);
+            if (!(_boss.Data.modularTriggers[i] is BossHitReactionTrigger trigger) || damage < trigger.hitThreshold)
+                continue;
+
+            if (trigger.oneShot && _firedOneShots.Contains(i))
+                continue;
+
+            if (trigger.oneShot)
+                _firedOneShots.Add(i);
+
+            _onTriggerDue(trigger);
         }
     }
 
     // Clears round-scoped condition state (call on Action phase entry).
     public void ResetRound()
     {
-        _hitThresholdMetThisRound.Clear();
     }
 
     public void EvaluatePhaseEntry(GamePhase phase, int round)
@@ -98,7 +89,7 @@ public class BossAbilitySystem
             if (IsOneShot(trigger))
                 _firedOneShots.Add(i);
 
-            OnTriggerDue?.Invoke(trigger);
+            _onTriggerDue(trigger);
         }
     }
 
@@ -107,8 +98,8 @@ public class BossAbilitySystem
         if (trigger == null)
             return false;
 
-        // Shield-break triggers fire on the destroy event itself, never at phase entry.
-        if (trigger is BossShieldBrokenTrigger)
+        // Shield-break and hit-reaction triggers fire on their events (damage/break), never at phase entry.
+        if (trigger is BossShieldBrokenTrigger || trigger is BossHitReactionTrigger)
             return false;
 
         if (IsOneShot(trigger) && _firedOneShots.Contains(index))
@@ -138,10 +129,6 @@ public class BossAbilitySystem
 
             case BossHealthTrigger healthTrigger:
                 return healthTrigger.phase == phase && _boss.CurrentHP <= healthTrigger.hpAtOrBelow;
-
-            case BossHitReactionTrigger _:
-                // Hits only happen in the Action phase; the reaction fires at round end.
-                return phase == GamePhase.DrawCards && _hitThresholdMetThisRound.Contains(index);
 
             default:
                 return false;
@@ -175,44 +162,82 @@ public class BossAbilitySystem
             ApplyEffect(effect, round, log);
     }
 
+    private int Evaluate(BossEffectValue value, int round)
+    {
+        int playerCount = _players?.Count ?? 1;
+        int missingHP = Mathf.Max(0, _boss.MaxHP - _boss.CurrentHP);
+        return value.Evaluate(round, playerCount, missingHP);
+    }
+
+    private string ResolveTargetDescription(BossTargetMode mode)
+    {
+        switch (mode)
+        {
+            case BossTargetMode.ActivePlayer:
+                Player current = _getCurrentPlayer?.Invoke();
+                return current != null ? $"Player {current.PlayerNumber}" : "Active player";
+            case BossTargetMode.RandomPlayer:
+                Player random = _boss.GetRandomPlayer();
+                return random != null ? $"Player {random.PlayerNumber}" : "One hero";
+            case BossTargetMode.AllPlayers:
+            default:
+                return "All heroes";
+        }
+    }
+
     private void ApplyEffect(BossEffect effect, int round, Action<string> log)
     {
         switch (effect)
         {
             case BossAttackUpEffect attackUp:
-                int bonus = attackUp.amount.Evaluate(round);
-                _boss.AddAttackBonus(bonus);
-                log?.Invoke($"Boss attack damage increased by {bonus}.");
+                int bonus = Evaluate(attackUp.amount, round);
+                string attackTargets = ResolveTargetDescription(attackUp.targetMode);
+                switch (attackUp.targetMode)
+                {
+                    case BossTargetMode.ActivePlayer:
+                        Player active = _getCurrentPlayer?.Invoke();
+                        if (active != null)
+                            _boss.AddAttackBonusForPlayer(active, bonus);
+                        break;
+                    case BossTargetMode.RandomPlayer:
+                        Player random = _boss.GetRandomPlayer();
+                        if (random != null)
+                            _boss.AddAttackBonusForPlayer(random, bonus);
+                        break;
+                    case BossTargetMode.AllPlayers:
+                    default:
+                        _boss.AddAttackBonus(bonus);
+                        break;
+                }
+                log?.Invoke($"Boss attack damage increased by {bonus} for {attackTargets}.");
                 break;
 
             case BossDamagePlayersEffect damage:
-                int damageAmount = damage.damage.Evaluate(round);
-                // Hero health is tracked on physical counters; the popup instructs the players.
-                string damageTargets = damage.hitAllPlayers ? "All heroes" : $"Player {_boss.GetRandomPlayer()?.PlayerNumber}";
+                int damageAmount = Evaluate(damage.damage, round);
+                string damageTargets = ResolveTargetDescription(damage.targetMode);
                 log?.Invoke($"{damageTargets} take {damageAmount} damage on their counter(s).");
                 break;
 
             case BossStatusPlayersEffect status:
-                int tokens = status.tokens.Evaluate(round);
-                string targets = status.hitAllPlayers ? "All heroes" : $"Player {_boss.GetRandomPlayer()?.PlayerNumber}";
-                // Status points are tracked on physical counters; the app only instructs.
-                log?.Invoke($"{targets} gain {tokens} {status.statusEffect} token(s) on their counter(s).");
+                int tokens = Evaluate(status.tokens, round);
+                string statusTargets = ResolveTargetDescription(status.targetMode);
+                log?.Invoke($"{statusTargets} gain {tokens} {status.statusEffect} token(s) on their counter(s).");
                 break;
 
             case BossShieldUpEffect shieldUp:
-                int shieldAmount = shieldUp.amount.Evaluate(round);
+                int shieldAmount = Evaluate(shieldUp.amount, round);
                 _boss.IncreaseShield(shieldUp.shieldType, shieldAmount);
                 log?.Invoke($"Boss {shieldUp.shieldType} shield increased by {shieldAmount} to {_boss.GetShield(shieldUp.shieldType)}.");
                 break;
 
             case BossPoisonEffect poison:
-                int poisonTokens = poison.tokens.Evaluate(round);
+                int poisonTokens = Evaluate(poison.tokens, round);
                 _boss.AddPoisonTokens(poisonTokens);
                 log?.Invoke($"Boss gains {poisonTokens} poison token(s).");
                 break;
 
             case BossHealEffect heal:
-                int healAmount = heal.amount.Evaluate(round);
+                int healAmount = Evaluate(heal.amount, round);
                 _boss.Heal(healAmount);
                 log?.Invoke($"Boss recovers {healAmount} HP.");
                 break;
@@ -240,9 +265,9 @@ public class BossAbilitySystem
             {
                 switch (effect)
                 {
-                    case BossAttackUpEffect e: parts.Add($"+{e.amount} attack damage"); break;
-                    case BossDamagePlayersEffect e: parts.Add($"{e.damage} damage to {(e.hitAllPlayers ? "all heroes" : "one hero")}"); break;
-                    case BossStatusPlayersEffect e: parts.Add($"{e.tokens} {e.statusEffect} token(s) to {(e.hitAllPlayers ? "all heroes" : "one hero")}"); break;
+                    case BossAttackUpEffect e: parts.Add($"+{e.amount} attack damage to {DescribeTarget(e.targetMode)}"); break;
+                    case BossDamagePlayersEffect e: parts.Add($"{e.damage} damage to {DescribeTarget(e.targetMode)}"); break;
+                    case BossStatusPlayersEffect e: parts.Add($"{e.tokens} {e.statusEffect} token(s) to {DescribeTarget(e.targetMode)}"); break;
                     case BossShieldUpEffect e: parts.Add($"+{e.amount} {e.shieldType} shield"); break;
                     case BossPoisonEffect e: parts.Add($"+{e.tokens} poison token(s)"); break;
                     case BossHealEffect e: parts.Add($"boss heals {e.amount} HP"); break;
@@ -250,6 +275,18 @@ public class BossAbilitySystem
             }
         }
         return parts.Count > 0 ? string.Join(", ", parts) : "Nothing happens.";
+    }
+
+    private static string DescribeTarget(BossTargetMode mode)
+    {
+        switch (mode)
+        {
+            case BossTargetMode.ActivePlayer: return "active player";
+            case BossTargetMode.RandomPlayer: return "one hero";
+            case BossTargetMode.AllPlayers:
+            default:
+                return "all heroes";
+        }
     }
 
     private static string Key(GamePhase phase, int index) => $"{phase}:{index}";

@@ -4,5 +4,5 @@ using System;
 [Serializable]
 public class BossPoisonEffect : BossEffect
 {
-    public EffectValue tokens;
+    public BossEffectValue tokens;
 }

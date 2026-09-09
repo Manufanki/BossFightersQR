@@ -16,6 +16,8 @@ public class ActionPhase : IGamePhase
     public GamePhase PhaseId => GamePhase.Action;
     public bool IsComplete { get; private set; }
     public bool IsInterruptionActive => _interruptionTarget != null;
+    public Player InterruptionTarget => _interruptionTarget;
+    public Player InterruptionSource => _interruptionSource;
 
     public ActionPhase(IReadOnlyList<Player> players, int actionsPerPlayer, string instructionText)
     {

@@ -8,32 +8,18 @@ public class CardEffectResolver
 {
     private readonly BossController _boss;
     private readonly Action<string> _log;
-    private readonly Action<string, string> _showMessage;
-    private readonly Action<ProtectionCardEffect> _requestProtectionTarget;
-    private readonly Action<ExtraTurnCardEffect, Player> _requestExtraTurnTarget;
-    private readonly Action<CleanseAttackCardEffect> _requestCleanseTarget;
-    private readonly Action<ShieldStrikeCardEffect> _requestShieldTarget;
-    private readonly Func<int> _getCurrentRound;
+    private readonly ICardInteraction _interaction;
     private readonly HashSet<DamageType> _attackTypesPlayedThisRound = new HashSet<DamageType>();
 
     public event Action<DamageType, int> OnAttackEffectExecuted;
-    public event Action<Player> OnCardResolved;
 
     public bool WasAttackTypePlayedThisRound(DamageType type) => _attackTypesPlayedThisRound.Contains(type);
 
-    public CardEffectResolver(BossController boss, Action<string> log, Action<string, string> showMessage,
-        Action<ProtectionCardEffect> requestProtectionTarget, Action<ExtraTurnCardEffect, Player> requestExtraTurnTarget,
-        Action<CleanseAttackCardEffect> requestCleanseTarget, Func<int> getCurrentRound,
-        Action<ShieldStrikeCardEffect> requestShieldTarget)
+    public CardEffectResolver(BossController boss, Action<string> log, ICardInteraction interaction)
     {
         _boss = boss;
         _log = log;
-        _showMessage = showMessage;
-        _requestProtectionTarget = requestProtectionTarget;
-        _requestExtraTurnTarget = requestExtraTurnTarget;
-        _requestCleanseTarget = requestCleanseTarget;
-        _getCurrentRound = getCurrentRound;
-        _requestShieldTarget = requestShieldTarget;
+        _interaction = interaction;
     }
 
     // Supports only work if a matching Attack was played earlier in the same round.
@@ -73,7 +59,7 @@ public class CardEffectResolver
         if (!player.HasQueuedEffects && !player.IsWaitingForInteraction && player.CardInPlay != null)
         {
             player.CompleteCard();
-            OnCardResolved?.Invoke(player);
+            _interaction.OnCardFullyResolved(player);
         }
     }
 
@@ -126,31 +112,41 @@ public class CardEffectResolver
         }
     }
 
+    private int Evaluate(EffectValue value, Player player) =>
+        value.Evaluate(_interaction.CurrentRound, _interaction.BossAttackAgainst(player));
+
     private void ResolveAttackEffect(Player player, AttackCardEffect effect)
     {
-        int amount = effect.damage.Evaluate(_getCurrentRound(), BossAttackAgainst(player));
+        int amount = Evaluate(effect.damage, player);
         int boost = player.ConsumePendingAttackBoost();
         amount += boost;
-        _boss.TakeDamage(amount, effect.damageType);
-        _attackTypesPlayedThisRound.Add(effect.damageType);
-        OnAttackEffectExecuted?.Invoke(effect.damageType, amount);
-        Report(player, boost > 0
+        string message = boost > 0
             ? $"Player {player.PlayerNumber} used a boosted {effect.damageType} attack for {amount} damage (+{boost} boost)."
-            : $"Player {player.PlayerNumber} used a {effect.damageType} attack for {amount} damage.");
+            : $"Player {player.PlayerNumber} used a {effect.damageType} attack for {amount} damage.";
+        Report(player, message, () =>
+        {
+            _boss.TakeDamage(amount, effect.damageType);
+            _attackTypesPlayedThisRound.Add(effect.damageType);
+            OnAttackEffectExecuted?.Invoke(effect.damageType, amount);
+        });
     }
 
     private void ResolveAttackBoostEffect(Player player, AttackBoostCardEffect effect)
     {
-        int amount = effect.boost.Evaluate(_getCurrentRound(), BossAttackAgainst(player));
-        player.AddPendingAttackBoost(amount);
-        Report(player, $"Player {player.PlayerNumber}'s next attack is boosted by {amount}.");
+        int amount = Evaluate(effect.boost, player);
+        Report(player, $"Player {player.PlayerNumber}'s next attack is boosted by {amount}.", () =>
+        {
+            player.AddPendingAttackBoost(amount);
+        });
     }
 
     private void ResolveShieldStrikeEffect(Player player, ShieldStrikeCardEffect effect)
     {
-        int amount = effect.damage.Evaluate(_getCurrentRound(), BossAttackAgainst(player));
-        Report(player, $"After closing this, click a boss shield to reduce it by {amount}.");
-        _requestShieldTarget(effect);
+        int amount = Evaluate(effect.damage, player);
+        string message = $"After closing this, click a boss shield to reduce it by {amount}.";
+        _log(message);
+        player.PauseForInteraction();
+        _interaction.RequestShieldTarget(effect, message);
     }
 
     private void ResolveSupportEffect(Player player, SupportCardEffect effect)
@@ -161,50 +157,58 @@ public class CardEffectResolver
             return;
         }
 
-        int amount = effect.damage.Evaluate(_getCurrentRound(), BossAttackAgainst(player));
-        _boss.TakeDamage(amount, effect.damageType);
-        Report(player, $"Player {player.PlayerNumber} used a {effect.damageType} support for {amount} damage.");
+        int amount = Evaluate(effect.damage, player);
+        Report(player, $"Player {player.PlayerNumber} used a {effect.damageType} support for {amount} damage.", () =>
+        {
+            _boss.TakeDamage(amount, effect.damageType);
+        });
     }
 
     private void ResolveProtectionEffect(Player player, ProtectionCardEffect effect)
     {
-        int amount = effect.protection.Evaluate(_getCurrentRound(), BossAttackAgainst(player));
+        int amount = Evaluate(effect.protection, player);
 
         if (TryReusePreviousTarget(player, effect.targetMode, out Player previous))
         {
-            _boss.ReducePlayerAttackDamage(previous, amount);
-            Report(player, $"Protection: Player {previous.PlayerNumber}'s boss attack is reduced by {amount}.");
+            Report(player, $"Protection: Player {previous.PlayerNumber}'s boss attack is reduced by {amount}.", () =>
+            {
+                _boss.ReducePlayerAttackDamage(previous, amount);
+            });
             return;
         }
 
-        Report(player, $"Protection: after closing this, choose a player to reduce their boss attack by {amount}.");
-        _requestProtectionTarget(effect);
+        string message = $"Protection: after closing this, choose a player to reduce their boss attack by {amount}.";
+        _log(message);
+        player.PauseForInteraction();
+        _interaction.RequestProtectionTarget(effect, message);
     }
 
     private void ResolveLightningEffect(Player player, LightningCardEffect effect)
     {
-        player.AddActions(effect.additionalActions);
-        player.MarkCardGrantedExtraAction(effect.additionalActions);
-        Report(player, $"Player {player.PlayerNumber} gains {effect.additionalActions} additional action(s).");
+        Report(player, $"Player {player.PlayerNumber} gains {effect.additionalActions} additional action(s).", () =>
+        {
+            player.AddActions(effect.additionalActions);
+            player.MarkCardGrantedExtraAction(effect.additionalActions);
+        });
     }
 
     private void ResolveHealEffect(Player player, HealCardEffect effect)
     {
         // Hero health is intentionally tracked on physical counters, not in the app.
-        int amount = effect.healing.Evaluate(_getCurrentRound(), BossAttackAgainst(player));
+        int amount = Evaluate(effect.healing, player);
         Report(player, $"{DescribeTargets(player, effect.targetMode)} recover {amount} health on their counter(s).");
     }
 
     private void ResolveDrawEffect(Player player, DrawCardEffect effect)
     {
         // Physical draw piles are handled by the players; the app only reports the instruction.
-        int amount = effect.cardsToDraw.Evaluate(_getCurrentRound(), BossAttackAgainst(player));
+        int amount = Evaluate(effect.cardsToDraw, player);
         Report(player, $"{DescribeTargets(player, effect.targetMode)} draw {amount} card(s).");
     }
 
     private void ResolveRemoveStatusEffect(Player player, RemoveStatusCardEffect effect)
     {
-        int amount = effect.tokensToRemove.Evaluate(_getCurrentRound(), BossAttackAgainst(player));
+        int amount = Evaluate(effect.tokensToRemove, player);
         Report(player, $"{DescribeTargets(player, effect.targetMode)} may remove {amount} status token(s).");
     }
 
@@ -213,34 +217,44 @@ public class CardEffectResolver
         // ActivePlayer mode behaves exactly like Lightning: the acting player keeps the turn.
         if (effect.targetMode == TargetMode.ActivePlayer)
         {
-            player.AddActions(1);
-            player.MarkCardGrantedExtraAction(1);
-            Report(player, $"Player {player.PlayerNumber} takes an additional action immediately.");
+            Report(player, $"Player {player.PlayerNumber} takes an additional action immediately.", () =>
+            {
+                player.AddActions(1);
+                player.MarkCardGrantedExtraAction(1);
+            });
             return;
         }
 
         if (TryReusePreviousTarget(player, effect.targetMode, out Player previous))
         {
-            Report(player, $"Player {previous.PlayerNumber} takes an immediate turn.");
-            _requestExtraTurnTarget(effect, previous);
+            string message = $"Player {previous.PlayerNumber} takes an immediate turn.";
+            _log(message);
+            player.PauseForInteraction();
+            _interaction.RequestExtraTurnTarget(effect, previous, message);
             return;
         }
 
-        Report(player, "Choose a player to take an immediate turn (they may choose themselves).");
-        _requestExtraTurnTarget(effect, null);
+        string prompt = "Choose a player to take an immediate turn (they may choose themselves).";
+        _log(prompt);
+        player.PauseForInteraction();
+        _interaction.RequestExtraTurnTarget(effect, null, prompt);
     }
 
     private void ResolveCleanseAttackEffect(Player player, CleanseAttackCardEffect effect)
     {
         if (TryReusePreviousTarget(player, effect.targetMode, out Player previous))
         {
-            _boss.RemovePlayerAttackStatusEffect(previous);
-            Report(player, $"Player {previous.PlayerNumber}'s boss attack loses its status effect.");
+            Report(player, $"Player {previous.PlayerNumber}'s boss attack loses its status effect.", () =>
+            {
+                _boss.RemovePlayerAttackStatusEffect(previous);
+            });
             return;
         }
 
-        Report(player, "Choose a player whose boss attack loses its status effect (damage is unchanged).");
-        _requestCleanseTarget(effect);
+        string message = "Choose a player whose boss attack loses its status effect (damage is unchanged).";
+        _log(message);
+        player.PauseForInteraction();
+        _interaction.RequestCleanseTarget(effect, message);
     }
 
     // PreviousTarget reuses the target from the prior effect on this card; falls back to
@@ -267,18 +281,11 @@ public class CardEffectResolver
         }
     }
 
-    // The planned boss attack damage against the given player (0 if none is planned).
-    private int BossAttackAgainst(Player player)
-    {
-        PlannedBossAttack attack = _boss.GetPlannedAttack(player);
-        return attack?.Damage ?? 0;
-    }
-
     // Reports an effect and pauses the player's queue until the popup is acknowledged.
-    private void Report(Player player, string message)
+    private void Report(Player player, string message, Action onAcknowledge = null)
     {
         _log(message);
-        _showMessage("Card Effect", message);
+        _interaction.ShowMessage("Card Effect", message, onAcknowledge);
         player.PauseForInteraction();
     }
 }

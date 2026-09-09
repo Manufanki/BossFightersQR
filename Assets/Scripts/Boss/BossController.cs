@@ -38,14 +38,17 @@ public class BossController
         BossName = data.bossName;
         MaxHP = data.maxHP;
         CurrentHP = data.maxHP;
-        MeleeShield = data.initialShields.melee;
-        RangedShield = data.initialShields.ranged;
-        MagicShield = data.initialShields.magic;
+        MeleeShield = 0;
+        RangedShield = 0;
+        MagicShield = 0;
         AttackBonusDamage = 0;
         PoisonTokens = 0;
         PlannedAttacks.Clear();
 
         OnHPChanged?.Invoke(CurrentHP, MaxHP);
+        OnShieldChanged?.Invoke(DamageType.Melee, 0);
+        OnShieldChanged?.Invoke(DamageType.Ranged, 0);
+        OnShieldChanged?.Invoke(DamageType.Magic, 0);
     }
 
     public void SetPlayers(IReadOnlyList<Player> players)
@@ -56,6 +59,9 @@ public class BossController
     // Refills shields to the boss's configured starting values (called each Shield Phase).
     public void ResetShields()
     {
+        if (_data == null)
+            return;
+
         MeleeShield = _data.initialShields.melee;
         RangedShield = _data.initialShields.ranged;
         MagicShield = _data.initialShields.magic;
@@ -72,7 +78,7 @@ public class BossController
     {
         PlannedAttacks.Clear();
 
-        if (_data.attacks == null || _data.attacks.Count == 0 || _players.Count == 0)
+        if (_data == null || _data.attacks == null || _data.attacks.Count == 0 || _players.Count == 0)
             return;
 
         BossAttack chosen = _data.attacks[UnityEngine.Random.Range(0, _data.attacks.Count)];
@@ -80,6 +86,7 @@ public class BossController
         {
             var planned = new PlannedBossAttack(chosen, target, AttackBonusDamage);
             PlannedAttacks.Add(planned);
+            OnBossAttackPlanned?.Invoke(planned);
             OnPlayerAttackDamageChanged?.Invoke(target, planned.Damage);
         }
     }
@@ -157,6 +164,24 @@ public class BossController
             return;
 
         AttackBonusDamage += amount;
+        foreach (PlannedBossAttack attack in PlannedAttacks)
+        {
+            attack.IncreaseDamage(amount);
+            OnPlayerAttackDamageChanged?.Invoke(attack.Target, attack.Damage);
+        }
+    }
+
+    public void AddAttackBonusForPlayer(Player target, int amount)
+    {
+        if (target == null || amount <= 0)
+            return;
+
+        PlannedBossAttack attack = GetPlannedAttack(target);
+        if (attack != null)
+        {
+            attack.IncreaseDamage(amount);
+            OnPlayerAttackDamageChanged?.Invoke(target, attack.Damage);
+        }
     }
 
     public void IncreaseShield(DamageType type, int amount)

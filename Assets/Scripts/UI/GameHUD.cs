@@ -43,11 +43,11 @@ public class GameHUD : MonoBehaviour
         if (_panelRenderer.panelSettings == null)
             _panelRenderer.panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
 
-        if (gameManager == null)
-            gameManager = FindAnyObjectByType<GameManager>();
+        if (gameManager == null && !ServiceLocator.ForSceneOf(this).TryGet(out gameManager))
+            gameManager = null;
 
         if (gameManager == null)
-            Debug.LogError("[GameHUD] No GameManager found in the scene; HUD will not update.");
+            Debug.LogError("[GameHUD] No GameManager service registered in this scene; HUD will not update.");
 
         _panelRenderer.RegisterUIReloadCallback(OnUIReload);
     }

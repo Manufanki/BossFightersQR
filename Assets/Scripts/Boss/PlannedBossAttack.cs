@@ -29,6 +29,15 @@ public class PlannedBossAttack
             StatusEffect = StatusEffectType.None;
     }
 
+    // Increases the attack damage (e.g. from a boss attack boost or hit reaction).
+    public void IncreaseDamage(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        Damage += amount;
+    }
+
     // Cleanse removes only the additional effect; the damage stays the same.
     public void RemoveStatusEffect()
     {

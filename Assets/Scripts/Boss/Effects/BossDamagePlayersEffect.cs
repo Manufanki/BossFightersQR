@@ -1,9 +1,9 @@
 using System;
 
-// Deals instant damage to hero health: all players or one random player.
+// Deals instant damage to hero health: all players, the currently active player, or a random player.
 [Serializable]
 public class BossDamagePlayersEffect : BossEffect
 {
-    public EffectValue damage;
-    public bool hitAllPlayers = true;
+    public BossTargetMode targetMode = BossTargetMode.AllPlayers;
+    public BossEffectValue damage;
 }

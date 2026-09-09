@@ -4,5 +4,6 @@ using System;
 [Serializable]
 public class BossAttackUpEffect : BossEffect
 {
-    public EffectValue amount;
+    public BossTargetMode targetMode = BossTargetMode.AllPlayers;
+    public BossEffectValue amount;
 }

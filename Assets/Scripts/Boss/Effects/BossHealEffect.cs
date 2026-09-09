@@ -4,5 +4,5 @@ using System;
 [Serializable]
 public class BossHealEffect : BossEffect
 {
-    public EffectValue amount;
+    public BossEffectValue amount;
 }

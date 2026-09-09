@@ -29,6 +29,11 @@ public class QRCodeReader : MonoBehaviour
     public event Action<string> OnQRCodeScanned;
     public bool IsScanningEnabled { get; private set; } = true;
 
+    private void Awake()
+    {
+        ServiceLocator.ForSceneOf(this).Register(this);
+    }
+
     private void Start()
     {
         _barcodeReader = new BarcodeReader

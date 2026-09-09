@@ -5,5 +5,6 @@ using System;
 public class BossShieldUpEffect : BossEffect
 {
     public DamageType shieldType = DamageType.Melee;
-    public EffectValue amount;
+    public BossEffectValue amount;
+
 }
