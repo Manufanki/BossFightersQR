@@ -27,7 +27,7 @@ public class AllCardsPlayTests
             if (game.Game.Dialogs.IsSelectingPlayer)
                 game.ChoosePlayer(3);
             else if (game.Game.Dialogs.IsSelectingShield)
-                game.ChooseShield(DamageType.Melee);
+                game.ChooseShield(ShieldType.Melee);
             else
                 game.Play(1);
         }

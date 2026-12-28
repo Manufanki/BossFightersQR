@@ -108,7 +108,7 @@ public sealed class CardResolution : IEffectContext
         });
     }
 
-    public void ChooseShield(string prompt, Action<DamageType> onChosen)
+    public void ChooseShield(string prompt, Action<ShieldType> onChosen)
     {
         Log(prompt);
         _pending++;

@@ -24,7 +24,7 @@ public interface IEffectContext
     void ChoosePlayer(string prompt, Action<Player> onChosen);
 
     // Shows the prompt, then waits for a shield icon click.
-    void ChooseShield(string prompt, Action<DamageType> onChosen);
+    void ChooseShield(string prompt, Action<ShieldType> onChosen);
 
     // The acting player keeps the turn for additional actions.
     void GrantExtraActions(int count);

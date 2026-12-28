@@ -92,11 +92,11 @@ public class GameHUD : MonoBehaviour
         if (_cardIdInput != null)
             _cardIdInput.RegisterCallback<KeyDownEvent>(HandleCardIdKeyDown);
         if (_meleeShieldIcon != null)
-            _meleeShieldIcon.RegisterCallback<ClickEvent>(_ => HandleShieldIconClicked(DamageType.Melee));
+            _meleeShieldIcon.RegisterCallback<ClickEvent>(_ => HandleShieldIconClicked(ShieldType.Melee));
         if (_rangedShieldIcon != null)
-            _rangedShieldIcon.RegisterCallback<ClickEvent>(_ => HandleShieldIconClicked(DamageType.Ranged));
+            _rangedShieldIcon.RegisterCallback<ClickEvent>(_ => HandleShieldIconClicked(ShieldType.Ranged));
         if (_magicShieldIcon != null)
-            _magicShieldIcon.RegisterCallback<ClickEvent>(_ => HandleShieldIconClicked(DamageType.Magic));
+            _magicShieldIcon.RegisterCallback<ClickEvent>(_ => HandleShieldIconClicked(ShieldType.Magic));
 
         BuildPlayerPanels();
 
@@ -187,7 +187,7 @@ public class GameHUD : MonoBehaviour
             panel.SetSelectable(selectable);
     }
 
-    private void HandleShieldIconClicked(DamageType type)
+    private void HandleShieldIconClicked(ShieldType type)
     {
         if (gameManager == null || !gameManager.Session.Dialogs.IsSelectingShield)
             return;
@@ -355,13 +355,13 @@ public class GameHUD : MonoBehaviour
         _poisonLabel.EnableInClassList("poison-label--visible", tokens > 0);
     }
 
-    private void HandleShieldChanged(DamageType type, int value)
+    private void HandleShieldChanged(ShieldType type, int value)
     {
         switch (type)
         {
-            case DamageType.Melee: if (_meleeShieldLabel != null) _meleeShieldLabel.text = value.ToString(); break;
-            case DamageType.Ranged: if (_rangedShieldLabel != null) _rangedShieldLabel.text = value.ToString(); break;
-            case DamageType.Magic: if (_magicShieldLabel != null) _magicShieldLabel.text = value.ToString(); break;
+            case ShieldType.Melee: if (_meleeShieldLabel != null) _meleeShieldLabel.text = value.ToString(); break;
+            case ShieldType.Ranged: if (_rangedShieldLabel != null) _rangedShieldLabel.text = value.ToString(); break;
+            case ShieldType.Magic: if (_magicShieldLabel != null) _magicShieldLabel.text = value.ToString(); break;
         }
     }
 
@@ -374,9 +374,9 @@ public class GameHUD : MonoBehaviour
         _bossNameLabel.text = boss.BossName;
         HandleHPChanged(boss.CurrentHP, boss.MaxHP);
         HandlePoisonTokensChanged(boss.PoisonTokens);
-        HandleShieldChanged(DamageType.Melee, boss.MeleeShield);
-        HandleShieldChanged(DamageType.Ranged, boss.RangedShield);
-        HandleShieldChanged(DamageType.Magic, boss.MagicShield);
+        HandleShieldChanged(ShieldType.Melee, boss.GetShield(ShieldType.Melee));
+        HandleShieldChanged(ShieldType.Ranged, boss.GetShield(ShieldType.Ranged));
+        HandleShieldChanged(ShieldType.Magic, boss.GetShield(ShieldType.Magic));
         RefreshShieldHighlights();
         RefreshAllPanels();
         UpdateActivePlayerPanel();

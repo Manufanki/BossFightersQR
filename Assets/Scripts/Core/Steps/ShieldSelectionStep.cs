@@ -3,9 +3,9 @@ using System;
 // A queue step that highlights boss shield icons and waits for the user to click one.
 public class ShieldSelectionStep : IGameStep
 {
-    private readonly Action<DamageType> _onShieldSelected;
+    private readonly Action<ShieldType> _onShieldSelected;
 
-    public ShieldSelectionStep(Action<DamageType> onShieldSelected)
+    public ShieldSelectionStep(Action<ShieldType> onShieldSelected)
     {
         _onShieldSelected = onShieldSelected;
     }
@@ -15,7 +15,7 @@ public class ShieldSelectionStep : IGameStep
         session.Dialogs.BeginShieldSelection();
     }
 
-    public void Select(DamageType shieldType)
+    public void Select(ShieldType shieldType)
     {
         _onShieldSelected?.Invoke(shieldType);
     }

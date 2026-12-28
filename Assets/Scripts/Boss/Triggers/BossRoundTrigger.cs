@@ -15,4 +15,21 @@ public class BossRoundTrigger : BossTrigger
     public int fromRound = 1;
     public GamePhase phase = GamePhase.Status;
     public bool oneShot;
+
+    public override TriggerRepeat Repeat => oneShot ? TriggerRepeat.OncePerFight : TriggerRepeat.Always;
+
+    public override bool Matches(BattleEvent battleEvent, BattleState state) =>
+        battleEvent is PhaseEnteredEvent entered && entered.Phase == phase
+        && state.Round >= fromRound && MatchesTiming(state.Round);
+
+    private bool MatchesTiming(int round)
+    {
+        switch (timing)
+        {
+            case BossTriggerTiming.EvenRounds: return round % 2 == 0;
+            case BossTriggerTiming.OddRounds: return round % 2 == 1;
+            case BossTriggerTiming.SpecificRound: return round == specificRound;
+            default: return true;
+        }
+    }
 }

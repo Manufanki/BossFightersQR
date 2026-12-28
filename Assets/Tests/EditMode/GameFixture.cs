@@ -104,7 +104,7 @@ public sealed class GameFixture : IDisposable
         DismissMessages();
     }
 
-    public void ChooseShield(DamageType type)
+    public void ChooseShield(ShieldType type)
     {
         Assert.That(Game.TrySelectShieldTarget(type), Is.True, "No shield selection is active.");
         DismissMessages();

@@ -8,6 +8,9 @@ using UnityEngine;
 public class BossController
 {
     private readonly IRandom _random;
+    private readonly ShieldSet _shields = new ShieldSet();
+    private readonly HashSet<ShieldType> _disarmedShieldTriggers = new HashSet<ShieldType>();
+    private readonly Dictionary<ShieldType, int> _poisonOnShieldBreak = new Dictionary<ShieldType, int>();
     private BossData _data;
     private IReadOnlyList<Player> _players = new List<Player>();
 
@@ -15,9 +18,6 @@ public class BossController
     public string BossName { get; private set; }
     public int CurrentHP { get; private set; }
     public int MaxHP { get; private set; }
-    public int MeleeShield { get; private set; }
-    public int RangedShield { get; private set; }
-    public int MagicShield { get; private set; }
     public int AttackBonusDamage { get; private set; }
     public int PoisonTokens { get; private set; }
     public List<PlannedBossAttack> PlannedAttacks { get; } = new List<PlannedBossAttack>();
@@ -25,8 +25,8 @@ public class BossController
 
     public event Action<int, int> OnHPChanged;
     public event Action<int> OnPoisonTokensChanged;
-    public event Action<DamageType, int> OnShieldChanged;
-    public event Action<DamageType> OnShieldDestroyed;
+    public event Action<ShieldType, int> OnShieldChanged;
+    public event Action<ShieldType> OnShieldDestroyed;
     public event Action OnShieldsRefilled;
     public event Action<PlannedBossAttack> OnBossAttackPlanned;
     public event Action<PlannedBossAttack> OnBossAttackExecuted;
@@ -37,6 +37,7 @@ public class BossController
     public BossController(IRandom random)
     {
         _random = random;
+        _shields.OnChanged += (type, value) => OnShieldChanged?.Invoke(type, value);
     }
 
     public void Initialize(BossData data)
@@ -45,17 +46,12 @@ public class BossController
         BossName = data.bossName;
         MaxHP = data.maxHP;
         CurrentHP = data.maxHP;
-        MeleeShield = 0;
-        RangedShield = 0;
-        MagicShield = 0;
+        _shields.Refill(default);
         AttackBonusDamage = 0;
         PoisonTokens = 0;
         PlannedAttacks.Clear();
 
         OnHPChanged?.Invoke(CurrentHP, MaxHP);
-        OnShieldChanged?.Invoke(DamageType.Melee, 0);
-        OnShieldChanged?.Invoke(DamageType.Ranged, 0);
-        OnShieldChanged?.Invoke(DamageType.Magic, 0);
     }
 
     public void SetPlayers(IReadOnlyList<Player> players)
@@ -69,16 +65,10 @@ public class BossController
         if (_data == null)
             return;
 
-        MeleeShield = _data.initialShields.melee;
-        RangedShield = _data.initialShields.ranged;
-        MagicShield = _data.initialShields.magic;
         _disarmedShieldTriggers.Clear();
         _poisonOnShieldBreak.Clear();
+        _shields.Refill(_data.initialShields);
         OnShieldsRefilled?.Invoke();
-
-        OnShieldChanged?.Invoke(DamageType.Melee, MeleeShield);
-        OnShieldChanged?.Invoke(DamageType.Ranged, RangedShield);
-        OnShieldChanged?.Invoke(DamageType.Magic, MagicShield);
     }
 
     // Plans one attack per player, each with its own rolled damage (called each Planning Phase).
@@ -193,15 +183,9 @@ public class BossController
         }
     }
 
-    public void IncreaseShield(DamageType type, int amount)
-    {
-        if (amount <= 0 || type == DamageType.True || type == DamageType.Poison || type == DamageType.None)
-            return;
+    public int GetShield(ShieldType type) => _shields[type];
 
-        int value = GetShield(type) + amount;
-        SetShield(type, value);
-        OnShieldChanged?.Invoke(type, value);
-    }
+    public void IncreaseShield(ShieldType type, int amount) => _shields.Increase(type, amount);
 
     // Restores HP directly, capped at max HP.
     public void Heal(int amount)
@@ -224,67 +208,39 @@ public class BossController
     // Called each Status phase: every poison token deals 1 damage to the boss's HP.
     public void TickPoison()
     {
-        if (PoisonTokens <= 0)
-            return;
-
-        CurrentHP = Mathf.Max(0, CurrentHP - PoisonTokens);
-        OnHPChanged?.Invoke(CurrentHP, MaxHP);
+        LoseHP(PoisonTokens);
     }
-
-    public int GetShield(DamageType type)
-    {
-        switch (type)
-        {
-            case DamageType.Melee: return MeleeShield;
-            case DamageType.Ranged: return RangedShield;
-            case DamageType.Magic: return MagicShield;
-            default: throw new ArgumentOutOfRangeException(nameof(type), type, null);
-        }
-    }
-
-    private void SetShield(DamageType type, int value)
-    {
-        switch (type)
-        {
-            case DamageType.Melee: MeleeShield = value; break;
-            case DamageType.Ranged: RangedShield = value; break;
-            case DamageType.Magic: MagicShield = value; break;
-            default: throw new ArgumentOutOfRangeException(nameof(type), type, null);
-        }
-    }
-
-    private readonly HashSet<DamageType> _disarmedShieldTriggers = new HashSet<DamageType>();
-    private readonly Dictionary<DamageType, int> _poisonOnShieldBreak = new Dictionary<DamageType, int>();
 
     // Damages only the given shield (no HP overflow). Fires its destroy trigger unless disarmed.
-    public void DamageShield(DamageType type, int amount)
+    public void DamageShield(ShieldType type, int amount)
     {
-        if (amount <= 0)
-            return;
+        if (amount > 0)
+            HitShield(type, amount);
+    }
 
-        int shieldBefore = GetShield(type);
-        int shieldAfter = Mathf.Max(0, shieldBefore - amount);
-        SetShield(type, shieldAfter);
-        OnShieldChanged?.Invoke(type, shieldAfter);
-
-        if (shieldBefore > 0 && shieldAfter == 0)
+    // Returns the damage that exceeds the shield.
+    private int HitShield(ShieldType type, int amount)
+    {
+        int overflow = _shields.Absorb(type, amount, out bool destroyed);
+        if (destroyed)
             HandleShieldDestroyed(type);
+        return overflow;
     }
 
     // Arms the shield: breaking it adds the given poison tokens once (consumed on break).
-    public void ArmShieldBreakPoison(DamageType type, int amount)
+    public void ArmShieldBreakPoison(ShieldType type, int amount)
     {
         if (amount > 0)
             _poisonOnShieldBreak[type] = amount;
     }
 
     // The next destruction of this shield fires no shield trigger (consumed on use).
-    public void DisarmShieldTrigger(DamageType type)
+    public void DisarmShieldTrigger(ShieldType type)
     {
         _disarmedShieldTriggers.Add(type);
     }
 
-    private void HandleShieldDestroyed(DamageType type)
+    private void HandleShieldDestroyed(ShieldType type)
     {
         // Disarmed shields (Shield Strike suppress) do not raise the destroy event.
         if (_disarmedShieldTriggers.Remove(type))
@@ -305,39 +261,27 @@ public class BossController
         if (amount <= 0)
             return;
 
-        // True damage bypasses shields entirely and hits HP directly.
-        if (type == DamageType.True)
-        {
-            CurrentHP = Mathf.Max(0, CurrentHP - amount);
-            OnHPChanged?.Invoke(CurrentHP, MaxHP);
-            OnHitTaken?.Invoke(amount);
-            return;
-        }
-
         // Poison does not touch shields or HP now; it adds tokens that tick each Status phase.
         if (type == DamageType.Poison)
         {
             AddPoisonTokens(amount);
-            OnHitTaken?.Invoke(amount);
-            return;
         }
-
-        int shieldBefore = GetShield(type);
-        int shieldDamage = Mathf.Min(amount, shieldBefore);
-        int overflow = amount - shieldDamage;
-        int shieldAfter = shieldBefore - shieldDamage;
-        SetShield(type, shieldAfter);
-        OnShieldChanged?.Invoke(type, shieldAfter);
-
-        if (shieldBefore > 0 && shieldAfter == 0)
-            HandleShieldDestroyed(type);
-
-        if (overflow > 0)
+        else
         {
-            CurrentHP = Mathf.Max(0, CurrentHP - overflow);
-            OnHPChanged?.Invoke(CurrentHP, MaxHP);
+            // True damage has no matching shield and hits HP directly.
+            int hpDamage = type.TryGetShield(out ShieldType shield) ? HitShield(shield, amount) : amount;
+            LoseHP(hpDamage);
         }
 
         OnHitTaken?.Invoke(amount);
+    }
+
+    private void LoseHP(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        CurrentHP = Mathf.Max(0, CurrentHP - amount);
+        OnHPChanged?.Invoke(CurrentHP, MaxHP);
     }
 }

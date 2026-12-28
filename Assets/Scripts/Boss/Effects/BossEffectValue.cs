@@ -13,6 +13,9 @@ public struct BossEffectValue
         MissingBossHP
     }
 
+    // True if the result cannot be known before evaluating.
+    public bool IsRandom => mode == Mode.RandomRange;
+
     public Mode mode;
     public int constant;
     public int min;
@@ -33,20 +36,6 @@ public struct BossEffectValue
             case Mode.Constant:
             default:
                 return constant;
-        }
-    }
-
-    public override string ToString()
-    {
-        switch (mode)
-        {
-            case Mode.CurrentRound: return "current round";
-            case Mode.PlayerCount: return "player count";
-            case Mode.MissingBossHP: return "missing boss HP";
-            case Mode.RandomRange: return $"{min}-{max}";
-            case Mode.Constant:
-            default:
-                return constant.ToString();
         }
     }
 }

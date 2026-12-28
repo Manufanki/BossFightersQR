@@ -21,9 +21,9 @@ public class ShieldStrikeTests
                 damage = new EffectValue { mode = EffectValue.Mode.RandomRange, min = 1, max = 500 }
             }, 1000);
             string announced = game.LastMessage;
-            game.ChooseShield(DamageType.Ranged);
+            game.ChooseShield(ShieldType.Ranged);
 
-            Assert.That(announced, Does.Contain($"by {1000 - game.Boss.GetShield(DamageType.Ranged)}."));
+            Assert.That(announced, Does.Contain($"by {1000 - game.Boss.GetShield(ShieldType.Ranged)}."));
         }
     }
 
@@ -35,9 +35,9 @@ public class ShieldStrikeTests
             damage = new EffectValue { constant = 5 },
             poisonOnBreak = new EffectValue { constant = 2 }
         }, 3);
-        game.ChooseShield(DamageType.Melee);
+        game.ChooseShield(ShieldType.Melee);
 
-        Assert.That(game.Boss.GetShield(DamageType.Melee), Is.Zero);
+        Assert.That(game.Boss.GetShield(ShieldType.Melee), Is.Zero);
         Assert.That(game.Boss.PoisonTokens, Is.EqualTo(2));
         Assert.That(game.Boss.CurrentHP, Is.EqualTo(50));
     }
@@ -46,7 +46,7 @@ public class ShieldStrikeTests
     [TestCase(false, 55)]
     public void SuppressedStrikeDoesNotFireTheShieldTrigger(bool suppress, int expectedPlayerOneAttack)
     {
-        var trigger = new BossShieldBrokenTrigger { shieldType = DamageType.Melee };
+        var trigger = new BossShieldBrokenTrigger { shieldType = ShieldType.Melee };
         trigger.effects.Add(new BossAttackUpEffect { amount = new BossEffectValue { constant = 5 } });
         using var game = new GameFixture(shield: 3, bossDamage: 50, triggers: new BossTrigger[] { trigger }, cards: new[]
         {
@@ -54,7 +54,7 @@ public class ShieldStrikeTests
         });
         game.StartActionPhase(1);
         game.Play(0);
-        game.ChooseShield(DamageType.Melee);
+        game.ChooseShield(ShieldType.Melee);
 
         Assert.That(game.Boss.GetPlannedAttack(game.Player(1)).Damage, Is.EqualTo(expectedPlayerOneAttack));
     }

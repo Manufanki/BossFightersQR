@@ -54,8 +54,8 @@ public class BossTriggerTests
     [Test]
     public void ShieldBrokenTriggerFiresOncePerRefill()
     {
-        BossTrigger trigger = With(new BossShieldBrokenTrigger { shieldType = DamageType.Melee },
-            new BossShieldUpEffect { shieldType = DamageType.Melee, amount = Value(1) },
+        BossTrigger trigger = With(new BossShieldBrokenTrigger { shieldType = ShieldType.Melee },
+            new BossShieldUpEffect { shieldType = ShieldType.Melee, amount = Value(1) },
             new BossPoisonEffect { tokens = Value(1) });
         using var game = new GameFixture(playerCount: 2, actionsPerPlayer: 1, shield: 2, bossHP: 500,
             triggers: new[] { trigger }, cards: new[] { Attack(DamageType.Melee, 5) });

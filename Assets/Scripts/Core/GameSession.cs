@@ -53,7 +53,7 @@ public sealed class GameSession : ICardInteraction
         if (setup.Boss != null)
             Boss.Initialize(setup.Boss);
         Boss.SetPlayers(_players);
-        _bossAbilitySystem = new BossAbilitySystem(Boss, _players, () => CurrentPlayer, HandleBossTriggerDue, setup.Random);
+        _bossAbilitySystem = new BossAbilitySystem(Boss, _players, () => CurrentPlayer, () => Round, HandleBossTriggerDue, setup.Random);
 
         _cardEffectResolver = new CardEffectResolver(Boss, Log, this, setup.Random);
         _cardEffectResolver.OnAttackEffectExecuted += (type, amount) => OnAttackEffectExecuted?.Invoke(type, amount);
@@ -101,7 +101,7 @@ public sealed class GameSession : ICardInteraction
         {
             case GamePhase.Planning:
                 // 1. Any planning phase triggers appear first and apply on dismissal
-                _bossAbilitySystem.EvaluatePhaseEntry(GamePhase.Planning, Round);
+                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.Planning));
                 // 2. Boss plans attacks with any updated bonus
                 _stepQueue.Enqueue(new ActionStep(() => Boss.PlanAttacks()));
                 break;
@@ -110,16 +110,16 @@ public sealed class GameSession : ICardInteraction
                 // 1. Shields reset to starting values
                 _stepQueue.Enqueue(new ActionStep(() => Boss.ResetShields()));
                 // 2. Any shield phase triggers
-                _bossAbilitySystem.EvaluatePhaseEntry(GamePhase.Shield, Round);
+                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.Shield));
                 break;
 
             case GamePhase.Action:
-                _bossAbilitySystem.EvaluatePhaseEntry(GamePhase.Action, Round);
+                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.Action));
                 break;
 
             case GamePhase.Attack:
                 ExecuteAttackPhase();
-                _bossAbilitySystem.EvaluatePhaseEntry(GamePhase.Attack, Round);
+                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.Attack));
                 break;
 
             case GamePhase.Status:
@@ -131,15 +131,15 @@ public sealed class GameSession : ICardInteraction
                         $"Boss takes {poison} damage from poison.",
                         () => Boss.TickPoison()));
                 }
-                _bossAbilitySystem.EvaluatePhaseEntry(GamePhase.Status, Round);
+                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.Status));
                 break;
 
             case GamePhase.DropCards:
-                _bossAbilitySystem.EvaluatePhaseEntry(GamePhase.DropCards, Round);
+                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.DropCards));
                 break;
 
             case GamePhase.DrawCards:
-                _bossAbilitySystem.EvaluatePhaseEntry(GamePhase.DrawCards, Round);
+                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.DrawCards));
                 break;
         }
 
@@ -170,7 +170,7 @@ public sealed class GameSession : ICardInteraction
             $"Boss: {trigger.triggerName}",
             () =>
             {
-                prepared = _bossAbilitySystem.Prepare(trigger, Round);
+                prepared = _bossAbilitySystem.Prepare(trigger);
                 return prepared.Message;
             },
             () =>
@@ -273,7 +273,7 @@ public sealed class GameSession : ICardInteraction
     void ICardInteraction.SelectPlayer(Action<Player> onSelected) =>
         Enqueue(new PlayerSelectionStep(onSelected));
 
-    void ICardInteraction.SelectShield(Action<DamageType> onSelected) =>
+    void ICardInteraction.SelectShield(Action<ShieldType> onSelected) =>
         Enqueue(new ShieldSelectionStep(onSelected));
 
     void ICardInteraction.GrantExtraActions(Player player, int count)
@@ -305,7 +305,7 @@ public sealed class GameSession : ICardInteraction
     }
 
     // Called by the HUD when a shield icon is clicked while ShieldSelectionStep is active.
-    public bool TrySelectShieldTarget(DamageType type)
+    public bool TrySelectShieldTarget(ShieldType type)
     {
         if (_stepQueue.CurrentStep is ShieldSelectionStep selectionStep)
         {

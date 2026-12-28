@@ -6,7 +6,7 @@ public interface ICardInteraction
 {
     void ShowMessage(string title, string message, Action onDismissed = null);
     void SelectPlayer(Action<Player> onSelected);
-    void SelectShield(Action<DamageType> onSelected);
+    void SelectShield(Action<ShieldType> onSelected);
 
     void GrantExtraActions(Player player, int count);
     void BeginExtraTurn(Player target, Action onFinished);
