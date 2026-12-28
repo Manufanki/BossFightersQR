@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "BossFighters.Core",
+        "BossFighters.Game",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
@@ -13,7 +14,8 @@
     "allowUnsafeCode": false,
     "overrideReferences": true,
     "precompiledReferences": [
-        "nunit.framework.dll"
+        "nunit.framework.dll",
+        "zxing.unity.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [

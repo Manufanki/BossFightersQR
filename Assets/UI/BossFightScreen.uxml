@@ -23,6 +23,12 @@
                 <ui:Label text="Magic" class="shield-caption"/>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="camera-panel" class="camera-panel">
+            <ui:Image name="camera-preview" class="camera-preview"/>
+            <ui:Label name="camera-status" text="" class="camera-status"/>
+            <ui:Button name="camera-start-button" text="Start camera" class="camera-start-button"/>
+            <ui:Button name="camera-switch-button" text="Switch" class="camera-switch-button"/>
+        </ui:VisualElement>
         <ui:VisualElement name="player-row" class="player-row"/>
         <ui:VisualElement name="card-test-row" class="card-test-row" style="display: none;">
             <ui:TextField name="card-id-input" label="Card ID" class="card-id-input"/>

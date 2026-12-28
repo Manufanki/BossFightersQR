@@ -413,8 +413,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QRCodeReader
   cameraIndex: 0
-  requestedWidth: 1280
-  requestedHeight: 720
+  requestedWidth: 1920
+  requestedHeight: 1080
   requestedFPS: 30
   decodeInterval: 0.1
 --- !u!4 &1634982906

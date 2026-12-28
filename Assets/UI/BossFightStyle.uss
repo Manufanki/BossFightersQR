@@ -128,6 +128,55 @@
     font-size: 11px;
 }
 
+.camera-panel {
+    position: absolute;
+    left: 24px;
+    top: 200px;
+    width: 200px;
+    height: 200px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(12, 14, 18);
+    border-width: 2px;
+    border-color: rgb(60, 66, 78);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.camera-preview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.camera-preview--paused {
+    opacity: 0.35;
+}
+
+.camera-status {
+    color: rgb(255, 255, 255);
+    font-size: 14px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 0 10px 8px 10px;
+}
+
+.camera-start-button {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 16px;
+}
+
+.camera-switch-button {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    height: 36px;
+    font-size: 13px;
+}
+
 .player-row {
     position: absolute;
     left: 0;
@@ -338,4 +387,115 @@
 
 .close-message-popup-button {
     align-self: flex-end;
+}
+
+/* Phones and tablets held upright: 540 units wide, so touch targets keep a usable size. */
+.portrait .camera-panel {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: center;
+    margin-top: 14px;
+    width: 220px;
+    height: 220px;
+}
+
+.portrait .player-row {
+    flex-wrap: wrap;
+    bottom: 76px;
+}
+
+.portrait .player-panel {
+    width: 236px;
+    padding: 10px;
+    margin: 5px;
+}
+
+.portrait .player-panel--active {
+    scale: 1 1;
+}
+
+.portrait .attack-display {
+    margin-bottom: 4px;
+}
+
+.portrait .attack-value {
+    font-size: 24px;
+}
+
+.portrait .phase-popup-message,
+.phone-landscape .phase-popup-message,
+.phone-landscape .message-popup-text,
+.portrait .message-popup-text {
+    font-size: 18px;
+}
+
+.portrait .close-phase-popup-button,
+.phone-landscape .close-phase-popup-button,
+.phone-landscape .close-message-popup-button,
+.portrait .close-message-popup-button {
+    height: 52px;
+    min-width: 120px;
+    font-size: 18px;
+}
+
+.portrait .report-defeat-button,
+.phone-landscape .report-defeat-button {
+    height: 44px;
+}
+
+/* Phones held sideways: 960 units wide, but only about 440 high. */
+.phone-landscape .boss-name {
+    font-size: 24px;
+    margin-bottom: 2px;
+}
+
+.phone-landscape .hp-bar-bg {
+    height: 26px;
+}
+
+.phone-landscape .shield-row {
+    margin-top: 8px;
+}
+
+.phone-landscape .shield-icon {
+    width: 72px;
+    height: 72px;
+}
+
+.phone-landscape .camera-panel {
+    left: 16px;
+    top: 120px;
+    width: 190px;
+    height: 190px;
+}
+
+.phone-landscape .player-row {
+    left: 214px;
+    right: 8px;
+    bottom: 76px;
+}
+
+.phone-landscape .player-panel {
+    padding: 8px 10px;
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+.phone-landscape .player-panel--active {
+    scale: 1 1;
+}
+
+.phone-landscape .attack-display {
+    margin-bottom: 4px;
+}
+
+.phone-landscape .attack-value {
+    font-size: 24px;
+}
+
+.phone-landscape .phase-popup-content,
+.phone-landscape .message-popup-content {
+    width: 500px;
+    padding: 16px 20px;
 }

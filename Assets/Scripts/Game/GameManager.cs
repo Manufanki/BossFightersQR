@@ -20,6 +20,9 @@ public class GameManager : MonoBehaviour
 
     private GameSession _session;
 
+    // Null if the scene has no camera; cards are then entered by hand.
+    public QRCodeReader QrCodeReader => qrCodeReader;
+
     // Created on first access, so views may subscribe in their own Awake/OnEnable regardless of
     // script execution order. The fight itself begins in Start.
     public GameSession Session => _session ??= CreateSession();

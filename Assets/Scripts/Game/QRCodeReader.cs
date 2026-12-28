@@ -1,167 +1,139 @@
 using System;
 using UnityEngine;
-using ZXing;
-using ZXing.Common;
 
+// Runs the camera and reports scanned QR codes. Each code is reported once; scanning pauses
+// until SetScanningEnabled(true) opens the next scan window.
 public class QRCodeReader : MonoBehaviour
 {
-    [Tooltip("Index into WebCamTexture.devices of the camera to use.")]
+    // Edge length of the decoded image, small enough to decode on a phone. Attempts alternate
+    // between the whole picture (card close to the camera) and its centre at full camera
+    // resolution (card held about 30 cm away, where the code covers only a few pixels).
+    private const int ImageSize = 640;
+    private const float CentreSection = 0.6f;
+
+    private const int PreviewSize = 256;
+    private const float PreviewInterval = 1f / 15f;
+
+    [Tooltip("Index into WebCamTexture.devices of the camera to use. Phones and tablets prefer the front camera. Not used in the web player.")]
     [SerializeField] private int cameraIndex = 0;
-    [SerializeField] private int requestedWidth = 1280;
-    [SerializeField] private int requestedHeight = 720;
+    [SerializeField] private int requestedWidth = 1920;
+    [SerializeField] private int requestedHeight = 1080;
     [SerializeField] private int requestedFPS = 30;
     [SerializeField] private bool showWebcamView = false;
     [SerializeField] private bool enableDebugLogs = false;
     [Tooltip("Seconds between decode attempts. Lower = faster but more CPU.")]
     [SerializeField] private float decodeInterval = 0.1f;
-    [Tooltip("Seconds before the same QR code can be reported again.")]
-    [SerializeField] private float duplicateScanCooldown = 2f;
 
-    private WebCamTexture _camTexture;
-    private BarcodeReader _barcodeReader;
-    private Color32[] _pixels;
-    private Color32[] _flipped;
+    private readonly Color32[] _pixels = new Color32[ImageSize * ImageSize];
+    private readonly Color32[] _previewPixels = new Color32[PreviewSize * PreviewSize];
+    private QrDecoder _decoder;
+    private ICameraSource _camera;
+    private Texture2D _preview;
+    private CameraState _reportedState;
     private float _lastDecodeTime;
-    private int _decodeAttempts;
-    private int _frameCount;
+    private float _lastPreviewTime;
+    private bool _useCentre;
     private bool _waitingForScan = true;
 
     public event Action<string> OnQRCodeScanned;
+    public event Action OnCameraChanged;
+
     public bool IsScanningEnabled { get; private set; } = true;
+    public CameraState CameraState => _camera?.State ?? CameraState.Off;
+    public bool CanSwitchCamera => _camera != null && _camera.CanSwitch;
+    public bool IsRearCamera => _camera != null && _camera.IsRearCamera;
+
+    // The picture the camera sees, not mirrored. Rows run from top to bottom, so it has to be drawn flipped.
+    public Texture2D Preview => _preview;
 
     private void Start()
     {
-        _barcodeReader = new BarcodeReader
-        {
-            AutoRotate = true,
-            Options = new DecodingOptions
-            {
-                PossibleFormats = new[] { BarcodeFormat.QR_CODE },
-                TryHarder = true,
-                TryInverted = true
-            }
-        };
+        // Browsers want the camera request to follow a tap, so the HUD offers a button there.
+        if (Application.platform != RuntimePlatform.WebGLPlayer)
+            OpenCamera();
+    }
 
-        WebCamDevice[] devices = WebCamTexture.devices;
-        Log($"Found {devices.Length} camera device(s).");
-        for (int i = 0; i < devices.Length; i++)
-        {
-            Log($"Device {i}: name='{devices[i].name}' isFrontFacing={devices[i].isFrontFacing}");
-        }
+    // Asks for permission if necessary. Call again to retry after an error.
+    public void OpenCamera()
+    {
+        _decoder ??= new QrDecoder();
+        _camera ??= CreateCamera();
+        _camera.Open();
+        ReportCameraChange();
+    }
 
-        if (devices.Length == 0)
-        {
-            Debug.LogError("[QRCodeReader] No webcam found.");
+    public void SwitchCamera()
+    {
+        if (!CanSwitchCamera)
             return;
-        }
 
-        if (cameraIndex < 0 || cameraIndex >= devices.Length)
-        {
-            Debug.LogError($"[QRCodeReader] cameraIndex {cameraIndex} is out of range (0-{devices.Length - 1}). Falling back to 0.");
-            cameraIndex = 0;
-        }
+        _camera.Switch();
+        ReportCameraChange();
+    }
 
-        WebCamDevice device = devices[cameraIndex];
-        Resolution[] available = device.availableResolutions;
-
-        if (available == null || available.Length == 0)
-        {
-            // No resolution info reported: let the driver pick its native resolution instead of
-            // forcing values that can silently fail to start (surfaces later as "Could not pause pControl").
-            Debug.LogWarning("[QRCodeReader] No available resolutions reported by device. Using driver default resolution.");
-            _camTexture = new WebCamTexture(device.name);
-        }
-        else
-        {
-            Resolution best = available[0];
-            long bestDiff = long.MaxValue;
-            foreach (Resolution res in available)
-            {
-                long diff = System.Math.Abs((long)res.width * res.height - (long)requestedWidth * requestedHeight);
-                if (diff < bestDiff)
-                {
-                    bestDiff = diff;
-                    best = res;
-                }
-            }
-
-            Log($"Device supports {available.Length} resolution(s); picked {best.width}x{best.height}@{best.refreshRateRatio.value}.");
-            _camTexture = new WebCamTexture(device.name, best.width, best.height, requestedFPS);
-        }
-
-        _camTexture.Play();
-        Log($"Camera started: index={cameraIndex} name={device.name} requested={requestedWidth}x{requestedHeight}");
+    private ICameraSource CreateCamera()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return new BrowserCameraSource(requestedWidth, requestedHeight);
+#else
+        return new WebCamTextureSource(this, cameraIndex, requestedWidth, requestedHeight, requestedFPS);
+#endif
     }
 
     private void Update()
     {
-        if (!IsScanningEnabled || !_waitingForScan || _camTexture == null)
+        if (_camera == null)
             return;
 
-        if (!_camTexture.isPlaying)
-        {
-            Log("Camera texture is not playing.");
-            return;
-        }
+        if (_camera.State != _reportedState)
+            ReportCameraChange();
 
-        if (!_camTexture.didUpdateThisFrame)
+        if (!IsScanningEnabled || !_waitingForScan)
             return;
 
-        _frameCount++;
+        if (Time.unscaledTime - _lastPreviewTime >= PreviewInterval)
+            UpdatePreview();
 
-        if (Time.time - _lastDecodeTime < decodeInterval)
+        // Realtime, so that slow phones still get time to draw between two attempts.
+        if (Time.realtimeSinceStartup - _lastDecodeTime < decodeInterval)
             return;
 
-        _lastDecodeTime = Time.time;
-
-        int w = _camTexture.width;
-        int h = _camTexture.height;
-
-        // Unity reports 16x16 placeholder dims until the device actually initializes.
-        if (w <= 16 || h <= 16)
-        {
-            Log($"Camera not yet initialized (dims {w}x{h}). Waiting...");
+        _useCentre = !_useCentre;
+        if (!_camera.TryGrab(_pixels, ImageSize, _useCentre ? CentreSection : 1f))
             return;
-        }
 
-        if (_pixels == null || _pixels.Length != w * h)
-        {
-            _pixels = new Color32[w * h];
-            _flipped = new Color32[w * h];
-            Log($"Allocated pixel buffers for {w}x{h}. rotationAngle={_camTexture.videoRotationAngle} verticallyMirrored={_camTexture.videoVerticallyMirrored}");
-        }
+        string text = _decoder.Decode(_pixels, ImageSize, ImageSize);
+        _lastDecodeTime = Time.realtimeSinceStartup;
+        if (text == null)
+            return;
 
-        _camTexture.GetPixels32(_pixels);
+        // Report the code once, then wait until the next scan window opens.
+        _waitingForScan = false;
+        Log($"QR code found: {text}");
+        OnQRCodeScanned?.Invoke(text);
+    }
 
-        // GetPixels32 returns rows bottom-to-top; ZXing expects top-to-bottom, so flip rows.
-        for (int y = 0; y < h; y++)
-        {
-            System.Array.Copy(_pixels, y * w, _flipped, (h - 1 - y) * w, w);
-        }
+    private void ReportCameraChange()
+    {
+        _reportedState = CameraState;
+        Log($"Camera state: {_reportedState}");
+        OnCameraChanged?.Invoke();
+    }
 
-        _decodeAttempts++;
+    private void UpdatePreview()
+    {
+        _lastPreviewTime = Time.unscaledTime;
+        if (!_camera.TryGrab(_previewPixels, PreviewSize, 1f))
+            return;
 
-        Result result = null;
-        try
-        {
-            result = _barcodeReader.Decode(_flipped, w, h);
-        }
-        catch (System.Exception ex)
-        {
-            Debug.LogException(ex);
-        }
+        bool isNew = _preview == null;
+        if (isNew)
+            _preview = new Texture2D(PreviewSize, PreviewSize, TextureFormat.RGBA32, false);
 
-        if (result != null)
-        {
-            // Report the code once, then wait until GameManager re-arms for the next scan.
-            _waitingForScan = false;
-            Log($"QR Code found after {_decodeAttempts} attempt(s), frame {_frameCount}: {result.Text}");
-            OnQRCodeScanned?.Invoke(result.Text);
-        }
-        else if (_decodeAttempts % 10 == 0)
-        {
-            Log($"No QR code found yet (attempt {_decodeAttempts}, frame {_frameCount}, {w}x{h}).");
-        }
+        _preview.SetPixels32(_previewPixels);
+        _preview.Apply(false);
+        if (isNew)
+            OnCameraChanged?.Invoke();
     }
 
     private void Log(string message)
@@ -179,25 +151,18 @@ public class QRCodeReader : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!showWebcamView || _camTexture == null || !_camTexture.isPlaying)
+        if (!showWebcamView || _preview == null)
             return;
 
-        float screenW = Screen.width;
-        float screenH = Screen.height;
-        float texW = _camTexture.width;
-        float texH = _camTexture.height;
-
-        float scale = Mathf.Max(screenW / texW, screenH / texH);
-        float w = texW * scale;
-        float h = texH * scale;
-        Rect rect = new Rect((screenW - w) * 0.5f, (screenH - h) * 0.5f, w, h);
-
-        GUI.DrawTexture(rect, _camTexture, ScaleMode.ScaleToFit);
+        float size = Mathf.Min(Screen.width, Screen.height);
+        var rect = new Rect((Screen.width - size) * 0.5f, (Screen.height - size) * 0.5f, size, size);
+        GUI.DrawTextureWithTexCoords(rect, _preview, new Rect(0, 1, 1, -1));
     }
 
     private void OnDestroy()
     {
-        if (_camTexture != null && _camTexture.isPlaying)
-            _camTexture.Stop();
+        _camera?.Dispose();
+        if (_preview != null)
+            Destroy(_preview);
     }
 }
