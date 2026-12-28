@@ -23,6 +23,7 @@ public class BossAbilitySystem
         _onTriggerDue = onTriggerDue;
 
         _boss.OnShieldDestroyed += HandleShieldDestroyed;
+        _boss.OnShieldsRefilled += _firedShieldBreaks.Clear;
         _boss.OnHitTaken += HandleHitTaken;
     }
 
@@ -65,11 +66,6 @@ public class BossAbilitySystem
 
             _onTriggerDue(trigger);
         }
-    }
-
-    // Clears round-scoped condition state (call on Action phase entry).
-    public void ResetRound()
-    {
     }
 
     public void EvaluatePhaseEntry(GamePhase phase, int round)
@@ -152,141 +148,156 @@ public class BossAbilitySystem
         }
     }
 
-    // Executes all effects of a fired trigger against the boss and the players.
-    public void ApplyEffects(BossTrigger trigger, int round, Action<string> log)
+    // Rolls the targets and values of a due trigger exactly once, so the popup text and the
+    // applied effects always agree. A random hero is picked once for the whole trigger.
+    public PreparedBossTrigger Prepare(BossTrigger trigger, int round)
     {
-        if (trigger?.effects == null)
-            return;
+        var outcomes = new List<Outcome>();
+        var randomPlayer = new Lazy<Player>(_boss.GetRandomPlayer);
 
-        foreach (BossEffect effect in trigger.effects)
-            ApplyEffect(effect, round, log);
-    }
-
-    private int Evaluate(BossEffectValue value, int round)
-    {
-        int playerCount = _players?.Count ?? 1;
-        int missingHP = Mathf.Max(0, _boss.MaxHP - _boss.CurrentHP);
-        return value.Evaluate(round, playerCount, missingHP);
-    }
-
-    private string ResolveTargetDescription(BossTargetMode mode)
-    {
-        switch (mode)
+        if (trigger.effects != null)
         {
-            case BossTargetMode.ActivePlayer:
-                Player current = _getCurrentPlayer?.Invoke();
-                return current != null ? $"Player {current.PlayerNumber}" : "Active player";
-            case BossTargetMode.RandomPlayer:
-                Player random = _boss.GetRandomPlayer();
-                return random != null ? $"Player {random.PlayerNumber}" : "One hero";
-            case BossTargetMode.AllPlayers:
-            default:
-                return "All heroes";
+            foreach (BossEffect effect in trigger.effects)
+                outcomes.Add(PrepareEffect(effect, round, randomPlayer));
         }
+
+        string summary = outcomes.Count > 0
+            ? string.Join("\n", outcomes.ConvertAll(outcome => outcome.Text))
+            : "Nothing happens.";
+        string message = summary;
+        if (!string.IsNullOrWhiteSpace(trigger.popupText))
+        {
+            // A configured text cannot know what was rolled, so rolled results are added to it.
+            List<Outcome> rolled = outcomes.FindAll(outcome => outcome.IsRolled);
+            message = trigger.popupText;
+            foreach (Outcome outcome in rolled)
+                message += "\n" + outcome.Text;
+        }
+
+        return new PreparedBossTrigger(message, summary, () =>
+        {
+            foreach (Outcome outcome in outcomes)
+                outcome.Apply?.Invoke();
+        });
     }
 
-    private void ApplyEffect(BossEffect effect, int round, Action<string> log)
+    private struct Outcome
+    {
+        public string Text;
+        public bool IsRolled;
+        public Action Apply;
+    }
+
+    private Outcome PrepareEffect(BossEffect effect, int round, Lazy<Player> randomPlayer)
     {
         switch (effect)
         {
             case BossAttackUpEffect attackUp:
+            {
                 int bonus = Evaluate(attackUp.amount, round);
-                string attackTargets = ResolveTargetDescription(attackUp.targetMode);
-                switch (attackUp.targetMode)
+                Player target = ResolveTarget(attackUp.targetMode, randomPlayer);
+                return new Outcome
                 {
-                    case BossTargetMode.ActivePlayer:
-                        Player active = _getCurrentPlayer?.Invoke();
-                        if (active != null)
-                            _boss.AddAttackBonusForPlayer(active, bonus);
-                        break;
-                    case BossTargetMode.RandomPlayer:
-                        Player random = _boss.GetRandomPlayer();
-                        if (random != null)
-                            _boss.AddAttackBonusForPlayer(random, bonus);
-                        break;
-                    case BossTargetMode.AllPlayers:
-                    default:
-                        _boss.AddAttackBonus(bonus);
-                        break;
-                }
-                log?.Invoke($"Boss attack damage increased by {bonus} for {attackTargets}.");
-                break;
+                    Text = $"Boss attack damage increases by {bonus} for {DescribeTarget(attackUp.targetMode, target)}.",
+                    IsRolled = IsRolled(attackUp.amount, attackUp.targetMode),
+                    Apply = () =>
+                    {
+                        if (attackUp.targetMode == BossTargetMode.AllPlayers)
+                            _boss.AddAttackBonus(bonus);
+                        else
+                            _boss.AddAttackBonusForPlayer(target, bonus);
+                    }
+                };
+            }
 
             case BossDamagePlayersEffect damage:
-                int damageAmount = Evaluate(damage.damage, round);
-                string damageTargets = ResolveTargetDescription(damage.targetMode);
-                log?.Invoke($"{damageTargets} take {damageAmount} damage on their counter(s).");
-                break;
+            {
+                int amount = Evaluate(damage.damage, round);
+                Player target = ResolveTarget(damage.targetMode, randomPlayer);
+                return new Outcome
+                {
+                    Text = $"{amount} damage to {DescribeTarget(damage.targetMode, target)}.",
+                    IsRolled = IsRolled(damage.damage, damage.targetMode)
+                };
+            }
 
             case BossStatusPlayersEffect status:
+            {
                 int tokens = Evaluate(status.tokens, round);
-                string statusTargets = ResolveTargetDescription(status.targetMode);
-                log?.Invoke($"{statusTargets} gain {tokens} {status.statusEffect} token(s) on their counter(s).");
-                break;
+                Player target = ResolveTarget(status.targetMode, randomPlayer);
+                return new Outcome
+                {
+                    Text = $"{tokens} {status.statusEffect} token(s) to {DescribeTarget(status.targetMode, target)}.",
+                    IsRolled = IsRolled(status.tokens, status.targetMode)
+                };
+            }
 
             case BossShieldUpEffect shieldUp:
-                int shieldAmount = Evaluate(shieldUp.amount, round);
-                _boss.IncreaseShield(shieldUp.shieldType, shieldAmount);
-                log?.Invoke($"Boss {shieldUp.shieldType} shield increased by {shieldAmount} to {_boss.GetShield(shieldUp.shieldType)}.");
-                break;
+            {
+                int amount = Evaluate(shieldUp.amount, round);
+                return new Outcome
+                {
+                    Text = $"Boss {shieldUp.shieldType} shield increases by {amount}.",
+                    IsRolled = IsRolled(shieldUp.amount),
+                    Apply = () => _boss.IncreaseShield(shieldUp.shieldType, amount)
+                };
+            }
 
             case BossPoisonEffect poison:
-                int poisonTokens = Evaluate(poison.tokens, round);
-                _boss.AddPoisonTokens(poisonTokens);
-                log?.Invoke($"Boss gains {poisonTokens} poison token(s).");
-                break;
+            {
+                int tokens = Evaluate(poison.tokens, round);
+                return new Outcome
+                {
+                    Text = $"Boss gains {tokens} poison token(s).",
+                    IsRolled = IsRolled(poison.tokens),
+                    Apply = () => _boss.AddPoisonTokens(tokens)
+                };
+            }
 
             case BossHealEffect heal:
-                int healAmount = Evaluate(heal.amount, round);
-                _boss.Heal(healAmount);
-                log?.Invoke($"Boss recovers {healAmount} HP.");
-                break;
+            {
+                int amount = Evaluate(heal.amount, round);
+                return new Outcome
+                {
+                    Text = $"Boss recovers {amount} HP.",
+                    IsRolled = IsRolled(heal.amount),
+                    Apply = () => _boss.Heal(amount)
+                };
+            }
 
             case null:
-                log?.Invoke("Boss trigger contains an empty effect entry.");
-                break;
+                return new Outcome { Text = "Boss trigger contains an empty effect entry." };
 
             default:
-                log?.Invoke($"Unhandled boss effect: {effect.GetType().Name}");
-                break;
+                return new Outcome { Text = $"Unhandled boss effect: {effect.GetType().Name}" };
         }
     }
 
-    // Popup shown for a fired trigger: configured text, or a summary of its effects.
-    public static string DescribeTrigger(BossTrigger trigger)
+    private int Evaluate(BossEffectValue value, int round)
     {
-        if (!string.IsNullOrWhiteSpace(trigger.popupText))
-            return trigger.popupText;
-
-        var parts = new List<string>();
-        if (trigger.effects != null)
-        {
-            foreach (BossEffect effect in trigger.effects)
-            {
-                switch (effect)
-                {
-                    case BossAttackUpEffect e: parts.Add($"+{e.amount} attack damage to {DescribeTarget(e.targetMode)}"); break;
-                    case BossDamagePlayersEffect e: parts.Add($"{e.damage} damage to {DescribeTarget(e.targetMode)}"); break;
-                    case BossStatusPlayersEffect e: parts.Add($"{e.tokens} {e.statusEffect} token(s) to {DescribeTarget(e.targetMode)}"); break;
-                    case BossShieldUpEffect e: parts.Add($"+{e.amount} {e.shieldType} shield"); break;
-                    case BossPoisonEffect e: parts.Add($"+{e.tokens} poison token(s)"); break;
-                    case BossHealEffect e: parts.Add($"boss heals {e.amount} HP"); break;
-                }
-            }
-        }
-        return parts.Count > 0 ? string.Join(", ", parts) : "Nothing happens.";
+        int missingHP = Mathf.Max(0, _boss.MaxHP - _boss.CurrentHP);
+        return value.Evaluate(round, _players.Count, missingHP);
     }
 
-    private static string DescribeTarget(BossTargetMode mode)
+    private static bool IsRolled(BossEffectValue value, BossTargetMode targetMode = BossTargetMode.AllPlayers) =>
+        value.mode == BossEffectValue.Mode.RandomRange || targetMode == BossTargetMode.RandomPlayer;
+
+    private Player ResolveTarget(BossTargetMode mode, Lazy<Player> randomPlayer)
     {
         switch (mode)
         {
-            case BossTargetMode.ActivePlayer: return "active player";
-            case BossTargetMode.RandomPlayer: return "one hero";
-            case BossTargetMode.AllPlayers:
-            default:
-                return "all heroes";
+            case BossTargetMode.ActivePlayer: return _getCurrentPlayer();
+            case BossTargetMode.RandomPlayer: return randomPlayer.Value;
+            default: return null;
         }
+    }
+
+    private static string DescribeTarget(BossTargetMode mode, Player target)
+    {
+        if (mode == BossTargetMode.AllPlayers)
+            return "all heroes";
+
+        return target != null ? $"Player {target.PlayerNumber}" : "the active player";
     }
 
     private static string Key(GamePhase phase, int index) => $"{phase}:{index}";

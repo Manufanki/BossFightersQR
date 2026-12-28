@@ -26,6 +26,7 @@ public class BossController
     public event Action<int> OnPoisonTokensChanged;
     public event Action<DamageType, int> OnShieldChanged;
     public event Action<DamageType> OnShieldDestroyed;
+    public event Action OnShieldsRefilled;
     public event Action<PlannedBossAttack> OnBossAttackPlanned;
     public event Action<PlannedBossAttack> OnBossAttackExecuted;
     public event Action<Player, int> OnPlayerAttackDamageChanged;
@@ -67,6 +68,7 @@ public class BossController
         MagicShield = _data.initialShields.magic;
         _disarmedShieldTriggers.Clear();
         _poisonOnShieldBreak.Clear();
+        OnShieldsRefilled?.Invoke();
 
         OnShieldChanged?.Invoke(DamageType.Melee, MeleeShield);
         OnShieldChanged?.Invoke(DamageType.Ranged, RangedShield);

@@ -10,6 +10,7 @@ public class GameStepQueue
     private readonly GameManager _gameManager;
 
     public IGameStep CurrentStep { get; private set; }
+    public bool IsClosed { get; private set; }
     public bool IsBusy => CurrentStep != null || _steps.Count > 0;
 
     public event Action OnStepCompleted;
@@ -22,7 +23,7 @@ public class GameStepQueue
 
     public void Enqueue(IGameStep step)
     {
-        if (step == null)
+        if (step == null || IsClosed)
             return;
 
         _steps.Enqueue(step);
@@ -49,6 +50,13 @@ public class GameStepQueue
         {
             OnQueueEmptied?.Invoke();
         }
+    }
+
+    // Drops all pending steps and ignores new ones: nothing may resolve after the fight ended.
+    public void Close()
+    {
+        IsClosed = true;
+        Clear();
     }
 
     public void Clear()

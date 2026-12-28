@@ -41,6 +41,8 @@ public class GameManager : MonoBehaviour, ICardInteraction
     public IReadOnlyList<Player> Players => players;
     public Player CurrentPlayer { get; private set; }
     public BossController Boss { get; private set; } = new BossController();
+    public GameOutcome Outcome { get; private set; }
+    public bool IsGameOver => Outcome != GameOutcome.None;
 
     // True while any queue step (popup or selection) is waiting for user interaction.
     public bool HasPendingSteps => _stepQueue != null && _stepQueue.IsBusy;
@@ -81,7 +83,7 @@ public class GameManager : MonoBehaviour, ICardInteraction
         {
             Log($"Boss HP: {hp}/{maxHp}");
             if (Boss.IsDefeated)
-                Log("Boss defeated! Game over.");
+                EndGame(GameOutcome.Victory);
         };
         Boss.OnShieldDestroyed += type => Log($"Boss {type} shield destroyed!");
         Boss.OnPoisonTokensChanged += tokens => Log($"Boss poison tokens: {tokens}");
@@ -120,7 +122,6 @@ public class GameManager : MonoBehaviour, ICardInteraction
         if (phase.PhaseId == GamePhase.Action)
         {
             _cardEffectResolver.ResetRound();
-            _bossAbilitySystem.ResetRound();
         }
 
         OnPhaseChanged?.Invoke(phase.PhaseId);
@@ -196,10 +197,19 @@ public class GameManager : MonoBehaviour, ICardInteraction
     private void HandleBossTriggerDue(BossTrigger trigger)
     {
         Log($"Boss trigger: {trigger.triggerName}");
+        PreparedBossTrigger prepared = null;
         _stepQueue.Enqueue(new MessagePopupStep(
             $"Boss: {trigger.triggerName}",
-            BossAbilitySystem.DescribeTrigger(trigger),
-            () => _bossAbilitySystem.ApplyEffects(trigger, Round, Log)));
+            () =>
+            {
+                prepared = _bossAbilitySystem.Prepare(trigger, Round);
+                return prepared.Message;
+            },
+            () =>
+            {
+                Log(prepared.Summary);
+                prepared.Apply();
+            }));
         UpdateQrScanningState();
     }
 
@@ -215,7 +225,7 @@ public class GameManager : MonoBehaviour, ICardInteraction
 
     private void Update()
     {
-        if (!Dialogs.HasActiveMessagePopup && !_stepQueue.IsBusy)
+        if (!IsGameOver && !Dialogs.HasActiveMessagePopup && !_stepQueue.IsBusy)
             _phaseStateMachine.Tick(this);
     }
 
@@ -233,11 +243,29 @@ public class GameManager : MonoBehaviour, ICardInteraction
         Dialogs.RequestPhasePopup(phase, instructionText);
     }
 
+    // Ends the fight: drops everything still pending and shows the result. Later card scans,
+    // boss reactions and phase changes are ignored.
+    private void EndGame(GameOutcome outcome)
+    {
+        if (IsGameOver)
+            return;
+
+        Outcome = outcome;
+        _stepQueue.Close();
+        Dialogs.CloseAll();
+        string message = outcome == GameOutcome.Victory
+            ? $"{Boss.BossName} is defeated in round {Round}. You win!"
+            : $"The heroes were defeated by {Boss.BossName} in round {Round}.";
+        Log(message);
+        Dialogs.RequestMessage(outcome.ToString(), message);
+        UpdateQrScanningState();
+    }
+
     public void DismissPhasePopup()
     {
         Dialogs.DismissPhasePopup();
 
-        if (CurrentPhase != GamePhase.Action)
+        if (!IsGameOver && CurrentPhase != GamePhase.Action)
             ExecutePhaseBehaviour(CurrentPhase);
     }
 
@@ -268,7 +296,7 @@ public class GameManager : MonoBehaviour, ICardInteraction
 
     private void CheckAutoAdvancePhase()
     {
-        if (!_stepQueue.IsBusy && !Dialogs.HasActivePhasePopup && !Dialogs.HasActiveMessagePopup)
+        if (!IsGameOver && !_stepQueue.IsBusy && !Dialogs.HasActivePhasePopup && !Dialogs.HasActiveMessagePopup)
         {
             if (_phaseStateMachine.CurrentPhase is PopupPhase popupPhase && popupPhase.PhaseId != GamePhase.Action)
             {
@@ -278,12 +306,12 @@ public class GameManager : MonoBehaviour, ICardInteraction
     }
 
     // ICardInteraction implementation
-    void ICardInteraction.ShowMessage(string title, string message, Action onDismissed)
+    void ICardInteraction.ShowMessage(CardResolution card, string title, string message, Action onDismissed)
     {
         _stepQueue.Enqueue(new MessagePopupStep(title, message, () =>
         {
             onDismissed?.Invoke();
-            _cardEffectResolver.CompleteInteraction(CurrentPlayer);
+            _cardEffectResolver.CompleteInteraction(card);
         }));
         UpdateQrScanningState();
     }
@@ -296,48 +324,47 @@ public class GameManager : MonoBehaviour, ICardInteraction
         return attack?.Damage ?? 0;
     }
 
-    void ICardInteraction.RequestProtectionTarget(ProtectionCardEffect effect, string prompt)
+    void ICardInteraction.RequestProtectionTarget(CardResolution card, int amount, string prompt)
     {
         _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt));
         _stepQueue.Enqueue(new PlayerSelectionStep(target =>
         {
-            CurrentPlayer.SelectTarget(target);
-            int amount = effect.protection.Evaluate(Round, BossAttackAgainstCurrentPlayer());
+            card.SelectTarget(target);
             Boss.ReducePlayerAttackDamage(target, amount);
             Log($"Protection: Player {target.PlayerNumber}'s boss attack is reduced by {amount}.");
-            _cardEffectResolver.CompleteInteraction(CurrentPlayer);
+            _cardEffectResolver.CompleteInteraction(card);
         }));
         UpdateQrScanningState();
     }
 
-    void ICardInteraction.RequestExtraTurnTarget(ExtraTurnCardEffect effect, Player preselected, string prompt)
+    void ICardInteraction.RequestExtraTurnTarget(CardResolution card, Player preselected, string prompt)
     {
         if (preselected != null)
         {
-            _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt, () => ApplyExtraTurnTarget(preselected)));
+            _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt, () => BeginExtraTurn(card, preselected)));
         }
         else
         {
             _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt));
-            _stepQueue.Enqueue(new PlayerSelectionStep(target => ApplyExtraTurnTarget(target)));
+            _stepQueue.Enqueue(new PlayerSelectionStep(target => BeginExtraTurn(card, target)));
         }
         UpdateQrScanningState();
     }
 
-    void ICardInteraction.RequestCleanseTarget(CleanseAttackCardEffect effect, string prompt)
+    void ICardInteraction.RequestCleanseTarget(CardResolution card, string prompt)
     {
         _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt));
         _stepQueue.Enqueue(new PlayerSelectionStep(target =>
         {
-            CurrentPlayer.SelectTarget(target);
+            card.SelectTarget(target);
             Boss.RemovePlayerAttackStatusEffect(target);
             Log($"Cleanse: Player {target.PlayerNumber}'s boss attack loses its status effect.");
-            _cardEffectResolver.CompleteInteraction(CurrentPlayer);
+            _cardEffectResolver.CompleteInteraction(card);
         }));
         UpdateQrScanningState();
     }
 
-    void ICardInteraction.RequestShieldTarget(ShieldStrikeCardEffect effect, string prompt)
+    void ICardInteraction.RequestShieldTarget(CardResolution card, ShieldStrikeCardEffect effect, int amount, string prompt)
     {
         _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt));
         _stepQueue.Enqueue(new ShieldSelectionStep(type =>
@@ -345,21 +372,31 @@ public class GameManager : MonoBehaviour, ICardInteraction
             if (effect.suppressShieldTrigger)
                 Boss.DisarmShieldTrigger(type);
 
-            int poison = effect.poisonOnBreak.Evaluate(Round, BossAttackAgainstCurrentPlayer());
+            int poison = effect.poisonOnBreak.Evaluate(Round, ((ICardInteraction)this).BossAttackAgainst(card.Player));
             if (poison > 0)
                 Boss.ArmShieldBreakPoison(type, poison);
 
-            int amount = effect.damage.Evaluate(Round, BossAttackAgainstCurrentPlayer());
             Boss.DamageShield(type, amount);
             Log($"Shield Strike: {type} shield reduced by {amount} to {Boss.GetShield(type)}" +
                 (effect.suppressShieldTrigger ? " (trigger suppressed)" : string.Empty) +
                 (poison > 0 ? $" (armed with {poison} poison on break)" : string.Empty) + ".");
-            _cardEffectResolver.CompleteInteraction(CurrentPlayer);
+            _cardEffectResolver.CompleteInteraction(card);
         }));
         UpdateQrScanningState();
     }
 
-    void ICardInteraction.OnCardFullyResolved(Player player) => HandleCardResolved(player);
+    void ICardInteraction.GrantExtraActions(Player player, int count)
+    {
+        if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
+            actionPhase.GrantExtraActions(player, count);
+    }
+
+    // The action is consumed only after all card popups, hit reactions, and shield breaks in
+    // the queue are acknowledged.
+    void ICardInteraction.OnCardFullyResolved(CardResolution card)
+    {
+        _stepQueue.Enqueue(new ActionStep(PerformPlayerAction));
+    }
 
     public void SetCurrentPlayer(Player player)
     {
@@ -370,18 +407,12 @@ public class GameManager : MonoBehaviour, ICardInteraction
         OnCurrentPlayerChanged?.Invoke(player);
     }
 
-    private int BossAttackAgainstCurrentPlayer()
+    // The card stays paused until the target's turn is over; then its remaining effects resolve.
+    private void BeginExtraTurn(CardResolution card, Player target)
     {
-        PlannedBossAttack attack = CurrentPlayer == null ? null : Boss.GetPlannedAttack(CurrentPlayer);
-        return attack?.Damage ?? 0;
-    }
-
-    private void ApplyExtraTurnTarget(Player target)
-    {
-        Player sourcePlayer = CurrentPlayer;
-        CurrentPlayer.SelectTarget(target);
-        Log($"Extra Turn: Player {target.PlayerNumber} takes an immediate turn.");
-        GrantInstantTurn(target, sourcePlayer);
+        card.SelectTarget(target);
+        if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
+            actionPhase.BeginExtraTurn(this, target, () => _cardEffectResolver.CompleteInteraction(card));
         UpdateQrScanningState();
     }
 
@@ -422,6 +453,7 @@ public class GameManager : MonoBehaviour, ICardInteraction
     public void BeginActionPhase(string startPlayerPrompt)
     {
         _stepQueue.Clear();
+        SetCurrentPlayer(null);
         Dialogs.IsStartPlayerSelectionActive = true;
         ShowPhasePopup(GamePhase.Action, startPlayerPrompt);
         Dialogs.BeginPlayerSelection();
@@ -440,33 +472,30 @@ public class GameManager : MonoBehaviour, ICardInteraction
         if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
             actionPhase.SetStartingPlayer(this, player);
 
-        // Re-arm the one-shot reader; the start-player notification consumed its scan window.
-        if (qrCodeReader != null)
-            qrCodeReader.SetScanningEnabled(true);
+        // Boss triggers of this phase fire once a player is active, so they can target them.
+        ExecutePhaseBehaviour(GamePhase.Action);
     }
 
-    // Called once per scanned card (or a temporary "Use Action" button) to consume the current
-    // player's action during the Action Phase and pass the turn to the next player.
-    public void PerformPlayerAction()
-    {
-        PerformPlayerAction(false);
-    }
-
-    public void PerformPlayerAction(bool grantExtraAction)
+    // Consumes the current player's action once their card has fully resolved.
+    private void PerformPlayerAction()
     {
         if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
         {
             Player actingPlayer = CurrentPlayer;
-            actionPhase.PerformAction(this, grantExtraAction);
+            actionPhase.PerformAction(this);
             OnPlayerActionPerformed?.Invoke(actingPlayer);
         }
-        else
-            Log($"PerformPlayerAction() ignored: {CurrentPhase} is not the Action phase.");
     }
 
     // Resolves a QR ID into a card and plays it only while actions are available.
     public bool UseCardByQrId(string qrId)
     {
+        if (IsGameOver)
+        {
+            Log($"Card '{qrId}' ignored: the fight is over.");
+            return false;
+        }
+
         if (CurrentPhase != GamePhase.Action)
         {
             Log($"Card '{qrId}' ignored: cards can only be played during the Action phase.");
@@ -507,49 +536,12 @@ public class GameManager : MonoBehaviour, ICardInteraction
         return true;
     }
 
-    private void HandleCardResolved(Player player)
-    {
-        // Interruption handling (Extra Turn cards)
-        if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase && actionPhase.IsInterruptionActive)
-        {
-            if (player == actionPhase.InterruptionTarget)
-            {
-                // The interruption target finished their card: complete the interruption,
-                // consume their action, and advance turn only after all queued steps finish.
-                _stepQueue.Enqueue(new ActionStep(() =>
-                {
-                    actionPhase.CompleteInterruption(this);
-                    PerformPlayerAction(false);
-                }));
-                return;
-            }
-            else
-            {
-                // The source player just finished resolving the Extra Turn card that started the interruption.
-                // Consume the source player's action, while control stays on the interruption target.
-                _stepQueue.Enqueue(new ActionStep(() =>
-                {
-                    player.UseAction();
-                    Log($"Player {player.PlayerNumber} used an action to grant an extra turn ({player.ActionsRemaining} left).");
-                    OnPlayerActionPerformed?.Invoke(player);
-                }));
-                return;
-            }
-        }
-
-        // Defer turn consumption & switching to the next player until all card popups,
-        // hit reactions, and shield breaks in the queue are completely acknowledged.
-        _stepQueue.Enqueue(new ActionStep(() =>
-        {
-            PerformPlayerAction(player.ExtraActionsGrantedByCard > 0);
-        }));
-    }
-
     private void UpdateQrScanningState()
     {
         if (qrCodeReader != null)
         {
-            bool canScan = _stepQueue != null
+            bool canScan = !IsGameOver
+                && _stepQueue != null
                 && !_stepQueue.IsBusy
                 && !Dialogs.HasActivePhasePopup
                 && !Dialogs.HasActiveMessagePopup
@@ -557,14 +549,6 @@ public class GameManager : MonoBehaviour, ICardInteraction
                 && CurrentPlayer != null;
             qrCodeReader.SetScanningEnabled(canScan);
         }
-    }
-
-    private void GrantInstantTurn(Player target, Player sourcePlayer)
-    {
-        if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
-            actionPhase.BeginInterruption(this, target, sourcePlayer);
-        else
-            SetCurrentPlayer(target);
     }
 
     private bool CanCurrentPlayerUseCard(CardData card)

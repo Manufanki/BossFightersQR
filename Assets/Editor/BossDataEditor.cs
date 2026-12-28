@@ -89,7 +89,7 @@ public class BossDataEditor : Editor
                 case BossHitReactionTrigger _:
                     EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("hitThreshold"));
                     EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("oneShot"));
-                    EditorGUILayout.HelpBox("Hits only happen in the Action phase; the reaction fires at the end of a round in which a single hit met the threshold.", MessageType.None);
+                    EditorGUILayout.HelpBox("Hits only happen in the Action phase; the reaction fires immediately after a single hit that meets the threshold.", MessageType.None);
                     break;
             }
 
