@@ -7,6 +7,7 @@ using UnityEngine;
 // and raises events describing damage players should manually apply to themselves.
 public class BossController
 {
+    private readonly IRandom _random;
     private BossData _data;
     private IReadOnlyList<Player> _players = new List<Player>();
 
@@ -32,6 +33,11 @@ public class BossController
     public event Action<Player, int> OnPlayerAttackDamageChanged;
     // Fired for every hit taken, with the damage dealt (drives modular hit-threshold triggers).
     public event Action<int> OnHitTaken;
+
+    public BossController(IRandom random)
+    {
+        _random = random;
+    }
 
     public void Initialize(BossData data)
     {
@@ -83,10 +89,11 @@ public class BossController
         if (_data == null || _data.attacks == null || _data.attacks.Count == 0 || _players.Count == 0)
             return;
 
-        BossAttack chosen = _data.attacks[UnityEngine.Random.Range(0, _data.attacks.Count)];
+        BossAttack chosen = _data.attacks[_random.Range(0, _data.attacks.Count)];
         foreach (Player target in ResolveTargets(chosen))
         {
-            var planned = new PlannedBossAttack(chosen, target, AttackBonusDamage);
+            int damage = _random.Range(chosen.minDamage, chosen.maxDamage + 1) + AttackBonusDamage;
+            var planned = new PlannedBossAttack(chosen, target, damage);
             PlannedAttacks.Add(planned);
             OnBossAttackPlanned?.Invoke(planned);
             OnPlayerAttackDamageChanged?.Invoke(target, planned.Damage);
@@ -99,7 +106,7 @@ public class BossController
         switch (attack.target)
         {
             case BossAttackTarget.SingleRandomPlayer:
-                targets.Add(_players[UnityEngine.Random.Range(0, _players.Count)]);
+                targets.Add(_players[_random.Range(0, _players.Count)]);
                 break;
             case BossAttackTarget.AllPlayers:
             case BossAttackTarget.EachPlayer:
@@ -211,7 +218,7 @@ public class BossController
         if (_players == null || _players.Count == 0)
             return null;
 
-        return _players[UnityEngine.Random.Range(0, _players.Count)];
+        return _players[_random.Range(0, _players.Count)];
     }
 
     // Called each Status phase: every poison token deals 1 damage to the boss's HP.

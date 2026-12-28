@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -43,11 +43,8 @@ public class GameHUD : MonoBehaviour
         if (_panelRenderer.panelSettings == null)
             _panelRenderer.panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
 
-        if (gameManager == null && !ServiceLocator.ForSceneOf(this).TryGet(out gameManager))
-            gameManager = null;
-
         if (gameManager == null)
-            Debug.LogError("[GameHUD] No GameManager service registered in this scene; HUD will not update.");
+            Debug.LogError("[GameHUD] No GameManager assigned; HUD will not update.");
 
         _panelRenderer.RegisterUIReloadCallback(OnUIReload);
     }
@@ -103,10 +100,10 @@ public class GameHUD : MonoBehaviour
 
         BuildPlayerPanels();
 
-        if (gameManager != null && gameManager.Dialogs.HasActivePhasePopup)
-            ShowPhasePopup(gameManager.Dialogs.ActivePopupPhase, gameManager.Dialogs.ActivePopupText);
-        if (gameManager != null && gameManager.Dialogs.HasActiveMessagePopup)
-            ShowMessagePopup(gameManager.Dialogs.ActiveMessageTitle, gameManager.Dialogs.ActiveMessageText);
+        if (gameManager != null && gameManager.Session.Dialogs.HasActivePhasePopup)
+            ShowPhasePopup(gameManager.Session.Dialogs.ActivePopupPhase, gameManager.Session.Dialogs.ActivePopupText);
+        if (gameManager != null && gameManager.Session.Dialogs.HasActiveMessagePopup)
+            ShowMessagePopup(gameManager.Session.Dialogs.ActiveMessageTitle, gameManager.Session.Dialogs.ActiveMessageText);
 
         RefreshAll();
     }
@@ -116,21 +113,21 @@ public class GameHUD : MonoBehaviour
         if (gameManager == null)
             return;
 
-        gameManager.Boss.OnHPChanged += HandleHPChanged;
-        gameManager.Boss.OnPoisonTokensChanged += HandlePoisonTokensChanged;
-        gameManager.Boss.OnShieldChanged += HandleShieldChanged;
-        gameManager.Boss.OnBossAttackPlanned += HandleBossAttackPlanned;
-        gameManager.Boss.OnPlayerAttackDamageChanged += HandlePlayerAttackDamageChanged;
-        gameManager.OnPlayerActionPerformed += HandlePlayerActionPerformed;
-        gameManager.OnPhaseChanged += HandlePhaseChanged;
-        gameManager.OnRoundChanged += HandleRoundChanged;
-        gameManager.Dialogs.OnPhasePopupRequested += ShowPhasePopup;
-        gameManager.Dialogs.OnPhasePopupDismissed += HidePhasePopup;
-        gameManager.Dialogs.OnMessagePopupRequested += ShowMessagePopup;
-        gameManager.Dialogs.OnPlayerSelectionChanged += SetPlayerPanelsSelectable;
-        gameManager.Dialogs.OnShieldSelectionChanged += SetShieldIconsSelectable;
-        gameManager.OnCurrentPlayerChanged += HandleCurrentPlayerChanged;
-        gameManager.OnAttackEffectExecuted += HandleAttackEffectExecuted;
+        gameManager.Session.Boss.OnHPChanged += HandleHPChanged;
+        gameManager.Session.Boss.OnPoisonTokensChanged += HandlePoisonTokensChanged;
+        gameManager.Session.Boss.OnShieldChanged += HandleShieldChanged;
+        gameManager.Session.Boss.OnBossAttackPlanned += HandleBossAttackPlanned;
+        gameManager.Session.Boss.OnPlayerAttackDamageChanged += HandlePlayerAttackDamageChanged;
+        gameManager.Session.OnPlayerActionPerformed += HandlePlayerActionPerformed;
+        gameManager.Session.OnPhaseChanged += HandlePhaseChanged;
+        gameManager.Session.OnRoundChanged += HandleRoundChanged;
+        gameManager.Session.Dialogs.OnPhasePopupRequested += ShowPhasePopup;
+        gameManager.Session.Dialogs.OnPhasePopupDismissed += HidePhasePopup;
+        gameManager.Session.Dialogs.OnMessagePopupRequested += ShowMessagePopup;
+        gameManager.Session.Dialogs.OnPlayerSelectionChanged += SetPlayerPanelsSelectable;
+        gameManager.Session.Dialogs.OnShieldSelectionChanged += SetShieldIconsSelectable;
+        gameManager.Session.OnCurrentPlayerChanged += HandleCurrentPlayerChanged;
+        gameManager.Session.OnAttackEffectExecuted += HandleAttackEffectExecuted;
         RefreshAll();
     }
 
@@ -139,21 +136,21 @@ public class GameHUD : MonoBehaviour
         if (gameManager == null)
             return;
 
-        gameManager.Boss.OnHPChanged -= HandleHPChanged;
-        gameManager.Boss.OnPoisonTokensChanged -= HandlePoisonTokensChanged;
-        gameManager.Boss.OnShieldChanged -= HandleShieldChanged;
-        gameManager.Boss.OnBossAttackPlanned -= HandleBossAttackPlanned;
-        gameManager.Boss.OnPlayerAttackDamageChanged -= HandlePlayerAttackDamageChanged;
-        gameManager.OnPlayerActionPerformed -= HandlePlayerActionPerformed;
-        gameManager.OnPhaseChanged -= HandlePhaseChanged;
-        gameManager.OnRoundChanged -= HandleRoundChanged;
-        gameManager.Dialogs.OnPhasePopupRequested -= ShowPhasePopup;
-        gameManager.Dialogs.OnPhasePopupDismissed -= HidePhasePopup;
-        gameManager.Dialogs.OnMessagePopupRequested -= ShowMessagePopup;
-        gameManager.Dialogs.OnPlayerSelectionChanged -= SetPlayerPanelsSelectable;
-        gameManager.Dialogs.OnShieldSelectionChanged -= SetShieldIconsSelectable;
-        gameManager.OnCurrentPlayerChanged -= HandleCurrentPlayerChanged;
-        gameManager.OnAttackEffectExecuted -= HandleAttackEffectExecuted;
+        gameManager.Session.Boss.OnHPChanged -= HandleHPChanged;
+        gameManager.Session.Boss.OnPoisonTokensChanged -= HandlePoisonTokensChanged;
+        gameManager.Session.Boss.OnShieldChanged -= HandleShieldChanged;
+        gameManager.Session.Boss.OnBossAttackPlanned -= HandleBossAttackPlanned;
+        gameManager.Session.Boss.OnPlayerAttackDamageChanged -= HandlePlayerAttackDamageChanged;
+        gameManager.Session.OnPlayerActionPerformed -= HandlePlayerActionPerformed;
+        gameManager.Session.OnPhaseChanged -= HandlePhaseChanged;
+        gameManager.Session.OnRoundChanged -= HandleRoundChanged;
+        gameManager.Session.Dialogs.OnPhasePopupRequested -= ShowPhasePopup;
+        gameManager.Session.Dialogs.OnPhasePopupDismissed -= HidePhasePopup;
+        gameManager.Session.Dialogs.OnMessagePopupRequested -= ShowMessagePopup;
+        gameManager.Session.Dialogs.OnPlayerSelectionChanged -= SetPlayerPanelsSelectable;
+        gameManager.Session.Dialogs.OnShieldSelectionChanged -= SetShieldIconsSelectable;
+        gameManager.Session.OnCurrentPlayerChanged -= HandleCurrentPlayerChanged;
+        gameManager.Session.OnAttackEffectExecuted -= HandleAttackEffectExecuted;
     }
 
     private void BuildPlayerPanels()
@@ -166,7 +163,7 @@ public class GameHUD : MonoBehaviour
             return;
 
         _playerRow.Clear();
-        foreach (Player player in gameManager.Players)
+        foreach (Player player in gameManager.Session.Players)
         {
             var panel = new PlayerPanelView(player);
             panel.OnClicked += HandlePlayerPanelClicked;
@@ -178,10 +175,10 @@ public class GameHUD : MonoBehaviour
 
     private void HandlePlayerPanelClicked(Player player)
     {
-        if (gameManager == null || !gameManager.Dialogs.IsSelectingPlayer)
+        if (gameManager == null || !gameManager.Session.Dialogs.IsSelectingPlayer)
             return;
 
-        gameManager.HandlePlayerPanelClicked(player);
+        gameManager.Session.HandlePlayerPanelClicked(player);
     }
 
     private void SetPlayerPanelsSelectable(bool selectable)
@@ -192,10 +189,10 @@ public class GameHUD : MonoBehaviour
 
     private void HandleShieldIconClicked(DamageType type)
     {
-        if (gameManager == null || !gameManager.Dialogs.IsSelectingShield)
+        if (gameManager == null || !gameManager.Session.Dialogs.IsSelectingShield)
             return;
 
-        gameManager.TrySelectShieldTarget(type);
+        gameManager.Session.TrySelectShieldTarget(type);
     }
 
     private void SetShieldIconsSelectable(bool selectable)
@@ -210,7 +207,7 @@ public class GameHUD : MonoBehaviour
         if (gameManager == null || _cardIdInput == null)
             return;
 
-        if (gameManager.UseCardByQrId(_cardIdInput.value))
+        if (gameManager.Session.UseCardByQrId(_cardIdInput.value))
             _cardIdInput.value = string.Empty;
     }
 
@@ -225,7 +222,7 @@ public class GameHUD : MonoBehaviour
 
         // Start-player selection is a non-blocking notification: hide the dim/close and
         // let clicks pass through to the player panels beneath.
-        bool isStartSelection = gameManager != null && gameManager.Dialogs.IsStartPlayerSelectionActive;
+        bool isStartSelection = gameManager != null && gameManager.Session.Dialogs.IsStartPlayerSelectionActive;
         if (_closePhasePopupButton != null)
             _closePhasePopupButton.style.display = isStartSelection ? DisplayStyle.None : DisplayStyle.Flex;
         _phasePopup.EnableInClassList("phase-popup--notification", isStartSelection);
@@ -249,7 +246,7 @@ public class GameHUD : MonoBehaviour
             _phasePopup.style.display = DisplayStyle.None;
 
         if (gameManager != null)
-            gameManager.DismissPhasePopup();
+            gameManager.Session.DismissPhasePopup();
     }
 
     private void HidePhasePopup()
@@ -274,7 +271,7 @@ public class GameHUD : MonoBehaviour
             _messagePopup.style.display = DisplayStyle.None;
 
         if (gameManager != null)
-            gameManager.DismissMessagePopup();
+            gameManager.Session.DismissMessagePopup();
     }
 
     private void HandleCardIdKeyDown(KeyDownEvent eventData)
@@ -330,7 +327,7 @@ public class GameHUD : MonoBehaviour
 
     private void RefreshAttackDisplays()
     {
-        BossController boss = gameManager.Boss;
+        BossController boss = gameManager.Session.Boss;
         foreach (PlayerPanelView panel in _playerPanels)
         {
             PlannedBossAttack attack = boss.GetPlannedAttack(panel.Player);
@@ -373,7 +370,7 @@ public class GameHUD : MonoBehaviour
         if (gameManager == null || _bossNameLabel == null)
             return;
 
-        BossController boss = gameManager.Boss;
+        BossController boss = gameManager.Session.Boss;
         _bossNameLabel.text = boss.BossName;
         HandleHPChanged(boss.CurrentHP, boss.MaxHP);
         HandlePoisonTokensChanged(boss.PoisonTokens);
@@ -383,15 +380,15 @@ public class GameHUD : MonoBehaviour
         RefreshShieldHighlights();
         RefreshAllPanels();
         UpdateActivePlayerPanel();
-        HandleRoundChanged(gameManager.Round);
-        SetPlayerPanelsSelectable(gameManager.Dialogs.IsSelectingPlayer);
-        SetShieldIconsSelectable(gameManager.Dialogs.IsSelectingShield);
+        HandleRoundChanged(gameManager.Session.Round);
+        SetPlayerPanelsSelectable(gameManager.Session.Dialogs.IsSelectingPlayer);
+        SetShieldIconsSelectable(gameManager.Session.Dialogs.IsSelectingShield);
     }
 
     private void UpdateActivePlayerPanel()
     {
         foreach (PlayerPanelView panel in _playerPanels)
-            panel.SetActive(panel.Player == gameManager.CurrentPlayer);
+            panel.SetActive(panel.Player == gameManager.Session.CurrentPlayer);
     }
 
     private void RefreshAllPanels()
@@ -413,9 +410,9 @@ public class GameHUD : MonoBehaviour
 
     private void RefreshShieldHighlights()
     {
-        SetShieldHighlight(DamageType.Melee, gameManager.WasAttackTypePlayedThisRound(DamageType.Melee));
-        SetShieldHighlight(DamageType.Ranged, gameManager.WasAttackTypePlayedThisRound(DamageType.Ranged));
-        SetShieldHighlight(DamageType.Magic, gameManager.WasAttackTypePlayedThisRound(DamageType.Magic));
+        SetShieldHighlight(DamageType.Melee, gameManager.Session.WasAttackTypePlayedThisRound(DamageType.Melee));
+        SetShieldHighlight(DamageType.Ranged, gameManager.Session.WasAttackTypePlayedThisRound(DamageType.Ranged));
+        SetShieldHighlight(DamageType.Magic, gameManager.Session.WasAttackTypePlayedThisRound(DamageType.Magic));
     }
 
     private void SetShieldHighlight(DamageType type, bool isActive)

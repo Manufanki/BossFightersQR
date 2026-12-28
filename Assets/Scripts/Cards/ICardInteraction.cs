@@ -1,7 +1,7 @@
 using System;
 
 // The interaction surface a CardEffectResolver needs from its owner: popup reports,
-// target-selection requests, and card completion. Implemented by GameManager.
+// target-selection requests, and card completion. Implemented by GameSession.
 public interface ICardInteraction
 {
     void ShowMessage(CardResolution card, string title, string message, Action onDismissed = null);

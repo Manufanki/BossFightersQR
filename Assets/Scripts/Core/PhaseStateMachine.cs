@@ -22,25 +22,25 @@ public class PhaseStateMachine
         _phases = phases;
     }
 
-    public void Start(GameManager gameManager)
+    public void Start(GameSession session)
     {
         _currentIndex = 0;
         Round = 1;
         OnRoundChanged?.Invoke(Round);
-        EnterCurrentPhase(gameManager);
+        EnterCurrentPhase(session);
     }
 
-    public void Tick(GameManager gameManager)
+    public void Tick(GameSession session)
     {
-        CurrentPhase.Tick(gameManager);
+        CurrentPhase.Tick(session);
 
         if (CurrentPhase.IsComplete)
-            Advance(gameManager);
+            Advance(session);
     }
 
-    private void Advance(GameManager gameManager)
+    private void Advance(GameSession session)
     {
-        CurrentPhase.Exit(gameManager);
+        CurrentPhase.Exit(session);
 
         bool wrapsToNewRound = _currentIndex == _phases.Count - 1;
         _currentIndex = (_currentIndex + 1) % _phases.Count;
@@ -51,12 +51,12 @@ public class PhaseStateMachine
             OnRoundChanged?.Invoke(Round);
         }
 
-        EnterCurrentPhase(gameManager);
+        EnterCurrentPhase(session);
     }
 
-    private void EnterCurrentPhase(GameManager gameManager)
+    private void EnterCurrentPhase(GameSession session)
     {
-        CurrentPhase.Enter(gameManager);
+        CurrentPhase.Enter(session);
         OnPhaseEntered?.Invoke(CurrentPhase);
     }
 }

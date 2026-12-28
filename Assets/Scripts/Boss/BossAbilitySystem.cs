@@ -4,23 +4,25 @@ using UnityEngine;
 
 // Executes the modular boss triggers configured on BossData: each trigger subclass has
 // its own condition (round parity, HP threshold, shield-break event, heavy-hit reaction)
-// and one event is raised per due trigger; GameManager shows the popup and applies effects.
+// and one event is raised per due trigger; GameSession shows the popup and applies effects.
 public class BossAbilitySystem
 {
     private readonly BossController _boss;
     private readonly IReadOnlyList<Player> _players;
     private readonly Func<Player> _getCurrentPlayer;
     private readonly Action<BossTrigger> _onTriggerDue;
+    private readonly IRandom _random;
     private readonly HashSet<int> _firedOneShots = new HashSet<int>();
     private readonly HashSet<string> _firedThisPhase = new HashSet<string>();
     private readonly HashSet<int> _firedShieldBreaks = new HashSet<int>();
 
-    public BossAbilitySystem(BossController boss, IReadOnlyList<Player> players, Func<Player> getCurrentPlayer, Action<BossTrigger> onTriggerDue)
+    public BossAbilitySystem(BossController boss, IReadOnlyList<Player> players, Func<Player> getCurrentPlayer, Action<BossTrigger> onTriggerDue, IRandom random)
     {
         _boss = boss;
         _players = players;
         _getCurrentPlayer = getCurrentPlayer;
         _onTriggerDue = onTriggerDue;
+        _random = random;
 
         _boss.OnShieldDestroyed += HandleShieldDestroyed;
         _boss.OnShieldsRefilled += _firedShieldBreaks.Clear;
@@ -276,7 +278,7 @@ public class BossAbilitySystem
     private int Evaluate(BossEffectValue value, int round)
     {
         int missingHP = Mathf.Max(0, _boss.MaxHP - _boss.CurrentHP);
-        return value.Evaluate(round, _players.Count, missingHP);
+        return value.Evaluate(round, _players.Count, missingHP, _random);
     }
 
     private static bool IsRolled(BossEffectValue value, BossTargetMode targetMode = BossTargetMode.AllPlayers) =>

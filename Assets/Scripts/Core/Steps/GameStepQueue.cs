@@ -7,7 +7,7 @@ using System.Collections.Generic;
 public class GameStepQueue
 {
     private readonly Queue<IGameStep> _steps = new Queue<IGameStep>();
-    private readonly GameManager _gameManager;
+    private readonly GameSession _session;
 
     public IGameStep CurrentStep { get; private set; }
     public bool IsClosed { get; private set; }
@@ -16,9 +16,9 @@ public class GameStepQueue
     public event Action OnStepCompleted;
     public event Action OnQueueEmptied;
 
-    public GameStepQueue(GameManager gameManager)
+    public GameStepQueue(GameSession session)
     {
-        _gameManager = gameManager;
+        _session = session;
     }
 
     public void Enqueue(IGameStep step)
@@ -44,7 +44,7 @@ public class GameStepQueue
         if (_steps.Count > 0)
         {
             CurrentStep = _steps.Dequeue();
-            CurrentStep.Execute(_gameManager);
+            CurrentStep.Execute(_session);
         }
         else
         {

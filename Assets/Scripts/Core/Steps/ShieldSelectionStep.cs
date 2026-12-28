@@ -10,9 +10,9 @@ public class ShieldSelectionStep : IGameStep
         _onShieldSelected = onShieldSelected;
     }
 
-    public void Execute(GameManager gameManager)
+    public void Execute(GameSession session)
     {
-        gameManager.Dialogs.BeginShieldSelection();
+        session.Dialogs.BeginShieldSelection();
     }
 
     public void Select(DamageType shieldType)

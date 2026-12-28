@@ -10,9 +10,9 @@ public class ActionStep : IGameStep
         _action = action;
     }
 
-    public void Execute(GameManager gameManager)
+    public void Execute(GameSession session)
     {
         _action?.Invoke();
-        gameManager.CompleteCurrentStep();
+        session.CompleteCurrentStep();
     }
 }

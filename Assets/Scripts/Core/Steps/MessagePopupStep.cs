@@ -18,9 +18,9 @@ public class MessagePopupStep : IGameStep
         _onDismissed = onDismissed;
     }
 
-    public void Execute(GameManager gameManager)
+    public void Execute(GameSession session)
     {
-        gameManager.Dialogs.RequestMessage(Title, _createMessage());
+        session.Dialogs.RequestMessage(Title, _createMessage());
     }
 
     public void OnDismissed()

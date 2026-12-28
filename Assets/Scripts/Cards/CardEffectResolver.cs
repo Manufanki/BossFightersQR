@@ -9,17 +9,19 @@ public class CardEffectResolver
     private readonly BossController _boss;
     private readonly Action<string> _log;
     private readonly ICardInteraction _interaction;
+    private readonly IRandom _random;
     private readonly HashSet<DamageType> _attackTypesPlayedThisRound = new HashSet<DamageType>();
 
     public event Action<DamageType, int> OnAttackEffectExecuted;
 
     public bool WasAttackTypePlayedThisRound(DamageType type) => _attackTypesPlayedThisRound.Contains(type);
 
-    public CardEffectResolver(BossController boss, Action<string> log, ICardInteraction interaction)
+    public CardEffectResolver(BossController boss, Action<string> log, ICardInteraction interaction, IRandom random)
     {
         _boss = boss;
         _log = log;
         _interaction = interaction;
+        _random = random;
     }
 
     // Supports only work if a matching Attack was played earlier in the same round.
@@ -112,8 +114,8 @@ public class CardEffectResolver
         }
     }
 
-    private int Evaluate(EffectValue value, Player player) =>
-        value.Evaluate(_interaction.CurrentRound, _interaction.BossAttackAgainst(player));
+    public int Evaluate(EffectValue value, Player player) =>
+        value.Evaluate(_interaction.CurrentRound, _interaction.BossAttackAgainst(player), _random);
 
     private void ResolveAttackEffect(CardResolution card, AttackCardEffect effect)
     {

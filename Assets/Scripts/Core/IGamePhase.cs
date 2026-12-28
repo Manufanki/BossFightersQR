@@ -4,7 +4,7 @@ public interface IGamePhase
     GamePhase PhaseId { get; }
     bool IsComplete { get; }
 
-    void Enter(GameManager gameManager);
-    void Tick(GameManager gameManager);
-    void Exit(GameManager gameManager);
+    void Enter(GameSession session);
+    void Tick(GameSession session);
+    void Exit(GameSession session);
 }

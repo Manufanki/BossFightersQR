@@ -18,7 +18,7 @@ public struct BossEffectValue
     public int min;
     public int max;
 
-    public int Evaluate(int currentRound, int playerCount, int missingBossHP)
+    public int Evaluate(int currentRound, int playerCount, int missingBossHP, IRandom random)
     {
         switch (mode)
         {
@@ -29,7 +29,7 @@ public struct BossEffectValue
             case Mode.MissingBossHP:
                 return missingBossHP;
             case Mode.RandomRange:
-                return UnityEngine.Random.Range(min, max + 1);
+                return random.Range(min, max + 1);
             case Mode.Constant:
             default:
                 return constant;

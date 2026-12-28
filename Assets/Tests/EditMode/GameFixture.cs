@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -9,18 +8,17 @@ using UnityEngine;
 // scan cards) and records every message the players would see.
 public sealed class GameFixture : IDisposable
 {
-    private readonly GameObject _gameObject;
     private readonly List<ScriptableObject> _assets = new List<ScriptableObject>();
     private int _nextCardId;
     private readonly List<CardData> _cards = new List<CardData>();
 
-    public GameManager Game { get; }
+    public GameSession Game { get; }
     public BossController Boss => Game.Boss;
     public List<string> Messages { get; } = new List<string>();
     public string LastMessage => Messages[Messages.Count - 1];
 
     public GameFixture(int playerCount = 3, int actionsPerPlayer = 3, int bossHP = 50, int shield = 0,
-        int bossDamage = 5, BossTrigger[] triggers = null, CardEffect[][] cards = null)
+        int bossDamage = 5, BossTrigger[] triggers = null, CardEffect[][] cards = null, IRandom random = null)
     {
         BossData boss = Create<BossData>();
         boss.bossName = "Test Boss";
@@ -45,19 +43,16 @@ public sealed class GameFixture : IDisposable
             _cards.Add(card);
         }
 
-        CardDatabase database = Create<CardDatabase>();
-        Set(database, "cards", _cards);
-
-        _gameObject = new GameObject("Game under test");
-        Game = _gameObject.AddComponent<GameManager>();
-        Set(Game, "players", Enumerable.Range(1, playerCount).Select(number => new Player(number)).ToList());
-        Set(Game, "actionsPerPlayer", actionsPerPlayer);
-        Set(Game, "bossData", boss);
-        Set(Game, "cardDatabase", database);
-        Set(Game, "qrCodeReader", _gameObject.AddComponent<QRCodeReader>());
+        Game = new GameSession(new GameSetup
+        {
+            Boss = boss,
+            Players = Enumerable.Range(1, playerCount).Select(number => new Player(number)).ToList(),
+            Cards = _cards,
+            ActionsPerPlayer = actionsPerPlayer,
+            Random = random ?? new SystemRandom()
+        });
         Game.Dialogs.OnMessagePopupRequested += (title, message) => Messages.Add(message);
-        Call("Awake");
-        Call("Start");
+        Game.Start();
     }
 
     public Player Player(int number) => Game.Players[number - 1];
@@ -73,7 +68,7 @@ public sealed class GameFixture : IDisposable
             if (Game.Dialogs.IsStartPlayerSelectionActive)
                 Assert.Fail("Reached the Action phase; the test must play it.");
             DismissOpenDialog();
-            Call("Update");
+            Game.Tick();
         }
         Assert.Fail($"Phase {phase} in round {round} was not reached; stuck in {Game.CurrentPhase}, round {Game.Round}.");
     }
@@ -122,16 +117,15 @@ public sealed class GameFixture : IDisposable
         {
             if (Game.Players.Any(player => player.HasActionsRemaining))
                 Play(cardIndex);
-            Call("Update");
+            Game.Tick();
         }
         Assert.That(Game.CurrentPhase, Is.EqualTo(GamePhase.Attack));
     }
 
-    public void Tick() => Call("Update");
+    public void Tick() => Game.Tick();
 
     public void Dispose()
     {
-        UnityEngine.Object.DestroyImmediate(_gameObject);
         foreach (ScriptableObject asset in _assets)
             UnityEngine.Object.DestroyImmediate(asset);
     }
@@ -150,10 +144,4 @@ public sealed class GameFixture : IDisposable
         _assets.Add(asset);
         return asset;
     }
-
-    private void Call(string method) =>
-        typeof(GameManager).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(Game, null);
-
-    private static void Set(object target, string field, object value) =>
-        target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
 }
