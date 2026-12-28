@@ -29,7 +29,6 @@ public class BossController
     public event Action<ShieldType> OnShieldDestroyed;
     public event Action OnShieldsRefilled;
     public event Action<PlannedBossAttack> OnBossAttackPlanned;
-    public event Action<PlannedBossAttack> OnBossAttackExecuted;
     public event Action<Player, int> OnPlayerAttackDamageChanged;
     // Fired for every hit taken, with the damage dealt (drives modular hit-threshold triggers).
     public event Action<int> OnHitTaken;
@@ -137,15 +136,6 @@ public class BossController
 
         attack.RemoveStatusEffect();
         OnPlayerAttackDamageChanged?.Invoke(target, attack.Damage);
-    }
-
-    // Fires OnBossAttackExecuted for each planned attack (called during Attack Phase).
-    public void ExecutePlannedAttacks()
-    {
-        foreach (PlannedBossAttack attack in PlannedAttacks)
-        {
-            OnBossAttackExecuted?.Invoke(attack);
-        }
     }
 
     public void AddPoisonTokens(int amount)

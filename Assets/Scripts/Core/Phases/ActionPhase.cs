@@ -8,7 +8,6 @@ using System.Collections.Generic;
 public class ActionPhase : IGamePhase
 {
     private readonly int _actionsPerPlayer;
-    private readonly string _instructionText;
     private const string StartPlayerPrompt = "Choose a start player for this round.";
     private readonly IReadOnlyList<Player> _players;
     private readonly Stack<Turn> _turns = new Stack<Turn>();
@@ -26,13 +25,12 @@ public class ActionPhase : IGamePhase
         public Action OnFinished;
     }
 
-    public ActionPhase(IReadOnlyList<Player> players, int actionsPerPlayer, string instructionText)
+    public ActionPhase(IReadOnlyList<Player> players, int actionsPerPlayer)
     {
         if (players == null || players.Count == 0)
             throw new ArgumentException("ActionPhase requires at least one player.", nameof(players));
 
         _actionsPerPlayer = actionsPerPlayer;
-        _instructionText = instructionText;
         _players = players;
     }
 
@@ -49,11 +47,11 @@ public class ActionPhase : IGamePhase
         session.BeginActionPhase(StartPlayerPrompt);
     }
 
-    public void Tick(GameSession session)
-    {
-    }
+    // Runs once a start player is active, so triggers of this phase can target them.
+    public void Execute(GameSession session) => session.RaisePhaseTriggers(PhaseId);
 
-    public void Exit(GameSession session)
+    // The phase ends when all actions are used, not when no popup is open.
+    public void OnIdle()
     {
     }
 

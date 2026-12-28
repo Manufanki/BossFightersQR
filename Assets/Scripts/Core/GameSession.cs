@@ -73,7 +73,7 @@ public sealed class GameSession : ICardInteraction
         {
             new PlanningPhase(setup.PhaseInstructions.planning),
             new ShieldPhase(setup.PhaseInstructions.shield),
-            new ActionPhase(_players, setup.ActionsPerPlayer, setup.PhaseInstructions.action),
+            new ActionPhase(_players, setup.ActionsPerPlayer),
             new AttackPhase(setup.PhaseInstructions.attack),
             new StatusPhase(setup.PhaseInstructions.status),
             new DropCardsPhase(setup.PhaseInstructions.dropCards),
@@ -81,85 +81,24 @@ public sealed class GameSession : ICardInteraction
         };
 
         _phaseStateMachine = new PhaseStateMachine(phases);
-        _phaseStateMachine.OnPhaseEntered += HandlePhaseEntered;
-        _phaseStateMachine.OnRoundChanged += HandleRoundChanged;
+        _phaseStateMachine.OnPhaseEntered += phase => OnPhaseChanged?.Invoke(phase.PhaseId);
+        _phaseStateMachine.OnRoundChanged += round => OnRoundChanged?.Invoke(round);
     }
 
-    private void HandlePhaseEntered(IGamePhase phase)
+    private void ExecuteCurrentPhase()
     {
-        if (phase.PhaseId == GamePhase.Action)
-        {
-            _cardEffectResolver.ResetRound();
-        }
-
-        OnPhaseChanged?.Invoke(phase.PhaseId);
-    }
-
-    private void ExecutePhaseBehaviour(GamePhase phase)
-    {
-        switch (phase)
-        {
-            case GamePhase.Planning:
-                // 1. Any planning phase triggers appear first and apply on dismissal
-                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.Planning));
-                // 2. Boss plans attacks with any updated bonus
-                _stepQueue.Enqueue(new ActionStep(() => Boss.PlanAttacks()));
-                break;
-
-            case GamePhase.Shield:
-                // 1. Shields reset to starting values
-                _stepQueue.Enqueue(new ActionStep(() => Boss.ResetShields()));
-                // 2. Any shield phase triggers
-                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.Shield));
-                break;
-
-            case GamePhase.Action:
-                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.Action));
-                break;
-
-            case GamePhase.Attack:
-                ExecuteAttackPhase();
-                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.Attack));
-                break;
-
-            case GamePhase.Status:
-                if (Boss.PoisonTokens > 0)
-                {
-                    int poison = Boss.PoisonTokens;
-                    _stepQueue.Enqueue(new MessagePopupStep(
-                        "Poison Damage",
-                        $"Boss takes {poison} damage from poison.",
-                        () => Boss.TickPoison()));
-                }
-                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.Status));
-                break;
-
-            case GamePhase.DropCards:
-                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.DropCards));
-                break;
-
-            case GamePhase.DrawCards:
-                _bossAbilitySystem.Raise(new PhaseEnteredEvent(GamePhase.DrawCards));
-                break;
-        }
-
+        _phaseStateMachine.CurrentPhase.Execute(this);
         CheckAutoAdvancePhase();
         UpdateScanWindow();
     }
 
-    private void ExecuteAttackPhase()
+    // Phases report to the boss triggers and queue their popups through these two methods.
+    internal void RaisePhaseTriggers(GamePhase phase) => _bossAbilitySystem.Raise(new PhaseEnteredEvent(phase));
+
+    internal void Enqueue(IGameStep step)
     {
-        _stepQueue.Enqueue(new ActionStep(() => Boss.ExecutePlannedAttacks()));
-
-        foreach (PlannedBossAttack attack in Boss.PlannedAttacks)
-        {
-            string attackMsg = attack.Damage > 0
-                ? $"Player {attack.Target.PlayerNumber} takes {attack.Damage} damage" +
-                  (attack.StatusEffect != StatusEffectType.None ? $" and gains {attack.StatusEffect} status." : ".")
-                : $"Player {attack.Target.PlayerNumber} takes 0 damage (attack was protected).";
-
-            _stepQueue.Enqueue(new MessagePopupStep($"Boss Attack: {attack.Name}", attackMsg));
-        }
+        _stepQueue.Enqueue(step);
+        UpdateScanWindow();
     }
 
     private void HandleBossTriggerDue(BossTrigger trigger)
@@ -181,11 +120,6 @@ public sealed class GameSession : ICardInteraction
         UpdateScanWindow();
     }
 
-    private void HandleRoundChanged(int newRound)
-    {
-        OnRoundChanged?.Invoke(newRound);
-    }
-
     public void Start()
     {
         _phaseStateMachine.Start(this);
@@ -202,6 +136,9 @@ public sealed class GameSession : ICardInteraction
     {
         Dialogs.RequestPhasePopup(phase, instructionText);
     }
+
+    // Hero HP lives on the physical counters, so only the players know when they have lost.
+    public void ReportDefeat() => EndGame(GameOutcome.Defeat);
 
     // Ends the fight: drops everything still pending and shows the result. Later card scans,
     // boss reactions and phase changes are ignored.
@@ -226,7 +163,7 @@ public sealed class GameSession : ICardInteraction
         Dialogs.DismissPhasePopup();
 
         if (!IsGameOver && CurrentPhase != GamePhase.Action)
-            ExecutePhaseBehaviour(CurrentPhase);
+            ExecuteCurrentPhase();
     }
 
     public void CompleteCurrentStep()
@@ -256,12 +193,7 @@ public sealed class GameSession : ICardInteraction
     private void CheckAutoAdvancePhase()
     {
         if (!IsGameOver && !_stepQueue.IsBusy && !Dialogs.HasActivePhasePopup && !Dialogs.HasActiveMessagePopup)
-        {
-            if (_phaseStateMachine.CurrentPhase is PopupPhase popupPhase && popupPhase.PhaseId != GamePhase.Action)
-            {
-                popupPhase.Complete();
-            }
-        }
+            _phaseStateMachine.CurrentPhase.OnIdle();
     }
 
     // ICardInteraction implementation
@@ -286,12 +218,6 @@ public sealed class GameSession : ICardInteraction
     {
         if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
             actionPhase.BeginExtraTurn(this, target, onFinished);
-        UpdateScanWindow();
-    }
-
-    private void Enqueue(IGameStep step)
-    {
-        _stepQueue.Enqueue(step);
         UpdateScanWindow();
     }
 
@@ -341,6 +267,7 @@ public sealed class GameSession : ICardInteraction
     public void BeginActionPhase(string startPlayerPrompt)
     {
         _stepQueue.Clear();
+        _cardEffectResolver.ResetRound();
         SetCurrentPlayer(null);
         Dialogs.IsStartPlayerSelectionActive = true;
         ShowPhasePopup(GamePhase.Action, startPlayerPrompt);
@@ -360,8 +287,7 @@ public sealed class GameSession : ICardInteraction
         if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
             actionPhase.SetStartingPlayer(this, player);
 
-        // Boss triggers of this phase fire once a player is active, so they can target them.
-        ExecutePhaseBehaviour(GamePhase.Action);
+        ExecuteCurrentPhase();
     }
 
     // Consumes the current player's action once their card has fully resolved.

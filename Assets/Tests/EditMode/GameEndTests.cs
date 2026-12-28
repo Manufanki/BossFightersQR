@@ -42,4 +42,34 @@ public class GameEndTests
         Assert.That(game.Game.Outcome, Is.EqualTo(GameOutcome.Victory));
         Assert.That(game.Game.CurrentPhase, Is.EqualTo(GamePhase.Status));
     }
+
+    [TestCase(GamePhase.Planning)]
+    [TestCase(GamePhase.Action)]
+    public void PlayersCanReportTheirDefeatAtAnyTime(GamePhase phase)
+    {
+        using var game = new GameFixture(cards: new[] { new[] { TrueAttack(1) } });
+        game.AdvanceTo(phase);
+        game.Game.ReportDefeat();
+
+        Assert.That(game.Game.Outcome, Is.EqualTo(GameOutcome.Defeat));
+        Assert.That(game.Game.Dialogs.HasActivePhasePopup, Is.False);
+        Assert.That(game.Game.Dialogs.IsSelectingPlayer, Is.False);
+        game.DismissMessages();
+        game.ClickPlayer(1);
+        for (int i = 0; i < 5; i++)
+            game.Tick();
+        Assert.That(game.Game.CurrentPhase, Is.EqualTo(phase));
+        Assert.That(game.Scan(0), Is.False);
+    }
+
+    [Test]
+    public void TheFirstOutcomeCounts()
+    {
+        using var game = new GameFixture(bossHP: 1, cards: new[] { new[] { TrueAttack(1) } });
+        game.StartActionPhase(1);
+        game.Play(0);
+        game.Game.ReportDefeat();
+
+        Assert.That(game.Game.Outcome, Is.EqualTo(GameOutcome.Victory));
+    }
 }

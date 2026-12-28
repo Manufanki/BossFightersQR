@@ -32,16 +32,12 @@ public class PhaseStateMachine
 
     public void Tick(GameSession session)
     {
-        CurrentPhase.Tick(session);
-
         if (CurrentPhase.IsComplete)
             Advance(session);
     }
 
     private void Advance(GameSession session)
     {
-        CurrentPhase.Exit(session);
-
         bool wrapsToNewRound = _currentIndex == _phases.Count - 1;
         _currentIndex = (_currentIndex + 1) % _phases.Count;
 
