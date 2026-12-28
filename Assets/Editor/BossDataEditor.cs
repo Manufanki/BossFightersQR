@@ -7,11 +7,13 @@ using UnityEngine;
 public class BossDataEditor : Editor
 {
     private SerializedProperty _modularTriggersProperty;
-    private readonly ManagedReferenceMenu _triggerMenu = new ManagedReferenceMenu(typeof(BossTrigger), "Boss", "Trigger", "Add Trigger");
-    private readonly ManagedReferenceMenu _effectMenu = new ManagedReferenceMenu(typeof(BossEffect), "Boss", "Effect", "Add Effect");
+    private ManagedReferenceMenu _triggerMenu;
+    private ManagedReferenceMenu _effectMenu;
 
     private void OnEnable()
     {
+        _triggerMenu = new ManagedReferenceMenu(typeof(BossTrigger), "Boss", "Trigger", "Add Trigger");
+        _effectMenu = new ManagedReferenceMenu(typeof(BossEffect), "Boss", "Effect", "Add Effect");
         _modularTriggersProperty = serializedObject.FindProperty("modularTriggers");
     }
 

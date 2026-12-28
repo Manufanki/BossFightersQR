@@ -6,11 +6,12 @@ public class CardDataEditor : Editor
 {
     private QRCodeReader _qrCodeReader;
     private bool _isWaitingForScan;
-    private readonly ManagedReferenceMenu _effectMenu = new ManagedReferenceMenu(typeof(CardEffect), "", "CardEffect", "Add Effect");
+    private ManagedReferenceMenu _effectMenu;
     private SerializedProperty _effectsProperty;
 
     private void OnEnable()
     {
+        _effectMenu = new ManagedReferenceMenu(typeof(CardEffect), "", "CardEffect", "Add Effect");
         _effectsProperty = serializedObject.FindProperty("effects");
     }
 
