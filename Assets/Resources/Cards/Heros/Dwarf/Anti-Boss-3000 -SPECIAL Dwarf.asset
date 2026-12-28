@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Anti-Boss-3000 -SPECIAL Dwarf
-  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Anti-Boss-3000
   description: 
   qrId: VQEAAA==

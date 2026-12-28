@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Perfektes Zusammenspiel
-  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Perfektes Zusammenspiel
   description: 
   qrId: FwEAAA==
@@ -25,20 +25,20 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 8571227120829202524
-      type: {class: DrawCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: DrawCardEffect, ns: , asm: BossFighters.Core}
       data:
         cardsToDraw:
           mode: 0
           constant: 2
         targetMode: 3
     - rid: 8571227120829202525
-      type: {class: DrawCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: DrawCardEffect, ns: , asm: BossFighters.Core}
       data:
         cardsToDraw:
           mode: 0
           constant: -1
         targetMode: 3
     - rid: 8571227120829202526
-      type: {class: LightningCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: LightningCardEffect, ns: , asm: BossFighters.Core}
       data:
         additionalActions: 1

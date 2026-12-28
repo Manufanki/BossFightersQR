@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
   m_Name: NewBoss
-  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  m_EditorClassIdentifier: BossFighters.Core::BossData
   bossName: Peter
   maxHP: 50
   initialShields:
@@ -34,7 +34,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 8571227123635191885
-      type: {class: BossRoundTrigger, ns: , asm: Assembly-CSharp}
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: New Trigger
         popupText: every even round 100 damage
@@ -46,7 +46,7 @@ MonoBehaviour:
         phase: 0
         oneShot: 0
     - rid: 8571227123635191886
-      type: {class: BossAttackUpEffect, ns: , asm: Assembly-CSharp}
+      type: {class: BossAttackUpEffect, ns: , asm: BossFighters.Core}
       data:
         amount:
           mode: 0
@@ -54,7 +54,7 @@ MonoBehaviour:
           min: 0
           max: 0
     - rid: 8571227123635191887
-      type: {class: BossHealthTrigger, ns: , asm: Assembly-CSharp}
+      type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: New Trigger
         popupText: 'Health trigger < 25 +5 '
@@ -63,7 +63,7 @@ MonoBehaviour:
         hpAtOrBelow: 25
         phase: 4
     - rid: 8571227123635191888
-      type: {class: BossHealEffect, ns: , asm: Assembly-CSharp}
+      type: {class: BossHealEffect, ns: , asm: BossFighters.Core}
       data:
         amount:
           mode: 0
@@ -71,7 +71,7 @@ MonoBehaviour:
           min: 0
           max: 0
     - rid: 8571227123635191889
-      type: {class: BossShieldBrokenTrigger, ns: , asm: Assembly-CSharp}
+      type: {class: BossShieldBrokenTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: New Trigger
         popupText: Shield Reaction = Round
@@ -79,7 +79,7 @@ MonoBehaviour:
         - rid: 8571227123635191890
         shieldType: 0
     - rid: 8571227123635191890
-      type: {class: BossDamagePlayersEffect, ns: , asm: Assembly-CSharp}
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
       data:
         damage:
           mode: 1
@@ -88,7 +88,7 @@ MonoBehaviour:
           max: 0
         hitAllPlayers: 1
     - rid: 8571227123635191891
-      type: {class: BossHitReactionTrigger, ns: , asm: Assembly-CSharp}
+      type: {class: BossHitReactionTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: New Trigger
         popupText: Hit Reaction 3
@@ -97,7 +97,7 @@ MonoBehaviour:
         hitThreshold: 3
         oneShot: 0
     - rid: 8571227123635191892
-      type: {class: BossDamagePlayersEffect, ns: , asm: Assembly-CSharp}
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
       data:
         damage:
           mode: 0

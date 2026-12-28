@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Maske der Hellsicht Druid
-  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Maske der Hellsicht
   description: 
   qrId: VQAAAA==
@@ -24,11 +24,11 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 8571227120829202531
-      type: {class: SpecialCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
       data:
         description: "Ziehe 3 karten vom Nachziehstapel spiele eine davon aus lege
           die anderen 2 in beliebiger reihenfolge auf den Nachziehstapel zur\xFCck."
     - rid: 8571227120829202533
-      type: {class: ExtraTurnCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: ExtraTurnCardEffect, ns: , asm: BossFighters.Core}
       data:
         targetMode: 0

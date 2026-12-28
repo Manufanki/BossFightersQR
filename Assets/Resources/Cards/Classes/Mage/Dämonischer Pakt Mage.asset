@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: "D\xE4monischer Pakt Mage"
-  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "D\xE4monischer Pakt"
   description: 
   qrId: AQEAAA==
@@ -24,14 +24,14 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 8571227120829202570
-      type: {class: ProtectionCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: ProtectionCardEffect, ns: , asm: BossFighters.Core}
       data:
         protection:
           mode: 0
           constant: 5
         targetMode: 1
     - rid: 8571227120829202571
-      type: {class: HealCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
       data:
         healing:
           mode: 0

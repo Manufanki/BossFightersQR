@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Obsidiansplitter Mage
-  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Obsidiansplitter
   description: 
   qrId: RwAAAA==
@@ -23,7 +23,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 8571227120829202564
-      type: {class: AttackCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 1
         damage:
