@@ -29,7 +29,7 @@
             <ui:Button name="camera-start-button" text="Start camera" class="camera-start-button"/>
             <ui:Button name="camera-switch-button" text="Switch" class="camera-switch-button"/>
         </ui:VisualElement>
-        <ui:VisualElement name="player-row" class="player-row"/>
+        <ui:VisualElement name="player-row" picking-mode="Ignore" class="player-row"/>
         <ui:VisualElement name="card-test-row" class="card-test-row" style="display: none;">
             <ui:TextField name="card-id-input" label="Card ID" class="card-id-input"/>
             <ui:Button name="play-card-button" text="Play" class="play-card-button"/>

@@ -91,7 +91,7 @@ public class BattleSceneTests
     // Common and small phones and a tablet, in both orientations.
     [UnityTest]
     public IEnumerator TheHudFitsPhonesAndTablets(
-        [Values("390x844", "360x640", "844x390", "640x360", "768x1024", "1024x768")] string size)
+        [Values("390x844", "360x640", "844x390", "640x360", "768x1024", "1024x768", "960x600")] string size)
     {
         int[] parts = size.Split('x').Select(int.Parse).ToArray();
         var texture = new RenderTexture(parts[0], parts[1], 24);

@@ -15,8 +15,8 @@ public class GameHUD : MonoBehaviour
 
     private enum Layout { Default, Portrait, PhoneLandscape }
 
-    // Wide screens lower than this (in units of 1/96 inch) are phones.
-    private const float PhoneHeight = 500f;
+    // Wide screens lower than this (in units of 1/96 inch) are phones or the small desktop web page.
+    private const float PhoneHeight = 650f;
 
     private readonly List<HudView> _views = new List<HudView>();
     private PanelRenderer _panelRenderer;
