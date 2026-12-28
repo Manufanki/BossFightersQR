@@ -6,4 +6,10 @@ public class DrawCardEffect : CardEffect
 {
     public EffectValue cardsToDraw;
     public TargetMode targetMode = TargetMode.OnePlayer;
+
+    public override void Resolve(IEffectContext context)
+    {
+        // Physical draw piles are handled by the players; the app only reports the instruction.
+        context.Report($"{targetMode.Describe(context.Player)} draw {context.Evaluate(cardsToDraw)} card(s).");
+    }
 }

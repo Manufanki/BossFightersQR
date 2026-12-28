@@ -236,8 +236,7 @@ public sealed class GameSession : ICardInteraction
 
     public void ShowMessagePopup(string title, string message)
     {
-        _stepQueue.Enqueue(new MessagePopupStep(title, message));
-        UpdateScanWindow();
+        Enqueue(new MessagePopupStep(title, message));
     }
 
     public void DismissMessagePopup()
@@ -266,84 +265,16 @@ public sealed class GameSession : ICardInteraction
     }
 
     // ICardInteraction implementation
-    void ICardInteraction.ShowMessage(CardResolution card, string title, string message, Action onDismissed)
-    {
-        _stepQueue.Enqueue(new MessagePopupStep(title, message, () =>
-        {
-            onDismissed?.Invoke();
-            _cardEffectResolver.CompleteInteraction(card);
-        }));
-        UpdateScanWindow();
-    }
-
     int ICardInteraction.CurrentRound => Round;
 
-    int ICardInteraction.BossAttackAgainst(Player player)
-    {
-        PlannedBossAttack attack = player == null ? null : Boss.GetPlannedAttack(player);
-        return attack?.Damage ?? 0;
-    }
+    void ICardInteraction.ShowMessage(string title, string message, Action onDismissed) =>
+        Enqueue(new MessagePopupStep(title, message, onDismissed));
 
-    void ICardInteraction.RequestProtectionTarget(CardResolution card, int amount, string prompt)
-    {
-        _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt));
-        _stepQueue.Enqueue(new PlayerSelectionStep(target =>
-        {
-            card.SelectTarget(target);
-            Boss.ReducePlayerAttackDamage(target, amount);
-            Log($"Protection: Player {target.PlayerNumber}'s boss attack is reduced by {amount}.");
-            _cardEffectResolver.CompleteInteraction(card);
-        }));
-        UpdateScanWindow();
-    }
+    void ICardInteraction.SelectPlayer(Action<Player> onSelected) =>
+        Enqueue(new PlayerSelectionStep(onSelected));
 
-    void ICardInteraction.RequestExtraTurnTarget(CardResolution card, Player preselected, string prompt)
-    {
-        if (preselected != null)
-        {
-            _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt, () => BeginExtraTurn(card, preselected)));
-        }
-        else
-        {
-            _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt));
-            _stepQueue.Enqueue(new PlayerSelectionStep(target => BeginExtraTurn(card, target)));
-        }
-        UpdateScanWindow();
-    }
-
-    void ICardInteraction.RequestCleanseTarget(CardResolution card, string prompt)
-    {
-        _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt));
-        _stepQueue.Enqueue(new PlayerSelectionStep(target =>
-        {
-            card.SelectTarget(target);
-            Boss.RemovePlayerAttackStatusEffect(target);
-            Log($"Cleanse: Player {target.PlayerNumber}'s boss attack loses its status effect.");
-            _cardEffectResolver.CompleteInteraction(card);
-        }));
-        UpdateScanWindow();
-    }
-
-    void ICardInteraction.RequestShieldTarget(CardResolution card, ShieldStrikeCardEffect effect, int amount, string prompt)
-    {
-        _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt));
-        _stepQueue.Enqueue(new ShieldSelectionStep(type =>
-        {
-            if (effect.suppressShieldTrigger)
-                Boss.DisarmShieldTrigger(type);
-
-            int poison = _cardEffectResolver.Evaluate(effect.poisonOnBreak, card.Player);
-            if (poison > 0)
-                Boss.ArmShieldBreakPoison(type, poison);
-
-            Boss.DamageShield(type, amount);
-            Log($"Shield Strike: {type} shield reduced by {amount} to {Boss.GetShield(type)}" +
-                (effect.suppressShieldTrigger ? " (trigger suppressed)" : string.Empty) +
-                (poison > 0 ? $" (armed with {poison} poison on break)" : string.Empty) + ".");
-            _cardEffectResolver.CompleteInteraction(card);
-        }));
-        UpdateScanWindow();
-    }
+    void ICardInteraction.SelectShield(Action<DamageType> onSelected) =>
+        Enqueue(new ShieldSelectionStep(onSelected));
 
     void ICardInteraction.GrantExtraActions(Player player, int count)
     {
@@ -351,11 +282,17 @@ public sealed class GameSession : ICardInteraction
             actionPhase.GrantExtraActions(player, count);
     }
 
-    // The action is consumed only after all card popups, hit reactions, and shield breaks in
-    // the queue are acknowledged.
-    void ICardInteraction.OnCardFullyResolved(CardResolution card)
+    void ICardInteraction.BeginExtraTurn(Player target, Action onFinished)
     {
-        _stepQueue.Enqueue(new ActionStep(PerformPlayerAction));
+        if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
+            actionPhase.BeginExtraTurn(this, target, onFinished);
+        UpdateScanWindow();
+    }
+
+    private void Enqueue(IGameStep step)
+    {
+        _stepQueue.Enqueue(step);
+        UpdateScanWindow();
     }
 
     public void SetCurrentPlayer(Player player)
@@ -365,15 +302,6 @@ public sealed class GameSession : ICardInteraction
 
         CurrentPlayer = player;
         OnCurrentPlayerChanged?.Invoke(player);
-    }
-
-    // The card stays paused until the target's turn is over; then its remaining effects resolve.
-    private void BeginExtraTurn(CardResolution card, Player target)
-    {
-        card.SelectTarget(target);
-        if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
-            actionPhase.BeginExtraTurn(this, target, () => _cardEffectResolver.CompleteInteraction(card));
-        UpdateScanWindow();
     }
 
     // Called by the HUD when a shield icon is clicked while ShieldSelectionStep is active.
@@ -492,7 +420,10 @@ public sealed class GameSession : ICardInteraction
         }
 
         UpdateScanWindow();
-        _cardEffectResolver.Resolve(CurrentPlayer, card);
+
+        // The action is consumed only after all card popups, hit reactions, and shield breaks
+        // in the queue are acknowledged.
+        _cardEffectResolver.Resolve(CurrentPlayer, card, () => _stepQueue.Enqueue(new ActionStep(PerformPlayerAction)));
         return true;
     }
 
