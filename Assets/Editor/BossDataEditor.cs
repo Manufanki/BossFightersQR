@@ -109,6 +109,24 @@ public class BossDataEditor : Editor
         EditorGUILayout.EndHorizontal();
 
         serializedObject.ApplyModifiedProperties();
+
+        EditorGUILayout.Space();
+        if (GUILayout.Button("Create Boss Definition Asset"))
+            CreateDefinitionAsset((BossData)target);
+    }
+
+    private static void CreateDefinitionAsset(BossData source)
+    {
+        string path = EditorUtility.SaveFilePanelInProject(
+            "Create Boss Definition", source.name + " Definition", "asset", "Choose where to create the boss definition asset.");
+        if (string.IsNullOrEmpty(path))
+            return;
+
+        var asset = CreateInstance<BossDefinitionAsset>();
+        asset.definition = LegacyBossDefinitionConverter.Convert(source);
+        AssetDatabase.CreateAsset(asset, path);
+        AssetDatabase.SaveAssets();
+        Selection.activeObject = asset;
     }
 
     private void DrawEffectsList(SerializedProperty effectsProperty)

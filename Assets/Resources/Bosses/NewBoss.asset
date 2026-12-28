@@ -36,8 +36,8 @@ MonoBehaviour:
     - rid: 8571227123635191885
       type: {class: BossRoundTrigger, ns: , asm: Assembly-CSharp}
       data:
-        triggerName: New Trigger
-        popupText: every even round 100 damage
+        triggerName: Round Trigger
+        popupText: every even round 2 damage
         effects:
         - rid: 8571227123635191886
         timing: 1
@@ -48,15 +48,16 @@ MonoBehaviour:
     - rid: 8571227123635191886
       type: {class: BossAttackUpEffect, ns: , asm: Assembly-CSharp}
       data:
+        targetMode: 0
         amount:
           mode: 0
-          constant: 100
+          constant: 2
           min: 0
           max: 0
     - rid: 8571227123635191887
       type: {class: BossHealthTrigger, ns: , asm: Assembly-CSharp}
       data:
-        triggerName: New Trigger
+        triggerName: Heath trigger
         popupText: 'Health trigger < 25 +5 '
         effects:
         - rid: 8571227123635191888
@@ -73,35 +74,34 @@ MonoBehaviour:
     - rid: 8571227123635191889
       type: {class: BossShieldBrokenTrigger, ns: , asm: Assembly-CSharp}
       data:
-        triggerName: New Trigger
+        triggerName: SHIELD TRIGGER
         popupText: Shield Reaction = Round
         effects:
-        - rid: 8571227123635191890
+        - rid: 8571227123635191970
         shieldType: 0
-    - rid: 8571227123635191890
-      type: {class: BossDamagePlayersEffect, ns: , asm: Assembly-CSharp}
-      data:
-        damage:
-          mode: 1
-          constant: 0
-          min: 0
-          max: 0
-        hitAllPlayers: 1
     - rid: 8571227123635191891
       type: {class: BossHitReactionTrigger, ns: , asm: Assembly-CSharp}
       data:
-        triggerName: New Trigger
+        triggerName: HIT TRIGGER
         popupText: Hit Reaction 3
         effects:
-        - rid: 8571227123635191892
+        - rid: 8571227123635191969
         hitThreshold: 3
         oneShot: 0
-    - rid: 8571227123635191892
-      type: {class: BossDamagePlayersEffect, ns: , asm: Assembly-CSharp}
+    - rid: 8571227123635191969
+      type: {class: BossAttackUpEffect, ns: , asm: Assembly-CSharp}
       data:
-        damage:
+        targetMode: 1
+        amount:
           mode: 0
           constant: 3
           min: 0
           max: 0
-        hitAllPlayers: 0
+    - rid: 8571227123635191970
+      type: {class: BossPoisonEffect, ns: , asm: Assembly-CSharp}
+      data:
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0

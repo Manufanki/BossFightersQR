@@ -13,6 +13,8 @@ public class GameHUD : MonoBehaviour
     private PanelRenderer _panelRenderer;
     private int _uiVersion = -1;
     private Label _bossNameLabel;
+    private VisualElement _bossArt;
+    private Texture2D _loadedBossImage;
     private VisualElement _hpFill;
     private Label _hpLabel;
     private Label _poisonLabel;
@@ -35,6 +37,7 @@ public class GameHUD : MonoBehaviour
     private Label _messagePopupTitle;
     private Label _messagePopupText;
     private Button _closeMessagePopupButton;
+    private BossCreatorView _bossCreator;
 
     private void Awake()
     {
@@ -55,6 +58,8 @@ public class GameHUD : MonoBehaviour
     private void OnDestroy()
     {
         _panelRenderer.UnregisterUIReloadCallback(OnUIReload);
+        if (_loadedBossImage != null)
+            Destroy(_loadedBossImage);
     }
 
     private void OnUIReload(PanelRenderer panelRenderer, VisualElement root, int version)
@@ -64,6 +69,7 @@ public class GameHUD : MonoBehaviour
         _uiVersion = version;
 
         _bossNameLabel = root.Q<Label>("boss-name");
+        _bossArt = root.Q<VisualElement>("boss-art");
         _hpFill = root.Q<VisualElement>("hp-fill");
         _hpLabel = root.Q<Label>("hp-label");
         _poisonLabel = root.Q<Label>("poison-label");
@@ -85,6 +91,7 @@ public class GameHUD : MonoBehaviour
         _messagePopupTitle = root.Q<Label>("message-popup-title");
         _messagePopupText = root.Q<Label>("message-popup-text");
         _closeMessagePopupButton = root.Q<Button>("close-message-popup-button");
+        _bossCreator = new BossCreatorView(root, gameObject);
 
         if (_playCardButton != null)
             _playCardButton.clicked += PlayTestCard;
@@ -375,6 +382,7 @@ public class GameHUD : MonoBehaviour
 
         BossController boss = gameManager.Boss;
         _bossNameLabel.text = boss.BossName;
+        RefreshBossImage();
         HandleHPChanged(boss.CurrentHP, boss.MaxHP);
         HandlePoisonTokensChanged(boss.PoisonTokens);
         HandleShieldChanged(DamageType.Melee, boss.MeleeShield);
@@ -386,6 +394,18 @@ public class GameHUD : MonoBehaviour
         HandleRoundChanged(gameManager.Round);
         SetPlayerPanelsSelectable(gameManager.Dialogs.IsSelectingPlayer);
         SetShieldIconsSelectable(gameManager.Dialogs.IsSelectingShield);
+    }
+
+    private void RefreshBossImage()
+    {
+        if (_bossArt == null)
+            return;
+
+        Texture2D image = gameManager.BossImage;
+        if (image == null && _loadedBossImage == null)
+            _loadedBossImage = BossDefinitionSerializer.LoadImage(gameManager.Boss.Definition?.image);
+        image ??= _loadedBossImage;
+        _bossArt.style.backgroundImage = image == null ? StyleKeyword.None : new StyleBackground(image);
     }
 
     private void UpdateActivePlayerPanel()

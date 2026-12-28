@@ -7,6 +7,10 @@ using UnityEngine;
 // for all blocking user interactions (message popups, player & shield selections).
 public class GameManager : MonoBehaviour, ICardInteraction
 {
+    public static BossDefinition PendingBossDefinition { get; set; }
+    public static Texture2D PendingBossImage { get; set; }
+    public static bool SkipBossMenuOnce { get; set; }
+
     [SerializeField] private int actionsPerPlayer = 3;
     [SerializeField] private List<Player> players = new List<Player>
     {
@@ -15,6 +19,7 @@ public class GameManager : MonoBehaviour, ICardInteraction
         new Player(3),
         new Player(4)
     };
+    [SerializeField] private BossDefinitionAsset bossDefinitionAsset;
     [SerializeField] private BossData bossData;
     [SerializeField] private CardDatabase cardDatabase;
     [SerializeField] private QRCodeReader qrCodeReader;
@@ -25,6 +30,7 @@ public class GameManager : MonoBehaviour, ICardInteraction
     private CardEffectResolver _cardEffectResolver;
     private BossAbilitySystem _bossAbilitySystem;
     private GameStepQueue _stepQueue;
+    private bool _ownsBossImage;
 
     public GameDialogs Dialogs { get; } = new GameDialogs();
 
@@ -41,6 +47,7 @@ public class GameManager : MonoBehaviour, ICardInteraction
     public IReadOnlyList<Player> Players => players;
     public Player CurrentPlayer { get; private set; }
     public BossController Boss { get; private set; } = new BossController();
+    public Texture2D BossImage { get; private set; }
 
     // True while any queue step (popup or selection) is waiting for user interaction.
     public bool HasPendingSteps => _stepQueue != null && _stepQueue.IsBusy;
@@ -66,16 +73,30 @@ public class GameManager : MonoBehaviour, ICardInteraction
         else
             Debug.LogWarning("[GameManager] No QRCodeReader found; cards can only be played through test controls.");
 
-        if (bossData != null)
+        if (PendingBossDefinition != null)
+        {
+            Boss.Initialize(BossDefinitionSerializer.Clone(PendingBossDefinition));
+            BossImage = PendingBossImage;
+            _ownsBossImage = BossImage != null;
+            PendingBossDefinition = null;
+            PendingBossImage = null;
+        }
+        else if (bossDefinitionAsset != null)
+        {
+            Boss.Initialize(bossDefinitionAsset.CreateRuntimeCopy());
+            BossImage = bossDefinitionAsset.editorImage;
+        }
+        else if (bossData != null)
             Boss.Initialize(bossData);
         else
-            Debug.LogWarning("[GameManager] No BossData assigned; boss will remain uninitialized.");
+            Debug.LogWarning("[GameManager] No boss definition assigned; boss will remain uninitialized.");
 
         Boss.SetPlayers(players);
         _bossAbilitySystem = new BossAbilitySystem(Boss, players, () => CurrentPlayer, HandleBossTriggerDue);
 
         _cardEffectResolver = new CardEffectResolver(Boss, Log, this);
         _cardEffectResolver.OnAttackEffectExecuted += (type, amount) => OnAttackEffectExecuted?.Invoke(type, amount);
+        _cardEffectResolver.OnEffectResolved += _bossAbilitySystem.HandleCardEffectResolved;
 
         Boss.OnHPChanged += (hp, maxHp) =>
         {
@@ -108,6 +129,8 @@ public class GameManager : MonoBehaviour, ICardInteraction
     {
         if (qrCodeReader != null)
             qrCodeReader.OnQRCodeScanned -= HandleQRCodeScanned;
+            if (_ownsBossImage && BossImage != null)
+                Destroy(BossImage);
     }
 
     private void HandleQRCodeScanned(string qrId)
@@ -193,13 +216,13 @@ public class GameManager : MonoBehaviour, ICardInteraction
         }
     }
 
-    private void HandleBossTriggerDue(BossTrigger trigger)
+    private void HandleBossTriggerDue(BossRuleDefinition rule)
     {
-        Log($"Boss trigger: {trigger.triggerName}");
+        Log($"Boss rule: {rule.name}");
         _stepQueue.Enqueue(new MessagePopupStep(
-            $"Boss: {trigger.triggerName}",
-            BossAbilitySystem.DescribeTrigger(trigger),
-            () => _bossAbilitySystem.ApplyEffects(trigger, Round, Log)));
+            $"Boss: {rule.name}",
+            _bossAbilitySystem.DescribeRule(rule),
+            () => _bossAbilitySystem.ApplyEffects(rule, Round, Log)));
         UpdateQrScanningState();
     }
 
@@ -303,8 +326,18 @@ public class GameManager : MonoBehaviour, ICardInteraction
         {
             CurrentPlayer.SelectTarget(target);
             int amount = effect.protection.Evaluate(Round, BossAttackAgainstCurrentPlayer());
-            Boss.ReducePlayerAttackDamage(target, amount);
+            bool applied = Boss.ReducePlayerAttackDamage(target, amount);
             Log($"Protection: Player {target.PlayerNumber}'s boss attack is reduced by {amount}.");
+            _cardEffectResolver.NotifyEffectResolved(new CardEffectResolutionContext
+            {
+                EffectType = CardEffectTypeIds.Protection,
+                Category = CardEffectCategories.Protection,
+                SourcePlayer = CurrentPlayer,
+                SelectedTargets = new[] { target },
+                Amount = amount,
+                TargetMode = effect.targetMode.ToString(),
+                Outcome = applied ? CardEffectResolutionOutcome.Applied : CardEffectResolutionOutcome.NoOp
+            });
             _cardEffectResolver.CompleteInteraction(CurrentPlayer);
         }));
         UpdateQrScanningState();
@@ -314,12 +347,12 @@ public class GameManager : MonoBehaviour, ICardInteraction
     {
         if (preselected != null)
         {
-            _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt, () => ApplyExtraTurnTarget(preselected)));
+            _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt, () => ApplyExtraTurnTarget(effect, preselected)));
         }
         else
         {
             _stepQueue.Enqueue(new MessagePopupStep("Card Effect", prompt));
-            _stepQueue.Enqueue(new PlayerSelectionStep(target => ApplyExtraTurnTarget(target)));
+            _stepQueue.Enqueue(new PlayerSelectionStep(target => ApplyExtraTurnTarget(effect, target)));
         }
         UpdateQrScanningState();
     }
@@ -330,8 +363,17 @@ public class GameManager : MonoBehaviour, ICardInteraction
         _stepQueue.Enqueue(new PlayerSelectionStep(target =>
         {
             CurrentPlayer.SelectTarget(target);
-            Boss.RemovePlayerAttackStatusEffect(target);
+            bool applied = Boss.RemovePlayerAttackStatusEffect(target);
             Log($"Cleanse: Player {target.PlayerNumber}'s boss attack loses its status effect.");
+            _cardEffectResolver.NotifyEffectResolved(new CardEffectResolutionContext
+            {
+                EffectType = CardEffectTypeIds.CleanseAttack,
+                Category = CardEffectCategories.Protection,
+                SourcePlayer = CurrentPlayer,
+                SelectedTargets = new[] { target },
+                TargetMode = effect.targetMode.ToString(),
+                Outcome = applied ? CardEffectResolutionOutcome.Applied : CardEffectResolutionOutcome.NoOp
+            });
             _cardEffectResolver.CompleteInteraction(CurrentPlayer);
         }));
         UpdateQrScanningState();
@@ -354,6 +396,15 @@ public class GameManager : MonoBehaviour, ICardInteraction
             Log($"Shield Strike: {type} shield reduced by {amount} to {Boss.GetShield(type)}" +
                 (effect.suppressShieldTrigger ? " (trigger suppressed)" : string.Empty) +
                 (poison > 0 ? $" (armed with {poison} poison on break)" : string.Empty) + ".");
+            _cardEffectResolver.NotifyEffectResolved(new CardEffectResolutionContext
+            {
+                EffectType = CardEffectTypeIds.ShieldStrike,
+                Category = CardEffectCategories.Attack,
+                SourcePlayer = CurrentPlayer,
+                Amount = amount,
+                ShieldType = type,
+                Outcome = CardEffectResolutionOutcome.Applied
+            });
             _cardEffectResolver.CompleteInteraction(CurrentPlayer);
         }));
         UpdateQrScanningState();
@@ -376,11 +427,21 @@ public class GameManager : MonoBehaviour, ICardInteraction
         return attack?.Damage ?? 0;
     }
 
-    private void ApplyExtraTurnTarget(Player target)
+    private void ApplyExtraTurnTarget(ExtraTurnCardEffect effect, Player target)
     {
         Player sourcePlayer = CurrentPlayer;
         CurrentPlayer.SelectTarget(target);
         Log($"Extra Turn: Player {target.PlayerNumber} takes an immediate turn.");
+        _cardEffectResolver.NotifyEffectResolved(new CardEffectResolutionContext
+        {
+            EffectType = CardEffectTypeIds.ExtraTurn,
+            Category = CardEffectCategories.Utility,
+            SourcePlayer = sourcePlayer,
+            SelectedTargets = new[] { target },
+            Amount = 1,
+            TargetMode = effect.targetMode.ToString(),
+            Outcome = CardEffectResolutionOutcome.Applied
+        });
         GrantInstantTurn(target, sourcePlayer);
         UpdateQrScanningState();
     }
@@ -438,11 +499,12 @@ public class GameManager : MonoBehaviour, ICardInteraction
         DismissPhasePopup();
 
         if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
+        {
             actionPhase.SetStartingPlayer(this, player);
+            _bossAbilitySystem.EvaluatePhaseEntry(GamePhase.Action, Round);
+        }
 
-        // Re-arm the one-shot reader; the start-player notification consumed its scan window.
-        if (qrCodeReader != null)
-            qrCodeReader.SetScanningEnabled(true);
+        UpdateQrScanningState();
     }
 
     // Called once per scanned card (or a temporary "Use Action" button) to consume the current
@@ -514,12 +576,13 @@ public class GameManager : MonoBehaviour, ICardInteraction
         {
             if (player == actionPhase.InterruptionTarget)
             {
-                // The interruption target finished their card: complete the interruption,
-                // consume their action, and advance turn only after all queued steps finish.
+                // The target's granted action is consumed by CompleteInterruption. Resume the
+                // source card so its remaining effects and normal action completion can run.
                 _stepQueue.Enqueue(new ActionStep(() =>
                 {
+                    Player source = actionPhase.InterruptionSource;
                     actionPhase.CompleteInterruption(this);
-                    PerformPlayerAction(false);
+                    _cardEffectResolver.CompleteInteraction(source);
                 }));
                 return;
             }

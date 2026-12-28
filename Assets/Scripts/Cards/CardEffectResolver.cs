@@ -12,6 +12,7 @@ public class CardEffectResolver
     private readonly HashSet<DamageType> _attackTypesPlayedThisRound = new HashSet<DamageType>();
 
     public event Action<DamageType, int> OnAttackEffectExecuted;
+    public event Action<CardEffectResolutionContext> OnEffectResolved;
 
     public bool WasAttackTypePlayedThisRound(DamageType type) => _attackTypesPlayedThisRound.Contains(type);
 
@@ -49,6 +50,12 @@ public class CardEffectResolver
 
         player.ResumeFromInteraction();
         ProcessQueue(player);
+    }
+
+    public void NotifyEffectResolved(CardEffectResolutionContext context)
+    {
+        if (context != null)
+            OnEffectResolved?.Invoke(context);
     }
 
     private void ProcessQueue(Player player)
@@ -123,7 +130,8 @@ public class CardEffectResolver
         string message = boost > 0
             ? $"Player {player.PlayerNumber} used a boosted {effect.damageType} attack for {amount} damage (+{boost} boost)."
             : $"Player {player.PlayerNumber} used a {effect.damageType} attack for {amount} damage.";
-        Report(player, message, () =>
+        Report(player, message, CreateContext(player, CardEffectTypeIds.Attack, CardEffectCategories.Attack,
+            amount, effect.damageType), () =>
         {
             _boss.TakeDamage(amount, effect.damageType);
             _attackTypesPlayedThisRound.Add(effect.damageType);
@@ -134,7 +142,8 @@ public class CardEffectResolver
     private void ResolveAttackBoostEffect(Player player, AttackBoostCardEffect effect)
     {
         int amount = Evaluate(effect.boost, player);
-        Report(player, $"Player {player.PlayerNumber}'s next attack is boosted by {amount}.", () =>
+        Report(player, $"Player {player.PlayerNumber}'s next attack is boosted by {amount}.",
+            CreateContext(player, CardEffectTypeIds.AttackBoost, CardEffectCategories.Utility, amount), () =>
         {
             player.AddPendingAttackBoost(amount);
         });
@@ -153,12 +162,16 @@ public class CardEffectResolver
     {
         if (!_attackTypesPlayedThisRound.Contains(effect.damageType))
         {
-            Report(player, $"A {effect.damageType} attack must be played earlier this round.");
+            CardEffectResolutionContext rejected = CreateContext(player, CardEffectTypeIds.Support,
+                CardEffectCategories.Support, null, effect.damageType);
+            rejected.Outcome = CardEffectResolutionOutcome.Rejected;
+            Report(player, $"A {effect.damageType} attack must be played earlier this round.", rejected);
             return;
         }
 
         int amount = Evaluate(effect.damage, player);
-        Report(player, $"Player {player.PlayerNumber} used a {effect.damageType} support for {amount} damage.", () =>
+        Report(player, $"Player {player.PlayerNumber} used a {effect.damageType} support for {amount} damage.",
+            CreateContext(player, CardEffectTypeIds.Support, CardEffectCategories.Support, amount, effect.damageType), () =>
         {
             _boss.TakeDamage(amount, effect.damageType);
         });
@@ -170,9 +183,14 @@ public class CardEffectResolver
 
         if (TryReusePreviousTarget(player, effect.targetMode, out Player previous))
         {
-            Report(player, $"Protection: Player {previous.PlayerNumber}'s boss attack is reduced by {amount}.", () =>
+            CardEffectResolutionContext context = CreateContext(player, CardEffectTypeIds.Protection,
+                CardEffectCategories.Protection, amount, targetMode: effect.targetMode.ToString(),
+                selectedTargets: new[] { previous });
+            Report(player, $"Protection: Player {previous.PlayerNumber}'s boss attack is reduced by {amount}.",
+                context, () =>
             {
-                _boss.ReducePlayerAttackDamage(previous, amount);
+                if (!_boss.ReducePlayerAttackDamage(previous, amount))
+                    context.Outcome = CardEffectResolutionOutcome.NoOp;
             });
             return;
         }
@@ -185,7 +203,8 @@ public class CardEffectResolver
 
     private void ResolveLightningEffect(Player player, LightningCardEffect effect)
     {
-        Report(player, $"Player {player.PlayerNumber} gains {effect.additionalActions} additional action(s).", () =>
+        Report(player, $"Player {player.PlayerNumber} gains {effect.additionalActions} additional action(s).",
+            CreateContext(player, CardEffectTypeIds.Lightning, CardEffectCategories.Utility, effect.additionalActions), () =>
         {
             player.AddActions(effect.additionalActions);
             player.MarkCardGrantedExtraAction(effect.additionalActions);
@@ -196,20 +215,26 @@ public class CardEffectResolver
     {
         // Hero health is intentionally tracked on physical counters, not in the app.
         int amount = Evaluate(effect.healing, player);
-        Report(player, $"{DescribeTargets(player, effect.targetMode)} recover {amount} health on their counter(s).");
+        Report(player, $"{DescribeTargets(player, effect.targetMode)} recover {amount} health on their counter(s).",
+            CreateContext(player, CardEffectTypeIds.Heal, CardEffectCategories.Support, amount,
+                targetMode: effect.targetMode.ToString()));
     }
 
     private void ResolveDrawEffect(Player player, DrawCardEffect effect)
     {
         // Physical draw piles are handled by the players; the app only reports the instruction.
         int amount = Evaluate(effect.cardsToDraw, player);
-        Report(player, $"{DescribeTargets(player, effect.targetMode)} draw {amount} card(s).");
+        Report(player, $"{DescribeTargets(player, effect.targetMode)} draw {amount} card(s).",
+            CreateContext(player, CardEffectTypeIds.Draw, CardEffectCategories.Utility, amount,
+                targetMode: effect.targetMode.ToString()));
     }
 
     private void ResolveRemoveStatusEffect(Player player, RemoveStatusCardEffect effect)
     {
         int amount = Evaluate(effect.tokensToRemove, player);
-        Report(player, $"{DescribeTargets(player, effect.targetMode)} may remove {amount} status token(s).");
+        Report(player, $"{DescribeTargets(player, effect.targetMode)} may remove {amount} status token(s).",
+            CreateContext(player, CardEffectTypeIds.RemoveStatus, CardEffectCategories.Utility, amount,
+                targetMode: effect.targetMode.ToString()));
     }
 
     private void ResolveExtraTurnEffect(Player player, ExtraTurnCardEffect effect)
@@ -217,7 +242,9 @@ public class CardEffectResolver
         // ActivePlayer mode behaves exactly like Lightning: the acting player keeps the turn.
         if (effect.targetMode == TargetMode.ActivePlayer)
         {
-            Report(player, $"Player {player.PlayerNumber} takes an additional action immediately.", () =>
+            Report(player, $"Player {player.PlayerNumber} takes an additional action immediately.",
+                CreateContext(player, CardEffectTypeIds.ExtraTurn, CardEffectCategories.Utility, 1,
+                    targetMode: effect.targetMode.ToString(), selectedTargets: new[] { player }), () =>
             {
                 player.AddActions(1);
                 player.MarkCardGrantedExtraAction(1);
@@ -244,9 +271,14 @@ public class CardEffectResolver
     {
         if (TryReusePreviousTarget(player, effect.targetMode, out Player previous))
         {
-            Report(player, $"Player {previous.PlayerNumber}'s boss attack loses its status effect.", () =>
+            CardEffectResolutionContext context = CreateContext(player, CardEffectTypeIds.CleanseAttack,
+                CardEffectCategories.Protection, targetMode: effect.targetMode.ToString(),
+                selectedTargets: new[] { previous });
+            Report(player, $"Player {previous.PlayerNumber}'s boss attack loses its status effect.",
+                context, () =>
             {
-                _boss.RemovePlayerAttackStatusEffect(previous);
+                if (!_boss.RemovePlayerAttackStatusEffect(previous))
+                    context.Outcome = CardEffectResolutionOutcome.NoOp;
             });
             return;
         }
@@ -267,7 +299,8 @@ public class CardEffectResolver
 
     private void ResolveSpecialEffect(Player player, SpecialCardEffect effect)
     {
-        Report(player, string.IsNullOrWhiteSpace(effect.description) ? "Special effect resolved." : effect.description);
+        Report(player, string.IsNullOrWhiteSpace(effect.description) ? "Special effect resolved." : effect.description,
+            CreateContext(player, CardEffectTypeIds.Special, CardEffectCategories.Utility));
     }
 
     private string DescribeTargets(Player player, TargetMode mode)
@@ -282,10 +315,36 @@ public class CardEffectResolver
     }
 
     // Reports an effect and pauses the player's queue until the popup is acknowledged.
-    private void Report(Player player, string message, Action onAcknowledge = null)
+    private CardEffectResolutionContext CreateContext(
+        Player player,
+        string effectType,
+        string category,
+        int? amount = null,
+        DamageType? damageType = null,
+        string targetMode = null,
+        IReadOnlyList<Player> selectedTargets = null)
+    {
+        return new CardEffectResolutionContext
+        {
+            EffectType = effectType,
+            Category = category,
+            SourcePlayer = player,
+            SelectedTargets = selectedTargets ?? new List<Player>(),
+            Amount = amount,
+            DamageType = damageType,
+            TargetMode = targetMode,
+            Outcome = CardEffectResolutionOutcome.Applied
+        };
+    }
+
+    private void Report(Player player, string message, CardEffectResolutionContext context = null, Action onAcknowledge = null)
     {
         _log(message);
-        _interaction.ShowMessage("Card Effect", message, onAcknowledge);
+        _interaction.ShowMessage("Card Effect", message, () =>
+        {
+            onAcknowledge?.Invoke();
+            NotifyEffectResolved(context);
+        });
         player.PauseForInteraction();
     }
 }

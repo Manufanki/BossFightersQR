@@ -1,293 +1,112 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
-// Executes the modular boss triggers configured on BossData: each trigger subclass has
-// its own condition (round parity, HP threshold, shield-break event, heavy-hit reaction)
-// and one event is raised per due trigger; GameManager shows the popup and applies effects.
 public class BossAbilitySystem
 {
     private readonly BossController _boss;
     private readonly IReadOnlyList<Player> _players;
     private readonly Func<Player> _getCurrentPlayer;
-    private readonly Action<BossTrigger> _onTriggerDue;
-    private readonly HashSet<int> _firedOneShots = new HashSet<int>();
-    private readonly HashSet<string> _firedThisPhase = new HashSet<string>();
-    private readonly HashSet<int> _firedShieldBreaks = new HashSet<int>();
+    private readonly Action<BossRuleDefinition> _onRuleDue;
+    private readonly BossConditionEvaluator _conditionEvaluator = new BossConditionEvaluator();
+    private readonly BossRuleRegistry _registry = new BossRuleRegistry();
+    private readonly HashSet<string> _firedFightRules = new HashSet<string>();
+    private readonly HashSet<string> _firedRoundRules = new HashSet<string>();
+    private readonly HashSet<string> _firedPhaseRules = new HashSet<string>();
+    private GamePhase? _currentPhase;
+    private int _currentRound;
 
-    public BossAbilitySystem(BossController boss, IReadOnlyList<Player> players, Func<Player> getCurrentPlayer, Action<BossTrigger> onTriggerDue)
+    public BossAbilitySystem(BossController boss, IReadOnlyList<Player> players, Func<Player> getCurrentPlayer, Action<BossRuleDefinition> onRuleDue)
     {
         _boss = boss;
         _players = players;
         _getCurrentPlayer = getCurrentPlayer;
-        _onTriggerDue = onTriggerDue;
-
+        _onRuleDue = onRuleDue;
         _boss.OnShieldDestroyed += HandleShieldDestroyed;
-        _boss.OnHitTaken += HandleHitTaken;
     }
 
-    // Shield-break triggers fire immediately when their shield is destroyed (unless the
-    // destruction was suppressed, in which case the event never fires). Once per refill.
-    private void HandleShieldDestroyed(DamageType type)
-    {
-        if (_boss.Data?.modularTriggers == null)
-            return;
-
-        for (int i = 0; i < _boss.Data.modularTriggers.Count; i++)
-        {
-            if (!(_boss.Data.modularTriggers[i] is BossShieldBrokenTrigger trigger) || trigger.shieldType != type)
-                continue;
-
-            if (_firedShieldBreaks.Contains(i))
-                continue;
-
-            _firedShieldBreaks.Add(i);
-            _onTriggerDue(trigger);
-        }
-    }
-
-    // Hit reaction triggers fire immediately when a single hit deals >= threshold damage.
-    private void HandleHitTaken(int damage)
-    {
-        if (_boss.Data?.modularTriggers == null)
-            return;
-
-        for (int i = 0; i < _boss.Data.modularTriggers.Count; i++)
-        {
-            if (!(_boss.Data.modularTriggers[i] is BossHitReactionTrigger trigger) || damage < trigger.hitThreshold)
-                continue;
-
-            if (trigger.oneShot && _firedOneShots.Contains(i))
-                continue;
-
-            if (trigger.oneShot)
-                _firedOneShots.Add(i);
-
-            _onTriggerDue(trigger);
-        }
-    }
-
-    // Clears round-scoped condition state (call on Action phase entry).
     public void ResetRound()
     {
     }
 
     public void EvaluatePhaseEntry(GamePhase phase, int round)
     {
-        _firedThisPhase.Clear();
+        _currentPhase = phase;
+        _currentRound = round;
+        Evaluate(BossRuleEventContext.ForPhase(_boss, phase, round, _getCurrentPlayer?.Invoke()));
+    }
 
-        if (_boss.Data == null || _boss.Data.modularTriggers == null)
+    public void HandleCardEffectResolved(CardEffectResolutionContext cardEffect)
+    {
+        Evaluate(BossRuleEventContext.ForCardEffect(
+            _boss, cardEffect, _currentPhase, _currentRound, _getCurrentPlayer?.Invoke()));
+    }
+
+    public void ApplyEffects(BossRuleDefinition rule, int round, Action<string> log)
+    {
+        if (rule?.effects == null)
             return;
 
-        for (int i = 0; i < _boss.Data.modularTriggers.Count; i++)
+        var context = new BossRuleRegistry.ExecutionContext(_boss, _players, _getCurrentPlayer, round, log);
+        foreach (BossEffectDefinition effect in rule.effects)
+            _registry.Execute(effect, context);
+    }
+
+    public string DescribeRule(BossRuleDefinition rule) => _registry.DescribeRule(rule);
+
+    private void HandleShieldDestroyed(DamageType shieldType)
+    {
+        Evaluate(BossRuleEventContext.ForShieldBroken(
+            _boss, shieldType, _currentPhase, _currentRound, _getCurrentPlayer?.Invoke()));
+    }
+
+    private void Evaluate(BossRuleEventContext context)
+    {
+        if (_boss.Definition?.rules == null)
+            return;
+
+        foreach (BossRuleDefinition rule in _boss.Definition.rules)
         {
-            BossTrigger trigger = _boss.Data.modularTriggers[i];
-            if (!IsDue(trigger, i, phase, round))
+            if (rule == null
+                || !string.Equals(rule.eventType, context.EventType, StringComparison.Ordinal)
+                || !_conditionEvaluator.Evaluate(rule.condition, context)
+                || HasFired(rule))
                 continue;
 
-            _firedThisPhase.Add(Key(phase, i));
-            if (IsOneShot(trigger))
-                _firedOneShots.Add(i);
-
-            _onTriggerDue(trigger);
+            MarkFired(rule);
+            _onRuleDue?.Invoke(rule);
         }
     }
 
-    private bool IsDue(BossTrigger trigger, int index, GamePhase phase, int round)
+    private bool HasFired(BossRuleDefinition rule)
     {
-        if (trigger == null)
-            return false;
-
-        // Shield-break and hit-reaction triggers fire on their events (damage/break), never at phase entry.
-        if (trigger is BossShieldBrokenTrigger || trigger is BossHitReactionTrigger)
-            return false;
-
-        if (IsOneShot(trigger) && _firedOneShots.Contains(index))
-            return false;
-
-        // Re-entry in the same phase (phase popups re-enter) must not refire a trigger.
-        if (_firedThisPhase.Contains(Key(phase, index)))
-            return false;
-
-        switch (trigger)
+        string id = rule.id ?? string.Empty;
+        switch (rule.repeatPolicy)
         {
-            case BossRoundTrigger roundTrigger:
-                if (roundTrigger.phase != phase || round < roundTrigger.fromRound)
-                    return false;
-
-                switch (roundTrigger.timing)
-                {
-                    case BossTriggerTiming.EvenRounds:
-                        return round % 2 == 0;
-                    case BossTriggerTiming.OddRounds:
-                        return round % 2 == 1;
-                    case BossTriggerTiming.SpecificRound:
-                        return round == roundTrigger.specificRound;
-                    default:
-                        return true;
-                }
-
-            case BossHealthTrigger healthTrigger:
-                return healthTrigger.phase == phase && _boss.CurrentHP <= healthTrigger.hpAtOrBelow;
-
-            default:
-                return false;
+            case BossRuleRepeatPolicy.OncePerFight: return _firedFightRules.Contains(id);
+            case BossRuleRepeatPolicy.OncePerRound: return _firedRoundRules.Contains(RoundKey(id));
+            case BossRuleRepeatPolicy.OncePerPhase: return _firedPhaseRules.Contains(PhaseKey(id));
+            default: return false;
         }
     }
 
-    private static bool IsOneShot(BossTrigger trigger)
+    private void MarkFired(BossRuleDefinition rule)
     {
-        switch (trigger)
+        string id = rule.id ?? string.Empty;
+        switch (rule.repeatPolicy)
         {
-            // HP thresholds and shield breaks are inherently one-time events.
-            case BossHealthTrigger _:
-            case BossShieldBrokenTrigger _:
-                return true;
-            case BossRoundTrigger roundTrigger:
-                return roundTrigger.oneShot;
-            case BossHitReactionTrigger hitTrigger:
-                return hitTrigger.oneShot;
-            default:
-                return false;
-        }
-    }
-
-    // Executes all effects of a fired trigger against the boss and the players.
-    public void ApplyEffects(BossTrigger trigger, int round, Action<string> log)
-    {
-        if (trigger?.effects == null)
-            return;
-
-        foreach (BossEffect effect in trigger.effects)
-            ApplyEffect(effect, round, log);
-    }
-
-    private int Evaluate(BossEffectValue value, int round)
-    {
-        int playerCount = _players?.Count ?? 1;
-        int missingHP = Mathf.Max(0, _boss.MaxHP - _boss.CurrentHP);
-        return value.Evaluate(round, playerCount, missingHP);
-    }
-
-    private string ResolveTargetDescription(BossTargetMode mode)
-    {
-        switch (mode)
-        {
-            case BossTargetMode.ActivePlayer:
-                Player current = _getCurrentPlayer?.Invoke();
-                return current != null ? $"Player {current.PlayerNumber}" : "Active player";
-            case BossTargetMode.RandomPlayer:
-                Player random = _boss.GetRandomPlayer();
-                return random != null ? $"Player {random.PlayerNumber}" : "One hero";
-            case BossTargetMode.AllPlayers:
-            default:
-                return "All heroes";
-        }
-    }
-
-    private void ApplyEffect(BossEffect effect, int round, Action<string> log)
-    {
-        switch (effect)
-        {
-            case BossAttackUpEffect attackUp:
-                int bonus = Evaluate(attackUp.amount, round);
-                string attackTargets = ResolveTargetDescription(attackUp.targetMode);
-                switch (attackUp.targetMode)
-                {
-                    case BossTargetMode.ActivePlayer:
-                        Player active = _getCurrentPlayer?.Invoke();
-                        if (active != null)
-                            _boss.AddAttackBonusForPlayer(active, bonus);
-                        break;
-                    case BossTargetMode.RandomPlayer:
-                        Player random = _boss.GetRandomPlayer();
-                        if (random != null)
-                            _boss.AddAttackBonusForPlayer(random, bonus);
-                        break;
-                    case BossTargetMode.AllPlayers:
-                    default:
-                        _boss.AddAttackBonus(bonus);
-                        break;
-                }
-                log?.Invoke($"Boss attack damage increased by {bonus} for {attackTargets}.");
+            case BossRuleRepeatPolicy.OncePerFight:
+                _firedFightRules.Add(id);
                 break;
-
-            case BossDamagePlayersEffect damage:
-                int damageAmount = Evaluate(damage.damage, round);
-                string damageTargets = ResolveTargetDescription(damage.targetMode);
-                log?.Invoke($"{damageTargets} take {damageAmount} damage on their counter(s).");
+            case BossRuleRepeatPolicy.OncePerRound:
+                _firedRoundRules.Add(RoundKey(id));
                 break;
-
-            case BossStatusPlayersEffect status:
-                int tokens = Evaluate(status.tokens, round);
-                string statusTargets = ResolveTargetDescription(status.targetMode);
-                log?.Invoke($"{statusTargets} gain {tokens} {status.statusEffect} token(s) on their counter(s).");
-                break;
-
-            case BossShieldUpEffect shieldUp:
-                int shieldAmount = Evaluate(shieldUp.amount, round);
-                _boss.IncreaseShield(shieldUp.shieldType, shieldAmount);
-                log?.Invoke($"Boss {shieldUp.shieldType} shield increased by {shieldAmount} to {_boss.GetShield(shieldUp.shieldType)}.");
-                break;
-
-            case BossPoisonEffect poison:
-                int poisonTokens = Evaluate(poison.tokens, round);
-                _boss.AddPoisonTokens(poisonTokens);
-                log?.Invoke($"Boss gains {poisonTokens} poison token(s).");
-                break;
-
-            case BossHealEffect heal:
-                int healAmount = Evaluate(heal.amount, round);
-                _boss.Heal(healAmount);
-                log?.Invoke($"Boss recovers {healAmount} HP.");
-                break;
-
-            case null:
-                log?.Invoke("Boss trigger contains an empty effect entry.");
-                break;
-
-            default:
-                log?.Invoke($"Unhandled boss effect: {effect.GetType().Name}");
+            case BossRuleRepeatPolicy.OncePerPhase:
+                _firedPhaseRules.Add(PhaseKey(id));
                 break;
         }
     }
 
-    // Popup shown for a fired trigger: configured text, or a summary of its effects.
-    public static string DescribeTrigger(BossTrigger trigger)
-    {
-        if (!string.IsNullOrWhiteSpace(trigger.popupText))
-            return trigger.popupText;
+    private string RoundKey(string ruleId) => $"{ruleId}:{_currentRound}";
 
-        var parts = new List<string>();
-        if (trigger.effects != null)
-        {
-            foreach (BossEffect effect in trigger.effects)
-            {
-                switch (effect)
-                {
-                    case BossAttackUpEffect e: parts.Add($"+{e.amount} attack damage to {DescribeTarget(e.targetMode)}"); break;
-                    case BossDamagePlayersEffect e: parts.Add($"{e.damage} damage to {DescribeTarget(e.targetMode)}"); break;
-                    case BossStatusPlayersEffect e: parts.Add($"{e.tokens} {e.statusEffect} token(s) to {DescribeTarget(e.targetMode)}"); break;
-                    case BossShieldUpEffect e: parts.Add($"+{e.amount} {e.shieldType} shield"); break;
-                    case BossPoisonEffect e: parts.Add($"+{e.tokens} poison token(s)"); break;
-                    case BossHealEffect e: parts.Add($"boss heals {e.amount} HP"); break;
-                }
-            }
-        }
-        return parts.Count > 0 ? string.Join(", ", parts) : "Nothing happens.";
-    }
-
-    private static string DescribeTarget(BossTargetMode mode)
-    {
-        switch (mode)
-        {
-            case BossTargetMode.ActivePlayer: return "active player";
-            case BossTargetMode.RandomPlayer: return "one hero";
-            case BossTargetMode.AllPlayers:
-            default:
-                return "all heroes";
-        }
-    }
-
-    private static string Key(GamePhase phase, int index) => $"{phase}:{index}";
+    private string PhaseKey(string ruleId) => $"{ruleId}:{_currentRound}:{_currentPhase}";
 }

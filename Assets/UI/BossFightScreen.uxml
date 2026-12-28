@@ -1,6 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/BossHUD.uss?fileID=7433441132597879392&amp;guid=6e51c26690e6e834283eefcdbe408b06&amp;type=3#BossHUD"/>
     <ui:VisualElement name="root" class="screen-root" style="flex-grow: 1;">
+        <ui:VisualElement name="boss-art" class="boss-art" picking-mode="Ignore"/>
+        <ui:VisualElement name="boss-art-overlay" class="boss-art-overlay" picking-mode="Ignore"/>
         <ui:VisualElement name="boss-header" class="boss-header">
             <ui:Label name="boss-name" text="Boss Name" class="boss-name"/>
             <ui:VisualElement name="hp-bar-bg" class="hp-bar-bg">
@@ -29,6 +31,7 @@
             <ui:Button name="play-card-button" text="Play" class="play-card-button"/>
         </ui:VisualElement>
         <ui:Label name="round-label" text="Round 1" class="round-label"/>
+        <ui:Button name="manage-bosses-button" text="Bosses" class="manage-bosses-button"/>
         <ui:VisualElement name="phase-popup" class="phase-popup">
             <ui:VisualElement class="phase-popup-content">
                 <ui:Label name="phase-popup-title" text="Phase" class="phase-popup-title"/>
@@ -41,6 +44,47 @@
                 <ui:Label name="message-popup-title" text="Message" class="message-popup-title"/>
                 <ui:Label name="message-popup-text" text="" class="message-popup-text"/>
                 <ui:Button name="close-message-popup-button" text="OK" class="close-message-popup-button"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="boss-library" class="creator-overlay">
+            <ui:VisualElement class="creator-shell">
+                <ui:VisualElement class="creator-toolbar">
+                    <ui:Label text="Boss Library" class="creator-title"/>
+                    <ui:Button name="boss-new-button" text="New Boss"/>
+                    <ui:Button name="boss-library-close" text="Close"/>
+                </ui:VisualElement>
+                <ui:ScrollView name="boss-library-list" class="boss-library-list"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="boss-editor" class="creator-overlay">
+            <ui:VisualElement class="creator-shell boss-editor-shell">
+                <ui:VisualElement class="creator-toolbar">
+                    <ui:Label text="Boss Editor" class="creator-title"/>
+                    <ui:Button name="boss-save-button" text="Save"/>
+                    <ui:Button name="boss-editor-cancel" text="Cancel"/>
+                </ui:VisualElement>
+                <ui:ScrollView class="boss-editor-scroll">
+                    <ui:Label name="boss-validation" class="boss-validation"/>
+                    <ui:TextField name="boss-edit-name" label="Name"/>
+                    <ui:IntegerField name="boss-edit-hp" label="Maximum HP"/>
+                    <ui:VisualElement class="boss-editor-grid">
+                        <ui:IntegerField name="boss-edit-melee" label="Melee Shield"/>
+                        <ui:IntegerField name="boss-edit-ranged" label="Ranged Shield"/>
+                        <ui:IntegerField name="boss-edit-magic" label="Magic Shield"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="boss-image-preview" class="boss-image-preview"/>
+                    <ui:Button name="boss-pick-image" text="Choose Image"/>
+                    <ui:VisualElement class="creator-section-header">
+                        <ui:Label text="Attacks" class="creator-section-title"/>
+                        <ui:Button name="boss-add-attack" text="Add Attack"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="boss-attack-list"/>
+                    <ui:VisualElement class="creator-section-header">
+                        <ui:Label text="Abilities" class="creator-section-title"/>
+                        <ui:Button name="boss-add-rule" text="Add Rule"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="boss-rule-list"/>
+                </ui:ScrollView>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

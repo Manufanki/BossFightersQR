@@ -2,15 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Runtime state and behaviour for a boss fight, initialized from a BossData asset.
+// Runtime state and behaviour for a boss fight, initialized from a BossDefinition.
 // Player HP is tracked manually outside the app; this class only tracks the boss itself
 // and raises events describing damage players should manually apply to themselves.
 public class BossController
 {
-    private BossData _data;
     private IReadOnlyList<Player> _players = new List<Player>();
 
-    public BossData Data => _data;
+    public BossDefinition Definition { get; private set; }
     public string BossName { get; private set; }
     public int CurrentHP { get; private set; }
     public int MaxHP { get; private set; }
@@ -29,15 +28,20 @@ public class BossController
     public event Action<PlannedBossAttack> OnBossAttackPlanned;
     public event Action<PlannedBossAttack> OnBossAttackExecuted;
     public event Action<Player, int> OnPlayerAttackDamageChanged;
-    // Fired for every hit taken, with the damage dealt (drives modular hit-threshold triggers).
-    public event Action<int> OnHitTaken;
-
     public void Initialize(BossData data)
     {
-        _data = data;
-        BossName = data.bossName;
-        MaxHP = data.maxHP;
-        CurrentHP = data.maxHP;
+        Initialize(LegacyBossDefinitionConverter.Convert(data));
+    }
+
+    public void Initialize(BossDefinition definition)
+    {
+        if (definition == null)
+            throw new ArgumentNullException(nameof(definition));
+
+        Definition = definition;
+        BossName = definition.displayName;
+        MaxHP = definition.maxHP;
+        CurrentHP = definition.maxHP;
         MeleeShield = 0;
         RangedShield = 0;
         MagicShield = 0;
@@ -59,12 +63,12 @@ public class BossController
     // Refills shields to the boss's configured starting values (called each Shield Phase).
     public void ResetShields()
     {
-        if (_data == null)
+        if (Definition == null)
             return;
 
-        MeleeShield = _data.initialShields.melee;
-        RangedShield = _data.initialShields.ranged;
-        MagicShield = _data.initialShields.magic;
+        MeleeShield = Definition.initialShields.melee;
+        RangedShield = Definition.initialShields.ranged;
+        MagicShield = Definition.initialShields.magic;
         _disarmedShieldTriggers.Clear();
         _poisonOnShieldBreak.Clear();
 
@@ -78,10 +82,10 @@ public class BossController
     {
         PlannedAttacks.Clear();
 
-        if (_data == null || _data.attacks == null || _data.attacks.Count == 0 || _players.Count == 0)
+        if (Definition == null || Definition.attacks == null || Definition.attacks.Count == 0 || _players.Count == 0)
             return;
 
-        BossAttack chosen = _data.attacks[UnityEngine.Random.Range(0, _data.attacks.Count)];
+        BossAttack chosen = Definition.attacks[UnityEngine.Random.Range(0, Definition.attacks.Count)];
         foreach (Player target in ResolveTargets(chosen))
         {
             var planned = new PlannedBossAttack(chosen, target, AttackBonusDamage);
@@ -109,14 +113,15 @@ public class BossController
     }
 
     // Protection effects reduce the boss attack against the given hero (floored at 0).
-    public void ReducePlayerAttackDamage(Player target, int amount)
+    public bool ReducePlayerAttackDamage(Player target, int amount)
     {
         PlannedBossAttack attack = GetPlannedAttack(target);
         if (attack == null || amount <= 0)
-            return;
+            return false;
 
         attack.ReduceDamage(amount);
         OnPlayerAttackDamageChanged?.Invoke(target, attack.Damage);
+        return true;
     }
 
     public PlannedBossAttack GetPlannedAttack(Player player)
@@ -130,14 +135,15 @@ public class BossController
     }
 
     // Cleanse removes the status effect of the boss attack against the given hero.
-    public void RemovePlayerAttackStatusEffect(Player target)
+    public bool RemovePlayerAttackStatusEffect(Player target)
     {
         PlannedBossAttack attack = GetPlannedAttack(target);
-        if (attack == null)
-            return;
+        if (attack == null || attack.StatusEffect == StatusEffectType.None)
+            return false;
 
         attack.RemoveStatusEffect();
         OnPlayerAttackDamageChanged?.Invoke(target, attack.Damage);
+        return true;
     }
 
     // Fires OnBossAttackExecuted for each planned attack (called during Attack Phase).
@@ -301,7 +307,6 @@ public class BossController
         {
             CurrentHP = Mathf.Max(0, CurrentHP - amount);
             OnHPChanged?.Invoke(CurrentHP, MaxHP);
-            OnHitTaken?.Invoke(amount);
             return;
         }
 
@@ -309,7 +314,6 @@ public class BossController
         if (type == DamageType.Poison)
         {
             AddPoisonTokens(amount);
-            OnHitTaken?.Invoke(amount);
             return;
         }
 
@@ -328,7 +332,5 @@ public class BossController
             CurrentHP = Mathf.Max(0, CurrentHP - overflow);
             OnHPChanged?.Invoke(CurrentHP, MaxHP);
         }
-
-        OnHitTaken?.Invoke(amount);
     }
 }
