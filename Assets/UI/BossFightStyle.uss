@@ -228,6 +228,23 @@
     -unity-font-style: bold;
 }
 
+.report-defeat-button {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    padding: 6px 14px;
+    color: rgb(200, 208, 224);
+    background-color: rgb(32, 36, 44);
+    border-width: 1px;
+    border-color: rgb(60, 66, 78);
+}
+
+.report-defeat-button--confirm {
+    color: rgb(255, 255, 255);
+    background-color: rgb(150, 45, 45);
+    border-color: rgb(220, 95, 75);
+}
+
 .phase-popup {
     display: none;
     position: absolute;

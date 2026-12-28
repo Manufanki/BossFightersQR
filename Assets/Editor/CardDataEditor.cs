@@ -4,25 +4,9 @@ using UnityEngine;
 [CustomEditor(typeof(CardData))]
 public class CardDataEditor : Editor
 {
-    private static readonly string[] EffectTypeNames =
-    {
-        "Attack",
-        "Support",
-        "Protection",
-        "Lightning",
-        "Heal",
-        "Draw",
-        "Remove Status",
-        "Extra Turn",
-        "Cleanse Attack",
-        "Special",
-        "Attack Boost",
-        "Shield Strike"
-    };
-
     private QRCodeReader _qrCodeReader;
     private bool _isWaitingForScan;
-    private int _selectedEffectType;
+    private readonly ManagedReferenceMenu _effectMenu = new ManagedReferenceMenu(typeof(CardEffect), "", "CardEffect", "Add Effect");
     private SerializedProperty _effectsProperty;
 
     private void OnEnable()
@@ -91,41 +75,7 @@ public class CardDataEditor : Editor
             EditorGUILayout.EndVertical();
         }
 
-        EditorGUILayout.BeginHorizontal();
-        _selectedEffectType = EditorGUILayout.Popup(_selectedEffectType, EffectTypeNames);
-        if (GUILayout.Button("Add Effect"))
-            AddEffect();
-        EditorGUILayout.EndHorizontal();
-    }
-
-    private void AddEffect()
-    {
-        Undo.RecordObject(target, "Add Card Effect");
-        int newIndex = _effectsProperty.arraySize;
-        _effectsProperty.arraySize++;
-        _effectsProperty.GetArrayElementAtIndex(newIndex).managedReferenceValue = CreateEffect(_selectedEffectType);
-        serializedObject.ApplyModifiedProperties();
-        EditorUtility.SetDirty(target);
-    }
-
-    private static CardEffect CreateEffect(int effectTypeIndex)
-    {
-        switch (effectTypeIndex)
-        {
-            case 0: return new AttackCardEffect();
-            case 1: return new SupportCardEffect();
-            case 2: return new ProtectionCardEffect();
-            case 3: return new LightningCardEffect();
-            case 4: return new HealCardEffect();
-            case 5: return new DrawCardEffect();
-            case 6: return new RemoveStatusCardEffect();
-            case 7: return new ExtraTurnCardEffect();
-            case 8: return new CleanseAttackCardEffect();
-            case 9: return new SpecialCardEffect();
-            case 10: return new AttackBoostCardEffect();
-            case 11: return new ShieldStrikeCardEffect();
-            default: throw new System.ArgumentOutOfRangeException(nameof(effectTypeIndex), effectTypeIndex, null);
-        }
+        _effectMenu.Draw(_effectsProperty);
     }
 
     private void RenameAssetFromCard()

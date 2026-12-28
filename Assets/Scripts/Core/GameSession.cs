@@ -18,7 +18,7 @@ public sealed class GameSession : ICardInteraction
     public event Action<GamePhase> OnPhaseChanged;
     public event Action<int> OnRoundChanged;
     public event Action<string> OnActionLog;
-    public event Action<Player> OnPlayerActionPerformed;
+    public event Action<GameOutcome> OnGameEnded;
     public event Action<Player> OnCurrentPlayerChanged;
     public event Action<DamageType, int> OnAttackEffectExecuted;
 
@@ -155,6 +155,7 @@ public sealed class GameSession : ICardInteraction
             : $"The heroes were defeated by {Boss.BossName} in round {Round}.";
         Log(message);
         Dialogs.RequestMessage(outcome.ToString(), message);
+        OnGameEnded?.Invoke(outcome);
         UpdateScanWindow();
     }
 
@@ -295,9 +296,7 @@ public sealed class GameSession : ICardInteraction
     {
         if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
         {
-            Player actingPlayer = CurrentPlayer;
             actionPhase.PerformAction(this);
-            OnPlayerActionPerformed?.Invoke(actingPlayer);
         }
     }
 

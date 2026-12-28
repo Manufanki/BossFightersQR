@@ -7,8 +7,6 @@ public class CardRegistry
 {
     private readonly Dictionary<string, CardData> _cardsByQrId = new Dictionary<string, CardData>(StringComparer.Ordinal);
 
-    public int Count => _cardsByQrId.Count;
-
     public CardRegistry(IEnumerable<CardData> cards)
     {
         foreach (CardData card in cards)
