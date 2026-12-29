@@ -13,7 +13,7 @@ public class AttackCardEffect : CardEffect
     public override void Resolve(IEffectContext context)
     {
         int boost = context.Player.ConsumePendingAttackBoost() + context.TakeBonus(CardKind.Attack, damageType);
-        int amount = context.Evaluate(damage) + boost;
+        int amount = context.Player.WeakenAttack(context.Evaluate(damage) + boost, damageType.IsAttack());
         bool ignoreShield = ignoresShieldEffect || HeroAbilities.IgnoresShieldEffect(context.Player);
         string message = boost > 0
             ? $"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden (davon {boost} durch Verstärkung)."

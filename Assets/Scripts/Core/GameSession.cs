@@ -5,7 +5,7 @@ using System.Linq;
 // One complete fight without any scene or UI: runs the 7-phase round loop, resolves cards,
 // and exposes the events and dialogs a view needs. All blocking interactions (popups, player
 // and shield selections) run through a single GameStepQueue.
-public sealed class GameSession : ICardInteraction
+public sealed class GameSession : ICardInteraction, IBossInteraction
 {
     private readonly IReadOnlyList<Player> _players;
     private readonly PhaseStateMachine _phaseStateMachine;
@@ -13,6 +13,7 @@ public sealed class GameSession : ICardInteraction
     private readonly CardEffectResolver _cardEffectResolver;
     private readonly BossAbilitySystem _bossAbilitySystem;
     private readonly GameStepQueue _stepQueue;
+    private bool _isBossReturning;
 
     public GameDialogs Dialogs { get; } = new GameDialogs();
 
@@ -57,16 +58,17 @@ public sealed class GameSession : ICardInteraction
         _cardRegistry = new CardRegistry(setup.Cards);
 
         Boss = new BossController(setup.Random);
+        // The health of the boss depends on the size of the group.
+        Boss.SetPlayers(_players);
         if (setup.Boss != null)
             Boss.Initialize(setup.Boss, setup.Difficulty);
-        Boss.SetPlayers(_players);
         Heroes = new HeroTracker(_players, setup.TrackHeroes,
             new CurseDeck(setup.Curses, CurseDeck.GetHighestStars(setup.Boss != null ? setup.Boss.rank : 0), setup.Random));
         Heroes.OnHeroDefeated += _ => EndGame(GameOutcome.Defeat);
         Heroes.OnPreventableDamage = AskToPreventDamage;
         Heroes.OnHealthLost += HandleHealthLost;
         _bossAbilitySystem = new BossAbilitySystem(Boss, Heroes, () => CurrentPlayer, () => Round, HandleBossTriggerDue,
-            HandleBossTriggerPrevented, setup.Random);
+            HandleBossTriggerPrevented, this, setup.Random);
 
         _cardEffectResolver = new CardEffectResolver(Boss, Heroes, Log, this, setup.Random);
         _cardEffectResolver.OnAttackEffectExecuted += (type, amount) => OnAttackEffectExecuted?.Invoke(type, amount);
@@ -74,10 +76,11 @@ public sealed class GameSession : ICardInteraction
         Boss.OnHPChanged += (hp, maxHp) =>
         {
             Log($"Boss HP: {hp}/{maxHp}");
-            if (Boss.IsDefeated)
-                EndGame(GameOutcome.Victory);
+            HandleBossHealthChanged();
         };
-        Boss.OnShieldDestroyed += type => Log($"Boss {type} shield destroyed!");
+        Boss.OnHitIgnored += type => _stepQueue.EnqueueNext(new MessagePopupStep(Boss.BossName,
+            $"{GameText.GetPrefix(type)}angriffe erreichen den Boss gerade nicht."));
+        Boss.OnShieldDestroyed += (type, mark) => Log($"Boss {type} shield destroyed!");
         Boss.OnShieldBroken += HandleShieldBroken;
         Boss.OnPoisonTokensChanged += tokens => Log($"Boss poison tokens: {tokens}");
         Boss.OnBossAttackPlanned += attack => Log($"Boss plans '{attack.Name}' on {attack.Target.DisplayName}: {attack.Damage} damage" +
@@ -99,7 +102,10 @@ public sealed class GameSession : ICardInteraction
         {
             // The attacks are over; the next plan follows in phase 1.
             if (phase.PhaseId == GamePhase.Status)
+            {
+                Boss.FinishAttacks();
                 SetPlanVisible(false);
+            }
             OnPhaseChanged?.Invoke(phase.PhaseId);
         };
         _phaseStateMachine.OnRoundChanged += round => OnRoundChanged?.Invoke(round);
@@ -127,15 +133,61 @@ public sealed class GameSession : ICardInteraction
         UpdateScanWindow();
     }
 
-    private void HandleBossTriggerDue(BossTrigger trigger)
+    // Without health the boss is defeated, unless one of its abilities brings it back.
+    private void HandleBossHealthChanged()
     {
+        if (!Boss.IsDefeated)
+        {
+            _bossAbilitySystem.Raise(new BossHealthChangedEvent());
+            return;
+        }
+        if (_isBossReturning)
+            return;
+
+        _isBossReturning = true;
+        if (_bossAbilitySystem.Raise(new BossDefeatedEvent()) == 0)
+        {
+            EndGame(GameOutcome.Victory);
+            return;
+        }
+        Enqueue(new ActionStep(() =>
+        {
+            _isBossReturning = false;
+            if (Boss.IsDefeated)
+                EndGame(GameOutcome.Victory);
+        }));
+    }
+
+    // From its enrage round on, the attacks of the boss rise every round.
+    internal void EnrageBoss()
+    {
+        BossData data = Boss.Data;
+        if (data == null || data.enrageRound <= 0 || Round < data.enrageRound || data.enrageAttack <= 0)
+            return;
+
+        if (Round == data.enrageRound)
+            Enqueue(new MessagePopupStep("Wut", $"{Boss.BossName} wird wütend! Ab jetzt steigen seine Angriffe jede Runde um {data.enrageAttack}."));
+        Boss.AddAttackBonus(data.enrageAttack);
+    }
+
+    internal IGameStep CreateAttackStep(PlannedBossAttack attack) => new MessagePopupStep(attack.Name, attack.Describe,
+        () => Heroes.ReceiveAttack(attack, () => _bossAbilitySystem.Raise(new HeroHurtEvent { Hero = attack.Target })));
+
+    private void HandleBossTriggerDue(BossTrigger trigger, BattleEvent battleEvent)
+    {
+        if (trigger.silent)
+        {
+            Enqueue(new ActionStep(() => _bossAbilitySystem.Prepare(trigger, battleEvent).Apply()));
+            return;
+        }
+
         Log($"Boss trigger: {trigger.triggerName}");
         PreparedBossTrigger prepared = null;
         _stepQueue.Enqueue(new MessagePopupStep(
             trigger.triggerName,
             () =>
             {
-                prepared = _bossAbilitySystem.Prepare(trigger);
+                prepared = _bossAbilitySystem.Prepare(trigger, battleEvent);
                 return prepared.Message;
             },
             () =>
@@ -370,6 +422,27 @@ public sealed class GameSession : ICardInteraction
 
     void ICardInteraction.PreventNextRecurringAbility() => _bossAbilitySystem.PreventNextRecurring();
 
+    // IBossInteraction implementation
+    void IBossInteraction.Tell(string title, string message, Action onDismissed) =>
+        _stepQueue.EnqueueNext(new MessagePopupStep(title, message, onDismissed));
+
+    void IBossInteraction.Ask(string title, string question, IReadOnlyList<ChoiceOption> options) =>
+        _stepQueue.EnqueueNext(new ChoiceStep(title, () => question, options));
+
+    void IBossInteraction.ChooseHero(string title, string prompt, Action<Player> onChosen)
+    {
+        _stepQueue.EnqueueNext(new MessagePopupStep(title, prompt));
+        _stepQueue.EnqueueNext(new PlayerSelectionStep(onChosen, null));
+    }
+
+    void IBossInteraction.ExecutePlannedAttacks(bool planNewAttacks)
+    {
+        foreach (PlannedBossAttack attack in Boss.TakePlannedAttacks())
+            _stepQueue.EnqueueNext(CreateAttackStep(attack));
+        if (planNewAttacks)
+            _stepQueue.EnqueueNext(new ActionStep(Boss.PlanAttacks));
+    }
+
     public void SetCurrentPlayer(Player player)
     {
         if (CurrentPlayer == player)
@@ -504,6 +577,7 @@ public sealed class GameSession : ICardInteraction
         {
             if (isHandCard)
                 HandleHandCardPlayed(player, card, isPanicking);
+            _bossAbilitySystem.Raise(new CardPlayedEvent(card) { Hero = player });
             _stepQueue.Enqueue(new ActionStep(PerformPlayerAction));
         });
         return true;

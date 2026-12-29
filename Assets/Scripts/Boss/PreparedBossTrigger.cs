@@ -12,16 +12,19 @@ public sealed class PreparedBossTrigger
     public string Message { get; }
     public string Summary { get; }
 
-    public PreparedBossTrigger(string configuredText, IReadOnlyList<PreparedBossEffect> effects, Action<Player> protect = null)
+    public PreparedBossTrigger(string configuredText, IReadOnlyList<PreparedBossEffect> effects, Action<Player> protect = null,
+        bool showEffects = false)
     {
         _protect = protect;
         _effects = effects;
-        Summary = effects.Count > 0 ? Join(effects) : "Es passiert nichts.";
+        // Changes the players need not know about have no description.
+        List<PreparedBossEffect> described = effects.Where(effect => !string.IsNullOrEmpty(effect.Description)).ToList();
+        Summary = described.Count > 0 ? Join(described) : "Es passiert nichts.";
 
         // A configured text cannot know what was rolled, so rolled results are added to it.
         Message = string.IsNullOrWhiteSpace(configuredText)
             ? Summary
-            : string.Join("\n", new[] { configuredText }.Concat(effects.Where(e => e.IsRolled).Select(e => e.Description)));
+            : string.Join("\n", new[] { configuredText }.Concat(described.Where(e => e.IsRolled || showEffects).Select(e => e.Description)));
     }
 
     public IEnumerable<Player> Targets => _effects.SelectMany(effect => effect.Targets).Distinct();

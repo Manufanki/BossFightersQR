@@ -35,7 +35,7 @@ public class BossRuleTests
     {
         BossController boss = Boss(20, 3);
         int broken = 0;
-        boss.OnShieldDestroyed += _ => broken++;
+        boss.OnShieldDestroyed += (type, mark) => broken++;
         boss.TakeDamage(3, DamageType.Melee);
         boss.TakeDamage(3, DamageType.Melee);
 

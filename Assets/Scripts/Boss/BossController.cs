@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // Runtime state and behaviour for a boss fight, initialized from a BossData asset.
 // Hero health is handled by HeroTracker; this class only tracks the boss itself and the
-// attacks it plans.
-public class BossController
+// attacks it plans. Forms, parts, marks and counters are in BossController.Body.cs.
+public partial class BossController
 {
     private readonly IRandom _random;
     private readonly ShieldSet _shields = new ShieldSet();
@@ -13,6 +14,11 @@ public class BossController
     private readonly Dictionary<ShieldType, int> _poisonOnShieldBreak = new Dictionary<ShieldType, int>();
     private int _damagePerPoisonToken = 1;
     private int _nextAttackReduction;
+
+    // Bonuses for the running round, waiting until its attacks are planned.
+    private readonly Dictionary<Player, int> _roundBonus = new Dictionary<Player, int>();
+    private int _round = 1;
+    private bool _isPlanned;
     private BossData _data;
     private IReadOnlyList<Player> _players = new List<Player>();
 
@@ -20,6 +26,7 @@ public class BossController
     public string BossName { get; private set; }
     public int CurrentHP { get; private set; }
     public int MaxHP { get; private set; }
+    public Difficulty Difficulty { get; private set; } = Difficulty.Advanced;
     public int AttackBonusDamage { get; private set; }
     public int PoisonTokens { get; private set; }
 
@@ -31,14 +38,17 @@ public class BossController
     public event Action<int, int> OnHPChanged;
     public event Action<int> OnPoisonTokensChanged;
     public event Action<ShieldType, int> OnShieldChanged;
-    public event Action<ShieldType> OnShieldDestroyed;
+    // The mark tells which effect the shield carried.
+    public event Action<ShieldType, ShieldMark> OnShieldDestroyed;
     // Fired for every broken shield, also if its effect is suppressed.
     public event Action<ShieldType> OnShieldBroken;
     public event Action OnShieldsRefilled;
     public event Action<PlannedBossAttack> OnBossAttackPlanned;
     public event Action<Player, int> OnPlayerAttackDamageChanged;
     // Fired for every hit taken, with the damage dealt (drives modular hit-threshold triggers).
-    public event Action<int> OnHitTaken;
+    public event Action<int, DamageType> OnHitTaken;
+    // Fired if the boss is immune to an attack in its current form.
+    public event Action<DamageType> OnHitIgnored;
 
     public BossController(IRandom random)
     {
@@ -49,15 +59,20 @@ public class BossController
     public void Initialize(BossData data, Difficulty difficulty = Difficulty.Advanced)
     {
         _data = data;
+        Difficulty = difficulty;
         BossName = data.bossName;
-        MaxHP = data.GetMaxHP(difficulty);
+        MaxHP = data.GetMaxHP(difficulty, _players.Count);
         CurrentHP = MaxHP;
         _shields.Refill(default);
         AttackBonusDamage = 0;
         PoisonTokens = 0;
         _damagePerPoisonToken = 1;
         _nextAttackReduction = 0;
+        _round = 1;
+        _isPlanned = false;
+        _roundBonus.Clear();
         PlannedAttacks.Clear();
+        ResetBody();
 
         OnHPChanged?.Invoke(CurrentHP, MaxHP);
     }
@@ -67,54 +82,131 @@ public class BossController
         _players = players ?? new List<Player>();
     }
 
-    // Refills shields to the boss's configured starting values (called each Shield Phase).
-    public void ResetShields()
+    // Refills shields to the starting values of the current form (called each Planning Phase).
+    public void ResetShields(int round = 1)
     {
         if (_data == null)
             return;
 
+        _round = round;
+        _isPlanned = false;
+        RefillShields();
+    }
+
+    private void RefillShields()
+    {
         _disarmedShieldTriggers.Clear();
         _poisonOnShieldBreak.Clear();
-        _shields.Refill(_data.initialShields);
+        BossShieldSet start = Form != null ? Form.shields : _data.initialShields;
+        BossShieldRules rules = Form != null ? Form.shieldRules : _data.shieldRules;
+        _shields.Refill(new BossShieldSet
+        {
+            melee = RollShield(start.melee, rules),
+            ranged = RollShield(start.ranged, rules),
+            magic = RollShield(start.magic, rules)
+        });
+        MarkShields(rules);
         OnShieldsRefilled?.Invoke();
     }
 
-    // Plans one attack per player, each with its own rolled damage (called each Planning Phase).
+    private int RollShield(int startingValue, BossShieldRules rules) =>
+        rules.Roll(rules.scalesWithHeroes ? _data.ScaleForHeroes(startingValue, _players.Count) : startingValue, _round, _random);
+
+    // Plans the attacks of the round (called each Planning Phase). Every hero has at most one.
     public void PlanAttacks()
     {
         PlannedAttacks.Clear();
+        _isPlanned = true;
 
-        if (_data == null || _data.attacks == null || _data.attacks.Count == 0 || _players.Count == 0)
-            return;
-
-        BossAttack chosen = _data.attacks[_random.Range(0, _data.attacks.Count)];
-        foreach (Player target in ResolveTargets(chosen))
+        List<BossAttack> choices = GetAvailableAttacks();
+        if (choices.Count > 0 && _players.Count > 0 && _data.attackSelection != BossAttackSelection.OnlyByAbilities)
         {
-            int damage = _random.Range(chosen.minDamage, chosen.maxDamage + 1) + AttackBonusDamage;
-            var planned = new PlannedBossAttack(chosen, target, damage);
-            planned.ReduceDamage(_nextAttackReduction);
-            PlannedAttacks.Add(planned);
-            OnBossAttackPlanned?.Invoke(planned);
-            OnPlayerAttackDamageChanged?.Invoke(target, planned.Damage);
+            if (_data.attackSelection == BossAttackSelection.OnePerHero)
+            {
+                foreach (Player player in _players)
+                    Plan(Draw(choices), player);
+            }
+            else
+            {
+                BossAttack chosen = Draw(choices);
+                foreach (Player target in ResolveTargets(chosen))
+                    Plan(chosen, target);
+            }
         }
         _nextAttackReduction = 0;
+        _roundBonus.Clear();
+    }
+
+    // Plans an attack against a hero who has none yet. Otherwise the planned one gets stronger.
+    public void Threaten(Player target, int increase)
+    {
+        if (GetPlannedAttack(target) != null)
+        {
+            AddAttackBonusForPlayer(target, increase);
+            return;
+        }
+
+        List<BossAttack> choices = GetAvailableAttacks();
+        if (choices.Count > 0)
+            Plan(Draw(choices), target);
+    }
+
+    private void Plan(BossAttack chosen, Player target)
+    {
+        if (chosen.IsHarmless)
+            return;
+
+        int bonus = AttackBonusDamage + (Form?.attackBonus ?? 0) + GetRoundBonus(target)
+            + _data.attackPerDifficulty * Math.Max(0, Difficulty - Difficulty.Advanced);
+        int damage = _random.Range(chosen.minDamage, chosen.maxDamage + 1) + bonus;
+        var planned = new PlannedBossAttack(chosen, target, Math.Max(0, damage));
+        planned.ReduceDamage(_nextAttackReduction);
+        if (planned.Damage == 0)
+            planned.RemoveStatusEffect();
+        PlannedAttacks.Add(planned);
+        OnBossAttackPlanned?.Invoke(planned);
+        OnPlayerAttackDamageChanged?.Invoke(target, planned.Damage);
+    }
+
+    private List<BossAttack> GetAvailableAttacks()
+    {
+        if (_data == null)
+            return new List<BossAttack>();
+
+        List<BossAttack> attacks = Form != null && Form.attacks.Count > 0 ? Form.attacks : _data.attacks;
+        return (attacks ?? new List<BossAttack>()).Where(attack => attack.IsAvailable(_round, Difficulty)).ToList();
+    }
+
+    private BossAttack Draw(List<BossAttack> choices)
+    {
+        int roll = _random.Range(0, choices.Sum(attack => Math.Max(1, attack.weight)));
+        foreach (BossAttack attack in choices)
+        {
+            roll -= Math.Max(1, attack.weight);
+            if (roll < 0)
+                return attack;
+        }
+        return choices[choices.Count - 1];
     }
 
     private List<Player> ResolveTargets(BossAttack attack)
     {
-        var targets = new List<Player>();
-        switch (attack.target)
-        {
-            case BossAttackTarget.SingleRandomPlayer:
-                targets.Add(_players[_random.Range(0, _players.Count)]);
-                break;
-            case BossAttackTarget.AllPlayers:
-            case BossAttackTarget.EachPlayer:
-            default:
-                targets.AddRange(_players);
-                break;
-        }
-        return targets;
+        if (attack.target == BossAttackTarget.SingleRandomPlayer)
+            return new List<Player> { _players[_random.Range(0, _players.Count)] };
+        return new List<Player>(_players);
+    }
+
+    // The attacks are over. Changes from now on belong to the next plan.
+    public void FinishAttacks() => _isPlanned = false;
+
+    // Takes the planned attacks away, e.g. because the boss strikes early.
+    public IReadOnlyList<PlannedBossAttack> TakePlannedAttacks()
+    {
+        PlannedBossAttack[] attacks = PlannedAttacks.ToArray();
+        PlannedAttacks.Clear();
+        foreach (PlannedBossAttack attack in attacks)
+            OnPlayerAttackDamageChanged?.Invoke(attack.Target, 0);
+        return attacks;
     }
 
     // Lowers every attack of the next plan.
@@ -190,10 +282,26 @@ public class BossController
         }
     }
 
+    // For the rest of the fight.
+    public void ReduceAttackBonus(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        AttackBonusDamage -= amount;
+        ReducePlannedAttacks(_players, amount);
+    }
+
     public void AddAttackBonusForPlayer(Player target, int amount)
     {
         if (target == null || amount <= 0)
             return;
+
+        if (!_isPlanned)
+        {
+            _roundBonus[target] = GetRoundBonus(target) + amount;
+            return;
+        }
 
         PlannedBossAttack attack = GetPlannedAttack(target);
         if (attack != null)
@@ -203,9 +311,33 @@ public class BossController
         }
     }
 
+    // Only this round, or the next one if the attacks of this round are over.
+    public void ReduceAttacksThisRound(IEnumerable<Player> targets, int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        if (_isPlanned)
+            ReducePlannedAttacks(targets, amount);
+        else
+            foreach (Player target in targets)
+                _roundBonus[target] = GetRoundBonus(target) - amount;
+    }
+
+    private void ReducePlannedAttacks(IEnumerable<Player> targets, int amount)
+    {
+        foreach (Player target in targets)
+            ReducePlayerAttackDamage(target, amount);
+    }
+
+    private int GetRoundBonus(Player player) => _roundBonus.TryGetValue(player, out int bonus) ? bonus : 0;
+
     public int GetShield(ShieldType type) => _shields[type];
 
     public void IncreaseShield(ShieldType type, int amount) => _shields.Increase(type, amount);
+
+    // Changes a shield without breaking it, so its effect does not happen.
+    public void SetShield(ShieldType type, int value) => _shields.Set(type, value);
 
     // Restores HP directly, capped at max HP.
     public void Heal(int amount)
@@ -271,6 +403,8 @@ public class BossController
 
     private void HandleShieldDestroyed(ShieldType type, bool ignoreShieldEffect)
     {
+        ShieldMark mark = GetShieldMark(type);
+        SetShieldMark(type, ShieldMark.None);
         OnShieldBroken?.Invoke(type);
 
         // Disarmed shields (Shield Strike suppress) do not raise the destroy event.
@@ -278,7 +412,7 @@ public class BossController
             return;
 
         if (!ignoreShieldEffect)
-            OnShieldDestroyed?.Invoke(type);
+            OnShieldDestroyed?.Invoke(type, mark);
 
         if (_poisonOnShieldBreak.TryGetValue(type, out int poison))
         {
@@ -288,13 +422,20 @@ public class BossController
     }
 
     // Applies damage of the given type: shield absorbs first, any overflow hits HP. Returns the
-    // lost HP. With ignoreShieldEffect, a broken shield fires no shield trigger.
-    public int TakeDamage(int amount, DamageType type, bool ignoreShieldEffect = false)
+    // lost HP. With ignoreShieldEffect, a broken shield fires no shield trigger. A part may take
+    // the overflow instead of the boss.
+    public int TakeDamage(int amount, DamageType type, bool ignoreShieldEffect = false, DamageSource source = DamageSource.Attack)
     {
         if (amount <= 0)
             return 0;
+        if (IsImmuneTo(type))
+        {
+            OnHitIgnored?.Invoke(type);
+            return 0;
+        }
 
         int hpBefore = CurrentHP;
+        BossPart part = null;
 
         // Poison does not touch shields or HP now; it adds tokens that tick each Status phase.
         if (type == DamageType.Poison)
@@ -305,11 +446,15 @@ public class BossController
         {
             // True damage has no matching shield and hits HP directly.
             int hpDamage = type.TryGetShield(out ShieldType shield) ? HitShield(shield, amount, ignoreShieldEffect) : amount;
+            if (hpDamage > 0 && type.IsAttack())
+                part = HitPart(ref hpDamage, type, source);
             LoseHP(hpDamage);
         }
 
         int lost = hpBefore - CurrentHP;
-        OnHitTaken?.Invoke(amount);
+        OnHitTaken?.Invoke(amount, type);
+        if (part != null)
+            ReportPartHit(part);
         return lost;
     }
 

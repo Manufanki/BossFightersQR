@@ -1,21 +1,29 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
-// A boss definition: base stats, attacks, the modular trigger list, and what the menu shows.
+// A boss definition: base stats, attacks, forms, parts, the modular trigger list, and what the
+// menu shows. See Plan/Bosskonzept.md for how the pieces work together.
 [CreateAssetMenu(fileName = "NewBoss", menuName = "BossFightersQR/Boss Data")]
 public class BossData : ScriptableObject
 {
     public string bossName;
     [Tooltip("Health at the difficulty Advanced. The other difficulties are a percentage of it.")]
     public int maxHP = 50;
+    [Tooltip("The health is meant for this many heroes and changes with the size of the group. 0 = same health for every group.")]
+    [Range(0, 4)] public int healthForHeroes;
     public DifficultyHealth difficultyHealth = new DifficultyHealth();
     public BossShieldSet initialShields;
+    public BossShieldRules shieldRules = new BossShieldRules();
 
     [Header("Menu")]
     [Tooltip("The number in the star of the boss information.")]
     [Min(0)] public int rank;
-    [Tooltip("Round in which the boss becomes enraged; 0 = never. Only shown in the menu so far, the fight does not react to it.")]
+    [Tooltip("Round in which the boss becomes enraged; 0 = never.")]
     [Min(0)] public int enrageRound;
+    [Tooltip("From that round on, all attacks rise by this much every round.")]
+    [Min(0)] public int enrageAttack = 2;
     [Tooltip("Wide picture for the boss list and the fight on wide screens.")]
     public Texture2D banner;
     [Tooltip("Upright picture behind the boss information.")]
@@ -27,24 +35,78 @@ public class BossData : ScriptableObject
     [TextArea(3, 10)] public string abilities;
 
     [Header("Fight")]
+    public BossAttackSelection attackSelection = BossAttackSelection.OneForAll;
     public List<BossAttack> attacks = new List<BossAttack>();
+    [Tooltip("Added to every attack for each difficulty above Advanced.")]
+    [Min(0)] public int attackPerDifficulty;
+    [Tooltip("States with their own rules, e.g. flying. Changed by an effect.")]
+    public List<BossFormData> forms = new List<BossFormData>();
+    [Tooltip("The form at the start of the fight. Empty: none.")]
+    public string startForm;
+    [Tooltip("Heads, tentacles, servants: everything with its own health.")]
+    public List<BossPartData> parts = new List<BossPartData>();
 
     [Header("Modular Abilities")]
     [SerializeReference] public List<BossTrigger> modularTriggers = new List<BossTrigger>();
 
-    public int GetMaxHP(Difficulty difficulty) => difficultyHealth.Apply(maxHP, difficulty);
+    // Without a number of heroes, the health is the one for the group the boss is made for.
+    public int GetMaxHP(Difficulty difficulty, int heroes = 0) => ScaleHealth(maxHP, difficulty, heroes);
+
+    public int ScaleHealth(int health, Difficulty difficulty, int heroes) =>
+        difficultyHealth.Apply(ScaleForHeroes(health, heroes), difficulty);
+
+    public int ScaleForHeroes(int value, int heroes) => healthForHeroes > 0 && heroes > 0 && value > 0
+        ? Math.Max(1, (value * heroes + healthForHeroes / 2) / healthForHeroes)
+        : value;
+
+    public BossFormData FindForm(string formName) => forms.Find(form => form.name == formName);
+    public BossPartData FindPart(string partName) => parts.Find(part => part.name == partName);
 
     // Every status effect the heroes may receive, i.e. the tokens the players need to have ready.
     public IReadOnlyCollection<StatusEffectType> GetStatusEffects()
     {
         var types = new SortedSet<StatusEffectType>();
-        foreach (BossAttack attack in attacks)
+        foreach (BossAttack attack in attacks.Concat(forms.SelectMany(form => form.attacks)))
             types.Add(attack.statusEffect);
-        foreach (BossTrigger trigger in modularTriggers)
-            foreach (BossEffect effect in trigger?.effects ?? new List<BossEffect>())
-                if (effect is BossStatusPlayersEffect status)
-                    types.Add(status.statusEffect);
+        foreach (BossEffect effect in AllEffects)
+            if (effect is BossStatusPlayersEffect status)
+                types.Add(status.statusEffect);
         types.Remove(StatusEffectType.None);
         return types;
+    }
+
+    // Including the effects inside other effects.
+    public IEnumerable<BossEffect> AllEffects => modularTriggers.Where(trigger => trigger != null)
+        .SelectMany(trigger => Flatten(trigger.effects));
+
+    private static IEnumerable<BossEffect> Flatten(IEnumerable<BossEffect> effects) =>
+        (effects ?? Array.Empty<BossEffect>()).Where(effect => effect != null)
+        .SelectMany(effect => new[] { effect }.Concat(Flatten(effect.Children)));
+
+    // Mistakes in the data, e.g. an ability that refers to a part that does not exist.
+    public List<string> FindProblems()
+    {
+        var names = new BossNames(this);
+        if (!string.IsNullOrEmpty(startForm))
+            names.CheckForm("Startform", startForm);
+        foreach (BossPartData part in parts.Where(part => !string.IsNullOrEmpty(part.form)))
+            names.CheckForm(part.name, part.form);
+        foreach (BossTrigger trigger in modularTriggers)
+        {
+            if (trigger == null)
+            {
+                names.Report("Fähigkeiten", "Ein Eintrag ist leer.");
+                continue;
+            }
+            names.Owner = trigger.triggerName;
+            trigger.Check(names);
+            foreach (BossCondition condition in trigger.conditions)
+                condition?.Check(names);
+            foreach (BossEffect effect in Flatten(trigger.effects))
+                effect.Check(names);
+            if (trigger.effects.Count == 0 || trigger.effects.Contains(null) || trigger.conditions.Contains(null))
+                names.Report(trigger.triggerName, "Ein Effekt oder eine Bedingung fehlt.");
+        }
+        return names.Problems;
     }
 }
