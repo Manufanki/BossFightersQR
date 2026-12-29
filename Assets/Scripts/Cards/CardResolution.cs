@@ -20,13 +20,15 @@ public sealed class CardResolution : IEffectContext
 
     public Player Player { get; }
     public BossController Boss { get; }
+    public HeroTracker Heroes { get; }
     public Player PreviousTarget { get; private set; }
 
     public CardResolution(Player player, CardData card, CardEffectResolver resolver, BossController boss,
-        ICardInteraction interaction, IRandom random, Action onFinished)
+        HeroTracker heroes, ICardInteraction interaction, IRandom random, Action onFinished)
     {
         Player = player;
         Boss = boss;
+        Heroes = heroes;
         _card = card;
         _resolver = resolver;
         _interaction = interaction;
@@ -95,7 +97,7 @@ public sealed class CardResolution : IEffectContext
         });
     }
 
-    public void ChoosePlayer(string prompt, Action<Player> onChosen)
+    public void ChoosePlayer(string prompt, Action<Player> onChosen, Func<Player, bool> canChoose = null)
     {
         Log(prompt);
         _pending++;
@@ -105,7 +107,7 @@ public sealed class CardResolution : IEffectContext
             PreviousTarget = target;
             onChosen(target);
             Complete();
-        });
+        }, canChoose);
     }
 
     public void ChooseShield(string prompt, Action<ShieldType> onChosen)

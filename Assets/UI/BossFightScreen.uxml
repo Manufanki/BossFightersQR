@@ -50,5 +50,33 @@
                 <ui:Button name="close-message-popup-button" text="OK" class="close-message-popup-button"/>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Button name="settings-button" text="Settings" class="settings-button"/>
+        <ui:VisualElement name="hero-editor-popup" class="settings-popup">
+            <ui:VisualElement class="settings-popup-content">
+                <ui:Label name="hero-editor-title" text="Player" class="settings-title"/>
+                <ui:VisualElement name="hero-editor-rows"/>
+                <ui:Button name="close-hero-editor-button" text="Close" class="close-settings-button"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="settings-popup" class="settings-popup">
+            <ui:VisualElement class="settings-popup-content">
+                <ui:Label text="Settings" class="settings-title"/>
+                <ui:ScrollView name="settings-sections" class="settings-sections">
+                    <ui:VisualElement class="settings-section">
+                        <ui:Label text="Hero health and tokens" class="settings-section-title"/>
+                        <ui:VisualElement class="settings-options">
+                            <ui:Button name="track-manual-button" text="We track them" class="settings-option"/>
+                            <ui:Button name="track-automatic-button" text="Game tracks them" class="settings-option"/>
+                        </ui:VisualElement>
+                        <ui:Label name="tracking-hint" text="" class="settings-hint"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="start-health-section" class="settings-section">
+                        <ui:Label text="Starting health (Hero card + Class card)" class="settings-section-title"/>
+                        <ui:VisualElement name="start-health-rows"/>
+                    </ui:VisualElement>
+                </ui:ScrollView>
+                <ui:Button name="close-settings-button" text="Close" class="close-settings-button"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

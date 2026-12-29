@@ -18,7 +18,8 @@ public sealed class GameFixture : IDisposable
     public string LastMessage => Messages[Messages.Count - 1];
 
     public GameFixture(int playerCount = 3, int actionsPerPlayer = 3, int bossHP = 50, int shield = 0,
-        int bossDamage = 5, BossTrigger[] triggers = null, CardEffect[][] cards = null, IRandom random = null)
+        int bossDamage = 5, BossTrigger[] triggers = null, CardEffect[][] cards = null, IRandom random = null,
+        bool trackHeroes = false)
     {
         BossData boss = Create<BossData>();
         boss.bossName = "Test Boss";
@@ -49,6 +50,7 @@ public sealed class GameFixture : IDisposable
             Players = Enumerable.Range(1, playerCount).Select(number => new Player(number)).ToList(),
             Cards = _cards,
             ActionsPerPlayer = actionsPerPlayer,
+            TrackHeroes = trackHeroes,
             Random = random ?? new SystemRandom()
         });
         Game.Dialogs.OnMessagePopupRequested += (title, message) => Messages.Add(message);

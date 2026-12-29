@@ -11,8 +11,10 @@ public class BossStatusPlayersEffect : BossEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         Player target = context.ResolveTarget(targetMode);
+        int count = context.Evaluate(tokens);
         return new PreparedBossEffect(
-            $"{context.Evaluate(tokens)} {statusEffect} token(s) to {targetMode.Describe(target)}.",
-            tokens.IsRandom || targetMode == BossTargetMode.RandomPlayer);
+            $"{count} {statusEffect} token(s) to {targetMode.Describe(target)}.",
+            context.Heroes.IsAutomatic || tokens.IsRandom || targetMode == BossTargetMode.RandomPlayer,
+            () => targetMode.ForEachTarget(context, target, player => context.Heroes.AddTokens(player, statusEffect, count)));
     }
 }

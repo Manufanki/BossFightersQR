@@ -7,12 +7,16 @@ public sealed class AttackPhase : PopupPhase
     public override void Execute(GameSession session)
     {
         foreach (PlannedBossAttack attack in session.Boss.PlannedAttacks)
-            session.Enqueue(new MessagePopupStep($"Boss Attack: {attack.Name}", Describe(attack)));
+        {
+            PlannedBossAttack current = attack;
+            session.Enqueue(new MessagePopupStep($"Boss Attack: {current.Name}", Describe(current),
+                () => session.Heroes.ReceiveAttack(current)));
+        }
 
         session.RaisePhaseTriggers(PhaseId);
     }
 
-    // Players apply the damage to their physical counters.
+    // Without automatic tracking the players apply the damage to their physical counters.
     private static string Describe(PlannedBossAttack attack)
     {
         string player = $"Player {attack.Target.PlayerNumber}";

@@ -30,6 +30,7 @@ public sealed class GameSession : ICardInteraction
     public IReadOnlyList<Player> Players => _players;
     public Player CurrentPlayer { get; private set; }
     public BossController Boss { get; }
+    public HeroTracker Heroes { get; }
     public GameOutcome Outcome { get; private set; }
     public bool IsGameOver => Outcome != GameOutcome.None;
 
@@ -53,9 +54,11 @@ public sealed class GameSession : ICardInteraction
         if (setup.Boss != null)
             Boss.Initialize(setup.Boss);
         Boss.SetPlayers(_players);
-        _bossAbilitySystem = new BossAbilitySystem(Boss, _players, () => CurrentPlayer, () => Round, HandleBossTriggerDue, setup.Random);
+        Heroes = new HeroTracker(_players, setup.TrackHeroes);
+        Heroes.OnHeroDefeated += _ => EndGame(GameOutcome.Defeat);
+        _bossAbilitySystem = new BossAbilitySystem(Boss, Heroes, () => CurrentPlayer, () => Round, HandleBossTriggerDue, setup.Random);
 
-        _cardEffectResolver = new CardEffectResolver(Boss, Log, this, setup.Random);
+        _cardEffectResolver = new CardEffectResolver(Boss, Heroes, Log, this, setup.Random);
         _cardEffectResolver.OnAttackEffectExecuted += (type, amount) => OnAttackEffectExecuted?.Invoke(type, amount);
 
         Boss.OnHPChanged += (hp, maxHp) =>
@@ -137,7 +140,8 @@ public sealed class GameSession : ICardInteraction
         Dialogs.RequestPhasePopup(phase, instructionText);
     }
 
-    // Hero HP lives on the physical counters, so only the players know when they have lost.
+    // Without automatic tracking only the players know when a hero is defeated. With it, this
+    // still ends a fight the players give up.
     public void ReportDefeat() => EndGame(GameOutcome.Defeat);
 
     // Ends the fight: drops everything still pending and shows the result. Later card scans,
@@ -203,8 +207,8 @@ public sealed class GameSession : ICardInteraction
     void ICardInteraction.ShowMessage(string title, string message, Action onDismissed) =>
         Enqueue(new MessagePopupStep(title, message, onDismissed));
 
-    void ICardInteraction.SelectPlayer(Action<Player> onSelected) =>
-        Enqueue(new PlayerSelectionStep(onSelected));
+    void ICardInteraction.SelectPlayer(Action<Player> onSelected, Func<Player, bool> canSelect) =>
+        Enqueue(new PlayerSelectionStep(onSelected, canSelect));
 
     void ICardInteraction.SelectShield(Action<ShieldType> onSelected) =>
         Enqueue(new ShieldSelectionStep(onSelected));
@@ -254,7 +258,7 @@ public sealed class GameSession : ICardInteraction
             return;
         }
 
-        if (_stepQueue.CurrentStep is PlayerSelectionStep selectionStep)
+        if (_stepQueue.CurrentStep is PlayerSelectionStep selectionStep && selectionStep.CanSelect(player))
         {
             Dialogs.EndPlayerSelection();
             selectionStep.Select(player);

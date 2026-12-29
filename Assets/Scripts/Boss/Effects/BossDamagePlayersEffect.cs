@@ -10,8 +10,10 @@ public class BossDamagePlayersEffect : BossEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         Player target = context.ResolveTarget(targetMode);
+        int amount = context.Evaluate(damage);
         return new PreparedBossEffect(
-            $"{context.Evaluate(damage)} damage to {targetMode.Describe(target)}.",
-            damage.IsRandom || targetMode == BossTargetMode.RandomPlayer);
+            $"{amount} damage to {targetMode.Describe(target)}.",
+            context.Heroes.IsAutomatic || damage.IsRandom || targetMode == BossTargetMode.RandomPlayer,
+            () => targetMode.ForEachTarget(context, target, player => context.Heroes.Damage(player, amount)));
     }
 }

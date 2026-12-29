@@ -5,7 +5,7 @@ using System;
 public interface ICardInteraction
 {
     void ShowMessage(string title, string message, Action onDismissed = null);
-    void SelectPlayer(Action<Player> onSelected);
+    void SelectPlayer(Action<Player> onSelected, Func<Player, bool> canSelect = null);
     void SelectShield(Action<ShieldType> onSelected);
 
     void GrantExtraActions(Player player, int count);

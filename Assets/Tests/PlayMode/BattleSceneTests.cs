@@ -13,9 +13,19 @@ public class BattleSceneTests
     private GameSession _session;
     private VisualElement _root;
 
+    // The scene uses the real settings of this computer, so they are restored after each test.
+    private bool _savedTracking;
+    private int _savedHealth;
+
     [UnitySetUp]
     public IEnumerator LoadScene()
     {
+        var settings = new GameSettings();
+        _savedTracking = settings.TrackHeroes;
+        _savedHealth = settings.GetStartHealth(1);
+        settings.TrackHeroes = false;
+        settings.SetStartHealth(1, Player.DefaultMaxHealth);
+
         SceneManager.sceneLoaded += KeepCameraOff;
         yield return SceneManager.LoadSceneAsync("BattleSimulation");
         SceneManager.sceneLoaded -= KeepCameraOff;
@@ -25,6 +35,14 @@ public class BattleSceneTests
         for (int i = 0; i < 30 && _root == null; i++)
             yield return null;
         Assert.That(_root, Is.Not.Null, "The HUD was not loaded.");
+    }
+
+    [TearDown]
+    public void RestoreSettings()
+    {
+        var settings = new GameSettings();
+        settings.TrackHeroes = _savedTracking;
+        settings.SetStartHealth(1, _savedHealth);
     }
 
     // Runs before Start, so the tests never switch on the webcam.
@@ -88,12 +106,52 @@ public class BattleSceneTests
         Assert.That(_session.CurrentPhase, Is.EqualTo(GamePhase.Shield), "One click must advance exactly one phase.");
     }
 
+    [UnityTest]
+    public IEnumerator HeroTrackingCanBeSwitchedOnInTheSettings()
+    {
+        Player player = _session.Players[0];
+        Button vitals = _root.Q<Button>("hero-vitals");
+        Assert.That(IsVisible("settings-popup"), Is.False);
+        Assert.That(IsVisible("hero-vitals"), Is.False);
+
+        Click(_root.Q<Button>("settings-button"));
+        yield return null;
+        Assert.That(IsVisible("settings-popup"), Is.True);
+        Assert.That(IsVisible("start-health-section"), Is.False);
+
+        Click(_root.Q<Button>("track-automatic-button"));
+        yield return null;
+        Assert.That(_session.Heroes.IsAutomatic, Is.True);
+        Assert.That(IsVisible("start-health-section"), Is.True);
+        Click(_root.Q("start-health-rows").Q<Button>("stepper-plus"));
+        Click(_root.Q<Button>("close-settings-button"));
+        yield return null;
+        Assert.That(IsVisible("settings-popup"), Is.False);
+        Assert.That(vitals.text, Is.EqualTo("HP 25 / 25"));
+
+        Click(vitals);
+        yield return null;
+        Assert.That(IsVisible("hero-editor-popup"), Is.True);
+        Click(_root.Q("health-stepper").Q<Button>("stepper-minus"));
+        Click(_root.Q("poison-stepper").Q<Button>("stepper-plus"));
+        Click(_root.Q<Button>("close-hero-editor-button"));
+        yield return null;
+        Assert.That(IsVisible("hero-editor-popup"), Is.False);
+        Assert.That(player.Health, Is.EqualTo(24));
+        Assert.That(vitals.text, Is.EqualTo("HP 24 / 25\nPoison 1"));
+
+        Click(_root.Q<Button>("track-manual-button"));
+        yield return null;
+        Assert.That(IsVisible("hero-vitals"), Is.False);
+    }
+
     // Common and small phones and a tablet, in both orientations.
     [UnityTest]
     public IEnumerator TheHudFitsPhonesAndTablets(
-        [Values("390x844", "360x640", "844x390", "640x360", "768x1024", "1024x768", "960x600")] string size)
+        [Values("390x844", "360x640", "844x390", "640x360", "768x1024", "1024x768", "960x600")] string size, [Values] bool trackHeroes)
     {
         int[] parts = size.Split('x').Select(int.Parse).ToArray();
+        Object.FindAnyObjectByType<GameManager>().Settings.TrackHeroes = trackHeroes;
         var texture = new RenderTexture(parts[0], parts[1], 24);
         Object.FindAnyObjectByType<PanelRenderer>().panelSettings.targetTexture = texture;
         for (int i = 0; i < 5; i++)
@@ -104,7 +162,7 @@ public class BattleSceneTests
             yield return null;
 
         Rect screen = _root.worldBound;
-        string[] names = { "camera-panel", "melee-shield-icon", "magic-shield-icon", "player-row", "round-label", "report-defeat-button", "hp-label" };
+        string[] names = { "camera-panel", "melee-shield-icon", "magic-shield-icon", "player-row", "round-label", "report-defeat-button", "hp-bar-bg", "settings-button" };
         foreach (string name in names)
         {
             Rect area = _root.Q(name).worldBound;
@@ -114,6 +172,22 @@ public class BattleSceneTests
         for (int i = 0; i < names.Length; i++)
             for (int k = i + 1; k < names.Length; k++)
                 Assert.That(_root.Q(names[i]).worldBound.Overlaps(_root.Q(names[k]).worldBound), Is.False, $"{names[i]} covers {names[k]}");
+
+        // The windows must stay on the screen including their close buttons.
+        foreach ((string open, string close) in new[] { ("settings-button", "close-settings-button"), ("hero-vitals", "close-hero-editor-button") })
+        {
+            if (!trackHeroes && open == "hero-vitals")
+                continue;
+
+            Click(_root.Q<Button>(open));
+            for (int i = 0; i < 5; i++)
+                yield return null;
+            VisualElement button = _root.Q(close);
+            foreach (Rect area in new[] { button.worldBound, button.parent.worldBound })
+                Assert.That(area.xMin >= -1 && area.xMax <= screen.width + 1 && area.yMin >= -1 && area.yMax <= screen.height + 1,
+                    Is.True, $"{close} {area} leaves the screen {screen}");
+            Click((Button)button);
+        }
     }
 
     private bool IsVisible(string name) => _root.Q(name).resolvedStyle.display == DisplayStyle.Flex;

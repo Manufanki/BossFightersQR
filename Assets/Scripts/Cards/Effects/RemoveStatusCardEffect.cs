@@ -1,6 +1,6 @@
 using System;
 
-// Players remove their status tokens physically; the app shows the instruction.
+// Removes status tokens, e.g. poison, from heroes.
 [Serializable]
 public class RemoveStatusCardEffect : CardEffect
 {
@@ -9,6 +9,14 @@ public class RemoveStatusCardEffect : CardEffect
 
     public override void Resolve(IEffectContext context)
     {
-        context.Report($"{targetMode.Describe(context.Player)} may remove {context.Evaluate(tokensToRemove)} status token(s).");
+        int amount = context.Evaluate(tokensToRemove);
+        if (context.Heroes.IsAutomatic)
+        {
+            targetMode.Affect(context, $"removes up to {amount} status token(s)",
+                player => context.Heroes.RemoveTokens(player, amount));
+            return;
+        }
+
+        context.Report($"{targetMode.Describe(context)} may remove {amount} status token(s).");
     }
 }

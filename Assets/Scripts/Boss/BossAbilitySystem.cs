@@ -7,7 +7,7 @@ using System.Linq;
 public class BossAbilitySystem
 {
     private readonly BossController _boss;
-    private readonly IReadOnlyList<Player> _players;
+    private readonly HeroTracker _heroes;
     private readonly Func<Player> _getCurrentPlayer;
     private readonly Func<int> _getRound;
     private readonly Action<BossTrigger> _onTriggerDue;
@@ -15,11 +15,11 @@ public class BossAbilitySystem
     private readonly HashSet<BossTrigger> _firedThisFight = new HashSet<BossTrigger>();
     private readonly HashSet<BossTrigger> _firedSinceRefill = new HashSet<BossTrigger>();
 
-    public BossAbilitySystem(BossController boss, IReadOnlyList<Player> players, Func<Player> getCurrentPlayer,
+    public BossAbilitySystem(BossController boss, HeroTracker heroes, Func<Player> getCurrentPlayer,
         Func<int> getRound, Action<BossTrigger> onTriggerDue, IRandom random)
     {
         _boss = boss;
-        _players = players;
+        _heroes = heroes;
         _getCurrentPlayer = getCurrentPlayer;
         _getRound = getRound;
         _onTriggerDue = onTriggerDue;
@@ -74,11 +74,12 @@ public class BossAbilitySystem
         private Player _randomPlayer;
 
         public BossController Boss => _system._boss;
+        public HeroTracker Heroes => _system._heroes;
 
         public EffectContext(BossAbilitySystem system) => _system = system;
 
         public int Evaluate(BossEffectValue value) => value.Evaluate(
-            _system._getRound(), _system._players.Count, Math.Max(0, Boss.MaxHP - Boss.CurrentHP), _system._random);
+            _system._getRound(), _system._heroes.Players.Count, Math.Max(0, Boss.MaxHP - Boss.CurrentHP), _system._random);
 
         public Player ResolveTarget(BossTargetMode mode)
         {
