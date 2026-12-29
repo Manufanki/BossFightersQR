@@ -16,10 +16,12 @@ public class BossData : ScriptableObject
     [Min(0)] public int rank;
     [Tooltip("Round in which the boss becomes enraged; 0 = never. Only shown in the menu so far, the fight does not react to it.")]
     [Min(0)] public int enrageRound;
-    [Tooltip("Wide picture for the boss list.")]
+    [Tooltip("Wide picture for the boss list and the fight on wide screens.")]
     public Texture2D banner;
     [Tooltip("Upright picture behind the boss information.")]
     public Texture2D backdrop;
+    [Tooltip("Upright picture of the boss, shown during the fight. Without it, the backdrop is used.")]
+    public Texture2D fightPicture;
     [TextArea(3, 10)] public string legend;
     [TextArea(3, 10)] public string tips;
     [TextArea(3, 10)] public string abilities;

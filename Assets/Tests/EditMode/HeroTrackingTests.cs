@@ -32,7 +32,7 @@ public class HeroTrackingTests
         Assert.That(game.Player(1).GetTokens(StatusEffectType.Poison), Is.EqualTo(1));
 
         FinishPhase(game, GamePhase.Status);
-        Assert.That(game.LastMessage, Does.Contain("Player 2 takes 1 damage from poison"));
+        Assert.That(game.LastMessage, Does.Contain("Spieler 2 erleidet 1 Schaden durch Gift"));
         Assert.That(game.Player(1).Health, Is.EqualTo(Full - 6));
         Assert.That(game.Player(1).GetTokens(StatusEffectType.Poison), Is.EqualTo(1), "Poison stays until it is removed.");
     }
@@ -58,13 +58,13 @@ public class HeroTrackingTests
             cards: new[] { Card(Heal(-5, TargetMode.OnePlayer)) });
         game.StartActionPhase();
         game.Play(0);
-        Assert.That(game.LastMessage, Does.Contain("One chosen player lose 5 health on their counter"));
+        Assert.That(game.LastMessage, Does.Contain("Ein Held eurer Wahl: 5 Leben verlieren"));
         Assert.That(game.Game.Dialogs.IsSelectingPlayer, Is.False);
         FinishPhase(game, GamePhase.Attack);
         FinishPhase(game, GamePhase.Status);
 
         Assert.That(game.Player(1).Health, Is.EqualTo(Full));
-        Assert.That(game.Messages, Has.None.Contains("from poison"));
+        Assert.That(game.Messages, Has.None.Contains("durch Gift"));
         Assert.That(game.Game.IsGameOver, Is.False);
     }
 
@@ -108,7 +108,7 @@ public class HeroTrackingTests
 
         Assert.That(game.Player(2).Health, Is.EqualTo(Full));
         Assert.That(game.Player(1).Health, Is.EqualTo(Full - 3));
-        Assert.That(game.LastMessage, Does.StartWith("Player 2 draw 2"));
+        Assert.That(game.LastMessage, Does.StartWith("Spieler 2: 2 Karten"));
     }
 
     [Test]
@@ -150,7 +150,7 @@ public class HeroTrackingTests
         game.StartActionPhase(2);
         game.Play(0);
 
-        Assert.That(game.LastMessage, Does.StartWith("Revenge!").And.Contain("3 damage to Player 2"));
+        Assert.That(game.LastMessage, Does.StartWith("Revenge!").And.Contain("3 Schaden für Spieler 2"));
         Assert.That(game.Game.Players.Select(player => player.Health), Is.EqualTo(new[] { Full, Full - 3, Full }));
         Assert.That(game.Game.Players.Select(player => player.GetTokens(StatusEffectType.Poison)), Is.All.EqualTo(2));
     }

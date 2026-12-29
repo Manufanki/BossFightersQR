@@ -405,13 +405,13 @@ MonoBehaviour:
   cardDatabase: {fileID: 11400000, guid: f372b430d7db9ca47a7920b351733416, type: 2}
   qrCodeReader: {fileID: 689887619}
   phaseInstructions:
-    planning: The boss chooses its attack for this round.
-    shield: Restore the boss shields for this round.
-    action: Players may scan and play their action cards.
-    attack: Resolve the boss's planned attack.
-    status: Resolve active status effects.
-    dropCards: Discard any cards you do not want to keep.
-    drawCards: Draw cards for the next round.
+    planning: "Schilde und Angriffe werden neu verteilt."
+    shield: "Seht euch an, wie er sich sch\xFCtzt und wen er angreift."
+    action: "Wer beginnt diese Runde?"
+    attack: "Jetzt treffen seine geplanten Angriffe."
+    status: "Alle Marker werden abgehandelt."
+    dropCards: "Legt ab, was ihr nicht behalten wollt."
+    drawCards: "F\xFCllt eure Hand f\xFCr die n\xE4chste Runde auf."
 --- !u!4 &2097748037
 Transform:
   m_ObjectHideFlags: 0

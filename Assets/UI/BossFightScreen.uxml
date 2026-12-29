@@ -5,27 +5,21 @@
     <Style src="BossFightStyle.uss"/>
     <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
     <ui:VisualElement name="root" class="screen-root" style="flex-grow: 1;">
-        <ui:VisualElement name="boss-header" class="boss-header">
-            <ui:Label name="boss-name" text="Boss Name" class="boss-name"/>
-            <ui:VisualElement name="hp-bar-bg" class="hp-bar-bg">
-                <ui:VisualElement name="hp-fill" class="hp-fill"/>
-                <ui:Label name="hp-label" text="0 / 0" class="hp-label"/>
-            </ui:VisualElement>
-            <ui:Label name="poison-label" text="Poison: 0" class="poison-label"/>
+        <ui:VisualElement name="fight-picture" class="overlay fight-picture"/>
+        <ui:VisualElement name="fight-picture-wide" class="overlay fight-picture fight-picture--wide"/>
+        <ui:VisualElement name="turn-banner" class="banner">
+            <ui:Label name="turn-title" class="banner-title"/>
+            <ui:Button name="back-to-menu-button" text="Zum Menü" class="back-to-menu-button"/>
         </ui:VisualElement>
-        <ui:VisualElement name="shield-row" class="shield-row">
-            <ui:VisualElement name="melee-shield-icon" class="shield-icon melee-icon">
-                <ui:Label name="melee-shield-label" text="0" class="shield-label"/>
-                <ui:Label text="Melee" class="shield-caption"/>
-            </ui:VisualElement>
-            <ui:VisualElement name="ranged-shield-icon" class="shield-icon ranged-icon">
-                <ui:Label name="ranged-shield-label" text="0" class="shield-label"/>
-                <ui:Label text="Ranged" class="shield-caption"/>
-            </ui:VisualElement>
-            <ui:VisualElement name="magic-shield-icon" class="shield-icon magic-icon">
-                <ui:Label name="magic-shield-label" text="0" class="shield-label"/>
-                <ui:Label text="Magic" class="shield-caption"/>
-            </ui:VisualElement>
+        <ui:VisualElement name="phase-popup" class="banner">
+            <ui:Label name="phase-popup-title" class="banner-title"/>
+            <ui:Label name="phase-popup-message" class="banner-text"/>
+            <ui:Button name="close-phase-popup-button" class="icon-button confirm-button art-button-confirm"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="message-popup" class="banner">
+            <ui:Label name="message-popup-title" class="banner-title"/>
+            <ui:Label name="message-popup-text" class="banner-text"/>
+            <ui:Button name="close-message-popup-button" class="icon-button confirm-button art-button-confirm"/>
         </ui:VisualElement>
         <ui:VisualElement name="camera-panel" class="camera-panel">
             <ui:Image name="camera-preview" class="camera-preview"/>
@@ -33,32 +27,44 @@
             <ui:Button name="camera-start-button" text="Kamera starten" class="camera-start-button"/>
             <ui:Button name="camera-switch-button" text="Wechseln" class="camera-switch-button"/>
         </ui:VisualElement>
+        <ui:Label name="boss-name" text="Boss" picking-mode="Ignore" class="boss-name"/>
+        <ui:VisualElement name="shield-row" picking-mode="Ignore" class="shield-row">
+            <ui:VisualElement name="melee-shield-icon" class="shield art-shield-banner">
+                <ui:Label name="melee-shield-label" text="0" class="shield-label"/>
+                <ui:VisualElement class="shield-type art-type-melee"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="ranged-shield-icon" class="shield art-shield-banner">
+                <ui:Label name="ranged-shield-label" text="0" class="shield-label"/>
+                <ui:VisualElement class="shield-type art-type-ranged"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="magic-shield-icon" class="shield art-shield-banner">
+                <ui:Label name="magic-shield-label" text="0" class="shield-label"/>
+                <ui:VisualElement class="shield-type art-type-magic"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="player-row" picking-mode="Ignore" class="player-row"/>
+        <ui:VisualElement name="round-panel" class="counter round-panel">
+            <ui:VisualElement class="counter-icon round-icon art-hourglass"/>
+            <ui:Label name="round-label" text="1" class="counter-label"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="boss-poison" class="counter boss-poison" style="display: none;">
+            <ui:Label name="poison-label" text="0" class="counter-label"/>
+            <ui:VisualElement class="counter-icon poison-icon art-status-poison"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="boss-health" class="counter boss-health">
+            <ui:Label name="hp-label" text="0" class="counter-label"/>
+            <ui:VisualElement class="counter-icon health-icon art-heart"/>
+        </ui:VisualElement>
+        <ui:Button name="report-defeat-button" class="icon-button defeat-button art-give-up"/>
+        <ui:Label name="defeat-question" text="Kampf wirklich aufgeben? Tippt noch einmal auf den Schädel." picking-mode="Ignore" class="defeat-question" style="display: none;"/>
+        <ui:Button name="settings-button" class="icon-button settings-button art-button-settings"/>
         <ui:VisualElement name="card-test-row" class="card-test-row" style="display: none;">
             <ui:TextField name="card-id-input" label="Card ID" class="card-id-input"/>
             <ui:Button name="play-card-button" text="Play" class="play-card-button"/>
         </ui:VisualElement>
-        <ui:Label name="round-label" text="Round 1" class="round-label"/>
-        <ui:Button name="report-defeat-button" text="Heroes defeated" class="report-defeat-button"/>
-        <ui:Button name="back-to-menu-button" text="Zum Menü" class="report-defeat-button" style="display: none;"/>
-        <ui:VisualElement name="phase-popup" class="phase-popup">
-            <ui:VisualElement class="phase-popup-content">
-                <ui:Label name="phase-popup-title" text="Phase" class="phase-popup-title"/>
-                <ui:Label name="phase-popup-message" text="" class="phase-popup-message"/>
-                <ui:Button name="close-phase-popup-button" text="Close" class="close-phase-popup-button"/>
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="message-popup" class="message-popup">
-            <ui:VisualElement class="message-popup-content">
-                <ui:Label name="message-popup-title" text="Message" class="message-popup-title"/>
-                <ui:Label name="message-popup-text" text="" class="message-popup-text"/>
-                <ui:Button name="close-message-popup-button" text="OK" class="close-message-popup-button"/>
-            </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:Button name="settings-button" class="settings-button icon-button art-button-settings"/>
         <ui:VisualElement name="hero-editor-popup" class="settings-popup">
             <ui:VisualElement class="settings-popup-content">
-                <ui:Label name="hero-editor-title" text="Player" class="settings-title"/>
+                <ui:Label name="hero-editor-title" text="Held" class="settings-title"/>
                 <ui:VisualElement name="hero-editor-rows"/>
                 <ui:Button name="close-hero-editor-button" text="Schließen" class="close-settings-button"/>
             </ui:VisualElement>

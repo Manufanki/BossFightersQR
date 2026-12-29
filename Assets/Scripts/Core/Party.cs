@@ -103,7 +103,7 @@ public sealed class Party
     }
 
     public List<Player> CreatePlayers() =>
-        Members.Select((member, index) => new Player(index + 1, member.name, member.hero, member.heroClass)).ToList();
+        Members.Select((member, index) => new Player(index + 1, member.name, member.hero, member.heroClass, member.seat)).ToList();
 
     private void SeatDraftIfComplete()
     {

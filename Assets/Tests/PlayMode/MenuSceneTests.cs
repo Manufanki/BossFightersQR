@@ -184,18 +184,21 @@ public class MenuSceneTests
         session.Heroes.SetAutomatic(true);
         yield return Wait(5);
 
-        AssertFits("camera-panel", "melee-shield-icon", "player-row", "round-label", "report-defeat-button", "hp-bar-bg", "settings-button");
-        foreach (VisualElement panel in _root.Q("player-row").Children())
-            AssertOnScreen(panel, "player panel");
+        // Every hero on their own, because the container of the heroes covers the whole screen.
+        AssertFits(_root.Q("player-row").Children().Concat(new[] { "camera-panel", "melee-shield-icon", "magic-shield-icon",
+            "round-panel", "report-defeat-button", "boss-health", "settings-button" }.Select(name => _root.Q(name))).ToArray());
     }
 
-    private void AssertFits(params string[] names)
+    private void AssertFits(params string[] names) => AssertFits(names.Select(name => _root.Q(name)).ToArray());
+
+    private void AssertFits(VisualElement[] elements)
     {
-        foreach (string name in names)
-            AssertOnScreen(_root.Q(name), name);
-        for (int i = 0; i < names.Length; i++)
-            for (int k = i + 1; k < names.Length; k++)
-                Assert.That(_root.Q(names[i]).worldBound.Overlaps(_root.Q(names[k]).worldBound), Is.False, $"{names[i]} covers {names[k]}");
+        string Describe(VisualElement element) => $"{element.name} {string.Join(".", element.GetClasses())} {element.worldBound}";
+        foreach (VisualElement element in elements)
+            AssertOnScreen(element, Describe(element));
+        for (int i = 0; i < elements.Length; i++)
+            for (int k = i + 1; k < elements.Length; k++)
+                Assert.That(elements[i].worldBound.Overlaps(elements[k].worldBound), Is.False, $"{Describe(elements[i])} covers {Describe(elements[k])}");
     }
 
     private void AssertOnScreen(VisualElement element, string name)

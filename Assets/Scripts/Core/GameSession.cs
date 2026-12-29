@@ -34,6 +34,11 @@ public sealed class GameSession : ICardInteraction
     public GameOutcome Outcome { get; private set; }
     public bool IsGameOver => Outcome != GameOutcome.None;
 
+    // True from the moment the boss has planned its round until its attacks are over. Only then
+    // the shields and planned attacks mean something to the players.
+    public bool IsPlanVisible { get; private set; }
+    public event Action OnPlanVisibilityChanged;
+
     // True while any queue step (popup or selection) is waiting for user interaction.
     public bool HasPendingSteps => _stepQueue.IsBusy;
 
@@ -76,7 +81,7 @@ public sealed class GameSession : ICardInteraction
         {
             new PlanningPhase(setup.PhaseInstructions.planning),
             new ShieldPhase(setup.PhaseInstructions.shield),
-            new ActionPhase(_players, setup.ActionsPerPlayer),
+            new ActionPhase(_players, setup.ActionsPerPlayer, setup.PhaseInstructions.action),
             new AttackPhase(setup.PhaseInstructions.attack),
             new StatusPhase(setup.PhaseInstructions.status),
             new DropCardsPhase(setup.PhaseInstructions.dropCards),
@@ -84,7 +89,13 @@ public sealed class GameSession : ICardInteraction
         };
 
         _phaseStateMachine = new PhaseStateMachine(phases);
-        _phaseStateMachine.OnPhaseEntered += phase => OnPhaseChanged?.Invoke(phase.PhaseId);
+        _phaseStateMachine.OnPhaseEntered += phase =>
+        {
+            // The attacks are over; the next plan follows in phase 1.
+            if (phase.PhaseId == GamePhase.Status)
+                SetPlanVisible(false);
+            OnPhaseChanged?.Invoke(phase.PhaseId);
+        };
         _phaseStateMachine.OnRoundChanged += round => OnRoundChanged?.Invoke(round);
     }
 
@@ -93,6 +104,12 @@ public sealed class GameSession : ICardInteraction
         _phaseStateMachine.CurrentPhase.Execute(this);
         CheckAutoAdvancePhase();
         UpdateScanWindow();
+    }
+
+    internal void SetPlanVisible(bool visible)
+    {
+        IsPlanVisible = visible;
+        OnPlanVisibilityChanged?.Invoke();
     }
 
     // Phases report to the boss triggers and queue their popups through these two methods.
@@ -109,7 +126,7 @@ public sealed class GameSession : ICardInteraction
         Log($"Boss trigger: {trigger.triggerName}");
         PreparedBossTrigger prepared = null;
         _stepQueue.Enqueue(new MessagePopupStep(
-            $"Boss: {trigger.triggerName}",
+            trigger.triggerName,
             () =>
             {
                 prepared = _bossAbilitySystem.Prepare(trigger);
@@ -155,10 +172,10 @@ public sealed class GameSession : ICardInteraction
         _stepQueue.Close();
         Dialogs.CloseAll();
         string message = outcome == GameOutcome.Victory
-            ? $"{Boss.BossName} is defeated in round {Round}. You win!"
-            : $"The heroes were defeated by {Boss.BossName} in round {Round}.";
+            ? $"{Boss.BossName} ist in Runde {Round} besiegt. Ihr habt gewonnen!"
+            : $"{Boss.BossName} hat euch in Runde {Round} besiegt.";
         Log(message);
-        Dialogs.RequestMessage(outcome.ToString(), message);
+        Dialogs.RequestMessage(outcome == GameOutcome.Victory ? "Sieg!" : "Niederlage", message);
         OnGameEnded?.Invoke(outcome);
         UpdateScanWindow();
     }
@@ -335,16 +352,16 @@ public sealed class GameSession : ICardInteraction
         if (!_cardRegistry.TryGetCard(qrId, out CardData card))
         {
             Log($"No card registered for QR ID '{qrId}'.");
-            ShowMessagePopup("Card Not Found", $"No card is registered for QR ID '{qrId}'.");
+            ShowMessagePopup("Unbekannte Karte", $"Zu diesem QR-Code gibt es keine Karte: {qrId}");
             return false;
         }
 
         if (!CanCurrentPlayerUseCard(card))
         {
-            string message = $"{CurrentPlayer.DisplayName} is {CurrentPlayer.HeroType} {CurrentPlayer.ClassType}, " +
-                $"but '{card.cardName}' requires {card.heroType} {card.classType}.";
+            string message = $"Die Karte ist nur für {GameText.GetName(card.heroType, card.classType)}, " +
+                $"nicht für {CurrentPlayer.DisplayName}.";
             Log($"Card '{card.cardName}' cannot be played: {message}");
-            ShowMessagePopup("Card Cannot Be Played", message);
+            ShowMessagePopup("Karte passt nicht", message);
             return false;
         }
 

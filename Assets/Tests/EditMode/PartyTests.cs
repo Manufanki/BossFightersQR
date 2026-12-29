@@ -47,7 +47,7 @@ public class PartyTests
     {
         Enter(HeroType.Dwarf, ClassType.Warrior, " ");
         _party.TapSeat(0);
-        Assert.That(_party.CreatePlayers().Single().DisplayName, Is.EqualTo("Player 1"));
+        Assert.That(_party.CreatePlayers().Single().DisplayName, Is.EqualTo("Zwergen-Krieger"));
     }
 
     [Test]
@@ -87,5 +87,6 @@ public class PartyTests
 
         Assert.That(_party.CreatePlayers().Select(player => (player.PlayerNumber, player.DisplayName)),
             Is.EqualTo(new[] { (1, "Seat 1"), (2, "Seat 4"), (3, "Seat 6") }));
+        Assert.That(_party.CreatePlayers().Select(player => player.Seat), Is.EqualTo(new int?[] { 1, 4, 6 }));
     }
 }

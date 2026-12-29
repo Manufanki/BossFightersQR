@@ -5,11 +5,11 @@ using UnityEngine;
 [Serializable]
 public class PhaseInstructions
 {
-    [TextArea] public string planning = "The boss chooses its attack for this round.";
-    [TextArea] public string shield = "Restore the boss shields for this round.";
-    [TextArea] public string action = "Players may scan and play their action cards.";
-    [TextArea] public string attack = "Resolve the boss's planned attack.";
-    [TextArea] public string status = "Resolve active status effects.";
-    [TextArea] public string dropCards = "Discard any cards you do not want to keep.";
-    [TextArea] public string drawCards = "Draw cards for the next round.";
+    [TextArea] public string planning = "Schilde und Angriffe werden neu verteilt.";
+    [TextArea] public string shield = "Seht euch an, wie er sich schützt und wen er angreift.";
+    [TextArea] public string action = "Wer beginnt diese Runde?";
+    [TextArea] public string attack = "Jetzt treffen seine geplanten Angriffe.";
+    [TextArea] public string status = "Alle Marker werden abgehandelt.";
+    [TextArea] public string dropCards = "Legt ab, was ihr nicht behalten wollt.";
+    [TextArea] public string drawCards = "Füllt eure Hand für die nächste Runde auf.";
 }

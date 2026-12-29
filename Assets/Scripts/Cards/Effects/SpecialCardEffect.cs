@@ -9,6 +9,6 @@ public class SpecialCardEffect : CardEffect
 
     public override void Resolve(IEffectContext context)
     {
-        context.Report(string.IsNullOrWhiteSpace(description) ? "Special effect resolved." : description);
+        context.Report(string.IsNullOrWhiteSpace(description) ? "Führt den Spezialeffekt der Karte aus." : description);
     }
 }

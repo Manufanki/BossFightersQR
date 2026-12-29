@@ -11,29 +11,8 @@ public static class HeroCatalog
     public static string GetArtClass(ClassType heroClass) => $"art-class-{heroClass.ToString().ToLowerInvariant()}";
     public static string GetArtClass(StatusEffectType type) => $"art-status-{type.ToString().ToLowerInvariant()}";
 
-    public static string GetName(HeroType hero)
-    {
-        switch (hero)
-        {
-            case HeroType.Dwarf: return "Zwerg";
-            case HeroType.Elf: return "Elf";
-            case HeroType.Troll: return "Troll";
-            case HeroType.Halfing: return "Halbling";
-            default: return string.Empty;
-        }
-    }
-
-    public static string GetName(ClassType heroClass)
-    {
-        switch (heroClass)
-        {
-            case ClassType.Warrior: return "Krieger";
-            case ClassType.Mage: return "Magier";
-            case ClassType.Rogue: return "Schurke";
-            case ClassType.Druid: return "Druide";
-            default: return string.Empty;
-        }
-    }
+    public static string GetName(HeroType hero) => GameText.GetName(hero);
+    public static string GetName(ClassType heroClass) => GameText.GetName(heroClass);
 
     public static string GetName(Difficulty difficulty)
     {

@@ -11,17 +11,17 @@ public class ExtraTurnCardEffect : CardEffect
     {
         if (targetMode == TargetMode.ActivePlayer)
         {
-            context.Report($"{context.Player.DisplayName} takes an additional action immediately.",
+            context.Report($"{context.Player.DisplayName} führt sofort 1 weitere Aktion durch.",
                 () => context.GrantExtraActions(1));
             return;
         }
 
         if (targetMode.TryReusePrevious(context, out Player previous))
         {
-            context.Report($"{previous.DisplayName} takes an immediate turn.", () => context.GrantExtraTurn(previous));
+            context.Report($"{previous.DisplayName} ist sofort an der Reihe.", () => context.GrantExtraTurn(previous));
             return;
         }
 
-        context.ChoosePlayer("Choose a player to take an immediate turn (they may choose themselves).", context.GrantExtraTurn);
+        context.ChoosePlayer("Wählt einen Helden, der sofort an der Reihe ist. Du darfst auch dich selbst wählen.", context.GrantExtraTurn);
     }
 }

@@ -27,11 +27,12 @@ MonoBehaviour:
   enrageRound: 5
   banner: {fileID: 2800000, guid: 22e69993c0f26200c66912083c0cc14f, type: 3}
   backdrop: {fileID: 2800000, guid: 2375d0f9a9de14c28d81c1ed7cd134d5, type: 3}
+  fightPicture: {fileID: 2800000, guid: cd683fe2e012382f7aca3383851aa282, type: 3}
   legend: "Peter wohnt im Wald neben der \xDCbungsarena und verleiht sich gern als Gegner. Er hat nur ein Auge, aber damit sieht er jeden Fehler. Wer gegen ihn \xFCbt, sollte trotzdem genug Heiltr\xE4nke einpacken."
   tips: "Konzentriert euch auf ein oder zwei Schilde, statt alle drei anzugreifen."
   abilities: "Gift: Seine Angriffe vergiften euch, wenn ihr sie nicht ganz abwehrt.\nGerade Runden: Sein Angriff steigt gewaltig.\nNahkampfschild zerst\xF6rt: Alle Helden erleiden Schaden in H\xF6he der Runde.\nHarter Treffer (ab 3 Schaden): Er schl\xE4gt mit 3 Schaden zur\xFCck.\nH\xF6chstens 25 Leben: Er heilt sich einmal um 5."
   attacks:
-  - name: Attack1
+  - name: Prankenhieb
     target: 0
     minDamage: 2
     maxDamage: 5
@@ -48,8 +49,8 @@ MonoBehaviour:
     - rid: 8571227123635191885
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: New Trigger
-        popupText: every even round 100 damage
+        triggerName: Peter tobt
+        popupText: "In jeder geraden Runde steigt sein Angriff um 100."
         effects:
         - rid: 8571227123635191886
         timing: 1
@@ -68,8 +69,8 @@ MonoBehaviour:
     - rid: 8571227123635191887
       type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: New Trigger
-        popupText: 'Health trigger < 25 +5 '
+        triggerName: Heiltrank
+        popupText: "H\xF6chstens 25 Leben: Peter heilt sich um 5."
         effects:
         - rid: 8571227123635191888
         hpAtOrBelow: 25
@@ -85,8 +86,8 @@ MonoBehaviour:
     - rid: 8571227123635191889
       type: {class: BossShieldBrokenTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: New Trigger
-        popupText: Shield Reaction = Round
+        triggerName: Scherben
+        popupText: "Sein Nahkampfschild ist zerst\xF6rt. Alle Helden erleiden Schaden in H\xF6he der Runde."
         effects:
         - rid: 8571227123635191890
         shieldType: 0
@@ -102,8 +103,8 @@ MonoBehaviour:
     - rid: 8571227123635191891
       type: {class: BossHitReactionTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: New Trigger
-        popupText: Hit Reaction 3
+        triggerName: Gegenschlag
+        popupText: "Ein harter Treffer! Peter schl\xE4gt zur\xFCck."
         effects:
         - rid: 8571227123635191892
         hitThreshold: 3

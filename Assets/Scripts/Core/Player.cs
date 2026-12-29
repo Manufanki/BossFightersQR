@@ -25,7 +25,10 @@ public class Player
     private int _maxHealth;
 
     public int PlayerNumber => playerNumber;
-    public string DisplayName => string.IsNullOrWhiteSpace(name) ? $"Player {playerNumber}" : name;
+    public string DisplayName => string.IsNullOrWhiteSpace(name) ? DefaultName : name;
+
+    // Seat at the table (see Party), or null if the fight was started without the menu.
+    public int? Seat { get; }
     public HeroType HeroType => heroType;
     public ClassType ClassType => classType;
 
@@ -48,13 +51,19 @@ public class Player
     // Raised when health, starting health or tokens change.
     public event Action<Player> OnVitalsChanged;
 
-    public Player(int playerNumber, string name = null, HeroType heroType = HeroType.All, ClassType classType = ClassType.All)
+    public Player(int playerNumber, string name = null, HeroType heroType = HeroType.All, ClassType classType = ClassType.All,
+        int? seat = null)
     {
         this.playerNumber = playerNumber;
         this.name = name;
         this.heroType = heroType;
         this.classType = classType;
+        Seat = seat;
     }
+
+    private string DefaultName => heroType != HeroType.All && classType != ClassType.All
+        ? GameText.GetName(heroType, classType)
+        : $"Spieler {playerNumber}";
 
     // Full health and no tokens, as at the start of a fight.
     public void ResetVitals()

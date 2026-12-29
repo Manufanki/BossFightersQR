@@ -11,12 +11,12 @@ public class SupportCardEffect : CardEffect
     {
         if (!context.WasAttackPlayedThisRound(damageType))
         {
-            context.Report($"A {damageType} attack must be played earlier this round.");
+            context.Report($"Wirkt nur, wenn in dieser Runde schon ein {GameText.GetPrefix(damageType)}angriff gespielt wurde.");
             return;
         }
 
         int amount = context.Evaluate(damage);
-        context.Report($"{context.Player.DisplayName} used a {damageType} support for {amount} damage.",
+        context.Report($"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden als Unterstützung.",
             () => context.Boss.TakeDamage(amount, damageType));
     }
 }

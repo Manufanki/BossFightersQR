@@ -13,7 +13,7 @@ public sealed class PreparedBossTrigger
     public PreparedBossTrigger(string configuredText, IReadOnlyList<PreparedBossEffect> effects)
     {
         _effects = effects;
-        Summary = effects.Count > 0 ? Join(effects) : "Nothing happens.";
+        Summary = effects.Count > 0 ? Join(effects) : "Es passiert nichts.";
 
         // A configured text cannot know what was rolled, so rolled results are added to it.
         Message = string.IsNullOrWhiteSpace(configuredText)

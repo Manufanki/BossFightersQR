@@ -24,3 +24,12 @@
 .art-class-druid { background-image: url("Art/class-druid.png"); }
 .art-boss-editor { background-image: url("Art/editor-boss.png"); }
 .art-campaign-editor { background-image: url("Art/editor-campaign.png"); }
+.art-give-up { background-image: url("Art/give-up.png"); }
+.art-button-confirm { background-image: url("Art/button-confirm.png"); }
+.art-claw { background-image: url("Art/claw.png"); }
+.art-gem { background-image: url("Art/gem.png"); }
+.art-hourglass { background-image: url("Art/hourglass.png"); }
+.art-shield-banner { background-image: url("Art/shield-banner.png"); }
+.art-type-melee { background-image: url("Art/type-melee.png"); }
+.art-type-ranged { background-image: url("Art/type-ranged.png"); }
+.art-type-magic { background-image: url("Art/type-magic.png"); }

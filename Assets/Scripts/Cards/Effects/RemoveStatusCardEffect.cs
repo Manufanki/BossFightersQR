@@ -12,11 +12,11 @@ public class RemoveStatusCardEffect : CardEffect
         int amount = context.Evaluate(tokensToRemove);
         if (context.Heroes.IsAutomatic)
         {
-            targetMode.Affect(context, $"removes up to {amount} status token(s)",
+            targetMode.Affect(context, $"bis zu {amount} Marker entfernen",
                 player => context.Heroes.RemoveTokens(player, amount));
             return;
         }
 
-        context.Report($"{targetMode.Describe(context)} may remove {amount} status token(s).");
+        context.Report($"{targetMode.Describe(context)}: bis zu {amount} Marker entfernen.");
     }
 }

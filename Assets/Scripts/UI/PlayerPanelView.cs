@@ -1,109 +1,126 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
 using UnityEngine.UIElements;
 
-// Runtime-built UI panel for one player: boss attack value, health and tokens, one dot per remaining action, and
-// a clickable state used to pick the target of a card effect.
+// One hero at the edge of the screen: portrait with a gem per remaining action, on one side the
+// attack planned against them and on the other side the status token it brings. USS turns the
+// whole panel towards the player on that seat.
 public class PlayerPanelView
 {
+    private readonly VisualElement _attack;
     private readonly Label _attackValue;
+    private readonly VisualElement _status;
+    private readonly VisualElement _statusIcon;
+    private readonly VisualElement _gemRow;
     private readonly Button _vitals;
-    private readonly VisualElement _actionRow;
-    private readonly List<VisualElement> _actionDots = new List<VisualElement>();
+    private readonly List<VisualElement> _gems = new List<VisualElement>();
+    private string _statusArt;
 
     public Player Player { get; }
     public VisualElement Root { get; }
     public event Action<Player> OnClicked;
     public event Action<Player> OnVitalsClicked;
 
-    public PlayerPanelView(Player player)
+    public PlayerPanelView(Player player, int seat)
     {
         Player = player;
 
-        Root = new VisualElement();
-        Root.AddToClassList("player-panel");
+        Root = new VisualElement { name = "hero" };
+        Root.AddToClassList("hero");
+        Root.AddToClassList($"hero-seat-{seat}");
         Root.RegisterCallback<ClickEvent>(_ => OnClicked?.Invoke(player));
 
-        var header = new Label($"{player.DisplayName}  {player.HeroType} {player.ClassType}");
-        header.AddToClassList("player-panel-header");
-        Root.Add(header);
+        _attack = AddValue("hero-attack", out _attackValue, out VisualElement claw);
+        claw.AddToClassList("art-claw");
 
+        VisualElement portrait = Add(Root, "hero-portrait");
+        VisualElement picture = Add(portrait, "hero-picture");
         // Test scenes may use players without a hero.
         if (player.HeroType != HeroType.All)
-        {
-            var portrait = new VisualElement { pickingMode = PickingMode.Ignore };
-            portrait.AddToClassList("player-panel-portrait");
-            portrait.AddToClassList(HeroCatalog.GetArtClass(player.HeroType));
-            Root.Add(portrait);
-        }
-
-        var attackDisplay = new VisualElement();
-        attackDisplay.AddToClassList("attack-display");
-        var attackCaption = new Label("Boss Attack");
-        attackCaption.AddToClassList("attack-caption");
-        attackDisplay.Add(attackCaption);
-        _attackValue = new Label("0");
-        _attackValue.AddToClassList("attack-value");
-        attackDisplay.Add(_attackValue);
-        Root.Add(attackDisplay);
+            picture.AddToClassList(HeroCatalog.GetArtClass(player.HeroType));
+        _gemRow = Add(portrait, "hero-gems");
 
         _vitals = new Button(() => OnVitalsClicked?.Invoke(player)) { name = "hero-vitals" };
         _vitals.AddToClassList("hero-vitals");
         // The panel itself must not react to a click on the button.
         _vitals.RegisterCallback<ClickEvent>(click => click.StopPropagation());
-        Root.Add(_vitals);
+        portrait.Add(_vitals);
 
-        _actionRow = new VisualElement();
-        _actionRow.AddToClassList("action-row");
-        Root.Add(_actionRow);
+        _status = AddValue("hero-status", out Label statusValue, out _statusIcon);
+        // A boss attack always brings one token.
+        statusValue.text = "1";
+
+        var name = new Label(player.DisplayName);
+        name.AddToClassList("hero-name");
+        Root.Add(name);
     }
 
+    // Null hides the attack. Only its visibility changes, so nothing moves when it appears.
     public void ShowAttack(PlannedBossAttack attack)
     {
-        if (attack == null)
-            _attackValue.text = "0";
-        else if (attack.StatusEffect == StatusEffectType.None)
-            _attackValue.text = attack.Damage.ToString();
-        else
-            _attackValue.text = $"{attack.Damage} + {attack.StatusEffect}";
+        _attack.EnableInClassList("hero-value--hidden", attack == null);
+        _attackValue.text = attack?.Damage.ToString() ?? string.Empty;
+
+        bool hasStatus = attack != null && attack.StatusEffect != StatusEffectType.None;
+        _status.EnableInClassList("hero-value--hidden", !hasStatus);
+        if (_statusArt != null)
+            _statusIcon.RemoveFromClassList(_statusArt);
+        _statusArt = hasStatus ? HeroCatalog.GetArtClass(attack.StatusEffect) : null;
+        if (_statusArt != null)
+            _statusIcon.AddToClassList(_statusArt);
     }
 
     public void ShowVitals(Player player)
     {
         IEnumerable<string> tokens = Player.TokenTypes.Where(type => player.GetTokens(type) > 0)
-            .Select(type => $"{type} {player.GetTokens(type)}");
-        _vitals.text = string.Join("\n", tokens.Prepend($"HP {player.Health} / {player.MaxHealth}"));
+            .Select(type => $"{GameText.GetName(type)} {player.GetTokens(type)}");
+        _vitals.text = string.Join("\n", tokens.Prepend($"{player.Health} / {player.MaxHealth}"));
     }
 
     public void SetVitalsVisible(bool visible) =>
         _vitals.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
-    // Extra actions can exceed the regular budget, so dots are added as needed.
+    // Extra actions can exceed the regular budget, so gems are added as needed.
     public void ShowActions(Player player)
     {
-        while (_actionDots.Count < player.ActionsRemaining)
+        while (_gems.Count < player.ActionsRemaining)
         {
-            var dot = new VisualElement();
-            dot.AddToClassList("action-indicator");
-            _actionDots.Add(dot);
-            _actionRow.Add(dot);
+            VisualElement gem = Add(_gemRow, "hero-gem");
+            gem.AddToClassList("art-gem");
+            _gems.Add(gem);
         }
 
-        for (int i = 0; i < _actionDots.Count; i++)
-            _actionDots[i].style.display = i < player.ActionsRemaining ? DisplayStyle.Flex : DisplayStyle.None;
+        for (int i = 0; i < _gems.Count; i++)
+            _gems[i].style.display = i < player.ActionsRemaining ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
     public void SetSelectable(bool selectable)
     {
-        Root.EnableInClassList("player-panel--selectable", selectable);
+        Root.EnableInClassList("hero--selectable", selectable);
         // While a target is chosen, the whole panel counts as the target.
         _vitals.pickingMode = selectable ? PickingMode.Ignore : PickingMode.Position;
     }
 
-    public void SetActive(bool isActive)
+    public void SetActive(bool isActive) => Root.EnableInClassList("hero--active", isActive);
+
+    // A number above its icon.
+    private VisualElement AddValue(string ussClass, out Label value, out VisualElement icon)
     {
-        Root.EnableInClassList("player-panel--active", isActive);
+        VisualElement group = Add(Root, "hero-value");
+        group.AddToClassList(ussClass);
+        value = new Label();
+        value.AddToClassList("hero-value-number");
+        group.Add(value);
+        icon = Add(group, "hero-value-icon");
+        return group;
+    }
+
+    private static VisualElement Add(VisualElement parent, string ussClass)
+    {
+        var element = new VisualElement();
+        element.AddToClassList(ussClass);
+        parent.Add(element);
+        return element;
     }
 }

@@ -33,7 +33,7 @@ public class BossTriggerTests
             game.DismissMessages();
             game.FinishActionPhase(0);
             game.AdvanceTo(GamePhase.Planning, round + 1);
-            Assert.That(game.Messages.Count(message => message.Contains("poison token")), Is.EqualTo(round));
+            Assert.That(game.Messages.Count(message => message.Contains("Giftmarker")), Is.EqualTo(round));
         }
     }
 
@@ -45,7 +45,7 @@ public class BossTriggerTests
         using var game = new GameFixture(bossDamage: 5, triggers: new[] { trigger });
         game.StartActionPhase(2);
 
-        Assert.That(game.LastMessage, Does.Contain("Player 2"));
+        Assert.That(game.LastMessage, Does.Contain("Spieler 2"));
         game.DismissMessages();
         Assert.That(game.Boss.GetPlannedAttack(game.Player(2)).Damage, Is.EqualTo(8));
         Assert.That(game.Boss.GetPlannedAttack(game.Player(1)).Damage, Is.EqualTo(5));
@@ -83,8 +83,8 @@ public class BossTriggerTests
 
             Player hit = game.Game.Players.Single(player => game.Boss.GetPlannedAttack(player).Damage == 8);
             Assert.That(game.LastMessage, Does.StartWith("Revenge!"));
-            Assert.That(game.LastMessage, Does.Contain($"for Player {hit.PlayerNumber}."));
-            Assert.That(game.LastMessage, Does.Contain($"2 damage to Player {hit.PlayerNumber}."), "One victim per trigger.");
+            Assert.That(game.LastMessage, Does.Contain($"für Spieler {hit.PlayerNumber}."));
+            Assert.That(game.LastMessage, Does.Contain($"2 Schaden für Spieler {hit.PlayerNumber}."), "One victim per trigger.");
         }
     }
 

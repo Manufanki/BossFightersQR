@@ -13,7 +13,7 @@ public class BossStatusPlayersEffect : BossEffect
         Player target = context.ResolveTarget(targetMode);
         int count = context.Evaluate(tokens);
         return new PreparedBossEffect(
-            $"{count} {statusEffect} token(s) to {targetMode.Describe(target)}.",
+            $"{GameText.GetTokens(count, statusEffect)} für {targetMode.Describe(target)}.",
             context.Heroes.IsAutomatic || tokens.IsRandom || targetMode == BossTargetMode.RandomPlayer,
             () => targetMode.ForEachTarget(context, target, player => context.Heroes.AddTokens(player, statusEffect, count)));
     }

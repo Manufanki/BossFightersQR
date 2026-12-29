@@ -8,7 +8,7 @@ using System.Collections.Generic;
 public class ActionPhase : IGamePhase
 {
     private readonly int _actionsPerPlayer;
-    private const string StartPlayerPrompt = "Choose a start player for this round.";
+    private readonly string _startPlayerPrompt;
     private readonly IReadOnlyList<Player> _players;
     private readonly Stack<Turn> _turns = new Stack<Turn>();
     private int _roundRobinIndex;
@@ -25,12 +25,13 @@ public class ActionPhase : IGamePhase
         public Action OnFinished;
     }
 
-    public ActionPhase(IReadOnlyList<Player> players, int actionsPerPlayer)
+    public ActionPhase(IReadOnlyList<Player> players, int actionsPerPlayer, string startPlayerPrompt)
     {
         if (players == null || players.Count == 0)
             throw new ArgumentException("ActionPhase requires at least one player.", nameof(players));
 
         _actionsPerPlayer = actionsPerPlayer;
+        _startPlayerPrompt = startPlayerPrompt;
         _players = players;
     }
 
@@ -44,7 +45,7 @@ public class ActionPhase : IGamePhase
             player.StartRound(_actionsPerPlayer);
 
         // Wait for the players to choose who starts; the notification closes on a panel click.
-        session.BeginActionPhase(StartPlayerPrompt);
+        session.BeginActionPhase(_startPlayerPrompt);
     }
 
     // Runs once a start player is active, so triggers of this phase can target them.
