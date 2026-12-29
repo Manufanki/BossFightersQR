@@ -143,6 +143,15 @@ public class BossBuildingBlockTests
     }
 
     [Test]
+    public void ARemovedShieldLosesItsMark()
+    {
+        using var game = Fight(new BossTrigger[] { With(new BossRoundTrigger { phase = GamePhase.Planning }, new BossShieldChangeEffect { change = BossShieldChange.SetTo, amount = Value(0) }) },
+            null, boss => boss.shieldRules = new BossShieldRules { markedShields = 3, marks = { ShieldMark.Poison } }, shield: 3);
+        game.AdvanceTo(GamePhase.Shield);
+        Assert.That(ShieldSet.AllTypes.Select(game.Boss.GetShieldMark), Is.All.EqualTo(ShieldMark.None));
+    }
+
+    [Test]
     public void ShieldsGrowEachRound()
     {
         using var game = Fight(null, new[] { Attack(DamageType.True, 1) }, boss => boss.shieldRules.growthPerRound = 2, shield: 3);

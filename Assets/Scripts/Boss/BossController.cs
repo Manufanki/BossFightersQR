@@ -337,7 +337,13 @@ public partial class BossController
     public void IncreaseShield(ShieldType type, int amount) => _shields.Increase(type, amount);
 
     // Changes a shield without breaking it, so its effect does not happen.
-    public void SetShield(ShieldType type, int value) => _shields.Set(type, value);
+    public void SetShield(ShieldType type, int value)
+    {
+        _shields.Set(type, value);
+        // A shield that is gone has nothing left to warn of.
+        if (_shields[type] == 0)
+            SetShieldMark(type, ShieldMark.None);
+    }
 
     // Restores HP directly, capped at max HP.
     public void Heal(int amount)
