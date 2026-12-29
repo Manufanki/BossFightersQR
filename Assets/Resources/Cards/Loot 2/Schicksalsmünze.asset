@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Schicksalsm\xFCnze"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Schicksalsm\xFCnze"
-  description: 
+  description: "Nahkampf-Verst\xE4rkung 5."
   qrId: DQEAAA==
   heroType: 0
   classType: 0

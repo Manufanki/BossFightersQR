@@ -13,24 +13,26 @@ MonoBehaviour:
   m_Name: Magische Haut
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Magische Haut
-  description: 
+  description: "Schutz: Die H\xF6he des Schutzes entspricht der Runde (1 in Runde 1, 2 in Runde 2, usw.).\nF\xFChre 1 weitere Aktion aus."
   qrId: FQEAAA==
   heroType: 0
   classType: 0
   effects:
-  - rid: 8571227120829202520
-  - rid: 8571227120829202521
+  - rid: 2265474208886104784
+  - rid: 1556291795800318157
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202520
-      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 2265474208886104784
+      type: {class: ProtectionCardEffect, ns: , asm: BossFighters.Core}
       data:
-        healing:
+        protection:
           mode: 1
           constant: 0
+          min: 0
+          max: 0
         targetMode: 1
-    - rid: 8571227120829202521
+    - rid: 1556291795800318157
       type: {class: LightningCardEffect, ns: , asm: BossFighters.Core}
       data:
         additionalActions: 1

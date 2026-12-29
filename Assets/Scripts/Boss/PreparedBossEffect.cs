@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 // A boss effect with all targets and values rolled: what the players read and what happens
 // once they acknowledge it.
@@ -12,10 +13,14 @@ public sealed class PreparedBossEffect
     // contains a rolled result or a change the app makes to the heroes.
     public bool IsRolled { get; }
 
-    public PreparedBossEffect(string description, bool isRolled = false, Action apply = null)
+    // The heroes this effect hits. Empty if it only concerns the boss.
+    public IEnumerable<Player> Targets { get; }
+
+    public PreparedBossEffect(string description, bool isRolled = false, Action apply = null, IEnumerable<Player> targets = null)
     {
         Description = description;
         IsRolled = isRolled;
+        Targets = targets ?? Array.Empty<Player>();
         _apply = apply;
     }
 

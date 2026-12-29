@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9fcb43cde89a371a7284c523fed43a18, type: 3}
+  m_Name: "Regelkarte L\xE4hmung"
+  m_EditorClassIdentifier: BossFighters.Core::RuleCardData
+  cardName: "Regelkarte L\xE4hmung"
+  description: "Erh\xE4ltst du 1 L\xE4hmungsmarke, lege sie auf deine Heldenkarte.\nF\xFCr jede L\xE4hmungsmarke ist dein Handkartenlimit um 1 reduziert. Dies ist nur in Phase 7: Nachziehphase relevant.\nL\xE4hmungsmarker darfst du nur durch die Effekte von Karten abwerfen."

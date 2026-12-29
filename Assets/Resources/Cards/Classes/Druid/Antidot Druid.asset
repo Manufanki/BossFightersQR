@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Antidot Druid
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Antidot
-  description: 
+  description: "Entferne 2 Statusmarken von einem Helden deiner Wahl.\nF\xFChre 1 weitere Aktion aus."
   qrId: WwAAAA==
   heroType: 0
   classType: 4

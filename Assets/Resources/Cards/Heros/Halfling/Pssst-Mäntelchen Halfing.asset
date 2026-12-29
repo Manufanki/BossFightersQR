@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Pssst-M\xE4ntelchen Halfing"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Pssst-M\xE4ntelchen"
-  description: 
+  description: Schutz 3.
   qrId: MQAAAA==
   heroType: 4
   classType: 0

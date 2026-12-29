@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Giftklinge Rogue
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Giftklinge
-  description: 
+  description: "Nahkampf-Angriff 2.\nDer Boss erh\xE4lt 1 Gift."
   qrId: TwAAAA==
   heroType: 0
   classType: 3

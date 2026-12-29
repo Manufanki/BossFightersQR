@@ -9,18 +9,20 @@ public class ProtectionCardEffect : CardEffect
 
     public override void Resolve(IEffectContext context)
     {
-        int amount = context.Evaluate(protection);
+        int amount = context.Evaluate(protection) + context.TakeBonus(CardKind.Protection);
+        void Protect(Player target) =>
+            HeroAbilities.AfterProtection(context, context.Boss.ReducePlayerAttackDamage(target, amount));
 
         if (targetMode.TryReusePrevious(context, out Player previous))
         {
             context.Report($"Schutz: Der Angriff auf {previous.DisplayName} sinkt um {amount}.",
-                () => context.Boss.ReducePlayerAttackDamage(previous, amount));
+                () => Protect(previous));
             return;
         }
 
         context.ChoosePlayer($"Schutz: Wählt einen Helden. Der Angriff auf ihn sinkt um {amount}.", target =>
         {
-            context.Boss.ReducePlayerAttackDamage(target, amount);
+            Protect(target);
             context.Log($"Protection: {target.DisplayName}'s boss attack is reduced by {amount}.");
         });
     }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 // Owns the state of the two UI dialogs (phase instructions and generic messages) and
 // raises events when the UI should show them. State survives UI reloads so a popup is
@@ -11,6 +12,11 @@ public class GameDialogs
     public bool HasActiveMessagePopup { get; private set; }
     public string ActiveMessageTitle { get; private set; }
     public string ActiveMessageText { get; private set; }
+
+    // The answers to choose from. Empty for a message that is only acknowledged.
+    public IReadOnlyList<string> ActiveOptions { get; private set; } = Array.Empty<string>();
+    public bool IsChoosing => HasActiveMessagePopup && ActiveOptions.Count > 0;
+
     public bool IsSelectingPlayer { get; private set; }
     public bool IsSelectingShield { get; private set; }
     public bool IsStartPlayerSelectionActive { get; set; }
@@ -35,8 +41,11 @@ public class GameDialogs
         OnPhasePopupDismissed?.Invoke();
     }
 
-    public void RequestMessage(string title, string message)
+    public void RequestMessage(string title, string message) => RequestChoice(title, message, Array.Empty<string>());
+
+    public void RequestChoice(string title, string message, IReadOnlyList<string> options)
     {
+        ActiveOptions = options;
         HasActiveMessagePopup = true;
         ActiveMessageTitle = title;
         ActiveMessageText = message;

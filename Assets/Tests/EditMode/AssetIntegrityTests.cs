@@ -60,4 +60,16 @@ public class AssetIntegrityTests
         Assert.That(database.Cards.Distinct().Count(), Is.EqualTo(database.Cards.Count));
         Assert.That(database.Cards.Count, Is.EqualTo(assetCount));
     }
+    [Test]
+    public void EveryCardHasItsTextAndItsOwnQrCode()
+    {
+        CardDatabase database = AssetDatabase.LoadAssetAtPath<CardDatabase>("Assets/Resources/Cards/_CardDatabase.asset");
+
+        foreach (CardData card in database.Cards)
+        {
+            Assert.That(card.description, Is.Not.Null.And.Not.Empty, card.cardName);
+            Assert.That(card.effects, Is.Not.Empty, card.cardName);
+        }
+        Assert.That(database.Cards.Select(card => card.qrId), Is.Unique);
+    }
 }

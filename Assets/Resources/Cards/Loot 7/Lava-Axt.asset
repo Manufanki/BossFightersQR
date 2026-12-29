@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
+  m_Name: Lava-Axt
+  m_EditorClassIdentifier: BossFighters.Core::CardData
+  cardName: Lava-Axt
+  description: "Nahkampf-Angriff 6.\nDu verlierst 2 Lebenspunkte."
+  qrId: LQEAAA==
+  heroType: 0
+  classType: 0
+  effects:
+  - rid: 1455277892770436258
+  - rid: 1819096170094500941
+  references:
+    version: 2
+    RefIds:
+    - rid: 1455277892770436258
+      type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        damageType: 0
+        damage:
+          mode: 0
+          constant: 6
+          min: 0
+          max: 0
+    - rid: 1819096170094500941
+      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        healing:
+          mode: 0
+          constant: -2
+          min: 0
+          max: 0
+        targetMode: 0

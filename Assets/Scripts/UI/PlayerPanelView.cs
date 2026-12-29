@@ -75,6 +75,9 @@ public class PlayerPanelView
     {
         IEnumerable<string> tokens = Player.TokenTypes.Where(type => player.GetTokens(type) > 0)
             .Select(type => $"{GameText.GetName(type)} {player.GetTokens(type)}");
+        int curses = player.HiddenCurses + player.Curses.Count;
+        if (curses > 0)
+            tokens = tokens.Append(GameText.GetTokens(curses, StatusEffectType.Curse));
         _vitals.text = string.Join("\n", tokens.Prepend($"{player.Health} / {player.MaxHealth}"));
     }
 

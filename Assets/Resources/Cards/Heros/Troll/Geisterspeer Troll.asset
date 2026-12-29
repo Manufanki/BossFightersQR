@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Geisterspeer Troll
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Geisterspeer
-  description: 
+  description: Magie-Angriff 3.
   qrId: DwAAAA==
   heroType: 3
   classType: 0

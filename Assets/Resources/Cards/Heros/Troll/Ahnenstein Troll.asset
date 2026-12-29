@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Ahnenstein Troll
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Ahnenstein
-  description: 
+  description: "Magie-Verst\xE4rkung 4."
   qrId: EgAAAA==
   heroType: 3
   classType: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Finte Warrior
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Finte
-  description: 
+  description: "Nahkampf-Verst\xE4rkung 2.\nF\xFChre 1 weitere Aktion aus."
   qrId: PgAAAA==
   heroType: 0
   classType: 1

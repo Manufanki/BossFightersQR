@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // One complete fight without any scene or UI: runs the 7-phase round loop, resolves cards,
 // and exposes the events and dialogs a view needs. All blocking interactions (popups, player
@@ -59,9 +60,13 @@ public sealed class GameSession : ICardInteraction
         if (setup.Boss != null)
             Boss.Initialize(setup.Boss, setup.Difficulty);
         Boss.SetPlayers(_players);
-        Heroes = new HeroTracker(_players, setup.TrackHeroes);
+        Heroes = new HeroTracker(_players, setup.TrackHeroes,
+            new CurseDeck(setup.Curses, CurseDeck.GetHighestStars(setup.Boss != null ? setup.Boss.rank : 0), setup.Random));
         Heroes.OnHeroDefeated += _ => EndGame(GameOutcome.Defeat);
-        _bossAbilitySystem = new BossAbilitySystem(Boss, Heroes, () => CurrentPlayer, () => Round, HandleBossTriggerDue, setup.Random);
+        Heroes.OnPreventableDamage = AskToPreventDamage;
+        Heroes.OnHealthLost += HandleHealthLost;
+        _bossAbilitySystem = new BossAbilitySystem(Boss, Heroes, () => CurrentPlayer, () => Round, HandleBossTriggerDue,
+            HandleBossTriggerPrevented, setup.Random);
 
         _cardEffectResolver = new CardEffectResolver(Boss, Heroes, Log, this, setup.Random);
         _cardEffectResolver.OnAttackEffectExecuted += (type, amount) => OnAttackEffectExecuted?.Invoke(type, amount);
@@ -73,6 +78,7 @@ public sealed class GameSession : ICardInteraction
                 EndGame(GameOutcome.Victory);
         };
         Boss.OnShieldDestroyed += type => Log($"Boss {type} shield destroyed!");
+        Boss.OnShieldBroken += HandleShieldBroken;
         Boss.OnPoisonTokensChanged += tokens => Log($"Boss poison tokens: {tokens}");
         Boss.OnBossAttackPlanned += attack => Log($"Boss plans '{attack.Name}' on {attack.Target.DisplayName}: {attack.Damage} damage" +
             (attack.StatusEffect != StatusEffectType.None ? $" + {attack.StatusEffect}" : string.Empty));
@@ -135,9 +141,105 @@ public sealed class GameSession : ICardInteraction
             () =>
             {
                 Log(prepared.Summary);
-                prepared.Apply();
+                ApplyAbility(trigger, prepared);
             }));
         UpdateScanWindow();
+    }
+
+    private void HandleBossTriggerPrevented(BossTrigger trigger)
+    {
+        Log($"Boss trigger prevented: {trigger.triggerName}");
+        Enqueue(new MessagePopupStep("Verhindert!", "Der Boss wollte eine Zeit-Fähigkeit einsetzen. Eure Karte hat sie verhindert."));
+    }
+
+    // Heroes with a matching card may first prevent the ability for themselves.
+    private void ApplyAbility(BossTrigger trigger, PreparedBossTrigger prepared)
+    {
+        Player[] holders = trigger.IsRecurring
+            ? prepared.Targets.Where(player => player.HasWard(Ward.RecurringAbility)).ToArray()
+            : Array.Empty<Player>();
+        if (holders.Length == 0)
+        {
+            prepared.Apply();
+            return;
+        }
+
+        foreach (Player holder in holders)
+            _stepQueue.EnqueueNext(new ChoiceStep(trigger.triggerName,
+                () => $"{holder.DisplayName}: Möchtest du den Fluch des Raben ablegen, damit dich diese Fähigkeit nicht trifft?",
+                new[]
+                {
+                    new ChoiceOption("Ja", () =>
+                    {
+                        holder.RemoveWard(Ward.RecurringAbility);
+                        prepared.Protect(holder);
+                    }),
+                    new ChoiceOption("Nein")
+                }));
+        _stepQueue.EnqueueNext(new ActionStep(prepared.Apply));
+    }
+
+    private void AskToPreventDamage(Player victim, int amount, Action lose)
+    {
+        Player FindHolder() => _players.FirstOrDefault(player => player.HasWard(Ward.HealthLoss));
+        _stepQueue.EnqueueNext(new ChoiceStep("Träne des Mitleids",
+            () => $"{victim.DisplayName} verliert {amount} Leben. Möchte {FindHolder().DisplayName} die Träne des Mitleids ablegen, um das zu verhindern?",
+            new[]
+            {
+                new ChoiceOption("Ja", () => FindHolder().RemoveWard(Ward.HealthLoss)),
+                new ChoiceOption("Nein", lose)
+            },
+            () => FindHolder() != null, lose));
+    }
+
+    // Ability of the mage.
+    private void HandleHealthLost(Player player, int amount)
+    {
+        if (player.Has(ClassType.Mage))
+            _stepQueue.EnqueueNext(new MessagePopupStep(player.DisplayName, "Du hast Leben verloren und darfst 1 Karte ziehen."));
+    }
+
+    // Ability of the halfling. Only cards of the current player break shields.
+    private void HandleShieldBroken(ShieldType type)
+    {
+        if (CurrentPhase == GamePhase.Action && CurrentPlayer != null && CurrentPlayer.Has(HeroType.Halfing))
+            _stepQueue.EnqueueNext(new MessagePopupStep(CurrentPlayer.DisplayName,
+                $"Du hast einen Schild zerstört. Der Boss verliert {HeroAbilities.HalflingShieldDamage} Leben.",
+                () => Boss.LoseHP(HeroAbilities.HalflingShieldDamage)));
+    }
+
+    // The curses received since the last Action phase are turned over one by one.
+    internal void RevealCurses()
+    {
+        foreach ((Player player, CurseCardData curse) in Heroes.DrawCurses())
+            Enqueue(new MessagePopupStep($"{curse.cardName}: {player.DisplayName}", curse.description,
+                () => Heroes.RevealCurse(player, curse)));
+    }
+
+    internal void RemindOfPanic() => Enqueue(new ActionStep(() =>
+    {
+        string names = string.Join(", ", _players.Where(player => player.GetTokens(StatusEffectType.Panic) > 0).Select(player => player.DisplayName));
+        if (Heroes.IsAutomatic && names.Length > 0)
+            _stepQueue.EnqueueNext(new MessagePopupStep("Panik",
+                $"{names}: Mischt eure Handkarten und spielt eine zufällige, solange ihr Panik habt. Jede gespielte Handkarte entfernt 1 Panikmarker."));
+    }));
+
+    // Panic and curses react to every card from the hand once it is resolved.
+    private void HandleHandCardPlayed(Player player, CardData card, bool wasPanicking)
+    {
+        if (wasPanicking)
+            Heroes.RemoveToken(player, StatusEffectType.Panic);
+
+        if (!Heroes.IsAutomatic)
+            return;
+
+        foreach (CurseCardData curse in player.Curses.Where(curse => curse.rule == CurseRule.ForEachHandCard && card.Contains(curse.handCards)).ToArray())
+        {
+            string consequence = curse.token == StatusEffectType.None
+                ? $"verliert {curse.amount} Leben"
+                : $"erhält {GameText.GetTokens(curse.amount, curse.token)}";
+            Enqueue(new MessagePopupStep("Fluch", $"{player.DisplayName} {consequence}.", () => Heroes.Suffer(player, curse)));
+        }
     }
 
     public void Start()
@@ -198,8 +300,25 @@ public sealed class GameSession : ICardInteraction
         Enqueue(new MessagePopupStep(title, message));
     }
 
+    // Called by the HUD when an answer of a question is tapped.
+    public void ChooseOption(int index)
+    {
+        if (!Dialogs.IsChoosing || !(_stepQueue.CurrentStep is ChoiceStep choice))
+            return;
+
+        Dialogs.DismissMessage();
+        choice.Choose(index);
+        _stepQueue.CompleteCurrentStep();
+        CheckAutoAdvancePhase();
+        UpdateScanWindow();
+    }
+
     public void DismissMessagePopup()
     {
+        // A question needs an answer.
+        if (Dialogs.IsChoosing)
+            return;
+
         Dialogs.DismissMessage();
 
         if (_stepQueue.CurrentStep is MessagePopupStep popupStep)
@@ -224,6 +343,9 @@ public sealed class GameSession : ICardInteraction
     void ICardInteraction.ShowMessage(string title, string message, Action onDismissed) =>
         Enqueue(new MessagePopupStep(title, message, onDismissed));
 
+    void ICardInteraction.ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options) =>
+        Enqueue(new ChoiceStep(title, () => message, options));
+
     void ICardInteraction.SelectPlayer(Action<Player> onSelected, Func<Player, bool> canSelect) =>
         Enqueue(new PlayerSelectionStep(onSelected, canSelect));
 
@@ -236,12 +358,17 @@ public sealed class GameSession : ICardInteraction
             actionPhase.GrantExtraActions(player, count);
     }
 
-    void ICardInteraction.BeginExtraTurn(Player target, Action onFinished)
+    void ICardInteraction.BeginExtraTurn(Player target, Action onFinished, CardPlay play)
     {
         if (_phaseStateMachine.CurrentPhase is ActionPhase actionPhase)
-            actionPhase.BeginExtraTurn(this, target, onFinished);
+            actionPhase.BeginExtraTurn(this, target, onFinished, play);
         UpdateScanWindow();
     }
+
+    bool ICardInteraction.TryClaimFirstWound() =>
+        _phaseStateMachine.CurrentPhase is ActionPhase actionPhase && actionPhase.TryClaimFirstWound();
+
+    void ICardInteraction.PreventNextRecurringAbility() => _bossAbilitySystem.PreventNextRecurring();
 
     public void SetCurrentPlayer(Player player)
     {
@@ -369,7 +496,16 @@ public sealed class GameSession : ICardInteraction
 
         // The action is consumed only after all card popups, hit reactions, and shield breaks
         // in the queue are acknowledged.
-        _cardEffectResolver.Resolve(CurrentPlayer, card, () => _stepQueue.Enqueue(new ActionStep(PerformPlayerAction)));
+        Player player = CurrentPlayer;
+        CardPlay play = _phaseStateMachine.CurrentPhase is ActionPhase actionPhase ? actionPhase.TakeNextPlay() : default;
+        bool isHandCard = !card.isItem && !play.IsFromPile;
+        bool isPanicking = player.GetTokens(StatusEffectType.Panic) > 0;
+        _cardEffectResolver.Resolve(player, card, play, () =>
+        {
+            if (isHandCard)
+                HandleHandCardPlayed(player, card, isPanicking);
+            _stepQueue.Enqueue(new ActionStep(PerformPlayerAction));
+        });
         return true;
     }
 

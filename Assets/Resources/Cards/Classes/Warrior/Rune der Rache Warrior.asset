@@ -13,17 +13,18 @@ MonoBehaviour:
   m_Name: Rune der Rache Warrior
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Rune der Rache
-  description: 
+  description: "Fernkampf-Angriff: Die St\xE4rke des Angriffs entspricht der St\xE4rke der Boss-Attacke, die dich bedroht. F\xFCgt dieser Angriff 9 oder mehr Schaden zu, verlierst du 4 Lebenspunkte."
   qrId: WgEAAA==
   heroType: 0
   classType: 1
   effects:
-  - rid: 8571227120829202584
-  - rid: 8571227120829202585
+  - rid: 1393011631696550265
+  - rid: 1203002890441443516
+  - rid: 1203002890441451435
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202584
+    - rid: 1393011631696550265
       type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 1
@@ -32,8 +33,17 @@ MonoBehaviour:
           constant: 0
           min: 0
           max: 0
-    - rid: 8571227120829202585
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1203002890441443516
+      type: {class: ConditionCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "F\xFCgt der Angriff 9 oder mehr Schaden hinzu, verlierst du
-          4 Lebnspunkte."
+        condition: 1
+        minimum: 9
+    - rid: 1203002890441451435
+      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        healing:
+          mode: 0
+          constant: -4
+          min: 0
+          max: 0
+        targetMode: 0

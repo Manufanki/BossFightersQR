@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Blinky Halfing
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Blinky
-  description: 
+  description: Magie-Angriff 3.
   qrId: LQAAAA==
   heroType: 4
   classType: 0

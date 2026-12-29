@@ -13,26 +13,26 @@ MonoBehaviour:
   m_Name: Magiewirbel Druid
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Magiewirbel
-  description: 
+  description: "Magie-Angriff 2.\nF\xFChre 1 weitere Aktion aus."
   qrId: XgAAAA==
   heroType: 0
   classType: 4
   effects:
-  - rid: 8571227074277409060
-  - rid: 8571227074277409062
+  - rid: 1671047218753481492
+  - rid: 1768556186786722780
   references:
     version: 2
     RefIds:
-    - rid: 8571227074277409060
+    - rid: 1671047218753481492
       type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 2
         damage:
           mode: 0
-          constant: 3
+          constant: 2
           min: 0
           max: 0
-    - rid: 8571227074277409062
+    - rid: 1768556186786722780
       type: {class: LightningCardEffect, ns: , asm: BossFighters.Core}
       data:
         additionalActions: 1

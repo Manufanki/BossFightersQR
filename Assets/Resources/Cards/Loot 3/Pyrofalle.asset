@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Pyrofalle
   m_EditorClassIdentifier: BossFighters.Core::CardData
-  cardName: Pyrofalle
-  description: 
+  cardName: Pyro-Falle
+  description: "Senke einen Boss-Schild deiner Wahl um 4. Dies l\xF6st den Effekt des Boss-Schildes nicht aus."
   qrId: FAEAAA==
   heroType: 0
   classType: 0

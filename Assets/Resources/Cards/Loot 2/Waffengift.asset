@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Waffengift
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Waffengift
-  description: 
+  description: "Senke einen Boss-Schild deiner Wahl um 2. Wird er dadurch zerst\xF6rt, erh\xE4lt der Boss 2 Gift."
   qrId: ZwEAAA==
   heroType: 0
   classType: 0

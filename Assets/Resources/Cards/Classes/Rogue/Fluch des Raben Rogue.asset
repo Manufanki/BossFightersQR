@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: Fluch des Raben Rogue
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Fluch des Raben
-  description: 
+  description: "Der Boss verliert sofort 2 Leben. Lege diese Karte dauerhaft neben deine Heldenkarte. Lege sie ab, um eine Zeit-F\xE4higkeit des Bosses gegen dich zu verhindern."
   qrId: VAAAAA==
   heroType: 0
   classType: 3
   effects:
-  - rid: 8571227120829202534
-  - rid: 8571227120829202536
+  - rid: 2001362675513928366
+  - rid: 1202081713140344374
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202534
+    - rid: 2001362675513928366
       type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 3
@@ -32,8 +32,7 @@ MonoBehaviour:
           constant: 2
           min: 0
           max: 0
-    - rid: 8571227120829202536
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1202081713140344374
+      type: {class: WardCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Lege diese Karte ab um eine Zeitf\xE4higkeit des Bosses gegen
-          dich zu verhindern!"
+        ward: 0

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
+  m_Name: Medizintasche
+  m_EditorClassIdentifier: BossFighters.Core::CardData
+  cardName: Medizintasche
+  description: "Scanne die Medizintasche als Aktion, um 2 deiner Statusmarken zu entfernen.\nIhr d\xFCrft diesen Gegenstand unbegrenzt oft benutzen."
+  qrId: BAEAAA==
+  heroType: 0
+  classType: 0
+  isItem: 1
+  effects:
+  - rid: 1793954902373962148
+  references:
+    version: 2
+    RefIds:
+    - rid: 1793954902373962148
+      type: {class: RemoveStatusCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        tokensToRemove:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+        targetMode: 0

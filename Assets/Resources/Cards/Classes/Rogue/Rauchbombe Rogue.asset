@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Rauchbombe Rogue
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Rauchbombe
-  description: 
+  description: "Schutz 2.\nEntfernt den Zusatzeffekt der reduzierten Boss-Attacke.\nF\xFChre 1 weitere Aktion aus."
   qrId: AgEAAA==
   heroType: 0
   classType: 3

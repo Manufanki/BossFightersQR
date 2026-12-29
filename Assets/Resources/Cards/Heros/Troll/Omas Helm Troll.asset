@@ -13,17 +13,18 @@ MonoBehaviour:
   m_Name: Omas Helm Troll
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Omas Helm
-  description: 
+  description: "Schutz 4.\nHast du danach 15 Lebenspunkte oder mehr: Entferne 2 beliebige deiner Statusmarken."
   qrId: BgAAAA==
   heroType: 3
   classType: 0
   effects:
-  - rid: 8571227120829202606
-  - rid: 8571227120829202607
+  - rid: 2138781358189345451
+  - rid: 1726517834936663460
+  - rid: 1726517834936671379
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202606
+    - rid: 2138781358189345451
       type: {class: ProtectionCardEffect, ns: , asm: BossFighters.Core}
       data:
         protection:
@@ -32,8 +33,17 @@ MonoBehaviour:
           min: 0
           max: 0
         targetMode: 1
-    - rid: 8571227120829202607
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1726517834936663460
+      type: {class: ConditionCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: 'Hast du danach 15 Lebenspunkte oder mehr: Entferne 2 beliebige
-          Statusmarken.'
+        condition: 0
+        minimum: 15
+    - rid: 1726517834936671379
+      type: {class: RemoveStatusCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        tokensToRemove:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+        targetMode: 0

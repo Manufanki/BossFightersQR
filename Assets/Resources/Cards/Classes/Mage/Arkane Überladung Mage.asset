@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Arkane \xDCberladung Mage"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Arkane \xDCberladung"
-  description: 
+  description: "Magie-Angriff 2.\nF\xFChre 1 weitere Aktion aus."
   qrId: SAAAAA==
   heroType: 0
   classType: 2

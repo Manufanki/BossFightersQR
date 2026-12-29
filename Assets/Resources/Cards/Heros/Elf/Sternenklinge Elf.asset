@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sternenklinge Elf
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Sternenklinge
-  description: 
+  description: Nahkampf-Angriff 3.
   qrId: HwAAAA==
   heroType: 2
   classType: 0

@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: Anti-Boss-3000 -SPECIAL Dwarf
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Anti-Boss-3000
-  description: 
+  description: "Die n\xE4chste Zeit-F\xE4higkeit des Bosses wird verhindert. Entferne Anti-Boss-3000 f\xFCr den restlichen Bosskampf aus dem Spiel."
   qrId: VQEAAA==
   heroType: 1
   classType: 0
-  effects: []
+  effects:
+  - rid: 1764525442436358918
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 1764525442436358918
+      type: {class: PreventAbilityCardEffect, ns: , asm: BossFighters.Core}
+      data: 

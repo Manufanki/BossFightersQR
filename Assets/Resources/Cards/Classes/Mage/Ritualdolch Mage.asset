@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Ritualdolch Mage
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Ritualdolch
-  description: 
+  description: Nahkampf-Angriff 3.
   qrId: RAAAAA==
   heroType: 0
   classType: 2

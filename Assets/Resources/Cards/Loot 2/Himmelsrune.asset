@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Himmelsrune
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Himmelsrune
-  description: 
+  description: "Magie-Angriff 4.\nEin Held deiner Wahl zieht 1 Karte."
   qrId: DwEAAA==
   heroType: 0
   classType: 0

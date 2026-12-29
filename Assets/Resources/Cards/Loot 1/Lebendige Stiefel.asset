@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lebendige Stiefel
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Lebendige Stiefel
-  description: 
+  description: "Schutz 1.\nEin Held deiner Wahl zieht 1 Karte.\nF\xFChre 1 weitere Aktion aus."
   qrId: GQEAAA==
   heroType: 0
   classType: 0

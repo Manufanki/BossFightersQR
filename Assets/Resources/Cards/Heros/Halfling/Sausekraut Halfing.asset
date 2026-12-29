@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sausekraut Halfing
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Sausekraut
-  description: 
+  description: "Du erh\xE4ltst 3 Lebenspunkte.\nF\xFChre 2 weitere Aktionen aus."
   qrId: NgAAAA==
   heroType: 4
   classType: 0

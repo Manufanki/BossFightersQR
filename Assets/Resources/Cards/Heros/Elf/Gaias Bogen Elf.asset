@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Gaias Bogen Elf
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Gaias Bogen
-  description: 
+  description: "Fernkampf-Angriff 4.\nEin Held deiner Wahl zieht 1 Karte."
   qrId: KAAAAA==
   heroType: 2
   classType: 0

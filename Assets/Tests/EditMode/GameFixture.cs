@@ -19,7 +19,7 @@ public sealed class GameFixture : IDisposable
 
     public GameFixture(int playerCount = 3, int actionsPerPlayer = 3, int bossHP = 50, int shield = 0,
         int bossDamage = 5, BossTrigger[] triggers = null, CardEffect[][] cards = null, IRandom random = null,
-        bool trackHeroes = false)
+        bool trackHeroes = false, CurseCardData[] curses = null, HeroType hero = HeroType.All, ClassType heroClass = ClassType.All)
     {
         BossData boss = Create<BossData>();
         boss.bossName = "Test Boss";
@@ -47,8 +47,9 @@ public sealed class GameFixture : IDisposable
         Game = new GameSession(new GameSetup
         {
             Boss = boss,
-            Players = Enumerable.Range(1, playerCount).Select(number => new Player(number)).ToList(),
+            Players = Enumerable.Range(1, playerCount).Select(number => new Player(number, null, hero, heroClass)).ToList(),
             Cards = _cards,
+            Curses = curses ?? new CurseCardData[0],
             ActionsPerPlayer = actionsPerPlayer,
             TrackHeroes = trackHeroes,
             Random = random ?? new SystemRandom()
@@ -57,6 +58,7 @@ public sealed class GameFixture : IDisposable
         Game.Start();
     }
 
+    public CardData Card(int index) => _cards[index];
     public Player Player(int number) => Game.Players[number - 1];
 
     // Runs phase by phase until the given phase waits for the players.
@@ -94,9 +96,19 @@ public sealed class GameFixture : IDisposable
 
     public void DismissMessages()
     {
-        for (int i = 0; i < 100 && Game.Dialogs.HasActiveMessagePopup; i++)
+        for (int i = 0; i < 100 && Game.Dialogs.HasActiveMessagePopup && !Game.Dialogs.IsChoosing; i++)
             Game.DismissMessagePopup();
-        Assert.That(Game.Dialogs.HasActiveMessagePopup, Is.False, "Popups never end.");
+        Assert.That(Game.Dialogs.HasActiveMessagePopup && !Game.Dialogs.IsChoosing, Is.False, "Popups never end.");
+    }
+
+    // Answers the open question and acknowledges what follows.
+    public void Choose(string answer)
+    {
+        Assert.That(Game.Dialogs.IsChoosing, Is.True, "No question is open.");
+        int index = Game.Dialogs.ActiveOptions.ToList().IndexOf(answer);
+        Assert.That(index, Is.Not.Negative, $"'{answer}' is not an answer.");
+        Game.ChooseOption(index);
+        DismissMessages();
     }
 
     public void ChoosePlayer(int number)

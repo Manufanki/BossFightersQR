@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: Anspornen
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Anspornen
-  description: 
+  description: "Ein Held deiner Wahl zieht 3 Karten. Dieser Held darf sofort 1 Aktion ausf\xFChren."
   qrId: DgEAAA==
   heroType: 0
   classType: 0
   effects:
-  - rid: 8571227074277409386
-  - rid: 8571227074277409390
+  - rid: 1801163613806282697
+  - rid: 1365092273438921211
   references:
     version: 2
     RefIds:
-    - rid: 8571227074277409386
+    - rid: 1801163613806282697
       type: {class: DrawCardEffect, ns: , asm: BossFighters.Core}
       data:
         cardsToDraw:
@@ -32,7 +32,7 @@ MonoBehaviour:
           min: 0
           max: 0
         targetMode: 1
-    - rid: 8571227074277409390
+    - rid: 1365092273438921211
       type: {class: ExtraTurnCardEffect, ns: , asm: BossFighters.Core}
       data:
-        targetMode: 1
+        targetMode: 4

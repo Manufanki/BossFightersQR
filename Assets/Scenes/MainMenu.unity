@@ -316,6 +316,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BossFighters.Game::MenuHUD
   library: {fileID: 11400000, guid: a8c273a81d005cc59ee5db88f7620a10, type: 2}
   cardDatabase: {fileID: 11400000, guid: f372b430d7db9ca47a7920b351733416, type: 2}
+  heroCardDatabase: {fileID: 11400000, guid: c5ff8d5d865783a83467ea4f37fc7592, type: 2}
   qrCodeReader: {fileID: 689887619}
 --- !u!1 &689887618
 GameObject:

@@ -202,6 +202,53 @@ public class BattleSceneTests
         }
     }
 
+    // Every answer can be reached, even if it is as long as the text of a curse.
+    [UnityTest]
+    public IEnumerator QuestionsFitTheScreen([Values("540x960", "360x640", "960x440", "640x360", "1024x768", "1920x1080")] string size)
+    {
+        int[] parts = size.Split('x').Select(int.Parse).ToArray();
+        Object.FindAnyObjectByType<PanelRenderer>().panelSettings.targetTexture = new RenderTexture(parts[0], parts[1], 24);
+        Click(_root.Q<Button>("close-phase-popup-button"));
+        for (int i = 0; i < 5; i++)
+            yield return null;
+
+        const string Fire = "Maximilian-Leo: Decke die oberste Karte deines Nachziehstapels auf (Feuermarker 1 von 2).\n" +
+            "Entferne sie für den restlichen Bosskampf aus dem Spiel, oder lege sie ab und verliere 2 Leben.";
+        yield return CheckQuestion(size, Fire, needsNoScrolling: true, "Karte entfernen", "2 Leben verlieren");
+        yield return CheckQuestion(size, "Welche Statusmarke nimmst du dir?", needsNoScrolling: true, Player.TokenTypes.Select(GameText.GetName).ToArray());
+        string[] curses = Resources.LoadAll<CurseCardData>("ReferenceCards").Select(curse => curse.EffectText)
+            .OrderByDescending(text => text.Length).Take(4).ToArray();
+        Assert.That(curses.Length, Is.EqualTo(4));
+        yield return CheckQuestion(size, "Maximilian-Leo: Welchen Fluch wirst du los?", needsNoScrolling: false, curses);
+    }
+
+    private IEnumerator CheckQuestion(string size, string text, bool needsNoScrolling, params string[] options)
+    {
+        _session.Dialogs.RequestChoice("Frage", text, options);
+        for (int i = 0; i < 5; i++)
+            yield return null;
+
+        var scroll = _root.Q<ScrollView>("message-popup-scroll");
+        Rect banner = _root.Q("message-popup").worldBound, label = _root.Q("message-popup-text").worldBound;
+        AssertInside(_root.worldBound, banner, $"{size}: the banner");
+        AssertInside(banner, scroll.worldBound, $"{size}: the answers");
+        Assert.That(label.yMax, Is.LessThanOrEqualTo(scroll.worldBound.yMin + 1), $"{size}: the answers cover the question.");
+        foreach (VisualElement option in _root.Q("message-popup-options").Children())
+        {
+            if (!needsNoScrolling)
+            {
+                scroll.ScrollTo(option);
+                yield return null;
+                yield return null;
+            }
+            AssertInside(scroll.contentViewport.worldBound, option.worldBound, $"{size}: {((Button)option).text}");
+        }
+    }
+
+    private static void AssertInside(Rect outer, Rect inner, string name) =>
+        Assert.That(inner.height > 0 && inner.xMin >= outer.xMin - 1 && inner.xMax <= outer.xMax + 1 && inner.yMin >= outer.yMin - 1 && inner.yMax <= outer.yMax + 1,
+            Is.True, $"{name} {inner} leaves {outer}");
+
     private bool IsVisible(string name) => _root.Q(name).resolvedStyle.display == DisplayStyle.Flex;
 
     private static void Click(VisualElement element)

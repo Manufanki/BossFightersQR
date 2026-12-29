@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Kr\xF6tensmoothie Troll"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Kr\xF6tensmoothie"
-  description: 
+  description: "Ein Held deiner Wahl erh\xE4lt 3 Lebenspunkte.\nDieser Held zieht 2 Karten."
   qrId: CgAAAA==
   heroType: 3
   classType: 0

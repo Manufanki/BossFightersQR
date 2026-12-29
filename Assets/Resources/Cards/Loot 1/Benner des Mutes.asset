@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Benner des Mutes
   m_EditorClassIdentifier: BossFighters.Core::CardData
-  cardName: Benner des Mutes
-  description: "Ein anderer Held deiner Wahl darf sofort 1 Aktion ausf\xFChren.\nF\xFChre
-    1 weitere Aktion aus.\_"
+  cardName: Banner des Mutes
+  description: "Ein anderer Held deiner Wahl darf sofort 1 Aktion ausf\xFChren.\nF\xFChre 1 weitere Aktion aus."
   qrId: CQEAAA==
   heroType: 0
   classType: 0

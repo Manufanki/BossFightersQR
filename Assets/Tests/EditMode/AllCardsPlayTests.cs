@@ -20,12 +20,23 @@ public class AllCardsPlayTests
         int lightning = card.effects.Sum(effect => effect is LightningCardEffect l ? l.additionalActions
             : effect is ExtraTurnCardEffect { targetMode: TargetMode.ActivePlayer } ? 1 : 0);
 
+        // Two different heroes have to be chosen.
+        bool hasTwoTargets = card.effects.Any(effect => effect is HealCardEffect { targetMode: TargetMode.TwoPlayers });
+
         game.Play(0);
-        // Answer every selection; extra turns of player 3 are played with a neutral card.
-        for (int i = 0; i < 20 && (game.Game.Dialogs.IsSelectingPlayer || game.Game.Dialogs.IsSelectingShield || game.Game.CurrentPlayer == game.Player(3)); i++)
+        // Answer every selection; extra turns are played with a neutral card.
+        bool playsFromPile = card.effects.Any(effect => effect is PlayFromPileCardEffect { targetMode: TargetMode.ActivePlayer });
+        if (playsFromPile)
         {
-            if (game.Game.Dialogs.IsSelectingPlayer)
-                game.ChoosePlayer(3);
+            Assert.That(game.Game.CurrentPlayer, Is.SameAs(game.Player(1)));
+            game.Play(1);
+        }
+        for (int i = 0; i < 20 && (game.Game.Dialogs.IsChoosing || game.Game.Dialogs.IsSelectingPlayer || game.Game.Dialogs.IsSelectingShield || game.Game.CurrentPlayer == game.Player(3)); i++)
+        {
+            if (game.Game.Dialogs.IsChoosing)
+                game.Choose(game.Game.Dialogs.ActiveOptions[0]);
+            else if (game.Game.Dialogs.IsSelectingPlayer)
+                game.ChoosePlayer(hasTwoTargets && i % 2 == 1 ? 2 : 3);
             else if (game.Game.Dialogs.IsSelectingShield)
                 game.ChooseShield(ShieldType.Melee);
             else

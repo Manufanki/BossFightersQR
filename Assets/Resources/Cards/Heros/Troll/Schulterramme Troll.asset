@@ -13,17 +13,18 @@ MonoBehaviour:
   m_Name: Schulterramme Troll
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Schulterramme
-  description: 
+  description: "Nahkampf-Verst\xE4rkung 3.\nHast du danach 15 Lebenspunkte oder mehr: Du erh\xE4ltst 3 Lebenspunkte."
   qrId: EAAAAA==
   heroType: 3
   classType: 0
   effects:
-  - rid: 8571227120829202608
-  - rid: 8571227120829202609
+  - rid: 1400923113302249547
+  - rid: 1904490386796269100
+  - rid: 1904490386796277019
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202608
+    - rid: 1400923113302249547
       type: {class: SupportCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 0
@@ -32,7 +33,17 @@ MonoBehaviour:
           constant: 3
           min: 0
           max: 0
-    - rid: 8571227120829202609
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1904490386796269100
+      type: {class: ConditionCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Hast du danach 15 Lebenspunkte oder mehr: Du erh\xE4lst 3 Lebenspunkte."
+        condition: 0
+        minimum: 15
+    - rid: 1904490386796277019
+      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        healing:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+        targetMode: 0

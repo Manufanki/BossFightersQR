@@ -9,6 +9,9 @@ public enum ShieldType
 
 public static class ShieldTypeExtensions
 {
+    // Only these are attacks in the words of the cards; True and Poison are losses of life and tokens.
+    public static bool IsAttack(this DamageType damageType) => damageType.TryGetShield(out _);
+
     // True and Poison damage have no matching shield.
     public static bool TryGetShield(this DamageType damageType, out ShieldType shield)
     {

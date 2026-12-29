@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Opas G\xFCrtel Troll"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Opas G\xFCrtel"
-  description: 
+  description: Schutz 3.
   qrId: BQAAAA==
   heroType: 3
   classType: 0

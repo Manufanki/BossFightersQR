@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Schulterdornen Warrior
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Schulterdornen
-  description: 
+  description: "Nahkampf-Angriff 2.\nSchutz 2."
   qrId: PwAAAA==
   heroType: 0
   classType: 1

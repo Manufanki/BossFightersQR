@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The QR codes of the hero and class cards. They are not part of the card data yet, so the
-// players tell the app once which card they scanned, and it is remembered on the device.
+// The QR codes of hero and class cards that are missing in the HeroCardDatabase. The players tell
+// the app once which card they scanned, and it is remembered on the device.
 public sealed class HeroCardStore
 {
     [Serializable]

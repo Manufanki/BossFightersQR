@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Amulett des B\xE4ren Warrior"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Amulett des B\xE4ren"
-  description: 
+  description: "Nahkampf-Verst\xE4rkung 3."
   qrId: OAAAAA==
   heroType: 0
   classType: 1

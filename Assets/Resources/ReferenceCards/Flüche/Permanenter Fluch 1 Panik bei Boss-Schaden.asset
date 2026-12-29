@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0973117b5aa0cbc63946c75bce0739cf, type: 3}
+  m_Name: Permanenter Fluch 1 Panik bei Boss-Schaden
+  m_EditorClassIdentifier: BossFighters.Core::CurseCardData
+  cardName: Permanenter Fluch
+  description: "Du erh\xE4ltst bis zum Ende des Bosskampfes immer dann 1 Panikmarke, wenn du Schaden durch die Boss-Attacke bekommst.\nBehalte diesen Fluch bis zum Ende des Kampfes."
+  stars: 2
+  duration: 2
+  copies: 1
+  rule: 3
+  handCards: 0
+  token: 2
+  amount: 1

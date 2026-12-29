@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Kettenhemd Warrior
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Kettenhemd
-  description: 
+  description: Schutz 4.
   qrId: PAAAAA==
   heroType: 0
   classType: 1

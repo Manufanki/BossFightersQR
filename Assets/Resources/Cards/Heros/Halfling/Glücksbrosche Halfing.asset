@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Gl\xFCcksbrosche Halfing"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Gl\xFCcksbrosche"
-  description: 
+  description: "Schutz 2.\nF\xFChre 1 weitere Aktion aus."
   qrId: MgAAAA==
   heroType: 4
   classType: 0

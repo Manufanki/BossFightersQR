@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Felsspalter Dwarf
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Felsspalter
-  description: 
+  description: Nahkampf-Angriff 4.
   qrId: FQAAAA==
   heroType: 1
   classType: 0

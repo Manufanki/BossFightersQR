@@ -15,6 +15,7 @@ public class GameManager : MonoBehaviour
     };
     [SerializeField] private BossData bossData;
     [SerializeField] private CardDatabase cardDatabase;
+    [SerializeField] private ReferenceCardDatabase referenceCards;
     [SerializeField] private QRCodeReader qrCodeReader;
     [SerializeField] private PhaseInstructions phaseInstructions = new PhaseInstructions();
 
@@ -53,6 +54,7 @@ public class GameManager : MonoBehaviour
             Difficulty = request?.Difficulty ?? Difficulty.Advanced,
             Players = players,
             Cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>(),
+            Curses = referenceCards != null ? referenceCards.Curses : new List<CurseCardData>(),
             ActionsPerPlayer = actionsPerPlayer,
             TrackHeroes = Settings.TrackHeroes,
             PhaseInstructions = phaseInstructions

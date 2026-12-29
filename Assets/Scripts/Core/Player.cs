@@ -17,12 +17,18 @@ public class Player
     // Warrior Dwarf from the rulebook. The players set the real value in the settings.
     public const int DefaultMaxHealth = 24;
 
-    public static readonly IReadOnlyList<StatusEffectType> TokenTypes =
-        Enum.GetValues(typeof(StatusEffectType)).Cast<StatusEffectType>().Where(type => type != StatusEffectType.None).ToArray();
+    // Slime and curses are cards, so they have no tokens.
+    public static readonly IReadOnlyList<StatusEffectType> TokenTypes = new[]
+    {
+        StatusEffectType.Poison, StatusEffectType.Panic, StatusEffectType.Paralysis, StatusEffectType.Fire
+    };
 
     private List<CardData> _playedCards = new List<CardData>();
     private Dictionary<StatusEffectType, int> _tokens;
     private int _maxHealth;
+    private List<CurseCardData> _curses = new List<CurseCardData>();
+    private List<Ward> _wards = new List<Ward>();
+    private HashSet<DamageType> _attacksThisRound = new HashSet<DamageType>();
 
     public int PlayerNumber => playerNumber;
     public string DisplayName => string.IsNullOrWhiteSpace(name) ? DefaultName : name;
@@ -31,6 +37,13 @@ public class Player
     public int? Seat { get; }
     public HeroType HeroType => heroType;
     public ClassType ClassType => classType;
+
+    // Upgraded hero and class cards bring an ability, see HeroAbilities.
+    public bool IsHeroUpgraded { get; set; }
+    public bool IsClassUpgraded { get; set; }
+
+    public bool Has(HeroType ability) => IsHeroUpgraded && heroType == ability;
+    public bool Has(ClassType ability) => IsClassUpgraded && classType == ability;
 
     public int ActionsRemaining { get; private set; }
     public bool HasActionsRemaining => ActionsRemaining > 0;
@@ -48,7 +61,24 @@ public class Player
     public int MaxHealth => _maxHealth > 0 ? _maxHealth : DefaultMaxHealth;
     public int Health { get; private set; }
 
-    // Raised when health, starting health or tokens change.
+    // Curses lie face down until the next Action phase; only then they become active.
+    public int HiddenCurses { get; private set; }
+    public IReadOnlyList<CurseCardData> Curses => CursesList;
+    private List<CurseCardData> CursesList => _curses ??= new List<CurseCardData>();
+
+    private List<Ward> Wards => _wards ??= new List<Ward>();
+    private HashSet<DamageType> AttacksThisRound => _attacksThisRound ??= new HashSet<DamageType>();
+
+    // Attacks and protections this hero played in the running round.
+    public bool HasAttackedThisRound => AttacksThisRound.Count > 0;
+    public bool HasAttackedThisRoundWith(DamageType type) => AttacksThisRound.Contains(type);
+    public bool HasProtectedThisRound { get; private set; }
+
+    // How many cards less than usual the hero may hold.
+    public int HandLimitReduction => GetTokens(StatusEffectType.Paralysis)
+        + Curses.Where(curse => curse.rule == CurseRule.LowersHandLimit).Sum(curse => curse.amount);
+
+    // Raised when health, starting health, tokens or curses change.
     public event Action<Player> OnVitalsChanged;
 
     public Player(int playerNumber, string name = null, HeroType heroType = HeroType.All, ClassType classType = ClassType.All,
@@ -69,6 +99,9 @@ public class Player
     public void ResetVitals()
     {
         _tokens = new Dictionary<StatusEffectType, int>();
+        CursesList.Clear();
+        HiddenCurses = 0;
+        Wards.Clear();
         Health = MaxHealth;
         OnVitalsChanged?.Invoke(this);
     }
@@ -93,7 +126,7 @@ public class Player
 
     public void SetTokens(StatusEffectType type, int count)
     {
-        if (type == StatusEffectType.None)
+        if (!TokenTypes.Contains(type))
             return;
 
         _tokens ??= new Dictionary<StatusEffectType, int>();
@@ -101,12 +134,46 @@ public class Player
         OnVitalsChanged?.Invoke(this);
     }
 
+    public void AddHiddenCurses(int count)
+    {
+        HiddenCurses += count;
+        OnVitalsChanged?.Invoke(this);
+    }
+
+    public void ClearHiddenCurses() => AddHiddenCurses(-HiddenCurses);
+
+    public void AddCurse(CurseCardData curse)
+    {
+        CursesList.Add(curse);
+        OnVitalsChanged?.Invoke(this);
+    }
+
+    public void RemoveCurse(CurseCardData curse)
+    {
+        if (CursesList.Remove(curse))
+            OnVitalsChanged?.Invoke(this);
+    }
+
+    public bool HasWard(Ward ward) => Wards.Contains(ward);
+    public void AddWard(Ward ward) => Wards.Add(ward);
+    public void RemoveWard(Ward ward) => Wards.Remove(ward);
+
+    public void RecordAttack(DamageType type)
+    {
+        if (type.IsAttack())
+            AttacksThisRound.Add(type);
+    }
+
+    public void RecordProtection() => HasProtectedThisRound = true;
+
     // Resets the action budget and clears all per-round turn state (called each Action phase).
     public void StartRound(int actionsPerRound)
     {
         ActionsRemaining = actionsPerRound;
         PlayedCardsList.Clear();
         PendingAttackBoost = 0;
+        AttacksThisRound.Clear();
+        HasProtectedThisRound = false;
         OnActionsChanged?.Invoke(this);
     }
 

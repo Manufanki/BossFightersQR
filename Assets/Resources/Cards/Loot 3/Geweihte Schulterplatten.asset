@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Geweihte Schulterplatten
   m_EditorClassIdentifier: BossFighters.Core::CardData
-  cardName: Geweihte Schulterplatteb
-  description: 
+  cardName: Geweihte Schulterplatten
+  description: "Schutz 4.\nEntfernt den Zusatzeffekt der gesenkten Boss-Attacke."
   qrId: CgEAAA==
   heroType: 0
   classType: 0

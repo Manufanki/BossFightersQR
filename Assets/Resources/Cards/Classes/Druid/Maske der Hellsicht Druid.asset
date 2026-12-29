@@ -13,22 +13,23 @@ MonoBehaviour:
   m_Name: Maske der Hellsicht Druid
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Maske der Hellsicht
-  description: 
+  description: "Schau dir die obersten 3 Karten deines Nachziehstapels an und spiele 1 davon aus. Lege die anderen 2 Karten in beliebiger Reihenfolge zur\xFCck auf oder unter deinen Nachziehstapel."
   qrId: VQAAAA==
   heroType: 0
   classType: 4
   effects:
-  - rid: 8571227120829202531
-  - rid: 8571227120829202533
+  - rid: 2008866766072311204
+  - rid: 2008866766072319123
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202531
+    - rid: 2008866766072311204
       type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Ziehe 3 karten vom Nachziehstapel spiele eine davon aus lege
-          die anderen 2 in beliebiger reihenfolge auf den Nachziehstapel zur\xFCck."
-    - rid: 8571227120829202533
-      type: {class: ExtraTurnCardEffect, ns: , asm: BossFighters.Core}
+        description: "Schau dir die obersten 3 Karten deines Nachziehstapels an und spiele 1 davon aus. Lege die anderen 2 Karten in beliebiger Reihenfolge zur\xFCck auf oder unter deinen Nachziehstapel."
+    - rid: 2008866766072319123
+      type: {class: PlayFromPileCardEffect, ns: , asm: BossFighters.Core}
       data:
         targetMode: 0
+        cards: 1
+        ignoresLightning: 0

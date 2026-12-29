@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Kr\xE4henschwarm Druid"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Kr\xE4henschwarm"
-  description: 
+  description: Fernkampf-Angriff 4.
   qrId: XAAAAA==
   heroType: 0
   classType: 4

@@ -18,6 +18,8 @@ public class BossRoundTrigger : BossTrigger
 
     public override TriggerRepeat Repeat => oneShot ? TriggerRepeat.OncePerFight : TriggerRepeat.Always;
 
+    public override bool IsRecurring => true;
+
     public override bool Matches(BattleEvent battleEvent, BattleState state) =>
         battleEvent is PhaseEnteredEvent entered && entered.Phase == phase
         && state.Round >= fromRound && MatchesTiming(state.Round);

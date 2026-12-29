@@ -13,18 +13,15 @@ MonoBehaviour:
   m_Name: Fluchbrecher
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Fluchbrecher
-  description: 
+  description: Lege 1 aktiven Fluch aus der Auslage eines Helden auf den Fluch-Ablagestapel.
   qrId: CAEAAA==
   heroType: 0
   classType: 0
   effects:
-  - rid: 8571227120829202505
+  - rid: 1921441621239525692
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202505
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
-      data:
-        description: 'Lege 1 aktive Fluchkarte aus deiner Auslage auf den Fluch-Ablagestapel
-
-'
+    - rid: 1921441621239525692
+      type: {class: RemoveCurseCardEffect, ns: , asm: BossFighters.Core}
+      data: 

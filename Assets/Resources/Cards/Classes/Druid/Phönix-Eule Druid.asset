@@ -13,22 +13,26 @@ MonoBehaviour:
   m_Name: "Ph\xF6nix-Eule Druid"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Ph\xF6nix-Eule"
-  description: 
+  description: "Spielst du als n\xE4chstes einen Angriff, heile einen Helden deiner Wahl in der St\xE4rke des gespielten Angriffs.\nF\xFChre 1 weitere Aktion aus."
   qrId: VgAAAA==
   heroType: 0
   classType: 4
   effects:
-  - rid: 8571227074277409398
-  - rid: 8571227074277409399
+  - rid: 1579446469498434588
+  - rid: 1441479709663279769
   references:
     version: 2
     RefIds:
-    - rid: 8571227074277409398
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1579446469498434588
+      type: {class: NextCardCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Spielst du als n\xE4chstes einen Angriff heilst du einen Spieler
-          um die St\xE4rke des gespielten angriffs!"
-    - rid: 8571227074277409399
+        kind: 1
+        damageType: 5
+        bonus: 0
+        lightning: 0
+        repeats: 0
+        healsByAttack: 1
+    - rid: 1441479709663279769
       type: {class: LightningCardEffect, ns: , asm: BossFighters.Core}
       data:
         additionalActions: 1

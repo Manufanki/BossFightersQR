@@ -14,6 +14,7 @@ public class BossDamagePlayersEffect : BossEffect
         return new PreparedBossEffect(
             $"{amount} Schaden für {targetMode.Describe(target)}.",
             context.Heroes.IsAutomatic || damage.IsRandom || targetMode == BossTargetMode.RandomPlayer,
-            () => targetMode.ForEachTarget(context, target, player => context.Heroes.Damage(player, amount)));
+            () => targetMode.ForEachTarget(context, target, player => context.Heroes.Damage(player, amount)),
+            targetMode.GetTargets(context, target));
     }
 }

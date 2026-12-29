@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Hornissenstachel Rogue
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Hornissenstachel
-  description: 
+  description: "Fernkampf-Angriff 2.\nF\xFChre 1 weitere Aktion aus."
   qrId: UwAAAA==
   heroType: 0
   classType: 3

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Schmuckdolch Halfing
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Schmuckdolch
-  description: 
+  description: Nahkampf-Angriff 2.
   qrId: MAAAAA==
   heroType: 4
   classType: 0

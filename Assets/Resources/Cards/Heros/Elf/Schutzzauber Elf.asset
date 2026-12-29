@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Schutzzauber Elf
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Schutzzauber
-  description: 
+  description: "Schutz 2.\nF\xFChre 1 weitere Aktion aus."
   qrId: JAAAAA==
   heroType: 2
   classType: 0

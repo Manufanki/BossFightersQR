@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lichtschild Elf
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Lichtschild
-  description: 
+  description: Schutz 3.
   qrId: JQAAAA==
   heroType: 2
   classType: 0

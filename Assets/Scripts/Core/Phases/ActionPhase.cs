@@ -23,6 +23,12 @@ public class ActionPhase : IGamePhase
         public Player Player;
         public int ExtraActions;
         public Action OnFinished;
+
+        // How the next card of this turn is played.
+        public CardPlay NextPlay;
+
+        // Whether an attack already cost the boss health in this turn (ability of the troll).
+        public bool HasWounded;
     }
 
     public ActionPhase(IReadOnlyList<Player> players, int actionsPerPlayer, string startPlayerPrompt)
@@ -49,7 +55,12 @@ public class ActionPhase : IGamePhase
     }
 
     // Runs once a start player is active, so triggers of this phase can target them.
-    public void Execute(GameSession session) => session.RaisePhaseTriggers(PhaseId);
+    public void Execute(GameSession session)
+    {
+        session.RevealCurses();
+        session.RemindOfPanic();
+        session.RaisePhaseTriggers(PhaseId);
+    }
 
     // The phase ends when all actions are used, not when no popup is open.
     public void OnIdle()
@@ -96,12 +107,46 @@ public class ActionPhase : IGamePhase
         _turns.Peek().ExtraActions += count;
     }
 
+    // Only the first card of an extra turn may come from a pile.
+    public CardPlay TakeNextPlay()
+    {
+        if (_turns.Count == 0)
+            return default;
+
+        CardPlay play = _turns.Peek().NextPlay;
+        _turns.Peek().NextPlay = default;
+        return play;
+    }
+
+    // True once per turn. Extra turns a player gives themselves belong to the same turn.
+    public bool TryClaimFirstWound()
+    {
+        if (_turns.Count == 0 || _turns.Peek().HasWounded)
+            return false;
+
+        Player player = _turns.Peek().Player;
+        foreach (Turn turn in _turns)
+        {
+            if (turn.Player != player)
+                break;
+            turn.HasWounded = true;
+        }
+        return true;
+    }
+
     // Starts an extra turn: the target gets one granted action and becomes active now. The
     // round-robin position is untouched; onFinished runs once the turn is over.
-    public void BeginExtraTurn(GameSession session, Player target, Action onFinished)
+    public void BeginExtraTurn(GameSession session, Player target, Action onFinished, CardPlay play = default)
     {
         target.AddActions(1);
-        _turns.Push(new Turn { Player = target, OnFinished = onFinished });
+        bool isSameTurn = _turns.Count > 0 && _turns.Peek().Player == target;
+        _turns.Push(new Turn
+        {
+            Player = target,
+            OnFinished = onFinished,
+            NextPlay = play,
+            HasWounded = isSameTurn && _turns.Peek().HasWounded
+        });
         session.SetCurrentPlayer(target);
         session.Log($"{target.DisplayName} takes an extra turn.");
     }
@@ -113,6 +158,7 @@ public class ActionPhase : IGamePhase
         if (AllPlayersDone())
         {
             IsComplete = true;
+            session.Heroes.DiscardTemporaryCurses();
             session.Log("All players have used their actions.");
             return;
         }

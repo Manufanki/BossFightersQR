@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
+  m_Name: Heiltrank
+  m_EditorClassIdentifier: BossFighters.Core::CardData
+  cardName: Heiltrank
+  description: "Scanne 1 Heiltrank als Aktion. 1 Held deiner Wahl erh\xE4lt 8 Lebenspunkte.\nIhr habt pro Bosskampf 1 Heiltrank pro Held."
+  qrId: TQEAAA==
+  heroType: 0
+  classType: 0
+  isItem: 1
+  effects:
+  - rid: 1420733465505785061
+  references:
+    version: 2
+    RefIds:
+    - rid: 1420733465505785061
+      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        healing:
+          mode: 0
+          constant: 8
+          min: 0
+          max: 0
+        targetMode: 1

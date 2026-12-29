@@ -22,6 +22,6 @@ public class ExtraTurnCardEffect : CardEffect
             return;
         }
 
-        context.ChoosePlayer("Wählt einen Helden, der sofort an der Reihe ist. Du darfst auch dich selbst wählen.", context.GrantExtraTurn);
+        context.ChoosePlayer("Wählt einen Helden, der sofort an der Reihe ist. Du darfst auch dich selbst wählen.", target => context.GrantExtraTurn(target));
     }
 }

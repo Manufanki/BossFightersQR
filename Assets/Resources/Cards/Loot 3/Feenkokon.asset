@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Feenkokon
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Feenkokon
-  description: 
+  description: "Alle Helden erhalten je 3 Lebenspunkte.\nF\xFChre 1 weitere Aktion aus."
   qrId: EwEAAA==
   heroType: 0
   classType: 0

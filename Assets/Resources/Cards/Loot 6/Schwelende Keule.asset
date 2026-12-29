@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
+  m_Name: Schwelende Keule
+  m_EditorClassIdentifier: BossFighters.Core::CardData
+  cardName: Schwelende Keule
+  description: "Nahkampf-Angriff 4.\nHat die n\xE4chste gespielte Karte einen Schutz-Effekt, wird dieser um 3 erh\xF6ht."
+  qrId: JgEAAA==
+  heroType: 0
+  classType: 0
+  effects:
+  - rid: 1954149657473984048
+  - rid: 2169162665867452877
+  references:
+    version: 2
+    RefIds:
+    - rid: 1954149657473984048
+      type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        damageType: 0
+        damage:
+          mode: 0
+          constant: 4
+          min: 0
+          max: 0
+    - rid: 2169162665867452877
+      type: {class: NextCardCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        kind: 3
+        damageType: 5
+        bonus: 3
+        lightning: 0
+        repeats: 0
+        healsByAttack: 0
