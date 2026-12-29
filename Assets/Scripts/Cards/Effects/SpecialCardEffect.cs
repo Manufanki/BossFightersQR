@@ -6,4 +6,9 @@ using UnityEngine;
 public class SpecialCardEffect : CardEffect
 {
     [TextArea] public string description;
+
+    public override void Resolve(IEffectContext context)
+    {
+        context.Report(string.IsNullOrWhiteSpace(description) ? "Special effect resolved." : description);
+    }
 }

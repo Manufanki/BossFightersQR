@@ -6,4 +6,12 @@ public class BossDamagePlayersEffect : BossEffect
 {
     public BossTargetMode targetMode = BossTargetMode.AllPlayers;
     public BossEffectValue damage;
+
+    public override PreparedBossEffect Prepare(IBossEffectContext context)
+    {
+        Player target = context.ResolveTarget(targetMode);
+        return new PreparedBossEffect(
+            $"{context.Evaluate(damage)} damage to {targetMode.Describe(target)}.",
+            damage.IsRandom || targetMode == BossTargetMode.RandomPlayer);
+    }
 }

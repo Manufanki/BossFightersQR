@@ -5,5 +5,10 @@ using System;
 [Serializable]
 public class BossShieldBrokenTrigger : BossTrigger
 {
-    public DamageType shieldType = DamageType.Melee;
+    public ShieldType shieldType = ShieldType.Melee;
+
+    public override TriggerRepeat Repeat => TriggerRepeat.OncePerShieldRefill;
+
+    public override bool Matches(BattleEvent battleEvent, BattleState state) =>
+        battleEvent is ShieldBrokenEvent broken && broken.Shield == shieldType;
 }

@@ -6,30 +6,14 @@ using UnityEngine;
 [CustomEditor(typeof(BossData))]
 public class BossDataEditor : Editor
 {
-    private static readonly string[] TriggerTypeNames =
-    {
-        "Round (every/even/odd/specific)",
-        "Health Threshold",
-        "Shield Broken",
-        "Hit Reaction"
-    };
-
-    private static readonly string[] EffectTypeNames =
-    {
-        "Attack Up",
-        "Damage Players",
-        "Status Players",
-        "Shield Up",
-        "Poison",
-        "Heal Boss"
-    };
-
     private SerializedProperty _modularTriggersProperty;
-    private int _selectedTriggerType;
-    private int _selectedEffectType;
+    private ManagedReferenceMenu _triggerMenu;
+    private ManagedReferenceMenu _effectMenu;
 
     private void OnEnable()
     {
+        _triggerMenu = new ManagedReferenceMenu(typeof(BossTrigger), "Boss", "Trigger", "Add Trigger");
+        _effectMenu = new ManagedReferenceMenu(typeof(BossEffect), "Boss", "Effect", "Add Effect");
         _modularTriggersProperty = serializedObject.FindProperty("modularTriggers");
     }
 
@@ -49,7 +33,7 @@ public class BossDataEditor : Editor
             EditorGUILayout.BeginHorizontal();
             object trigger = triggerProperty.managedReferenceValue;
             string typeName = trigger == null ? "Missing Trigger" : trigger.GetType().Name;
-            string triggerName = triggerProperty.FindPropertyRelative("triggerName").stringValue;
+            string triggerName = trigger == null ? "?" : triggerProperty.FindPropertyRelative("triggerName").stringValue;
             EditorGUILayout.LabelField($"{i + 1}. {triggerName} ({typeName})", EditorStyles.boldLabel);
             if (GUILayout.Button("Remove", GUILayout.Width(70)))
             {
@@ -60,55 +44,50 @@ public class BossDataEditor : Editor
             }
             EditorGUILayout.EndHorizontal();
 
-            // Shared fields.
-            EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("triggerName"));
-
-            // Only the fields relevant to this trigger type.
-            switch (trigger)
+            if (trigger != null)
             {
-                case BossRoundTrigger _:
-                    EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("timing"));
-                    if (((BossRoundTrigger)trigger).timing == BossTriggerTiming.SpecificRound)
-                        EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("specificRound"));
-                    EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("fromRound"));
-                    EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("phase"));
-                    EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("oneShot"));
-                    break;
-
-                case BossHealthTrigger _:
-                    EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("hpAtOrBelow"));
-                    EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("phase"));
-                    EditorGUILayout.HelpBox("Fires once when boss HP reaches the threshold.", MessageType.None);
-                    break;
-
-                case BossShieldBrokenTrigger _:
-                    EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("shieldType"));
-                    EditorGUILayout.HelpBox("Fires the moment this shield is destroyed (once per refill). A suppressed Shield Strike does not fire it.", MessageType.None);
-                    break;
-
-                case BossHitReactionTrigger _:
-                    EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("hitThreshold"));
-                    EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("oneShot"));
-                    EditorGUILayout.HelpBox("Hits only happen in the Action phase; the reaction fires at the end of a round in which a single hit met the threshold.", MessageType.None);
-                    break;
+                DrawTriggerFields(triggerProperty, trigger);
+                DrawEffectsList(triggerProperty.FindPropertyRelative("effects"));
             }
-
-            EditorGUILayout.PropertyField(triggerProperty.FindPropertyRelative("popupText"));
-            DrawEffectsList(triggerProperty.FindPropertyRelative("effects"));
             EditorGUILayout.EndVertical();
         }
 
-        EditorGUILayout.BeginHorizontal();
-        _selectedTriggerType = EditorGUILayout.Popup(_selectedTriggerType, TriggerTypeNames);
-        if (GUILayout.Button("Add Trigger"))
-        {
-            int newIndex = _modularTriggersProperty.arraySize;
-            _modularTriggersProperty.arraySize++;
-            _modularTriggersProperty.GetArrayElementAtIndex(newIndex).managedReferenceValue = CreateTrigger(_selectedTriggerType);
-        }
-        EditorGUILayout.EndHorizontal();
+        _triggerMenu.Draw(_modularTriggersProperty);
 
         serializedObject.ApplyModifiedProperties();
+    }
+
+    // Draws every field of the concrete trigger type; effects get their own list below.
+    private static void DrawTriggerFields(SerializedProperty triggerProperty, object trigger)
+    {
+        SerializedProperty field = triggerProperty.Copy();
+        SerializedProperty end = triggerProperty.GetEndProperty();
+        bool enterChildren = true;
+        while (field.NextVisible(enterChildren) && !SerializedProperty.EqualContents(field, end))
+        {
+            enterChildren = false;
+            if (field.name == "effects")
+                continue;
+            if (field.name == "specificRound" && trigger is BossRoundTrigger round && round.timing != BossTriggerTiming.SpecificRound)
+                continue;
+
+            EditorGUILayout.PropertyField(field, true);
+        }
+
+        string help = GetHelp(trigger);
+        if (help != null)
+            EditorGUILayout.HelpBox(help, MessageType.None);
+    }
+
+    private static string GetHelp(object trigger)
+    {
+        switch (trigger)
+        {
+            case BossHealthTrigger _: return "Fires once when boss HP reaches the threshold.";
+            case BossShieldBrokenTrigger _: return "Fires the moment this shield is destroyed (once per refill). A suppressed Shield Strike does not fire it.";
+            case BossHitReactionTrigger _: return "Fires immediately after a single hit that meets the threshold.";
+            default: return null;
+        }
     }
 
     private void DrawEffectsList(SerializedProperty effectsProperty)
@@ -139,40 +118,6 @@ public class BossDataEditor : Editor
             EditorGUILayout.EndVertical();
         }
 
-        EditorGUILayout.BeginHorizontal();
-        _selectedEffectType = EditorGUILayout.Popup(_selectedEffectType, EffectTypeNames);
-        if (GUILayout.Button("Add Effect"))
-        {
-            int newIndex = effectsProperty.arraySize;
-            effectsProperty.arraySize++;
-            effectsProperty.GetArrayElementAtIndex(newIndex).managedReferenceValue = CreateEffect(_selectedEffectType);
-        }
-        EditorGUILayout.EndHorizontal();
-    }
-
-    private static BossTrigger CreateTrigger(int triggerTypeIndex)
-    {
-        switch (triggerTypeIndex)
-        {
-            case 0: return new BossRoundTrigger();
-            case 1: return new BossHealthTrigger();
-            case 2: return new BossShieldBrokenTrigger();
-            case 3: return new BossHitReactionTrigger();
-            default: throw new System.ArgumentOutOfRangeException(nameof(triggerTypeIndex), triggerTypeIndex, null);
-        }
-    }
-
-    private static BossEffect CreateEffect(int effectTypeIndex)
-    {
-        switch (effectTypeIndex)
-        {
-            case 0: return new BossAttackUpEffect();
-            case 1: return new BossDamagePlayersEffect();
-            case 2: return new BossStatusPlayersEffect();
-            case 3: return new BossShieldUpEffect();
-            case 4: return new BossPoisonEffect();
-            case 5: return new BossHealEffect();
-            default: throw new System.ArgumentOutOfRangeException(nameof(effectTypeIndex), effectTypeIndex, null);
-        }
+        _effectMenu.Draw(effectsProperty);
     }
 }

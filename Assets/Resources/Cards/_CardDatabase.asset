@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 97fb44b83bcb22741b34b7cf091c2e4a, type: 3}
   m_Name: _CardDatabase
-  m_EditorClassIdentifier: Assembly-CSharp::CardDatabase
+  m_EditorClassIdentifier: BossFighters.Core::CardDatabase
   cards:
   - {fileID: 11400000, guid: 317ee6cdb5ed99d43aea1ba1aea7bda2, type: 2}
   - {fileID: 11400000, guid: db89142178112e844990c149ed696446, type: 2}

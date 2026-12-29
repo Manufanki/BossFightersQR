@@ -13,12 +13,15 @@ public struct BossEffectValue
         MissingBossHP
     }
 
+    // True if the result cannot be known before evaluating.
+    public bool IsRandom => mode == Mode.RandomRange;
+
     public Mode mode;
     public int constant;
     public int min;
     public int max;
 
-    public int Evaluate(int currentRound, int playerCount, int missingBossHP)
+    public int Evaluate(int currentRound, int playerCount, int missingBossHP, IRandom random)
     {
         switch (mode)
         {
@@ -29,24 +32,10 @@ public struct BossEffectValue
             case Mode.MissingBossHP:
                 return missingBossHP;
             case Mode.RandomRange:
-                return UnityEngine.Random.Range(min, max + 1);
+                return random.Range(min, max + 1);
             case Mode.Constant:
             default:
                 return constant;
-        }
-    }
-
-    public override string ToString()
-    {
-        switch (mode)
-        {
-            case Mode.CurrentRound: return "current round";
-            case Mode.PlayerCount: return "player count";
-            case Mode.MissingBossHP: return "missing boss HP";
-            case Mode.RandomRange: return $"{min}-{max}";
-            case Mode.Constant:
-            default:
-                return constant.ToString();
         }
     }
 }

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: "Kr\xF6tensmoothie Troll"
-  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Kr\xF6tensmoothie"
   description: 
   qrId: CgAAAA==
@@ -24,7 +24,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 8571227120829202599
-      type: {class: HealCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
       data:
         healing:
           mode: 0
@@ -33,7 +33,7 @@ MonoBehaviour:
           max: 0
         targetMode: 1
     - rid: 8571227120829202600
-      type: {class: DrawCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: DrawCardEffect, ns: , asm: BossFighters.Core}
       data:
         cardsToDraw:
           mode: 0

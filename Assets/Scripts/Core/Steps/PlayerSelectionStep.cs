@@ -10,9 +10,9 @@ public class PlayerSelectionStep : IGameStep
         _onPlayerSelected = onPlayerSelected;
     }
 
-    public void Execute(GameManager gameManager)
+    public void Execute(GameSession session)
     {
-        gameManager.Dialogs.BeginPlayerSelection();
+        session.Dialogs.BeginPlayerSelection();
     }
 
     public void Select(Player player)

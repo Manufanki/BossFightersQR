@@ -13,4 +13,24 @@ public class ShieldStrikeCardEffect : CardEffect
     // When > 0, the shield is armed: breaking it (with this strike or any later hit)
     // adds this many poison tokens to the boss, once.
     public EffectValue poisonOnBreak;
+
+    public override void Resolve(IEffectContext context)
+    {
+        int amount = context.Evaluate(damage);
+        int poison = context.Evaluate(poisonOnBreak);
+
+        context.ChooseShield($"After closing this, click a boss shield to reduce it by {amount}.", type =>
+        {
+            BossController boss = context.Boss;
+            if (suppressShieldTrigger)
+                boss.DisarmShieldTrigger(type);
+            if (poison > 0)
+                boss.ArmShieldBreakPoison(type, poison);
+
+            boss.DamageShield(type, amount);
+            context.Log($"Shield Strike: {type} shield reduced by {amount} to {boss.GetShield(type)}" +
+                (suppressShieldTrigger ? " (trigger suppressed)" : string.Empty) +
+                (poison > 0 ? $" (armed with {poison} poison on break)" : string.Empty) + ".");
+        });
+    }
 }

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: "D\xE9j\xE1-Vu Mage"
-  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "D\xE9j\xE1-Vu"
   description: 
   qrId: SQAAAA==
@@ -24,11 +24,11 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 8571227120829202568
-      type: {class: SpecialCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
       data:
         description: Spiele 1 Karte vom Ablagestapel oder die erste vom Nachziehstapel
           und entferne diese Karte aus dem Kampf.
     - rid: 8571227120829202569
-      type: {class: ExtraTurnCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: ExtraTurnCardEffect, ns: , asm: BossFighters.Core}
       data:
         targetMode: 0

@@ -1,4 +1,5 @@
-// Shared behaviour for phases that wait for the player to acknowledge their instruction popup.
+// Shared behaviour for phases that show an instruction popup, act once it is acknowledged,
+// and end when everything they caused is resolved.
 public abstract class PopupPhase : IGamePhase
 {
     private readonly string _instructionText;
@@ -11,31 +12,15 @@ public abstract class PopupPhase : IGamePhase
         _instructionText = instructionText;
     }
 
-    public virtual void Enter(GameManager gameManager)
+    public void Enter(GameSession session)
     {
         IsComplete = false;
-        gameManager.Log($"Entering phase: {PhaseId}");
-        gameManager.ShowPhasePopup(PhaseId, _instructionText);
+        session.Log($"Entering phase: {PhaseId}");
+        session.ShowPhasePopup(PhaseId, _instructionText);
     }
 
-    public virtual void Tick(GameManager gameManager)
-    {
-    }
+    // Phases without rules of their own only fire the boss triggers of the phase.
+    public virtual void Execute(GameSession session) => session.RaisePhaseTriggers(PhaseId);
 
-    public virtual void Exit(GameManager gameManager)
-    {
-    }
-
-    public void Complete()
-    {
-        IsComplete = true;
-    }
-
-    // Phases with popup instructions only finish once pending boss-trigger popups
-    // (which fire on phase entry) have all been acknowledged.
-    public void CompleteWhenIdle(GameManager gameManager)
-    {
-        if (!gameManager.HasPendingBossTriggers)
-            Complete();
-    }
+    public void OnIdle() => IsComplete = true;
 }

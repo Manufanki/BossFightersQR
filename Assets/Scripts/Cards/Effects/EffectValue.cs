@@ -14,20 +14,18 @@ public struct EffectValue
     public int max;
 
     // bossAttackAgainstPlayer is the planned boss attack damage against the playing player.
-    public int Evaluate(int currentRound, int bossAttackAgainstPlayer)
+    public int Evaluate(int currentRound, int bossAttackAgainstPlayer, IRandom random)
     {
         switch (mode)
         {
             case Mode.CurrentRound:
                 return currentRound;
             case Mode.RandomRange:
-                return UnityEngine.Random.Range(min, max + 1);
+                return random.Range(min, max + 1);
             case Mode.BossAttackAgainstPlayer:
                 return bossAttackAgainstPlayer;
             default:
                 return constant;
         }
     }
-
-    public int Evaluate(int currentRound) => Evaluate(currentRound, 0);
 }

@@ -48,6 +48,19 @@ public class GameDialogs
         HasActiveMessagePopup = false;
     }
 
+    // Withdraws every open dialog and selection (used when the fight ends).
+    public void CloseAll()
+    {
+        IsStartPlayerSelectionActive = false;
+        HasActiveMessagePopup = false;
+        if (HasActivePhasePopup)
+            DismissPhasePopup();
+        if (IsSelectingPlayer)
+            EndPlayerSelection();
+        if (IsSelectingShield)
+            EndShieldSelection();
+    }
+
     public void BeginPlayerSelection()
     {
         IsSelectingPlayer = true;

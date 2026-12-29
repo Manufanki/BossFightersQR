@@ -7,17 +7,9 @@ public class CardRegistry
 {
     private readonly Dictionary<string, CardData> _cardsByQrId = new Dictionary<string, CardData>(StringComparer.Ordinal);
 
-    public int Count => _cardsByQrId.Count;
-
-    public CardRegistry(CardDatabase database)
+    public CardRegistry(IEnumerable<CardData> cards)
     {
-        if (database == null)
-        {
-            Debug.LogWarning("[CardRegistry] No CardDatabase assigned; no cards are available.");
-            return;
-        }
-
-        foreach (CardData card in database.Cards)
+        foreach (CardData card in cards)
         {
             if (card == null)
             {

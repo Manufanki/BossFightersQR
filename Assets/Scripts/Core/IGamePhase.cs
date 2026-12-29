@@ -4,7 +4,12 @@ public interface IGamePhase
     GamePhase PhaseId { get; }
     bool IsComplete { get; }
 
-    void Enter(GameManager gameManager);
-    void Tick(GameManager gameManager);
-    void Exit(GameManager gameManager);
+    // The phase starts: show its instructions to the players.
+    void Enter(GameSession session);
+
+    // The players acknowledged the instructions: do what the phase is about.
+    void Execute(GameSession session);
+
+    // Every popup and selection of the phase is resolved.
+    void OnIdle();
 }

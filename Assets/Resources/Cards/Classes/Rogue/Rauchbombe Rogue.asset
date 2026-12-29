@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Rauchbombe Rogue
-  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Rauchbombe
   description: 
   qrId: AgEAAA==
@@ -25,7 +25,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 8571227120829202540
-      type: {class: ProtectionCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: ProtectionCardEffect, ns: , asm: BossFighters.Core}
       data:
         protection:
           mode: 0
@@ -34,10 +34,10 @@ MonoBehaviour:
           max: 0
         targetMode: 1
     - rid: 8571227120829202541
-      type: {class: CleanseAttackCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: CleanseAttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         targetMode: 4
     - rid: 8571227120829202542
-      type: {class: LightningCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: LightningCardEffect, ns: , asm: BossFighters.Core}
       data:
         additionalActions: 1

@@ -1,0 +1,13 @@
+using System.Collections.Generic;
+
+// Everything a fight needs to start. Built from Inspector data by GameSession, or directly
+// by tests.
+public class GameSetup
+{
+    public BossData Boss;
+    public IReadOnlyList<Player> Players;
+    public IEnumerable<CardData> Cards;
+    public int ActionsPerPlayer = 3;
+    public PhaseInstructions PhaseInstructions = new PhaseInstructions();
+    public IRandom Random = new SystemRandom();
+}

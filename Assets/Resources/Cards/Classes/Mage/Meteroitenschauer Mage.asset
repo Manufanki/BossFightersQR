@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Meteroitenschauer Mage
-  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Meteroitenschauer
   description: 
   qrId: WQEAAA==
@@ -26,7 +26,7 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 8571227120829202561
-      type: {class: AttackCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 0
         damage:
@@ -35,7 +35,7 @@ MonoBehaviour:
           min: 1
           max: 3
     - rid: 8571227120829202572
-      type: {class: AttackCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 1
         damage:
@@ -44,7 +44,7 @@ MonoBehaviour:
           min: 1
           max: 3
     - rid: 8571227120829202573
-      type: {class: AttackCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 2
         damage:
@@ -53,7 +53,7 @@ MonoBehaviour:
           min: 1
           max: 3
     - rid: 8571227120829202574
-      type: {class: HealCardEffect, ns: , asm: Assembly-CSharp}
+      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
       data:
         healing:
           mode: 0

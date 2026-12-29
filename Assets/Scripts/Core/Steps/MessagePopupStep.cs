@@ -4,19 +4,23 @@ using System;
 public class MessagePopupStep : IGameStep
 {
     public string Title { get; }
-    public string Message { get; }
+    private readonly Func<string> _createMessage;
     private readonly Action _onDismissed;
 
     public MessagePopupStep(string title, string message, Action onDismissed = null)
+        : this(title, () => message, onDismissed) { }
+
+    // The message is created when the popup opens, after all earlier steps took effect.
+    public MessagePopupStep(string title, Func<string> createMessage, Action onDismissed = null)
     {
         Title = title;
-        Message = message;
+        _createMessage = createMessage;
         _onDismissed = onDismissed;
     }
 
-    public void Execute(GameManager gameManager)
+    public void Execute(GameSession session)
     {
-        gameManager.Dialogs.RequestMessage(Title, Message);
+        session.Dialogs.RequestMessage(Title, _createMessage());
     }
 
     public void OnDismissed()
