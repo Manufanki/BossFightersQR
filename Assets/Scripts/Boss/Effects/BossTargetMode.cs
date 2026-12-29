@@ -14,7 +14,12 @@ public enum BossTargetMode
     LeastHealth,
     TwoRandomPlayers,
     OtherPlayers,
-    MostTokens
+    MostTokens,
+
+    // The hero with the mark of the boss, see BossMarkHeroEffect.
+    MarkedPlayer,
+    // Everybody except the marked hero.
+    UnmarkedPlayers
 }
 
 // The heroes an ability hits, already rolled.
@@ -41,7 +46,7 @@ public sealed class BossTargets
 public static class BossTargetModeExtensions
 {
     // Of several heroes who fit, one is drawn.
-    public static BossTargets Resolve(this BossTargetMode mode, HeroTracker heroes, Player active, IRandom random)
+    public static BossTargets Resolve(this BossTargetMode mode, HeroTracker heroes, Player active, IRandom random, Player marked = null)
     {
         IReadOnlyList<Player> all = heroes.Players;
         switch (mode)
@@ -58,6 +63,10 @@ public static class BossTargetModeExtensions
             case BossTargetMode.OtherPlayers:
                 return new BossTargets(all.Where(player => player != active),
                     active != null ? $"alle Helden außer {active.DisplayName}" : "alle anderen Helden");
+            case BossTargetMode.MarkedPlayer:
+                return marked != null ? new BossTargets(new[] { marked }, isRolled: true) : new BossTargets(Array.Empty<Player>(), "niemanden");
+            case BossTargetMode.UnmarkedPlayers:
+                return new BossTargets(all.Where(player => player != marked), "alle anderen Helden");
             case BossTargetMode.MostHealth:
                 return FindExtreme(heroes, player => player.Health, "den Helden mit den meisten Leben", random);
             case BossTargetMode.LeastHealth:

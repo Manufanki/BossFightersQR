@@ -61,6 +61,7 @@ public class GameHUD : MonoBehaviour
 
         GameSession session = gameManager.Session;
         _views.Add(new BossView(_root, session));
+        _views.Add(new BossBodyView(_root, session));
         _views.Add(new ShieldView(_root, session));
         var heroEditor = new HeroEditorView(_root, session);
         _views.Add(heroEditor);

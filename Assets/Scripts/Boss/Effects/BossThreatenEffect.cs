@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // The boss plans an attack against a hero in the middle of the round.
@@ -11,8 +12,11 @@ public class BossThreatenEffect : BossHeroEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int amount = context.Evaluate(increase);
-        return Prepare(context, who => amount > 0 ? $"Neuer Angriff für {who}, oder +{amount} auf den geplanten." : $"Neuer Angriff für {who}.",
-            increase.IsVariable, player => context.Boss.Threaten(player, amount));
+        IReadOnlyList<Player> targets = context.GetTargets(targetMode).Players;
+        bool isPlanned = targets.Count == 1 && context.Boss.GetPlannedAttack(targets[0]) != null;
+        return Prepare(context, who => !isPlanned ? $"Der Boss plant einen Angriff gegen {who}."
+                : amount > 0 ? $"Der geplante Angriff steigt um {amount} für {who}." : $"Der Angriff bleibt geplant für {who}.",
+            true, player => context.Boss.Threaten(player, amount));
     }
 
     public override void Check(BossNames names) => increase.Check(names);

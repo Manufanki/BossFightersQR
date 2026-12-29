@@ -166,7 +166,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             return;
 
         if (Round == data.enrageRound)
-            Enqueue(new MessagePopupStep("Wut", $"{Boss.BossName} wird wütend! Ab jetzt steigen seine Angriffe jede Runde um {data.enrageAttack}."));
+            Enqueue(new MessagePopupStep("Wut", $"{Boss.BossName} wird wütend! Ab jetzt steigen alle Angriffe jede Runde um {data.enrageAttack}."));
         Boss.AddAttackBonus(data.enrageAttack);
     }
 

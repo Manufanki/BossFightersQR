@@ -14,4 +14,10 @@ public class BossShieldCondition : BossCondition
         int standing = ShieldSet.AllTypes.Count(type => state.Boss.GetShield(type) > 0);
         return standing >= atLeast && standing <= atMost;
     }
+
+    public override void Check(BossNames names)
+    {
+        if (atLeast > atMost)
+            names.Report(names.Owner, "Die Bedingung für die Schilde ist nie erfüllt.");
+    }
 }

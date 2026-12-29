@@ -23,9 +23,10 @@ public sealed class BossView : HudView
         }
 
         root.Q<Label>("boss-name").text = boss.BossName;
-        Bind(() => boss.OnHPChanged += ShowHP, () => boss.OnHPChanged -= ShowHP);
+        Bind(() => boss.OnHPChanged += HandleHPChanged, () => boss.OnHPChanged -= HandleHPChanged);
         Bind(() => boss.OnPoisonTokensChanged += ShowPoison, () => boss.OnPoisonTokensChanged -= ShowPoison);
-        ShowHP(boss.CurrentHP, boss.MaxHP);
+        Bind(() => boss.OnSecretsChanged += ShowHP, () => boss.OnSecretsChanged -= ShowHP);
+        ShowHP();
         ShowPoison(boss.PoisonTokens);
     }
 
@@ -35,7 +36,10 @@ public sealed class BossView : HudView
             element.style.backgroundImage = new StyleBackground(picture);
     }
 
-    private void ShowHP(int hp, int maxHP) => _hpLabel.text = hp.ToString();
+    private void HandleHPChanged(int hp, int maxHP) => ShowHP();
+
+    private void ShowHP() =>
+        _hpLabel.text = Session.Boss.Hides(BossSecret.Health) ? "?" : Session.Boss.CurrentHP.ToString();
 
     private void ShowPoison(int tokens)
     {

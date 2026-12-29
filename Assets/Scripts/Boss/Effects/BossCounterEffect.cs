@@ -17,7 +17,8 @@ public class BossCounterEffect : BossEffect
         int value = context.Evaluate(amount);
         int now = context.Boss.GetCounter(counter);
         int next = change == BossCounterChange.SetTo ? value : change == BossCounterChange.Add ? now + value : Math.Max(0, now - value);
-        return new PreparedBossEffect(BossController.IsVisibleCounter(counter) ? $"{counter}: {next}." : string.Empty, true, () => context.Boss.SetCounter(counter, next));
+        return new PreparedBossEffect(BossController.IsVisibleCounter(counter) ? $"{counter}: {next}." : string.Empty,
+            change != BossCounterChange.SetTo || amount.IsVariable, () => context.Boss.SetCounter(counter, next));
     }
 
     public override void Check(BossNames names)

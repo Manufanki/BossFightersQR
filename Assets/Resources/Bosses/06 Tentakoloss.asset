@@ -1,0 +1,790 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
+  m_Name: 06 Tentakoloss
+  m_EditorClassIdentifier: BossFighters.Core::BossData
+  bossName: "Tentakoloss"
+  maxHP: 66
+  healthForHeroes: 2
+  difficultyHealth:
+    beginner: 80
+    advanced: 100
+    professional: 125
+    insane: 150
+  initialShields:
+    melee: 2
+    ranged: 2
+    magic: 2
+  shieldRules:
+    scalesWithHeroes: 1
+    growthPerRound: 0
+    variation: 1
+    markedShields: 0
+    marks: 
+  rank: 6
+  enrageRound: 3
+  enrageAttack: 2
+  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
+  backdrop: {fileID: 2800000, guid: 2375d0f9a9de14c28d81c1ed7cd134d5, type: 3}
+  fightPicture: {fileID: 0}
+  legend: "Fischer erz\xE4hlen von einer Insel, die manchmal da ist und manchmal nicht. Es ist keine Insel."
+  tips: "Nur ein Tentakel verteidigt zurzeit, es ist hell umrandet. Trefft es mit der Angriffsart, die sein Symbol zeigt.\nF\xE4nge trefft ihr mit Angriffen, Ranken mit Unterst\xFCtzungen.\nJedes bet\xE4ubte Tentakel macht seine Angriffe f\xFCr den ganzen Kampf schw\xE4cher."
+  abilities: "Tentakelverteidigung: Sechs Tentakel fangen den Schaden ab, der Boss selbst verliert h\xF6chstens 1 Leben pro Treffer. Angriffe gegen die Schw\xE4che wirken voll, alle anderen mit 1 Schaden. Danach wechselt das Tentakel.\nTentakelhieb: Das getroffene Tentakel schl\xE4gt zur\xFCck. Fluch: 1 Fluch, Gift: 2 Gift, Saug: Es raubt 2 Leben. Danach greift der Boss diesen Helden an. Jedes Tentakel trifft jeden Helden h\xF6chstens einmal pro Runde.\nBet\xE4ubt: Seine Angriffe sinken f\xFCr den restlichen Kampf um 1.\nTinte: Mit drei Tentakeln verbirgt er die Zusatzeffekte, mit einem auch seine Leben.\nZersetzender Hieb: Am Ende ungerader Runden legt jeder Held mehrmals eine Handkarte ab oder verliert 2 Leben.\nStunde der Stasis: Am Ende gerader Runden erhalten alle 2 L\xE4hmung.\nStachelkopf: Ohne Tentakel verteidigt er sich mit Stachelschilden. Jeder zerst\xF6rte kostet 5 Leben."
+  attackSelection: 2
+  attacks:
+  - name: "Umklammern"
+    target: 0
+    minDamage: 3
+    maxDamage: 6
+    statusEffect: 0
+    statusTokens: 1
+    weight: 1
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "W\xFCrgegriff"
+    target: 0
+    minDamage: 2
+    maxDamage: 5
+    statusEffect: 3
+    statusTokens: 1
+    weight: 1
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "Saugnapf"
+    target: 0
+    minDamage: 2
+    maxDamage: 5
+    statusEffect: 2
+    statusTokens: 1
+    weight: 1
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "Giftstachel"
+    target: 0
+    minDamage: 2
+    maxDamage: 5
+    statusEffect: 1
+    statusTokens: 1
+    weight: 1
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  attackPerDifficulty: 1
+  forms:
+  - name: "Stachelkopf"
+    maxHP: 0
+    shields:
+      melee: 6
+      ranged: 6
+      magic: 6
+    shieldRules:
+      scalesWithHeroes: 1
+      growthPerRound: 0
+      variation: 1
+      markedShields: 3
+      marks: 07000000
+    attacks: []
+    attackBonus: 0
+    immuneTo: 
+  startForm: 
+  parts:
+  - name: "Fluchfang"
+    health: 6
+    rule: 2
+    weakness: 2
+    source: 1
+    otherDamage: 1
+    damageToBoss: 1
+    form: 
+    startsDefeated: 0
+  - name: "Giftfang"
+    health: 6
+    rule: 2
+    weakness: 1
+    source: 1
+    otherDamage: 1
+    damageToBoss: 1
+    form: 
+    startsDefeated: 0
+  - name: "Saugfang"
+    health: 6
+    rule: 2
+    weakness: 0
+    source: 1
+    otherDamage: 1
+    damageToBoss: 1
+    form: 
+    startsDefeated: 0
+  - name: "Fluchranke"
+    health: 4
+    rule: 2
+    weakness: 2
+    source: 2
+    otherDamage: 1
+    damageToBoss: 1
+    form: 
+    startsDefeated: 0
+  - name: "Giftranke"
+    health: 4
+    rule: 2
+    weakness: 1
+    source: 2
+    otherDamage: 1
+    damageToBoss: 1
+    form: 
+    startsDefeated: 0
+  - name: "Saugranke"
+    health: 4
+    rule: 2
+    weakness: 0
+    source: 2
+    otherDamage: 1
+    damageToBoss: 1
+    form: 
+    startsDefeated: 0
+  modularTriggers:
+  - rid: 1000
+  - rid: 1001
+  - rid: 1002
+  - rid: 1003
+  - rid: 1004
+  - rid: 1005
+  - rid: 1006
+  - rid: 1007
+  - rid: 1008
+  - rid: 1009
+  - rid: 1010
+  - rid: 1011
+  - rid: 1012
+  - rid: 1013
+  - rid: 1014
+  - rid: 1015
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Lauern"
+        popupText: "Der Tentakoloss sucht sich ein erstes Opfer."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1016
+        effects:
+        - rid: 1017
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 1
+        oneShot: 0
+    - rid: 1001
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Rasender Stachelkopf"
+        popupText: "Ohne Tentakel greift er alle Helden an."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1018
+        effects:
+        - rid: 1019
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 1
+        oneShot: 0
+    - rid: 1002
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Tentakelhieb"
+        popupText: "Fluchfang schl\xE4gt zur\xFCck und nimmt den Angreifer ins Visier."
+        showEffects: 1
+        silent: 0
+        limit: 2
+        conditions: []
+        effects:
+        - rid: 1020
+        - rid: 1021
+        moment: 0
+        part: "Fluchfang"
+    - rid: 1003
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Tentakelhieb"
+        popupText: "Giftfang schl\xE4gt zur\xFCck und nimmt den Angreifer ins Visier."
+        showEffects: 1
+        silent: 0
+        limit: 2
+        conditions: []
+        effects:
+        - rid: 1022
+        - rid: 1023
+        moment: 0
+        part: "Giftfang"
+    - rid: 1004
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Tentakelhieb"
+        popupText: "Saugfang schl\xE4gt zur\xFCck und nimmt den Angreifer ins Visier."
+        showEffects: 1
+        silent: 0
+        limit: 2
+        conditions: []
+        effects:
+        - rid: 1024
+        - rid: 1025
+        - rid: 1026
+        moment: 0
+        part: "Saugfang"
+    - rid: 1005
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Tentakelhieb"
+        popupText: "Fluchranke schl\xE4gt zur\xFCck und nimmt den Angreifer ins Visier."
+        showEffects: 1
+        silent: 0
+        limit: 2
+        conditions: []
+        effects:
+        - rid: 1027
+        - rid: 1028
+        moment: 0
+        part: "Fluchranke"
+    - rid: 1006
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Tentakelhieb"
+        popupText: "Giftranke schl\xE4gt zur\xFCck und nimmt den Angreifer ins Visier."
+        showEffects: 1
+        silent: 0
+        limit: 2
+        conditions: []
+        effects:
+        - rid: 1029
+        - rid: 1030
+        moment: 0
+        part: "Giftranke"
+    - rid: 1007
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Tentakelhieb"
+        popupText: "Saugranke schl\xE4gt zur\xFCck und nimmt den Angreifer ins Visier."
+        showEffects: 1
+        silent: 0
+        limit: 2
+        conditions: []
+        effects:
+        - rid: 1031
+        - rid: 1032
+        - rid: 1033
+        moment: 0
+        part: "Saugranke"
+    - rid: 1008
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Tentakelwechsel"
+        popupText: 
+        showEffects: 0
+        silent: 1
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1034
+        moment: 0
+        part: 
+    - rid: 1009
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Tentakel bet\xE4ubt"
+        popupText: "Ein Tentakel sinkt schlaff ins Wasser."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1035
+        moment: 1
+        part: 
+    - rid: 1010
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Tinte"
+        popupText: "Schwarze Tinte vernebelt die Sicht."
+        showEffects: 1
+        silent: 0
+        limit: 3
+        conditions:
+        - rid: 1036
+        effects:
+        - rid: 1037
+        moment: 1
+        part: 
+    - rid: 1011
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Dichte Tinte"
+        popupText: "Jetzt seht ihr kaum noch etwas."
+        showEffects: 1
+        silent: 0
+        limit: 3
+        conditions:
+        - rid: 1038
+        effects:
+        - rid: 1039
+        moment: 1
+        part: 
+    - rid: 1012
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Stachelkopf"
+        popupText: "Alle Tentakel sind bet\xE4ubt. Der Tentakoloss senkt seinen Stachelkopf."
+        showEffects: 1
+        silent: 0
+        limit: 3
+        conditions:
+        - rid: 1040
+        effects:
+        - rid: 1041
+        moment: 1
+        part: 
+    - rid: 1013
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Stachelschild"
+        popupText: "Die Stacheln bohren sich in den Angreifer."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1042
+        mark: 7
+    - rid: 1014
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Zersetzender Hieb"
+        popupText: "\xC4tzender Schleim tropft auf eure Karten."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1043
+        timing: 2
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1015
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Stunde der Stasis"
+        popupText: "Die Zeit scheint stillzustehen."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1044
+        timing: 1
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1016
+      type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
+      data:
+        form: 
+        isNot: 0
+    - rid: 1017
+      type: {class: BossThreatenEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 2
+        filter: 0
+        filterStatus: 1
+        increase:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1018
+      type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
+      data:
+        form: "Stachelkopf"
+        isNot: 0
+    - rid: 1019
+      type: {class: BossThreatenEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        increase:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1020
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 6
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1021
+      type: {class: BossThreatenEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        increase:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1022
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1023
+      type: {class: BossThreatenEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        increase:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1024
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1025
+      type: {class: BossHealEffect, ns: , asm: BossFighters.Core}
+      data:
+        amount:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1026
+      type: {class: BossThreatenEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        increase:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1027
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 6
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1028
+      type: {class: BossThreatenEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        increase:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1029
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1030
+      type: {class: BossThreatenEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        increase:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1031
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1032
+      type: {class: BossHealEffect, ns: , asm: BossFighters.Core}
+      data:
+        amount:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1033
+      type: {class: BossThreatenEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        increase:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1034
+      type: {class: BossChangeGuardEffect, ns: , asm: BossFighters.Core}
+      data:
+    - rid: 1035
+      type: {class: BossAttackDownEffect, ns: , asm: BossFighters.Core}
+      data:
+        amount:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        duration: 0
+    - rid: 1036
+      type: {class: BossPartCountCondition, ns: , asm: BossFighters.Core}
+      data:
+        atLeast: 1
+        atMost: 3
+    - rid: 1037
+      type: {class: BossSecretEffect, ns: , asm: BossFighters.Core}
+      data:
+        secret: 1
+        reveals: 0
+    - rid: 1038
+      type: {class: BossPartCountCondition, ns: , asm: BossFighters.Core}
+      data:
+        atLeast: 0
+        atMost: 1
+    - rid: 1039
+      type: {class: BossSecretEffect, ns: , asm: BossFighters.Core}
+      data:
+        secret: 2
+        reveals: 0
+    - rid: 1040
+      type: {class: BossPartCountCondition, ns: , asm: BossFighters.Core}
+      data:
+        atLeast: 0
+        atMost: 0
+    - rid: 1041
+      type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
+      data:
+        form: "Stachelkopf"
+    - rid: 1042
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 5
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1043
+      type: {class: BossChoiceEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        question: "Was gibst du her?"
+        times:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 1
+        options:
+        - text: "1 Handkarte ablegen"
+          effects:
+          - rid: 1045
+        - text: "2 Leben verlieren"
+          effects:
+          - rid: 1046
+    - rid: 1044
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 3
+        tokens:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1045
+      type: {class: BossCardsEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        action: 3
+        cards:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1046
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0

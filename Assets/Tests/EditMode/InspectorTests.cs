@@ -30,6 +30,13 @@ public class InspectorTests
             var trigger = (BossTrigger)Activator.CreateInstance(type);
             trigger.effects.AddRange(TypeCache.GetTypesDerivedFrom<BossEffect>().Where(t => !t.IsAbstract)
                 .Select(t => (BossEffect)Activator.CreateInstance(t)));
+            trigger.conditions.AddRange(TypeCache.GetTypesDerivedFrom<BossCondition>().Where(t => !t.IsAbstract)
+                .Select(t => (BossCondition)Activator.CreateInstance(t)));
+            // Effects inside other effects have their own lists.
+            foreach (BossChoiceEffect choice in trigger.effects.OfType<BossChoiceEffect>())
+                choice.options.Add(new BossChoiceOption { text = "A", effects = { new BossHealEffect() } });
+            foreach (BossRandomEffect random in trigger.effects.OfType<BossRandomEffect>())
+                random.outcomes.Add(new BossRandomOutcome { effects = { new BossHealEffect() } });
             boss.modularTriggers.Add(trigger);
         }
         return boss;
@@ -75,6 +82,7 @@ public class InspectorTests
     [TestCase("CardDataEditor", "_effectMenu", typeof(CardEffect), "Extra Turn")]
     [TestCase("BossDataEditor", "_effectMenu", typeof(BossEffect), "Damage Players")]
     [TestCase("BossDataEditor", "_triggerMenu", typeof(BossTrigger), "Shield Broken")]
+    [TestCase("BossDataEditor", "_conditionMenu", typeof(BossCondition), "Player Count")]
     public void AddMenusOfferEveryType(string editorName, string menuField, Type baseType, string expectedEntry)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;

@@ -26,6 +26,7 @@ public sealed class PlayerRowView : HudView
         }
 
         Bind(() => session.Boss.OnPlayerAttackDamageChanged += HandleAttackChanged, () => session.Boss.OnPlayerAttackDamageChanged -= HandleAttackChanged);
+        Bind(() => session.Boss.OnSecretsChanged += ShowAttacks, () => session.Boss.OnSecretsChanged -= ShowAttacks);
         Bind(() => session.OnPlanVisibilityChanged += ShowAttacks, () => session.OnPlanVisibilityChanged -= ShowAttacks);
         Bind(() => session.OnCurrentPlayerChanged += ShowActivePlayer, () => session.OnCurrentPlayerChanged -= ShowActivePlayer);
         Bind(() => session.OnPhaseChanged += HandlePhaseChanged, () => session.OnPhaseChanged -= HandlePhaseChanged);
@@ -42,7 +43,8 @@ public sealed class PlayerRowView : HudView
     private void ShowAttacks()
     {
         foreach (PlayerPanelView panel in _panels)
-            panel.ShowAttack(Session.IsPlanVisible ? Session.Boss.GetPlannedAttack(panel.Player) : null);
+            panel.ShowAttack(Session.IsPlanVisible ? Session.Boss.GetPlannedAttack(panel.Player) : null,
+                Session.Boss.Hides(BossSecret.AttackEffects));
     }
 
     // Health is only shown while the app keeps track of it.

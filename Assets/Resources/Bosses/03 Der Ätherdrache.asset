@@ -1,0 +1,440 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
+  m_Name: "03 Der \xC4therdrache"
+  m_EditorClassIdentifier: BossFighters.Core::BossData
+  bossName: "Der \xC4therdrache"
+  maxHP: 62
+  healthForHeroes: 2
+  difficultyHealth:
+    beginner: 80
+    advanced: 100
+    professional: 125
+    insane: 150
+  initialShields:
+    melee: 4
+    ranged: 4
+    magic: 4
+  shieldRules:
+    scalesWithHeroes: 1
+    growthPerRound: 0
+    variation: 1
+    markedShields: 1
+    marks: 02000000
+  rank: 3
+  enrageRound: 5
+  enrageAttack: 2
+  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
+  backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
+  fightPicture: {fileID: 0}
+  legend: "Der \xC4therdrache schl\xE4ft auf Gewitterwolken. Wer ihn weckt, sollte einen sehr guten Grund haben oder sehr schnelle Beine."
+  tips: "In der Luft helfen nur Fernkampf und Magie. Zwingt ihn schnell zur Landung.\nAm Boden z\xE4hlt er eure Karten. Nutzt sie, bevor er wieder abhebt.\nMit wenigen Handkarten trifft euch der Schwingenschlag kaum."
+  abilities: "Fliegen: In der Luft erreicht ihn kein Nahkampf. Schaden leert seinen Landebalken.\nLandung: Am Boden hat er hohe Schilde mit Stacheln, greift aber schw\xE4cher an.\nAbheben: Nach einigen gespielten Karten greift er sofort an und fliegt wieder.\nZu verletzt: Mit h\xF6chstens einem Drittel seiner Leben bleibt er am Boden.\nSchwingenschlag: Am Rundenende in der Luft verliert jeder Held 1 Leben pro Handkarte.\nSchwanzhieb: Am Rundenende am Boden verliert der Held mit den meisten Leben 4 bis 6 Leben und erh\xE4lt 1 Panik.\nStachelschild: Wer ihn zerst\xF6rt, verliert 5 Leben. Panikschild: 1 Panik."
+  attackSelection: 1
+  attacks:
+  - name: "Donneratem"
+    target: 0
+    minDamage: 4
+    maxDamage: 6
+    statusEffect: 0
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "Schreckensruf"
+    target: 0
+    minDamage: 3
+    maxDamage: 5
+    statusEffect: 2
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "Sturmblick"
+    target: 0
+    minDamage: 3
+    maxDamage: 5
+    statusEffect: 2
+    statusTokens: 2
+    weight: 1
+    fromRound: 3
+    minDifficulty: 0
+    description: 
+  attackPerDifficulty: 1
+  forms:
+  - name: "In der Luft"
+    maxHP: 0
+    shields:
+      melee: 4
+      ranged: 4
+      magic: 4
+    shieldRules:
+      scalesWithHeroes: 1
+      growthPerRound: 0
+      variation: 1
+      markedShields: 1
+      marks: 02000000
+    attacks: []
+    attackBonus: 0
+    immuneTo: 00000000
+  - name: "Am Boden"
+    maxHP: 0
+    shields:
+      melee: 7
+      ranged: 7
+      magic: 7
+    shieldRules:
+      scalesWithHeroes: 1
+      growthPerRound: 0
+      variation: 1
+      markedShields: 2
+      marks: 0700000002000000
+    attacks: []
+    attackBonus: -2
+    immuneTo: 
+  startForm: "In der Luft"
+  parts:
+  - name: "Landung"
+    health: 12
+    rule: 0
+    weakness: 5
+    source: 0
+    otherDamage: 1
+    damageToBoss: 0
+    form: "In der Luft"
+    startsDefeated: 0
+  modularTriggers:
+  - rid: 1000
+  - rid: 1001
+  - rid: 1002
+  - rid: 1003
+  - rid: 1004
+  - rid: 1005
+  - rid: 1006
+  - rid: 1007
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Landung"
+        popupText: "Der Drache st\xFCrzt zu Boden und stellt die Stacheln auf."
+        showEffects: 0
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1008
+        effects:
+        - rid: 1009
+        - rid: 1010
+        moment: 1
+        part: "Landung"
+    - rid: 1001
+      type: {class: BossCardPlayedTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Startz\xE4hler"
+        popupText: 
+        showEffects: 0
+        silent: 1
+        limit: 0
+        conditions:
+        - rid: 1011
+        - rid: 1012
+        effects:
+        - rid: 1013
+        kind: 0
+        damageType: 5
+        fromCount: 1
+        toCount: 0
+    - rid: 1002
+      type: {class: BossCounterTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Abheben"
+        popupText: "Der Drache breitet die Schwingen aus. Er greift sofort an und hebt ab!"
+        showEffects: 0
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1014
+        - rid: 1015
+        effects:
+        - rid: 1016
+        - rid: 1017
+        - rid: 1018
+        counter: "Startet in"
+        direction: 1
+        reaches: 0
+    - rid: 1003
+      type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Zu verletzt zum Fliegen"
+        popupText: "Seine Schwingen tragen ihn nicht mehr. Ab jetzt bleibt er am Boden."
+        showEffects: 0
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1019
+        - rid: 1020
+        hpAtOrBelow: 33
+        unit: 1
+        immediately: 1
+        phase: 4
+    - rid: 1004
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Schwingenschlag"
+        popupText: "Ein Sturm fegt euch die Karten aus den H\xE4nden."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1021
+        effects:
+        - rid: 1022
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1005
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Schwanzhieb"
+        popupText: "Der Drache schl\xE4gt mit dem Schwanz um sich."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1023
+        effects:
+        - rid: 1024
+        - rid: 1025
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1006
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Stachelschild"
+        popupText: "Die Stacheln bohren sich in den Angreifer."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1026
+        mark: 7
+    - rid: 1007
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Panikschild"
+        popupText: "Ein ohrenbet\xE4ubendes Kreischen."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1027
+        mark: 2
+    - rid: 1008
+      type: {class: BossHealthCondition, ns: , asm: BossFighters.Core}
+      data:
+        fromPercent: 34
+        toPercent: 100
+    - rid: 1009
+      type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
+      data:
+        form: "Am Boden"
+    - rid: 1010
+      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      data:
+        counter: "Startet in"
+        change: 2
+        amount:
+          mode: 3
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 2
+          bonus: 1
+          perDifficulty: 0
+    - rid: 1011
+      type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
+      data:
+        form: "Am Boden"
+        isNot: 0
+    - rid: 1012
+      type: {class: BossHealthCondition, ns: , asm: BossFighters.Core}
+      data:
+        fromPercent: 34
+        toPercent: 100
+    - rid: 1013
+      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      data:
+        counter: "Startet in"
+        change: 1
+        amount:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1014
+      type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
+      data:
+        form: "Am Boden"
+        isNot: 0
+    - rid: 1015
+      type: {class: BossHealthCondition, ns: , asm: BossFighters.Core}
+      data:
+        fromPercent: 34
+        toPercent: 100
+    - rid: 1016
+      type: {class: BossAttackNowEffect, ns: , asm: BossFighters.Core}
+      data:
+        plansNewAttacks: 0
+    - rid: 1017
+      type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
+      data:
+        form: "In der Luft"
+    - rid: 1018
+      type: {class: BossPartEffect, ns: , asm: BossFighters.Core}
+      data:
+        part: "Landung"
+        change: 0
+        amount:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1019
+      type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
+      data:
+        form: "Am Boden"
+    - rid: 1020
+      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      data:
+        counter: "Startet in"
+        change: 2
+        amount:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1021
+      type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
+      data:
+        form: "In der Luft"
+        isNot: 0
+    - rid: 1022
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 1
+    - rid: 1023
+      type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
+      data:
+        form: "Am Boden"
+        isNot: 0
+    - rid: 1024
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 3
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 2
+          constant: 0
+          min: 4
+          max: 6
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1025
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 3
+        filter: 0
+        filterStatus: 1
+        statusEffect: 2
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1026
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 5
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1027
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 2
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0

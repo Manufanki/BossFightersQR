@@ -11,6 +11,7 @@ public class PlayerPanelView
     private readonly VisualElement _attack;
     private readonly Label _attackValue;
     private readonly VisualElement _status;
+    private readonly Label _statusValue;
     private readonly VisualElement _statusIcon;
     private readonly VisualElement _gemRow;
     private readonly Button _vitals;
@@ -47,9 +48,7 @@ public class PlayerPanelView
         _vitals.RegisterCallback<ClickEvent>(click => click.StopPropagation());
         portrait.Add(_vitals);
 
-        _status = AddValue("hero-status", out Label statusValue, out _statusIcon);
-        // A boss attack always brings one token.
-        statusValue.text = "1";
+        _status = AddValue("hero-status", out _statusValue, out _statusIcon);
 
         var name = new Label(player.DisplayName);
         name.AddToClassList("hero-name");
@@ -57,16 +56,19 @@ public class PlayerPanelView
     }
 
     // Null hides the attack. Only its visibility changes, so nothing moves when it appears.
-    public void ShowAttack(PlannedBossAttack attack)
+    // With hidesEffect, the players see that every attack may bring something, but not what.
+    public void ShowAttack(PlannedBossAttack attack, bool hidesEffect = false)
     {
         _attack.EnableInClassList("hero-value--hidden", attack == null);
         _attackValue.text = attack?.Damage.ToString() ?? string.Empty;
 
         bool hasStatus = attack != null && attack.StatusEffect != StatusEffectType.None;
-        _status.EnableInClassList("hero-value--hidden", !hasStatus);
+        bool showsStatus = hasStatus && !hidesEffect;
+        _status.EnableInClassList("hero-value--hidden", attack == null || !hasStatus && !hidesEffect);
+        _statusValue.text = hidesEffect ? "?" : attack?.StatusTokens.ToString() ?? string.Empty;
         if (_statusArt != null)
             _statusIcon.RemoveFromClassList(_statusArt);
-        _statusArt = hasStatus ? HeroCatalog.GetArtClass(attack.StatusEffect) : null;
+        _statusArt = showsStatus ? HeroCatalog.GetArtClass(attack.StatusEffect) : null;
         if (_statusArt != null)
             _statusIcon.AddToClassList(_statusArt);
     }

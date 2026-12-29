@@ -18,6 +18,11 @@ public partial class BossController
     public IReadOnlyDictionary<string, int> Counters => _counters;
     public BossSecret Secrets { get; private set; }
 
+    // The hero who has something of the boss in front of them, e.g. a bomb, and what it is.
+    public Player MarkedHero { get; private set; }
+    public string HeroMark { get; private set; } = string.Empty;
+
+    public event Action OnMarkedHeroChanged;
     public event Action<string> OnFormEntered;
     // Health, presence or the guard changed.
     public event Action OnPartsChanged;
@@ -36,6 +41,8 @@ public partial class BossController
         _marks.Clear();
         _counters.Clear();
         Secrets = BossSecret.None;
+        MarkedHero = null;
+        HeroMark = string.Empty;
     }
 
     // An empty name leaves every form. The shields of the new form are up immediately.
@@ -163,6 +170,14 @@ public partial class BossController
 
         _counters[counter] = value;
         OnCounterChanged?.Invoke(counter, before, value);
+    }
+
+    // The mark moves; only one hero has it at a time. Null takes it away.
+    public void MarkHero(Player hero, string mark)
+    {
+        MarkedHero = hero;
+        HeroMark = hero != null ? mark : string.Empty;
+        OnMarkedHeroChanged?.Invoke();
     }
 
     // Secrets

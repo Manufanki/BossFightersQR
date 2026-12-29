@@ -1,0 +1,270 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
+  m_Name: 01 Der Prinz
+  m_EditorClassIdentifier: BossFighters.Core::BossData
+  bossName: "Der Prinz"
+  maxHP: 49
+  healthForHeroes: 2
+  difficultyHealth:
+    beginner: 80
+    advanced: 100
+    professional: 125
+    insane: 150
+  initialShields:
+    melee: 4
+    ranged: 4
+    magic: 4
+  shieldRules:
+    scalesWithHeroes: 1
+    growthPerRound: 0
+    variation: 1
+    markedShields: 1
+    marks: 01000000
+  rank: 1
+  enrageRound: 5
+  enrageAttack: 2
+  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
+  backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
+  fightPicture: {fileID: 0}
+  legend: "Er war einmal ein sch\xF6ner Prinz. Dann kam ein Kuss dazwischen, der gr\xFCndlich schiefging. Jetzt sitzt er als riesige Kr\xF6te auf seinem Thron und nimmt jedem \xFCbel, der ihn schief ansieht."
+  tips: "Viele kleine Treffer reizen ihn weniger als ein gro\xDFer.\nHaltet Heilung f\xFCr den Moment bereit, in dem er sich aufbl\xE4ht.\nDer Held mit den meisten Leben sollte sich vor dem Ende ungerader Runden sch\xFCtzen."
+  abilities: "Giftspucken: Ein Treffer ab 5 Schaden bringt dem Helden 1 Gift, einmal pro Runde und Held.\nZungenhieb: Am Ende ungerader Runden verliert der Held mit den meisten Leben Leben und erh\xE4lt 1 Gift.\n\xDCberrollen: Am Ende gerader Runden verlieren alle Helden Leben.\nAufbl\xE4hen: Bei halbem Leben steigen sofort seine Angriffe und Schilde.\nGiftschild: Wer einen Schild mit Giftzeichen zerst\xF6rt, erh\xE4lt 1 Gift."
+  attackSelection: 1
+  attacks:
+  - name: "Kr\xF6tenhieb"
+    target: 0
+    minDamage: 3
+    maxDamage: 6
+    statusEffect: 0
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "Giftschleuder"
+    target: 0
+    minDamage: 2
+    maxDamage: 5
+    statusEffect: 1
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "Gallebad"
+    target: 0
+    minDamage: 3
+    maxDamage: 5
+    statusEffect: 1
+    statusTokens: 2
+    weight: 1
+    fromRound: 3
+    minDifficulty: 0
+    description: 
+  attackPerDifficulty: 1
+  forms: []
+  startForm: 
+  parts: []
+  modularTriggers:
+  - rid: 1000
+  - rid: 1001
+  - rid: 1002
+  - rid: 1003
+  - rid: 1004
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BossHitReactionTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Giftspucken"
+        popupText: "Das hat gesessen! Der Prinz spuckt zur\xFCck."
+        showEffects: 1
+        silent: 0
+        limit: 2
+        conditions: []
+        effects:
+        - rid: 1005
+        hitThreshold: 5
+        damageType: 5
+        oneShot: 0
+    - rid: 1001
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Zungenhieb"
+        popupText: "Seine Zunge schnellt vor."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1006
+        - rid: 1007
+        timing: 2
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1002
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "\xDCberrollen"
+        popupText: "Der Prinz macht sich rund und rollt los."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1008
+        timing: 1
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1003
+      type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Aufbl\xE4hen"
+        popupText: "Der Prinz pumpt sich auf und wird riesig."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1009
+        - rid: 1010
+        hpAtOrBelow: 50
+        unit: 1
+        immediately: 1
+        phase: 4
+    - rid: 1004
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Giftschild"
+        popupText: "Aus dem Schild spritzt Gift."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1011
+        mark: 1
+    - rid: 1005
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1006
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 3
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 2
+          constant: 0
+          min: 2
+          max: 4
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1007
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 3
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1008
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 1
+        per: 0
+    - rid: 1009
+      type: {class: BossAttackUpEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        amount:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        duration: 0
+    - rid: 1010
+      type: {class: BossShieldChangeEffect, ns: , asm: BossFighters.Core}
+      data:
+        shields: 0
+        change: 0
+        amount:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        mark: 0
+    - rid: 1011
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0

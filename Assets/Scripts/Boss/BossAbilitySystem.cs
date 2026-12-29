@@ -126,7 +126,7 @@ public class BossAbilitySystem
         public IRandom Random => _system._random;
 
         // Phases have no hero of their own, so the active one counts when the effect is prepared.
-        private Player ActiveHero => _hero ?? _system._getCurrentPlayer();
+        public Player ActiveHero => _hero ?? _system._getCurrentPlayer();
 
         public EffectContext(BossAbilitySystem system, Player hero, string title, HashSet<Player> isProtected = null)
         {
@@ -145,7 +145,7 @@ public class BossAbilitySystem
         public BossTargets GetTargets(BossTargetMode mode)
         {
             if (!_targets.TryGetValue(mode, out BossTargets targets))
-                _targets[mode] = targets = mode.Resolve(Heroes, ActiveHero, Random);
+                _targets[mode] = targets = mode.Resolve(Heroes, ActiveHero, Random, Boss.MarkedHero);
             return targets;
         }
 

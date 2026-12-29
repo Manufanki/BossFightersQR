@@ -19,7 +19,8 @@ public sealed class GameFixture : IDisposable
 
     public GameFixture(int playerCount = 3, int actionsPerPlayer = 3, int bossHP = 50, int shield = 0,
         int bossDamage = 5, BossTrigger[] triggers = null, CardEffect[][] cards = null, IRandom random = null,
-        bool trackHeroes = false, CurseCardData[] curses = null, HeroType hero = HeroType.All, ClassType heroClass = ClassType.All)
+        bool trackHeroes = false, CurseCardData[] curses = null, HeroType hero = HeroType.All, ClassType heroClass = ClassType.All,
+        Action<BossData> configure = null)
     {
         BossData boss = Create<BossData>();
         boss.bossName = "Test Boss";
@@ -34,6 +35,7 @@ public sealed class GameFixture : IDisposable
         });
         if (triggers != null)
             boss.modularTriggers.AddRange(triggers);
+        configure?.Invoke(boss);
 
         foreach (CardEffect[] effects in cards ?? new CardEffect[0][])
         {

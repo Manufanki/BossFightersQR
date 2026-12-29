@@ -1,0 +1,478 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
+  m_Name: 10 Madame Voodoo
+  m_EditorClassIdentifier: BossFighters.Core::BossData
+  bossName: "Madame Voodoo"
+  maxHP: 100
+  healthForHeroes: 2
+  difficultyHealth:
+    beginner: 80
+    advanced: 100
+    professional: 125
+    insane: 150
+  initialShields:
+    melee: 7
+    ranged: 7
+    magic: 7
+  shieldRules:
+    scalesWithHeroes: 1
+    growthPerRound: 0
+    variation: 1
+    markedShields: 2
+    marks: 06000000010000000200000003000000
+  rank: 10
+  enrageRound: 5
+  enrageAttack: 2
+  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
+  backdrop: {fileID: 2800000, guid: 2375d0f9a9de14c28d81c1ed7cd134d5, type: 3}
+  fightPicture: {fileID: 0}
+  legend: "Madame Voodoo n\xE4ht am liebsten bei Kerzenlicht. Wenn euch pl\xF6tzlich der R\xFCcken zwickt, dann sitzt sie gerade an eurer Puppe."
+  tips: "Die App merkt sich, wessen Puppe sie h\xE4lt. Legt die Karte \u201EVoodoopuppe\u201C vor diesen Helden.\nHarte Treffer schaden dem Helden mit der Puppe. Sprecht euch ab, bevor ihr zuschlagt.\nWerdet Fl\xFCche los, bevor eine gerade Runde endet."
+  abilities: "Voodoopuppe: Zu Beginn jeder Runde n\xE4ht sie die Puppe eines zuf\xE4lligen Helden.\nNadelstich: Ein Treffer ab 7 Schaden kostet den Helden mit der Puppe 3 Leben.\nGeborgtes Leben: Spielt ihr eine Heilkarte, heilt sie sich um 3.\nHexentrank: Am Ende ungerader Runden trifft alle Helden Gift, Panik, L\xE4hmung oder Feuer.\nFluchernte: Am Ende gerader Runden verliert jeder Held 2 Leben pro Fluch.\nGeisterstunde: Bei halbem Leben wird sie zum Geist. Alle erhalten 1 Fluch, ihre Angriffe steigen, und ihr seht deren Zusatzeffekte nicht mehr.\nSchildzeichen: 1 Fluch, Gift, Panik oder L\xE4hmung f\xFCr den Angreifer.\nDiese F\xE4higkeiten sind den Regeln des Spiels nachempfunden, nicht vom Original \xFCbernommen."
+  attackSelection: 1
+  attacks:
+  - name: "Knochenrassel"
+    target: 0
+    minDamage: 5
+    maxDamage: 8
+    statusEffect: 0
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "B\xF6ser Blick"
+    target: 0
+    minDamage: 4
+    maxDamage: 7
+    statusEffect: 6
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "Kr\xF6tengift"
+    target: 0
+    minDamage: 4
+    maxDamage: 7
+    statusEffect: 1
+    statusTokens: 2
+    weight: 1
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "Trommelwirbel"
+    target: 0
+    minDamage: 4
+    maxDamage: 7
+    statusEffect: 2
+    statusTokens: 1
+    weight: 1
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  attackPerDifficulty: 1
+  forms:
+  - name: "Geistergestalt"
+    maxHP: 0
+    shields:
+      melee: 8
+      ranged: 8
+      magic: 8
+    shieldRules:
+      scalesWithHeroes: 1
+      growthPerRound: 0
+      variation: 1
+      markedShields: 3
+      marks: 06000000010000000200000003000000
+    attacks: []
+    attackBonus: 2
+    immuneTo: 
+  startForm: 
+  parts: []
+  modularTriggers:
+  - rid: 1000
+  - rid: 1001
+  - rid: 1002
+  - rid: 1003
+  - rid: 1004
+  - rid: 1005
+  - rid: 1006
+  - rid: 1007
+  - rid: 1008
+  - rid: 1009
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Voodoopuppe"
+        popupText: "Mit schnellen Stichen entsteht eine neue Puppe."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1010
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 0
+        oneShot: 0
+    - rid: 1001
+      type: {class: BossHitReactionTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Nadelstich"
+        popupText: "L\xE4chelnd sticht sie eine Nadel in die Puppe."
+        showEffects: 1
+        silent: 0
+        limit: 2
+        conditions: []
+        effects:
+        - rid: 1011
+        hitThreshold: 7
+        damageType: 5
+        oneShot: 0
+    - rid: 1002
+      type: {class: BossCardPlayedTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Geborgtes Leben"
+        popupText: "Sie zweigt sich einen Teil der Heilkraft ab."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1012
+        kind: 4
+        damageType: 5
+        fromCount: 1
+        toCount: 0
+    - rid: 1003
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Hexentrank"
+        popupText: "Aus dem Kessel steigt farbiger Dampf."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1013
+        timing: 2
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1004
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Fluchernte"
+        popupText: "Jeder Fluch an euch beginnt zu brennen."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1014
+        timing: 1
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1005
+      type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Geisterstunde"
+        popupText: "Die Kerzen erl\xF6schen. Madame Voodoo wird durchsichtig."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1015
+        - rid: 1016
+        - rid: 1017
+        hpAtOrBelow: 50
+        unit: 1
+        immediately: 1
+        phase: 4
+    - rid: 1006
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Fluchschild"
+        popupText: "Aus den Scherben kriecht ein Fluch."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1018
+        mark: 6
+    - rid: 1007
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Giftschild"
+        popupText: "Aus dem Schild spritzt Gift."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1019
+        mark: 1
+    - rid: 1008
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Panikschild"
+        popupText: "Der Schild schreit auf."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1020
+        mark: 2
+    - rid: 1009
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "L\xE4hmungsschild"
+        popupText: "Die Finger werden taub."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1021
+        mark: 3
+    - rid: 1010
+      type: {class: BossMarkHeroEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 2
+        filter: 0
+        filterStatus: 1
+        mark: "Puppe"
+    - rid: 1011
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 8
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1012
+      type: {class: BossHealEffect, ns: , asm: BossFighters.Core}
+      data:
+        amount:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1013
+      type: {class: BossRandomEffect, ns: , asm: BossFighters.Core}
+      data:
+        outcomes:
+        - weight: 1
+          effects:
+          - rid: 1022
+        - weight: 1
+          effects:
+          - rid: 1023
+        - weight: 1
+          effects:
+          - rid: 1024
+        - weight: 1
+          effects:
+          - rid: 1025
+    - rid: 1014
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 6
+    - rid: 1015
+      type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
+      data:
+        form: "Geistergestalt"
+    - rid: 1016
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 6
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1017
+      type: {class: BossSecretEffect, ns: , asm: BossFighters.Core}
+      data:
+        secret: 1
+        reveals: 0
+    - rid: 1018
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 6
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1019
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1020
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 2
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1021
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 3
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1022
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1023
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 2
+        tokens:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1024
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 3
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1025
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 4
+        tokens:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
