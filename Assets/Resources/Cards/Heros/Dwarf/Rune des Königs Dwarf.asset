@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
-  m_Name: "Rune des K\xF6nigs"
+  m_Name: "Rune des K\xF6nigs Dwarf"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Rune des K\xF6nigs"
   description: "Jeder Held zieht 1 Karte.\nF\xFChre 1 weitere Aktion aus."
   qrId: GwAAAA==
-  heroType: 0
+  heroType: 1
   classType: 0
   effects:
   - rid: 2159984396963355183
