@@ -39,12 +39,12 @@ public class BossController
         _shields.OnChanged += (type, value) => OnShieldChanged?.Invoke(type, value);
     }
 
-    public void Initialize(BossData data)
+    public void Initialize(BossData data, Difficulty difficulty = Difficulty.Advanced)
     {
         _data = data;
         BossName = data.bossName;
-        MaxHP = data.maxHP;
-        CurrentHP = data.maxHP;
+        MaxHP = data.GetMaxHP(difficulty);
+        CurrentHP = MaxHP;
         _shields.Refill(default);
         AttackBonusDamage = 0;
         PoisonTokens = 0;

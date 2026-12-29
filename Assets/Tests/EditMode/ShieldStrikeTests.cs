@@ -23,7 +23,7 @@ public class ShieldStrikeTests
             string announced = game.LastMessage;
             game.ChooseShield(ShieldType.Ranged);
 
-            Assert.That(announced, Does.Contain($"by {1000 - game.Boss.GetShield(ShieldType.Ranged)}."));
+            Assert.That(announced, Does.Contain($"um {1000 - game.Boss.GetShield(ShieldType.Ranged)}."));
         }
     }
 

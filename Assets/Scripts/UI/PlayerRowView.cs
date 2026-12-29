@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-// One panel per player: planned boss attack, health, remaining actions, active player, and the
-// player selection.
+// The heroes on the seats the players chose at the table: planned boss attack, health, remaining
+// actions, active player, and the player selection.
 public sealed class PlayerRowView : HudView
 {
     private readonly List<PlayerPanelView> _panels = new List<PlayerPanelView>();
@@ -14,7 +14,7 @@ public sealed class PlayerRowView : HudView
         row.Clear();
         foreach (Player player in session.Players)
         {
-            var panel = new PlayerPanelView(player);
+            var panel = new PlayerPanelView(player, player.Seat ?? row.childCount);
             panel.OnClicked += session.HandlePlayerPanelClicked;
             Bind(() => player.OnActionsChanged += panel.ShowActions, () => player.OnActionsChanged -= panel.ShowActions);
             panel.ShowActions(player);
@@ -26,7 +26,9 @@ public sealed class PlayerRowView : HudView
         }
 
         Bind(() => session.Boss.OnPlayerAttackDamageChanged += HandleAttackChanged, () => session.Boss.OnPlayerAttackDamageChanged -= HandleAttackChanged);
+        Bind(() => session.OnPlanVisibilityChanged += ShowAttacks, () => session.OnPlanVisibilityChanged -= ShowAttacks);
         Bind(() => session.OnCurrentPlayerChanged += ShowActivePlayer, () => session.OnCurrentPlayerChanged -= ShowActivePlayer);
+        Bind(() => session.OnPhaseChanged += HandlePhaseChanged, () => session.OnPhaseChanged -= HandlePhaseChanged);
         Bind(() => session.Dialogs.OnPlayerSelectionChanged += SetSelectable, () => session.Dialogs.OnPlayerSelectionChanged -= SetSelectable);
         Bind(() => session.Heroes.OnModeChanged += ShowTracking, () => session.Heroes.OnModeChanged -= ShowTracking);
         ShowTracking();
@@ -40,7 +42,7 @@ public sealed class PlayerRowView : HudView
     private void ShowAttacks()
     {
         foreach (PlayerPanelView panel in _panels)
-            panel.ShowAttack(Session.Boss.GetPlannedAttack(panel.Player));
+            panel.ShowAttack(Session.IsPlanVisible ? Session.Boss.GetPlannedAttack(panel.Player) : null);
     }
 
     // Health is only shown while the app keeps track of it.
@@ -50,10 +52,13 @@ public sealed class PlayerRowView : HudView
             panel.SetVitalsVisible(Session.Heroes.IsAutomatic);
     }
 
+    private void HandlePhaseChanged(GamePhase phase) => ShowActivePlayer(Session.CurrentPlayer);
+
+    // The session remembers the last player for the boss abilities, but only the action phase has turns.
     private void ShowActivePlayer(Player player)
     {
         foreach (PlayerPanelView panel in _panels)
-            panel.SetActive(panel.Player == player);
+            panel.SetActive(Session.CurrentPhase == GamePhase.Action && panel.Player == player);
     }
 
     private void SetSelectable(bool selectable)

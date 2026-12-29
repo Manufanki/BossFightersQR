@@ -63,7 +63,7 @@ public class BossAbilitySystem
     {
         var context = new EffectContext(this);
         List<PreparedBossEffect> effects = (trigger.effects ?? new List<BossEffect>())
-            .Select(effect => effect?.Prepare(context) ?? new PreparedBossEffect("Boss trigger contains an empty effect entry."))
+            .Select(effect => effect?.Prepare(context) ?? new PreparedBossEffect("Diese Fähigkeit enthält einen leeren Effekt."))
             .ToList();
         return new PreparedBossTrigger(trigger.popupText, effects);
     }

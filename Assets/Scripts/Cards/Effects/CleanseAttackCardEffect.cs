@@ -10,15 +10,15 @@ public class CleanseAttackCardEffect : CardEffect
     {
         if (targetMode.TryReusePrevious(context, out Player previous))
         {
-            context.Report($"Player {previous.PlayerNumber}'s boss attack loses its status effect.",
+            context.Report($"Der Angriff auf {previous.DisplayName} verliert seinen Zusatzeffekt.",
                 () => context.Boss.RemovePlayerAttackStatusEffect(previous));
             return;
         }
 
-        context.ChoosePlayer("Choose a player whose boss attack loses its status effect (damage is unchanged).", target =>
+        context.ChoosePlayer("Wählt einen Helden. Der Angriff auf ihn verliert seinen Zusatzeffekt, der Schaden bleibt.", target =>
         {
             context.Boss.RemovePlayerAttackStatusEffect(target);
-            context.Log($"Cleanse: Player {target.PlayerNumber}'s boss attack loses its status effect.");
+            context.Log($"Cleanse: {target.DisplayName}'s boss attack loses its status effect.");
         });
     }
 }

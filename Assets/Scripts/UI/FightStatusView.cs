@@ -1,21 +1,20 @@
 using UnityEngine.UIElements;
 
-// Round counter, the button to report a defeat, and the final result.
+// Round counter and the skull button to give up the fight.
 public sealed class FightStatusView : HudView
 {
-    private const string DefeatText = "Heroes defeated";
-    private const string ConfirmText = "Really end the fight?";
-
     private readonly Label _roundLabel;
     private readonly Button _defeatButton;
+    private readonly Label _question;
     private bool _isConfirming;
 
     public FightStatusView(VisualElement root, GameSession session) : base(session)
     {
         _roundLabel = root.Q<Label>("round-label");
         _defeatButton = root.Q<Button>("report-defeat-button");
+        _question = root.Q<Label>("defeat-question");
 
-        Bind(() => _defeatButton.clicked += HandleDefeatClicked, () => _defeatButton.clicked -= HandleDefeatClicked);
+        BindClick(_defeatButton, HandleDefeatClicked);
         Bind(() => session.OnRoundChanged += HandleRoundChanged, () => session.OnRoundChanged -= HandleRoundChanged);
         Bind(() => session.OnPhaseChanged += HandlePhaseChanged, () => session.OnPhaseChanged -= HandlePhaseChanged);
         Bind(() => session.OnGameEnded += HandleGameEnded, () => session.OnGameEnded -= HandleGameEnded);
@@ -46,9 +45,8 @@ public sealed class FightStatusView : HudView
 
     private void Refresh()
     {
-        _roundLabel.text = Session.IsGameOver ? $"{Session.Outcome} in round {Session.Round}" : $"Round {Session.Round}";
-        _defeatButton.text = _isConfirming ? ConfirmText : DefeatText;
-        _defeatButton.EnableInClassList("report-defeat-button--confirm", _isConfirming);
-        _defeatButton.style.display = Session.IsGameOver ? DisplayStyle.None : DisplayStyle.Flex;
+        _roundLabel.text = Session.Round.ToString();
+        SetVisible(_question, _isConfirming && !Session.IsGameOver);
+        SetVisible(_defeatButton, !Session.IsGameOver);
     }
 }

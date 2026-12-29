@@ -1,9 +1,126 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ui:UXML
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:ui="UnityEngine.UIElements"
-    xmlns:uie="UnityEditor.UIElements"
-    xsi:noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd"
->
-    
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="CommonStyle.uss"/>
+    <Style src="MenuArt.uss"/>
+    <Style src="SettingsStyle.uss"/>
+    <Style src="MenuStyle.uss"/>
+    <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
+    <ui:VisualElement name="menu-root" class="menu-root art-wood">
+        <ui:VisualElement name="table-screen" class="screen">
+            <ui:VisualElement name="table" class="table art-table">
+                <ui:VisualElement class="table-intro">
+                    <ui:Label text="Nehmt Platz!" class="table-title"/>
+                    <ui:Label name="table-hint" class="table-hint"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="camera-panel" class="menu-camera">
+                    <ui:Image name="camera-preview" class="camera-preview"/>
+                    <ui:Label name="camera-status" class="camera-status"/>
+                    <ui:Button name="camera-start-button" text="Kamera starten" class="camera-start-button"/>
+                    <ui:Button name="camera-switch-button" text="Wechseln" class="camera-switch-button"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="diamonds">
+                    <ui:Button name="hero-card-button" class="diamond diamond-hero">
+                        <ui:VisualElement name="hero-card-art" picking-mode="Ignore" class="diamond-art"/>
+                    </ui:Button>
+                    <ui:Button name="class-card-button" class="diamond diamond-class">
+                        <ui:VisualElement name="class-card-art" picking-mode="Ignore" class="diamond-art"/>
+                    </ui:Button>
+                    <ui:Button name="clear-hero-button" class="diamond diamond--small diamond-clear">
+                        <ui:VisualElement picking-mode="Ignore" class="diamond-art art-trash"/>
+                    </ui:Button>
+                    <ui:Button name="restore-party-button" class="diamond diamond--small diamond-restore">
+                        <ui:VisualElement picking-mode="Ignore" class="diamond-art art-restore"/>
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:TextField name="player-name-input" max-length="14" class="player-name-input"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="seats" picking-mode="Ignore" class="overlay"/>
+            <ui:Button name="table-next-button" class="icon-button corner-button art-button-next"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="overview-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="overview-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title"/>
+                <ui:Button name="settings-button" class="icon-button art-button-settings"/>
+            </ui:VisualElement>
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="overview-list"/>
+            </ui:ScrollView>
+        </ui:VisualElement>
+        <ui:VisualElement name="boss-list-screen" class="screen" style="display: none;">
+            <ui:VisualElement name="boss-list-backdrop" picking-mode="Ignore" class="backdrop"/>
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="boss-list-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label name="boss-list-stars" text="0" class="star header-star"/>
+                    <ui:Label name="boss-list-title" class="screen-title"/>
+                </ui:VisualElement>
+                <ui:Button name="boss-list-settings-button" class="icon-button art-button-settings"/>
+            </ui:VisualElement>
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="boss-list" class="banner-row"/>
+            </ui:ScrollView>
+        </ui:VisualElement>
+        <ui:VisualElement name="boss-info-screen" class="screen" style="display: none;">
+            <ui:VisualElement name="boss-info-backdrop" picking-mode="Ignore" class="backdrop"/>
+            <ui:VisualElement class="info-header">
+                <ui:Button name="boss-info-back-button" class="icon-button art-button-back info-back"/>
+                <ui:VisualElement class="info-heading">
+                    <ui:Label name="boss-info-name" class="screen-title"/>
+                    <ui:Label name="boss-info-victory" class="info-victory"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="info-stats">
+                    <ui:Label name="boss-info-rank" text="0" class="star info-star"/>
+                    <ui:VisualElement class="stat">
+                        <ui:VisualElement class="stat-icon art-heart"/>
+                        <ui:Label name="boss-info-health" text="0" class="stat-value"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="boss-info-enrage" class="stat">
+                        <ui:VisualElement class="stat-icon art-skull"/>
+                        <ui:Label name="boss-info-enrage-round" text="0" class="stat-value"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="boss-info-status-effects" class="status-icons"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="chapters">
+                <ui:Button name="legend-ribbon" text="Legende" class="ribbon"/>
+                <ui:ScrollView name="legend-panel" class="chapter">
+                    <ui:Label name="legend-text" class="chapter-text"/>
+                </ui:ScrollView>
+                <ui:Button name="tips-ribbon" text="Tipps" class="ribbon"/>
+                <ui:ScrollView name="tips-panel" class="chapter">
+                    <ui:Label name="tips-text" class="chapter-text"/>
+                </ui:ScrollView>
+                <ui:Button name="abilities-ribbon" text="Bossfähigkeiten" class="ribbon"/>
+                <ui:ScrollView name="abilities-panel" class="chapter">
+                    <ui:Label name="abilities-text" class="chapter-text"/>
+                </ui:ScrollView>
+            </ui:VisualElement>
+            <ui:VisualElement class="info-footer">
+                <ui:VisualElement class="difficulty">
+                    <ui:VisualElement class="difficulty-heading">
+                        <ui:Label text="Schwierigkeitsgrad" class="difficulty-title"/>
+                        <ui:Label name="difficulty-name" class="difficulty-name"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="difficulty-buttons">
+                        <ui:Button name="difficulty-beginner" class="difficulty-button art-difficulty-1"/>
+                        <ui:Button name="difficulty-advanced" class="difficulty-button art-difficulty-2"/>
+                        <ui:Button name="difficulty-professional" class="difficulty-button art-difficulty-3"/>
+                        <ui:Button name="difficulty-insane" class="difficulty-button art-difficulty-4"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="start-fight-button" class="icon-button art-button-next"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="menu-popup" class="settings-popup" style="display: none;">
+            <ui:VisualElement class="settings-popup-content">
+                <ui:Label name="menu-popup-title" class="settings-title"/>
+                <ui:ScrollView class="settings-sections">
+                    <ui:Label name="menu-popup-text" class="popup-text"/>
+                    <ui:VisualElement name="menu-popup-options" class="popup-options"/>
+                </ui:ScrollView>
+                <ui:Button name="menu-popup-close" text="Schließen" class="close-settings-button"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Instance template="SettingsWindow" name="settings-window" picking-mode="Ignore" class="overlay"/>
+    </ui:VisualElement>
 </ui:UXML>

@@ -27,8 +27,8 @@ public static class BossTargetModeExtensions
     public static string Describe(this BossTargetMode mode, Player target)
     {
         if (mode == BossTargetMode.AllPlayers)
-            return "all heroes";
+            return "alle Helden";
 
-        return target != null ? $"Player {target.PlayerNumber}" : "the active player";
+        return target != null ? $"{target.DisplayName}" : "den aktiven Helden";
     }
 }

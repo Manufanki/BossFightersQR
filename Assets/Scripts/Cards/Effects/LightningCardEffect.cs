@@ -8,7 +8,7 @@ public class LightningCardEffect : CardEffect
 
     public override void Resolve(IEffectContext context)
     {
-        context.Report($"Player {context.Player.PlayerNumber} gains {additionalActions} additional action(s).",
+        context.Report($"{context.Player.DisplayName}: {GameText.GetActions(additionalActions)} mehr.",
             () => context.GrantExtraActions(additionalActions));
     }
 }

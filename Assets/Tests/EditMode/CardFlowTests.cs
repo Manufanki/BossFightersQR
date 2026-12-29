@@ -147,7 +147,7 @@ public class CardFlowTests
             game.ChoosePlayer(2);
 
             int applied = 1000 - game.Boss.GetPlannedAttack(game.Player(2)).Damage;
-            Assert.That(announced, Does.Contain($"by {applied}."));
+            Assert.That(announced, Does.Contain($"um {applied}."));
         }
     }
 

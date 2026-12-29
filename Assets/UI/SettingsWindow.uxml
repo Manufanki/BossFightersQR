@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="SettingsStyle.uss"/>
+    <ui:VisualElement name="settings-popup" class="settings-popup">
+        <ui:VisualElement class="settings-popup-content">
+            <ui:Label text="Einstellungen" class="settings-title"/>
+            <ui:ScrollView name="settings-sections" class="settings-sections">
+                <ui:VisualElement class="settings-section">
+                    <ui:Label text="Lebenspunkte und Marken der Helden" class="settings-section-title"/>
+                    <ui:VisualElement class="settings-options">
+                        <ui:Button name="track-manual-button" text="Wir zählen selbst" class="settings-option"/>
+                        <ui:Button name="track-automatic-button" text="Das Spiel zählt" class="settings-option"/>
+                    </ui:VisualElement>
+                    <ui:Label name="tracking-hint" text="" class="settings-hint"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="start-health-section" class="settings-section">
+                    <ui:Label text="Startleben (Heldenkarte + Klassenkarte)" class="settings-section-title"/>
+                    <ui:VisualElement name="start-health-rows"/>
+                </ui:VisualElement>
+            </ui:ScrollView>
+            <ui:Button name="close-settings-button" text="Schließen" class="close-settings-button"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

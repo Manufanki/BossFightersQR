@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-// The three shield icons: their value, whether a matching attack was played this round, and
+// The three shields, which appear with the plan of the boss: their value, whether a matching attack was played this round, and
 // the shield selection for Shield Strike.
 public sealed class ShieldView : HudView
 {
@@ -26,6 +26,10 @@ public sealed class ShieldView : HudView
         Bind(() => session.OnAttackEffectExecuted += HandleAttack, () => session.OnAttackEffectExecuted -= HandleAttack);
         Bind(() => session.OnPhaseChanged += HandlePhaseChanged, () => session.OnPhaseChanged -= HandlePhaseChanged);
         Bind(() => session.Dialogs.OnShieldSelectionChanged += SetSelectable, () => session.Dialogs.OnShieldSelectionChanged -= SetSelectable);
+        VisualElement row = root.Q("shield-row");
+        void ShowPlan() => row.EnableInClassList("shield-row--hidden", !session.IsPlanVisible);
+        Bind(() => session.OnPlanVisibilityChanged += ShowPlan, () => session.OnPlanVisibilityChanged -= ShowPlan);
+        ShowPlan();
         ShowPlayedAttacks();
         SetSelectable(session.Dialogs.IsSelectingShield);
     }
@@ -40,12 +44,12 @@ public sealed class ShieldView : HudView
     private void ShowPlayedAttacks()
     {
         foreach (KeyValuePair<ShieldType, VisualElement> entry in _icons)
-            entry.Value.EnableInClassList("shield-icon--active", Session.WasAttackTypePlayedThisRound((DamageType)entry.Key));
+            entry.Value.EnableInClassList("shield--active", Session.WasAttackTypePlayedThisRound((DamageType)entry.Key));
     }
 
     private void SetSelectable(bool selectable)
     {
         foreach (VisualElement icon in _icons.Values)
-            icon.EnableInClassList("shield-icon--selectable", selectable);
+            icon.EnableInClassList("shield--selectable", selectable);
     }
 }

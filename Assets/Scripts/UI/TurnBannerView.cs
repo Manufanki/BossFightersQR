@@ -1,0 +1,55 @@
+using System;
+using UnityEngine.UIElements;
+
+// The banner while no instruction or message is open: whose turn it is, what has to be tapped,
+// and after the fight the result with the way back to the menu.
+public sealed class TurnBannerView : HudView
+{
+    private readonly VisualElement _banner;
+    private readonly Label _title;
+    private readonly Button _menuButton;
+
+    public TurnBannerView(VisualElement root, GameSession session) : base(session)
+    {
+        _banner = root.Q("turn-banner");
+        _title = root.Q<Label>("turn-title");
+        _menuButton = root.Q<Button>("back-to-menu-button");
+        BindClick(_menuButton, GameScenes.OpenMenu);
+
+        Action<bool> refresh = _ => Refresh();
+        Action<Player> refreshPlayer = _ => Refresh();
+        Action<string, string> refreshMessage = (title, message) => Refresh();
+        GameDialogs dialogs = session.Dialogs;
+        // The scan window is updated after every step, so it also covers closed dialogs.
+        Bind(() => session.OnScanWindowUpdated += refresh, () => session.OnScanWindowUpdated -= refresh);
+        Bind(() => session.OnCurrentPlayerChanged += refreshPlayer, () => session.OnCurrentPlayerChanged -= refreshPlayer);
+        Action<GamePhase, string> refreshPhase = (phase, instruction) => Refresh();
+        Bind(() => dialogs.OnPhasePopupRequested += refreshPhase, () => dialogs.OnPhasePopupRequested -= refreshPhase);
+        Bind(() => dialogs.OnMessagePopupRequested += refreshMessage, () => dialogs.OnMessagePopupRequested -= refreshMessage);
+        Bind(() => dialogs.OnPlayerSelectionChanged += refresh, () => dialogs.OnPlayerSelectionChanged -= refresh);
+        Bind(() => dialogs.OnShieldSelectionChanged += refresh, () => dialogs.OnShieldSelectionChanged -= refresh);
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        GameDialogs dialogs = Session.Dialogs;
+        string text = dialogs.HasActivePhasePopup || dialogs.HasActiveMessagePopup ? string.Empty : Describe();
+        _title.text = text;
+        SetVisible(_banner, text.Length > 0);
+        SetVisible(_menuButton, Session.IsGameOver);
+    }
+
+    private string Describe()
+    {
+        if (Session.IsGameOver)
+            return Session.Outcome == GameOutcome.Victory ? $"Sieg in Runde {Session.Round}!" : $"Niederlage in Runde {Session.Round}";
+        if (Session.Dialogs.IsSelectingPlayer)
+            return "Tippt auf einen Helden.";
+        if (Session.Dialogs.IsSelectingShield)
+            return "Tippt auf einen Schild.";
+        return Session.CurrentPhase == GamePhase.Action && Session.CurrentPlayer != null
+            ? $"{Session.CurrentPlayer.DisplayName}, führe 1 Aktion durch."
+            : string.Empty;
+    }
+}

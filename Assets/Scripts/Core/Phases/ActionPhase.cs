@@ -8,7 +8,7 @@ using System.Collections.Generic;
 public class ActionPhase : IGamePhase
 {
     private readonly int _actionsPerPlayer;
-    private const string StartPlayerPrompt = "Choose a start player for this round.";
+    private readonly string _startPlayerPrompt;
     private readonly IReadOnlyList<Player> _players;
     private readonly Stack<Turn> _turns = new Stack<Turn>();
     private int _roundRobinIndex;
@@ -25,12 +25,13 @@ public class ActionPhase : IGamePhase
         public Action OnFinished;
     }
 
-    public ActionPhase(IReadOnlyList<Player> players, int actionsPerPlayer)
+    public ActionPhase(IReadOnlyList<Player> players, int actionsPerPlayer, string startPlayerPrompt)
     {
         if (players == null || players.Count == 0)
             throw new ArgumentException("ActionPhase requires at least one player.", nameof(players));
 
         _actionsPerPlayer = actionsPerPlayer;
+        _startPlayerPrompt = startPlayerPrompt;
         _players = players;
     }
 
@@ -44,7 +45,7 @@ public class ActionPhase : IGamePhase
             player.StartRound(_actionsPerPlayer);
 
         // Wait for the players to choose who starts; the notification closes on a panel click.
-        session.BeginActionPhase(StartPlayerPrompt);
+        session.BeginActionPhase(_startPlayerPrompt);
     }
 
     // Runs once a start player is active, so triggers of this phase can target them.
@@ -64,19 +65,19 @@ public class ActionPhase : IGamePhase
 
         Turn turn = _turns.Peek();
         turn.Player.UseAction();
-        session.Log($"Player {turn.Player.PlayerNumber} used an action ({turn.Player.ActionsRemaining} left).");
+        session.Log($"{turn.Player.DisplayName} used an action ({turn.Player.ActionsRemaining} left).");
 
         if (turn.ExtraActions > 0 && turn.Player.HasActionsRemaining)
         {
             turn.ExtraActions--;
-            session.Log($"Player {turn.Player.PlayerNumber} takes an additional action ({turn.Player.ActionsRemaining} left).");
+            session.Log($"{turn.Player.DisplayName} takes an additional action ({turn.Player.ActionsRemaining} left).");
             return;
         }
 
         if (_turns.Count > 1)
         {
             _turns.Pop();
-            session.Log($"Player {turn.Player.PlayerNumber} finished their extra turn.");
+            session.Log($"{turn.Player.DisplayName} finished their extra turn.");
             session.SetCurrentPlayer(_turns.Peek().Player);
             turn.OnFinished?.Invoke();
             return;
@@ -102,7 +103,7 @@ public class ActionPhase : IGamePhase
         target.AddActions(1);
         _turns.Push(new Turn { Player = target, OnFinished = onFinished });
         session.SetCurrentPlayer(target);
-        session.Log($"Player {target.PlayerNumber} takes an extra turn.");
+        session.Log($"{target.DisplayName} takes an extra turn.");
     }
 
     private void AdvanceToNextPlayer(GameSession session)
@@ -125,7 +126,7 @@ public class ActionPhase : IGamePhase
         Player next = _players[_roundRobinIndex];
         _turns.Push(new Turn { Player = next });
         session.SetCurrentPlayer(next);
-        session.Log($"Player {next.PlayerNumber}'s turn ({next.ActionsRemaining} actions left).");
+        session.Log($"{next.DisplayName}'s turn ({next.ActionsRemaining} actions left).");
     }
 
     private int IndexOf(Player player)
@@ -145,7 +146,7 @@ public class ActionPhase : IGamePhase
         _turns.Clear();
         _turns.Push(new Turn { Player = player });
         session.SetCurrentPlayer(player);
-        session.Log($"Player {player.PlayerNumber} starts the round ({player.ActionsRemaining} actions left).");
+        session.Log($"{player.DisplayName} starts the round ({player.ActionsRemaining} actions left).");
     }
 
     private bool AllPlayersDone()

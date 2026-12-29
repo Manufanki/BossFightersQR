@@ -10,6 +10,6 @@ public class DrawCardEffect : CardEffect
     public override void Resolve(IEffectContext context)
     {
         // Physical draw piles are handled by the players; the app only reports the instruction.
-        context.Report($"{targetMode.Describe(context)} draw {context.Evaluate(cardsToDraw)} card(s).");
+        context.Report($"{targetMode.Describe(context)}: {GameText.GetCards(context.Evaluate(cardsToDraw))} ziehen.");
     }
 }

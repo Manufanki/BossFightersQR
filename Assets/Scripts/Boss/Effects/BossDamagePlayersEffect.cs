@@ -12,7 +12,7 @@ public class BossDamagePlayersEffect : BossEffect
         Player target = context.ResolveTarget(targetMode);
         int amount = context.Evaluate(damage);
         return new PreparedBossEffect(
-            $"{amount} damage to {targetMode.Describe(target)}.",
+            $"{amount} Schaden für {targetMode.Describe(target)}.",
             context.Heroes.IsAutomatic || damage.IsRandom || targetMode == BossTargetMode.RandomPlayer,
             () => targetMode.ForEachTarget(context, target, player => context.Heroes.Damage(player, amount)));
     }

@@ -19,11 +19,11 @@ public sealed class HeroEditorView : HudView
 
         VisualElement rows = root.Q("hero-editor-rows");
         rows.Clear();
-        _health = new StepperRow("Health", StepHealth) { name = "health-stepper" };
+        _health = new StepperRow("Lebenspunkte", StepHealth) { name = "health-stepper" };
         rows.Add(_health);
         foreach (StatusEffectType type in Player.TokenTypes)
         {
-            _tokens[type] = new StepperRow(type.ToString(), step => _player.SetTokens(type, _player.GetTokens(type) + step))
+            _tokens[type] = new StepperRow(GameText.GetName(type), step => _player.SetTokens(type, _player.GetTokens(type) + step))
             {
                 name = $"{type.ToString().ToLowerInvariant()}-stepper"
             };
@@ -39,14 +39,14 @@ public sealed class HeroEditorView : HudView
     public void Open(Player player)
     {
         _player = player;
-        _title.text = $"Player {player.PlayerNumber}";
+        _title.text = $"{player.DisplayName}";
         Refresh(player);
         _popup.style.display = DisplayStyle.Flex;
     }
 
     private void Close() => _popup.style.display = DisplayStyle.None;
 
-    // Stops at 1, so a slip of the finger never ends the fight. "Heroes defeated" does that.
+    // Stops at 1, so a slip of the finger never ends the fight. The skull button does that.
     private void StepHealth(int step)
     {
         if (_player.Health + step >= 1)

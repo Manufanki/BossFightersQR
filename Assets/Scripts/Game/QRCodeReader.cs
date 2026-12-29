@@ -26,7 +26,7 @@ public class QRCodeReader : MonoBehaviour
 
     private readonly Color32[] _pixels = new Color32[ImageSize * ImageSize];
     private readonly Color32[] _previewPixels = new Color32[PreviewSize * PreviewSize];
-    private QrDecoder _decoder;
+    private readonly QrDecoder _decoder = new QrDecoder();
     private ICameraSource _camera;
     private Texture2D _preview;
     private CameraState _reportedState;
@@ -48,15 +48,19 @@ public class QRCodeReader : MonoBehaviour
 
     private void Start()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
         // Browsers want the camera request to follow a tap, so the HUD offers a button there.
-        if (Application.platform != RuntimePlatform.WebGLPlayer)
-            OpenCamera();
+        // A camera that was opened in the previous scene is still running and is used again.
+        _camera = CreateCamera();
+        ReportCameraChange();
+#else
+        OpenCamera();
+#endif
     }
 
     // Asks for permission if necessary. Call again to retry after an error.
     public void OpenCamera()
     {
-        _decoder ??= new QrDecoder();
         _camera ??= CreateCamera();
         _camera.Open();
         ReportCameraChange();
@@ -107,7 +111,12 @@ public class QRCodeReader : MonoBehaviour
         if (text == null)
             return;
 
-        // Report the code once, then wait until the next scan window opens.
+        Report(text);
+    }
+
+    // Reports the code once, then waits until the next scan window opens. Also lets tests scan.
+    public void Report(string text)
+    {
         _waitingForScan = false;
         Log($"QR code found: {text}");
         OnQRCodeScanned?.Invoke(text);
@@ -144,9 +153,12 @@ public class QRCodeReader : MonoBehaviour
 
     public void SetScanningEnabled(bool isEnabled)
     {
+        bool isChange = IsScanningEnabled != isEnabled;
         IsScanningEnabled = isEnabled;
         if (isEnabled)
             _waitingForScan = true;
+        if (isChange)
+            OnCameraChanged?.Invoke();
     }
 
     private void OnGUI()
@@ -161,7 +173,10 @@ public class QRCodeReader : MonoBehaviour
 
     private void OnDestroy()
     {
+        // In the browser the next scene takes over the open camera, see Start.
+#if !UNITY_WEBGL || UNITY_EDITOR
         _camera?.Dispose();
+#endif
         if (_preview != null)
             Destroy(_preview);
     }

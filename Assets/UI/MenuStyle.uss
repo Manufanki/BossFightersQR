@@ -1,0 +1,748 @@
+/* The menu: table, overview, bosses of a campaign, boss information. Upright phones are the
+   base, 540 units wide; everything under .wide is for screens that are wider than high. */
+.menu-root {
+    flex-grow: 1;
+    background-color: rgb(43, 22, 20);
+    color: rgb(222, 218, 210);
+}
+
+.screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.screen-header {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 12px 8px 8px 8px;
+}
+
+.screen-header-title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.screen-title {
+    font-size: 34px;
+    color: rgb(222, 218, 210);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    text-shadow: 2px 3px 4px rgba(0, 0, 0, 0.9);
+}
+
+.screen-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-size: cover;
+    background-position: center;
+}
+
+.star {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    background-image: url("Art/star.png");
+    background-size: contain;
+    font-size: 18px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.9);
+}
+
+.header-star {
+    width: 60px;
+    height: 60px;
+    margin-right: 8px;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+/* Table */
+.table {
+    position: absolute;
+    left: 100px;
+    right: 100px;
+    top: 20px;
+    bottom: 116px;
+    align-items: center;
+    justify-content: space-between;
+    border-width: 4px;
+    border-color: rgb(46, 24, 16);
+    border-radius: 8px;
+}
+
+.table-intro {
+    align-self: stretch;
+    align-items: center;
+    padding: 4px 10px 8px 10px;
+    background-color: rgba(20, 8, 4, 0.66);
+}
+
+.table-title {
+    font-size: 36px;
+    color: rgb(222, 184, 40);
+    text-shadow: 2px 3px 3px rgba(0, 0, 0, 0.9);
+}
+
+.table-hint {
+    font-size: 18px;
+    color: rgb(222, 218, 210);
+    white-space: normal;
+    -unity-text-align: upper-center;
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.9);
+}
+
+.menu-camera {
+    width: 210px;
+    height: 190px;
+    margin: 6px 0;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: rgba(18, 16, 15, 0.92);
+    border-width: 4px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 14px;
+}
+
+.diamonds {
+    width: 290px;
+    height: 296px;
+    flex-shrink: 0;
+}
+
+/* Turned squares; the content is turned back. */
+.diamond {
+    position: absolute;
+    left: 95px;
+    width: 100px;
+    height: 100px;
+    margin: 0;
+    padding: 0;
+    rotate: 45deg;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: rgb(26, 24, 23);
+    border-width: 5px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 14px;
+}
+
+.diamond:active {
+    border-color: rgb(255, 214, 110);
+}
+
+.diamond-hero {
+    top: 21px;
+}
+
+.diamond-class {
+    top: 175px;
+}
+
+.diamond--small {
+    top: 108px;
+    width: 80px;
+    height: 80px;
+}
+
+.diamond-clear {
+    left: 28px;
+    background-color: rgb(88, 104, 116);
+}
+
+.diamond-restore {
+    left: 182px;
+    background-color: rgb(20, 100, 122);
+}
+
+/* Large enough to cover the corners of the diamond. */
+.diamond-art {
+    width: 144px;
+    height: 144px;
+    flex-shrink: 0;
+    rotate: -45deg;
+    background-size: cover;
+    background-position: center;
+}
+
+.diamond-art.art-qr,
+.diamond-art.art-trash,
+.diamond-art.art-restore {
+    width: 56px;
+    height: 56px;
+    background-size: contain;
+}
+
+.player-name-input {
+    align-self: stretch;
+    height: 60px;
+    margin: 6px 24px 10px 24px;
+    flex-shrink: 0;
+}
+
+.player-name-input .unity-text-field__input {
+    padding: 0 14px;
+    background-color: rgba(18, 16, 15, 0.94);
+    border-width: 4px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 12px;
+    font-size: 26px;
+    color: rgb(240, 236, 226);
+}
+
+.corner-button {
+    position: absolute;
+    right: 8px;
+    bottom: 10px;
+}
+
+.seat {
+    position: absolute;
+    width: 92px;
+    height: 92px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/stool.png");
+    background-size: contain;
+}
+
+/* Clockwise as seen from above, starting at the bottom. */
+.seat-0 { left: 50%; bottom: 10px; margin-left: -46px; }
+.seat-1 { left: 14px; top: 72%; }
+.seat-2 { left: 14px; top: 48%; }
+.seat-3 { left: 14px; top: 24%; }
+.seat-4 { right: 14px; top: 24%; }
+.seat-5 { right: 14px; top: 48%; }
+.seat-6 { right: 14px; top: 72%; }
+
+.seat-content {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    right: 6px;
+    bottom: 6px;
+    background-color: rgba(26, 24, 23, 0.86);
+    border-width: 4px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 12px;
+}
+
+/* Every hero faces the player on that side of the device. */
+.seat-1 .seat-content,
+.seat-2 .seat-content,
+.seat-3 .seat-content { rotate: 90deg; }
+.seat-4 .seat-content,
+.seat-5 .seat-content,
+.seat-6 .seat-content { rotate: -90deg; }
+
+.seat--wanted .seat-content {
+    border-color: rgb(120, 200, 80);
+}
+
+.seat--chosen .seat-content {
+    border-color: rgb(255, 205, 80);
+    background-color: rgba(120, 84, 20, 0.86);
+}
+
+.seat-portrait {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-size: cover;
+    border-radius: 8px;
+}
+
+.seat-class {
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    width: 34px;
+    height: 34px;
+    background-size: cover;
+    border-width: 2px;
+    border-color: rgb(222, 218, 210);
+    border-radius: 17px;
+}
+
+.seat-name {
+    position: absolute;
+    left: -8px;
+    right: -8px;
+    bottom: -8px;
+    margin: 0;
+    padding: 0 2px;
+    font-size: 14px;
+    color: rgb(240, 236, 226);
+    background-color: rgba(18, 16, 15, 0.9);
+    border-radius: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+}
+
+/* Overview and boss list */
+.section-title {
+    margin: 4px 0;
+    font-size: 34px;
+    color: rgb(222, 184, 40);
+    background-color: rgba(20, 8, 4, 0.6);
+    -unity-text-align: middle-center;
+    text-shadow: 2px 3px 3px rgba(0, 0, 0, 0.9);
+}
+
+.banner-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-bottom: 12px;
+}
+
+.banner-card {
+    width: 452px;
+    height: 186px;
+    margin: 8px;
+    padding: 0;
+    align-items: center;
+    overflow: hidden;
+    background-color: rgb(40, 38, 44);
+    border-width: 7px;
+    border-left-color: rgb(96, 96, 112);
+    border-top-color: rgb(112, 112, 130);
+    border-right-color: rgb(70, 70, 84);
+    border-bottom-color: rgb(58, 58, 70);
+    border-radius: 10px;
+}
+
+.banner-card:active {
+    border-color: rgb(222, 184, 40);
+}
+
+.banner-card:disabled {
+    opacity: 1;
+}
+
+.banner-picture {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-size: cover;
+    background-position: center;
+}
+
+.banner-card--locked .banner-picture {
+    -unity-background-image-tint-color: rgb(96, 92, 90);
+}
+
+.banner-title {
+    align-self: stretch;
+    margin: 0;
+    background-color: rgba(20, 8, 4, 0.55);
+    font-size: 32px;
+    color: rgb(226, 222, 214);
+    -unity-text-align: middle-center;
+    text-shadow: 2px 3px 4px rgba(0, 0, 0, 1);
+}
+
+.banner-star {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+}
+
+.banner-lock {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100px;
+    height: 120px;
+    margin-left: -50px;
+    margin-top: -46px;
+    background-image: url("Art/lock.png");
+    background-size: contain;
+}
+
+.banner-lock-star {
+    position: absolute;
+    left: 24px;
+    top: 56px;
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+}
+
+.banner-note {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    font-size: 20px;
+    color: rgb(222, 184, 40);
+    background-color: rgba(18, 16, 15, 0.75);
+    -unity-text-align: middle-center;
+}
+
+/* Boss information */
+.info-header {
+    flex-shrink: 0;
+    padding-top: 12px;
+    align-items: center;
+}
+
+.info-back {
+    position: absolute;
+    left: 8px;
+    top: 12px;
+}
+
+.info-heading {
+    min-height: 76px;
+    margin: 0 88px;
+    align-items: center;
+    justify-content: center;
+}
+
+.info-victory {
+    margin: 0;
+    padding: 0 8px;
+    background-color: rgba(10, 16, 14, 0.72);
+    border-radius: 6px;
+    font-size: 15px;
+    color: rgb(222, 184, 40);
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 1);
+}
+
+.info-stats {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    margin: 6px 0;
+}
+
+.info-star {
+    width: 54px;
+    height: 54px;
+    margin: 0 8px;
+    font-size: 22px;
+}
+
+.stat {
+    width: 60px;
+    margin: 0 8px;
+    align-items: center;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 58px;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.stat-value {
+    min-width: 50px;
+    margin: -6px 0 0 0;
+    padding: 0 4px;
+    font-size: 24px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+    background-color: rgb(26, 24, 23);
+    border-width: 3px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 8px;
+    transition-property: scale, color;
+    transition-duration: 0.15s;
+}
+
+.stat-value--bump {
+    scale: 1.35;
+    color: rgb(255, 120, 190);
+}
+
+.status-icons {
+    flex-direction: row;
+}
+
+.status-icon {
+    width: 54px;
+    height: 54px;
+    margin: 0 8px;
+    background-size: contain;
+}
+
+.chapters {
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding: 0 40px;
+}
+
+.ribbon {
+    height: 42px;
+    flex-shrink: 0;
+    margin: 3px 0;
+    padding: 0;
+    font-size: 22px;
+    color: rgb(222, 218, 210);
+    background-color: rgb(58, 146, 178);
+    border-width: 0;
+    border-left-width: 10px;
+    border-right-width: 10px;
+    border-left-color: rgb(34, 98, 124);
+    border-right-color: rgb(34, 98, 124);
+    border-bottom-width: 3px;
+    border-bottom-color: rgb(34, 98, 124);
+    border-radius: 4px;
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.8);
+}
+
+.ribbon:active,
+.ribbon--open {
+    background-color: rgb(74, 166, 198);
+}
+
+.chapter {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin: 3px 0;
+    padding: 8px 12px;
+    background-color: rgba(10, 16, 14, 0.82);
+    border-width: 6px;
+    border-color: rgb(84, 84, 98);
+    border-radius: 8px;
+}
+
+.chapter-text {
+    font-size: 20px;
+    color: rgb(222, 218, 210);
+    white-space: normal;
+}
+
+.info-footer {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-shrink: 0;
+    padding: 8px 8px 10px 40px;
+}
+
+.difficulty {
+    align-items: center;
+    padding: 2px 10px 6px 10px;
+    background-color: rgba(10, 16, 14, 0.72);
+    border-radius: 10px;
+}
+
+.difficulty-heading {
+    align-items: center;
+}
+
+.difficulty-title {
+    margin: 0;
+    font-size: 22px;
+    color: rgb(222, 184, 40);
+}
+
+.difficulty-name {
+    margin: -8px 0 2px 0;
+    font-size: 17px;
+    color: rgb(222, 218, 210);
+}
+
+.difficulty-buttons {
+    flex-direction: row;
+}
+
+.difficulty-button {
+    width: 80px;
+    height: 80px;
+    margin: 0 2px;
+    padding: 0;
+    opacity: 0.62;
+    background-color: rgba(0, 0, 0, 0);
+    background-size: contain;
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 12px;
+}
+
+.difficulty-button--selected {
+    opacity: 1;
+    background-color: rgba(255, 214, 110, 0.35);
+    border-color: rgb(255, 214, 110);
+}
+
+/* Window to choose a hero or class */
+.popup-text {
+    margin-bottom: 8px;
+    font-size: 18px;
+    color: rgb(222, 218, 210);
+    white-space: normal;
+}
+
+.popup-options {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.popup-option {
+    width: 104px;
+    height: 124px;
+    margin: 3px;
+    padding: 0;
+    align-items: center;
+    background-color: rgb(26, 24, 23);
+    border-width: 3px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.popup-option-art {
+    align-self: stretch;
+    height: 90px;
+    background-size: cover;
+    background-position: center;
+}
+
+.popup-option-label {
+    margin: 0;
+    font-size: 17px;
+    color: rgb(240, 236, 226);
+}
+
+/* Wide screens */
+.wide .table {
+    padding-left: 236px;
+    left: 120px;
+    right: 120px;
+    top: 12px;
+    bottom: 108px;
+    flex-direction: row;
+    justify-content: space-around;
+}
+
+.wide .table-intro {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 236px;
+}
+
+.wide .table-title {
+    font-size: 30px;
+}
+
+.wide .table-hint {
+    font-size: 16px;
+}
+
+.wide .menu-camera {
+    width: 176px;
+    height: 230px;
+}
+
+.wide .player-name-input {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    width: 224px;
+    margin: 0;
+}
+
+.wide .seat-1 { top: auto; bottom: 26px; }
+.wide .seat-2 { top: 50%; margin-top: -46px; }
+.wide .seat-3 { top: 26px; }
+.wide .seat-4 { top: 26px; }
+.wide .seat-5 { top: 50%; margin-top: -46px; }
+.wide .seat-6 { top: auto; bottom: 26px; margin-right: 0; }
+.wide .corner-button { right: 116px; }
+
+/* All four heroes or classes in one row. */
+.wide .settings-popup-content {
+    width: 560px;
+}
+
+.wide .banner-card {
+    width: 420px;
+    height: 170px;
+}
+
+.wide .info-header {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-right: 24px;
+}
+
+.wide .chapters {
+    padding: 0 96px;
+}
+
+.wide .info-footer {
+    justify-content: flex-end;
+}
+
+/* The ribbons become tabs, which leaves more height for the text. */
+.phone-landscape .chapters {
+    margin: 0 96px;
+    padding: 36px 0 0 0;
+}
+
+.phone-landscape .ribbon {
+    position: absolute;
+    top: 0;
+    width: 32.6%;
+    height: 32px;
+    font-size: 18px;
+}
+
+.phone-landscape #legend-ribbon { left: 0; }
+.phone-landscape #tips-ribbon { left: 33.7%; }
+.phone-landscape #abilities-ribbon { right: 0; }
+
+.phone-landscape .chapter-text {
+    font-size: 17px;
+}
+
+.phone-landscape .difficulty {
+    flex-direction: row;
+    margin-right: 12px;
+}
+
+.phone-landscape .difficulty-heading {
+    margin-right: 10px;
+}
+
+.phone-landscape .difficulty-button {
+    width: 64px;
+    height: 64px;
+}

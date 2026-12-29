@@ -6,7 +6,7 @@ using System.Collections.Generic;
 // when the same player takes that turn.
 public sealed class CardResolution : IEffectContext
 {
-    private const string PopupTitle = "Card Effect";
+    private string PopupTitle => _card.cardName;
 
     private readonly CardData _card;
     private readonly CardEffectResolver _resolver;
@@ -41,7 +41,7 @@ public sealed class CardResolution : IEffectContext
         if (_card.effects == null || _card.effects.Count == 0)
         {
             _pending++;
-            Report($"'{_card.cardName}' has no effects configured.");
+            Report($"Diese Karte hat noch keinen Effekt.");
             Complete();
             return;
         }
@@ -59,13 +59,13 @@ public sealed class CardResolution : IEffectContext
         }
 
         CardEffect effect = _card.effects[_nextEffect++];
-        Log($"Player {Player.PlayerNumber} resolving effect {_nextEffect}/{count}: {effect?.GetType().Name}");
+        Log($"{Player.DisplayName} resolving effect {_nextEffect}/{count}: {effect?.GetType().Name}");
 
         _pending++;
         if (effect != null)
             effect.Resolve(this);
         else
-            Report($"'{_card.cardName}' contains an empty effect entry.");
+            Report($"Diese Karte enthält einen leeren Effekt.");
         Complete();
     }
 

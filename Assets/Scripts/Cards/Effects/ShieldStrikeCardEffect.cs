@@ -19,7 +19,7 @@ public class ShieldStrikeCardEffect : CardEffect
         int amount = context.Evaluate(damage);
         int poison = context.Evaluate(poisonOnBreak);
 
-        context.ChooseShield($"After closing this, click a boss shield to reduce it by {amount}.", type =>
+        context.ChooseShield($"Wählt einen Schild des Bosses. Er sinkt um {amount}.", type =>
         {
             BossController boss = context.Boss;
             if (suppressShieldTrigger)

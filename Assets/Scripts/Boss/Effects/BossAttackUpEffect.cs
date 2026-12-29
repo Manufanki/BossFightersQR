@@ -13,7 +13,7 @@ public class BossAttackUpEffect : BossEffect
         Player target = context.ResolveTarget(targetMode);
 
         return new PreparedBossEffect(
-            $"Boss attack damage increases by {bonus} for {targetMode.Describe(target)}.",
+            $"Der Angriff steigt um {bonus} für {targetMode.Describe(target)}.",
             amount.IsRandom || targetMode == BossTargetMode.RandomPlayer,
             () =>
             {

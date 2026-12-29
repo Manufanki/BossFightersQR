@@ -1,0 +1,109 @@
+/* The look shared by the menu and the fight: font, framed buttons, camera picture. */
+.menu-root,
+.screen-root,
+.unity-text-element {
+    -unity-font-definition: url("Fonts/Baloo2-ExtraBold.ttf");
+}
+
+.overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* Buttons with text. Every other kind of button overrides this look. */
+.unity-button {
+    color: rgb(240, 236, 226);
+    background-color: rgb(46, 112, 138);
+    border-width: 2px;
+    border-color: rgb(30, 78, 98);
+    border-radius: 8px;
+}
+
+.icon-button {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    transition-property: scale;
+    transition-duration: 0.1s;
+}
+
+.icon-button:active {
+    scale: 0.92;
+}
+
+.icon-button--inactive {
+    opacity: 0.45;
+}
+
+.camera-preview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.camera-preview--paused {
+    opacity: 0.35;
+}
+
+.camera-status {
+    color: rgb(255, 255, 255);
+    font-size: 14px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 0 10px 8px 10px;
+}
+
+.camera-start-button {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 16px;
+}
+
+.camera-switch-button {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    height: 36px;
+    font-size: 13px;
+}
+
+/* Slim scroll bar without arrows */
+.unity-scroller--vertical {
+    width: 10px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.unity-scroller--vertical > .unity-repeat-button {
+    display: none;
+}
+
+.unity-scroller--vertical > .unity-slider {
+    margin: 0;
+}
+
+.unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgba(0, 0, 0, 0.35);
+    border-width: 0;
+    border-radius: 5px;
+}
+
+.unity-scroller--vertical .unity-base-slider__dragger {
+    left: 0;
+    width: 10px;
+    background-color: rgb(158, 150, 142);
+    border-width: 0;
+    border-radius: 5px;
+}

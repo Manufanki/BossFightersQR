@@ -9,7 +9,7 @@ public sealed class AttackPhase : PopupPhase
         foreach (PlannedBossAttack attack in session.Boss.PlannedAttacks)
         {
             PlannedBossAttack current = attack;
-            session.Enqueue(new MessagePopupStep($"Boss Attack: {current.Name}", Describe(current),
+            session.Enqueue(new MessagePopupStep(current.Name, Describe(current),
                 () => session.Heroes.ReceiveAttack(current)));
         }
 
@@ -19,11 +19,11 @@ public sealed class AttackPhase : PopupPhase
     // Without automatic tracking the players apply the damage to their physical counters.
     private static string Describe(PlannedBossAttack attack)
     {
-        string player = $"Player {attack.Target.PlayerNumber}";
+        string player = $"{attack.Target.DisplayName}";
         if (attack.Damage <= 0)
-            return $"{player} takes 0 damage (attack was protected).";
+            return $"{player} hat den Angriff ganz abgewehrt.";
 
-        string status = attack.StatusEffect != StatusEffectType.None ? $" and gains {attack.StatusEffect} status." : ".";
-        return $"{player} takes {attack.Damage} damage{status}";
+        string status = attack.StatusEffect != StatusEffectType.None ? $" und erhält {GameText.GetTokens(1, attack.StatusEffect)}." : ".";
+        return $"{player} erleidet {attack.Damage} Schaden{status}";
     }
 }

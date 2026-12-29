@@ -1,12 +1,6 @@
-// Phase 2: the boss shields refill to their configured values.
+// Phase 2: the players look at the shields, which were refilled together with the new attack plan.
 public sealed class ShieldPhase : PopupPhase
 {
     public override GamePhase PhaseId => GamePhase.Shield;
     public ShieldPhase(string instructionText) : base(instructionText) { }
-
-    public override void Execute(GameSession session)
-    {
-        session.Enqueue(new ActionStep(session.Boss.ResetShields));
-        session.RaisePhaseTriggers(PhaseId);
-    }
 }

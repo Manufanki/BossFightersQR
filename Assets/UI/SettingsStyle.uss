@@ -1,0 +1,105 @@
+/* The settings window (SettingsWindow.uxml) and other windows that look like it. */
+.settings-popup {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    align-items: center;
+    justify-content: center;
+}
+
+.settings-popup-content {
+    width: 480px;
+    max-width: 94%;
+    max-height: 94%;
+    padding: 20px;
+    background-color: rgb(38, 30, 27);
+    border-width: 5px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 10px;
+}
+
+.settings-title {
+    color: rgb(222, 184, 40);
+    font-size: 24px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.settings-sections {
+    flex-shrink: 1;
+}
+
+.settings-section {
+    margin-bottom: 14px;
+}
+
+.settings-section-title {
+    color: rgb(255, 255, 255);
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.settings-options {
+    flex-direction: row;
+}
+
+.settings-option {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 48px;
+    font-size: 16px;
+    color: rgb(200, 208, 224);
+    background-color: rgb(32, 36, 44);
+    border-width: 2px;
+    border-color: rgb(60, 66, 78);
+}
+
+.settings-option--selected {
+    color: rgb(255, 255, 255);
+    background-color: rgb(45, 85, 140);
+    border-color: rgb(120, 200, 255);
+}
+
+.settings-hint {
+    color: rgb(200, 208, 224);
+    font-size: 14px;
+    white-space: normal;
+    margin-top: 6px;
+}
+
+.close-settings-button {
+    align-self: flex-end;
+    flex-shrink: 0;
+    height: 48px;
+    min-width: 120px;
+    font-size: 18px;
+}
+
+.stepper-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.stepper-caption {
+    flex-grow: 1;
+    color: rgb(255, 255, 255);
+    font-size: 18px;
+}
+
+.stepper-value {
+    width: 90px;
+    color: rgb(255, 255, 255);
+    font-size: 20px;
+    -unity-text-align: middle-center;
+}
+
+.stepper-button {
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+}

@@ -1,6 +1,6 @@
 using UnityEngine.UIElements;
 
-// The phase instruction popup and the message popup. Their state lives in GameDialogs, so an
+// The phase instructions and the messages, both shown as a banner with a check mark. Their state lives in GameDialogs, so an
 // open popup survives a UI reload.
 public sealed class DialogView : HudView
 {
@@ -30,6 +30,9 @@ public sealed class DialogView : HudView
         Bind(() => dialogs.OnPhasePopupDismissed += HidePhase, () => dialogs.OnPhasePopupDismissed -= HidePhase);
         Bind(() => dialogs.OnMessagePopupRequested += ShowMessage, () => dialogs.OnMessagePopupRequested -= ShowMessage);
 
+        Wiggle(_closePhaseButton);
+        Wiggle(closeMessageButton);
+
         if (dialogs.HasActivePhasePopup)
             ShowPhase(dialogs.ActivePopupPhase, dialogs.ActivePopupText);
         else
@@ -43,16 +46,20 @@ public sealed class DialogView : HudView
 
     private void ShowPhase(GamePhase phase, string instructionText)
     {
-        _phaseTitle.text = phase.ToString();
+        _phaseTitle.text = GameText.GetTitle(phase);
         _phaseMessage.text = instructionText;
         SetVisible(_phasePopup, true);
 
-        // Start-player selection is a non-blocking notification: hide the dim/close and let
-        // clicks pass through to the player panels beneath.
-        bool isStartSelection = Session.Dialogs.IsStartPlayerSelectionActive;
-        SetVisible(_closePhaseButton, !isStartSelection);
-        _phasePopup.EnableInClassList("phase-popup--notification", isStartSelection);
-        SetPickingThrough(_phasePopup, isStartSelection);
+        // The start player is chosen by a tap on a hero, not by the check mark.
+        SetVisible(_closePhaseButton, !Session.Dialogs.IsStartPlayerSelectionActive);
+    }
+
+    // Draws attention to the check mark. USS animates each step.
+    private void Wiggle(Button button)
+    {
+        IVisualElementScheduledItem animation = null;
+        Bind(() => animation = button.schedule.Execute(() => button.ToggleInClassList("confirm-button--tilted")).Every(700),
+            () => animation.Pause());
     }
 
     private void HidePhase() => SetVisible(_phasePopup, false);
@@ -69,16 +76,5 @@ public sealed class DialogView : HudView
         // Hide first: dismissing may immediately open the next message.
         SetVisible(_messagePopup, false);
         Session.DismissMessagePopup();
-    }
-
-    private static void SetVisible(VisualElement element, bool visible) =>
-        element.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-
-    // Recursively disables pointer picking so the notification never intercepts clicks.
-    private static void SetPickingThrough(VisualElement element, bool passThrough)
-    {
-        element.pickingMode = passThrough ? PickingMode.Ignore : PickingMode.Position;
-        foreach (VisualElement child in element.Children())
-            SetPickingThrough(child, passThrough);
     }
 }

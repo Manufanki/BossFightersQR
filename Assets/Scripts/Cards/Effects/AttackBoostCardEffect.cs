@@ -9,7 +9,7 @@ public class AttackBoostCardEffect : CardEffect
     public override void Resolve(IEffectContext context)
     {
         int amount = context.Evaluate(boost);
-        context.Report($"Player {context.Player.PlayerNumber}'s next attack is boosted by {amount}.",
+        context.Report($"{context.Player.DisplayName}: Dein nächster Angriff macht {amount} Schaden mehr.",
             () => context.Player.AddPendingAttackBoost(amount));
     }
 }

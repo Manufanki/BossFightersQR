@@ -5,6 +5,7 @@ using System.Collections.Generic;
 public class GameSetup
 {
     public BossData Boss;
+    public Difficulty Difficulty = Difficulty.Advanced;
     public IReadOnlyList<Player> Players;
     public IEnumerable<CardData> Cards;
     public int ActionsPerPlayer = 3;

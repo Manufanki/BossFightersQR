@@ -26,6 +26,7 @@ public class BattleSceneTests
         settings.TrackHeroes = false;
         settings.SetStartHealth(1, Player.DefaultMaxHealth);
 
+        FightRequest.Current = null;
         SceneManager.sceneLoaded += KeepCameraOff;
         yield return SceneManager.LoadSceneAsync("BattleSimulation");
         SceneManager.sceneLoaded -= KeepCameraOff;
@@ -53,12 +54,18 @@ public class BattleSceneTests
     public IEnumerator AFightCanBePlayedToVictoryThroughTheHud()
     {
         Assert.That(_root.Q<Label>("boss-name").text, Is.EqualTo(_session.Boss.BossName));
-        Assert.That(_root.Q<Label>("hp-label").text, Is.EqualTo("50 / 50"));
+        Assert.That(_root.Q<Label>("hp-label").text, Is.EqualTo("50"));
         CardData attack = Resources.LoadAll<CardData>("Cards").First(card =>
             card.effects.Count == 1 && card.effects[0] is AttackCardEffect a && a.damageType == DamageType.Melee);
 
         for (int i = 0; i < 2000 && !_session.IsGameOver; i++)
         {
+            string state = $"Round {_session.Round}, {_session.CurrentPhase}";
+            Assert.That(new[] { "turn-banner", "phase-popup" }.Count(IsVisible), Is.LessThan(2), $"{state}: two banners overlap.");
+            Assert.That(new[] { "turn-banner", "message-popup" }.Count(IsVisible), Is.LessThan(2), $"{state}: two banners overlap.");
+            if (_session.CurrentPhase != GamePhase.Action)
+                Assert.That(_root.Q(className: "hero--active"), Is.Null, $"{state}: a hero still looks active.");
+
             if (IsVisible("message-popup"))
                 Click(_root.Q<Button>("close-message-popup-button"));
             else if (_session.Dialogs.IsSelectingPlayer)
@@ -71,9 +78,14 @@ public class BattleSceneTests
         }
 
         Assert.That(_session.Outcome, Is.EqualTo(GameOutcome.Victory));
-        Assert.That(_root.Q<Label>("hp-label").text, Is.EqualTo("0 / 50"));
-        Assert.That(_root.Q<Label>("round-label").text, Does.StartWith("Victory"));
+        Assert.That(_root.Q<Label>("hp-label").text, Is.EqualTo("0"));
         Assert.That(IsVisible("message-popup"), Is.True);
+        Assert.That(IsVisible("turn-banner"), Is.False);
+
+        Click(_root.Q<Button>("close-message-popup-button"));
+        yield return null;
+        Assert.That(_root.Q<Label>("turn-title").text, Does.StartWith("Sieg"));
+        Assert.That(IsVisible("turn-banner") && IsVisible("back-to-menu-button"), Is.True);
     }
 
     [UnityTest]
@@ -127,7 +139,7 @@ public class BattleSceneTests
         Click(_root.Q<Button>("close-settings-button"));
         yield return null;
         Assert.That(IsVisible("settings-popup"), Is.False);
-        Assert.That(vitals.text, Is.EqualTo("HP 25 / 25"));
+        Assert.That(vitals.text, Is.EqualTo("25 / 25"));
 
         Click(vitals);
         yield return null;
@@ -138,7 +150,7 @@ public class BattleSceneTests
         yield return null;
         Assert.That(IsVisible("hero-editor-popup"), Is.False);
         Assert.That(player.Health, Is.EqualTo(24));
-        Assert.That(vitals.text, Is.EqualTo("HP 24 / 25\nPoison 1"));
+        Assert.That(vitals.text, Is.EqualTo("24 / 25\nGift 1"));
 
         Click(_root.Q<Button>("track-manual-button"));
         yield return null;
@@ -162,7 +174,7 @@ public class BattleSceneTests
             yield return null;
 
         Rect screen = _root.worldBound;
-        string[] names = { "camera-panel", "melee-shield-icon", "magic-shield-icon", "player-row", "round-label", "report-defeat-button", "hp-bar-bg", "settings-button" };
+        string[] names = { "camera-panel", "melee-shield-icon", "magic-shield-icon", "hero", "round-panel", "report-defeat-button", "boss-health", "settings-button" };
         foreach (string name in names)
         {
             Rect area = _root.Q(name).worldBound;

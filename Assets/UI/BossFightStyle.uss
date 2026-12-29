@@ -4,256 +4,424 @@
     top: 0;
     right: 0;
     bottom: 0;
-    background-color: rgb(22, 25, 31);
+    overflow: hidden;
+    background-color: rgb(18, 54, 44);
 }
 
-.boss-header {
-    position: relative;
-    align-items: center;
+.fight-picture {
+    background-size: cover;
+    background-position: center;
 }
+
+/* Wide screens would cut off most of the upright picture. */
+.fight-picture--wide { display: none; }
+.wide .fight-picture--wide { display: flex; }
 
 .boss-name {
-    font-size: 34px;
-    -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    margin-bottom: 10px;
-}
-
-.hp-bar-bg {
-    width: 100%;
-    max-width: 720px;
-    height: 30px;
-    background-color: rgb(40, 40, 40);
-    border-width: 2px;
-    border-color: rgb(0, 0, 0);
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
-    border-bottom-left-radius: 6px;
-    border-bottom-right-radius: 6px;
-    align-items: center;
-    justify-content: center;
-}
-
-.hp-fill {
     position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 100%;
-    background-color: rgb(200, 40, 40);
-    border-top-left-radius: 4px;
-    border-top-right-radius: 4px;
-    border-bottom-left-radius: 4px;
-    border-bottom-right-radius: 4px;
+    left: 150px;
+    right: 150px;
+    top: 160px;
+    margin: 0;
+    padding: 0;
+    font-size: 24px;
+    color: rgb(222, 184, 40);
+    text-shadow: 2px 2px 3px rgba(0, 0, 0, 1);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(14, 20, 18);
+    -unity-text-align: middle-center;
 }
 
-.hp-label {
-    color: rgb(255, 255, 255);
-    font-size: 16px;
-    -unity-font-style: bold;
-}
-
-.poison-label {
-    color: rgb(150, 220, 100);
-    font-size: 20px;
-    -unity-font-style: bold;
-    margin-top: 6px;
-    display: none;
-}
-
-.poison-label--visible {
-    display: flex;
-}
-
-.shield-row {
-    position: relative;
-    flex-direction: row;
-    justify-content: center;
-}
-
-.shield-icon {
-    width: 84px;
-    height: 84px;
-    border-radius: 42px;
-    align-items: center;
-    justify-content: center;
-    border-width: 2px;
-    border-color: rgb(0, 0, 0);
-    margin-left: 16px;
-    margin-right: 16px;
-}
-
-.melee-icon {
-    background-color: rgb(110, 60, 60);
-}
-
-.ranged-icon {
-    background-color: rgb(120, 105, 50);
-}
-
-.magic-icon {
-    background-color: rgb(55, 70, 115);
-}
-
-.shield-icon--active.melee-icon {
-    background-color: rgb(200, 70, 70);
-}
-
-.shield-icon--active.ranged-icon {
-    background-color: rgb(220, 180, 40);
-}
-
-.shield-icon--active.magic-icon {
-    background-color: rgb(70, 100, 220);
-}
-
-.shield-icon--selectable {
-    border-color: rgb(80, 160, 255);
-    border-width: 4px;
-    scale: 1.08;
-}
-
-.shield-icon--selectable:hover {
-    border-color: rgb(140, 200, 255);
-}
-
-.shield-label {
-    color: rgb(255, 255, 255);
-    font-size: 26px;
-    -unity-font-style: bold;
-}
-
-.shield-caption {
-    color: rgb(220, 220, 220);
-    font-size: 11px;
-}
-
+/* Next to the front camera of a phone that lies on the table. */
 .camera-panel {
     position: absolute;
-    left: 24px;
-    top: 200px;
-    width: 200px;
-    height: 200px;
+    left: 50%;
+    top: 8px;
+    width: 220px;
+    height: 150px;
+    margin-left: -110px;
     align-items: center;
     justify-content: center;
-    background-color: rgb(12, 14, 18);
-    border-width: 2px;
-    border-color: rgb(60, 66, 78);
+    background-color: rgba(12, 14, 18, 0.8);
+    border-width: 3px;
+    border-color: rgb(158, 150, 142);
     border-radius: 10px;
     overflow: hidden;
 }
 
-.camera-preview {
+/* Banner with instructions and messages. The heroes at the sides stay free. */
+.banner {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 282px;
+    min-height: 130px;
+    padding: 8px 108px;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(14, 20, 18, 0.8);
+}
+
+.banner-title {
+    align-self: stretch;
+    margin: 0;
+    padding: 0;
+    font-size: 30px;
+    color: rgb(222, 184, 40);
+    text-shadow: 2px 3px 3px rgba(0, 0, 0, 0.9);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.banner-text {
+    align-self: stretch;
+    margin: 0;
+    padding: 0;
+    font-size: 23px;
+    color: rgb(226, 222, 214);
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.9);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.icon-button.confirm-button {
+    width: 84px;
+    height: 84px;
+    margin-top: 4px;
+    rotate: -7deg;
+    transition-property: rotate, scale;
+    transition-duration: 0.6s, 0.1s;
+}
+
+.icon-button.confirm-button--tilted {
+    rotate: 7deg;
+}
+
+.back-to-menu-button {
+    height: 54px;
+    margin-top: 8px;
+    padding: 0 24px;
+    font-size: 22px;
+}
+
+/* Boss shields */
+.shield-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 116px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.shield-row--hidden {
+    visibility: hidden;
+}
+
+.shield {
+    width: 86px;
+    height: 155px;
+    margin: 0 3px;
+    padding-top: 80px;
+    align-items: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border-radius: 12px;
+    transition-property: scale;
+    transition-duration: 0.15s;
+}
+
+.shield-label {
+    margin: 0;
+    padding: 0;
+    height: 30px;
+    font-size: 28px;
+    color: rgb(226, 222, 214);
+    -unity-text-align: middle-center;
+}
+
+.shield-type {
+    width: 34px;
+    height: 34px;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+/* An attack of this type was played, so Supports of this type work this round. */
+.shield--active .shield-label {
+    color: rgb(255, 205, 80);
+}
+
+.shield--active .shield-type {
+    scale: 1.2;
+}
+
+.shield--selectable {
+    background-color: rgba(255, 214, 90, 0.45);
+    scale: 1.05;
+}
+
+/* Heroes. A panel is 184 x 104 as seen by its player: attack, portrait, status, name below. */
+.player-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 104px;
+    bottom: 96px;
+}
+
+.hero {
+    position: absolute;
+    width: 184px;
+    height: 104px;
+    margin-top: -52px;
+}
+
+/* The same seats as on the table screen, clockwise from the lower edge. */
+.hero-seat-0 { left: 50%; margin-left: -92px; top: 100%; margin-top: -10px; }
+.hero-seat-1 { left: -36px; top: 83.3%; rotate: 90deg; }
+.hero-seat-2 { left: -36px; top: 50%; rotate: 90deg; }
+.hero-seat-3 { left: -36px; top: 16.7%; rotate: 90deg; }
+.hero-seat-4 { right: -36px; top: 16.7%; rotate: -90deg; }
+.hero-seat-5 { right: -36px; top: 50%; rotate: -90deg; }
+.hero-seat-6 { right: -36px; top: 83.3%; rotate: -90deg; }
+
+.hero-portrait {
+    position: absolute;
+    left: 52px;
+    top: 6px;
+    width: 80px;
+    height: 80px;
+    background-color: rgb(26, 24, 23);
+    border-width: 4px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 14px;
+    /* Grows away from the name below. */
+    transform-origin: center bottom;
+    transition-property: scale;
+    transition-duration: 0.2s;
+}
+
+.hero-picture {
     position: absolute;
     left: 0;
     top: 0;
     right: 0;
     bottom: 0;
+    background-size: cover;
+    border-radius: 9px;
 }
 
-.camera-preview--paused {
-    opacity: 0.35;
+.hero--selectable .hero-portrait {
+    border-color: rgb(255, 226, 120);
 }
 
-.camera-status {
-    color: rgb(255, 255, 255);
-    font-size: 14px;
-    white-space: normal;
-    -unity-text-align: middle-center;
-    margin: 0 10px 8px 10px;
+/* The hero whose turn it is */
+.hero--active .hero-portrait {
+    border-color: rgb(255, 205, 80);
+    scale: 1.18;
 }
 
-.camera-start-button {
-    height: 44px;
-    padding: 0 18px;
-    font-size: 16px;
-}
-
-.camera-switch-button {
+.hero-gems {
     position: absolute;
-    right: 4px;
-    bottom: 4px;
-    height: 36px;
-    font-size: 13px;
-}
-
-.player-row {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 110px;
+    left: -8px;
+    right: -8px;
+    top: -8px;
+    height: 24px;
     flex-direction: row;
     justify-content: center;
 }
 
-.player-panel {
-    position: relative;
-    flex-direction: column;
-    align-items: flex-start;
-    background-color: rgb(32, 36, 44);
-    padding: 16px;
-    margin-left: 10px;
-    margin-right: 10px;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
-    border-width: 2px;
-    border-color: rgb(60, 66, 78);
+.hero-gem {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 1;
+    margin: 0 1px;
+    background-size: contain;
+    background-repeat: no-repeat;
 }
 
-.player-panel-header {
-    color: rgb(200, 208, 224);
-    font-size: 13px;
-    -unity-font-style: bold;
-    margin-bottom: 8px;
-}
-
-.player-panel--selectable {
-    border-color: rgb(120, 200, 255);
-}
-
-.player-panel--active {
-    border-color: rgb(255, 205, 80);
-    border-width: 3px;
-    scale: 1.1 1.1;
-}
-
-.attack-display {
+.hero-value {
+    position: absolute;
+    top: 6px;
+    width: 48px;
+    height: 80px;
     align-items: center;
-    margin-bottom: 10px;
+    justify-content: flex-end;
 }
 
-.attack-caption {
-    color: rgb(170, 178, 192);
+.hero-value--hidden {
+    visibility: hidden;
+}
+
+.hero-attack { left: 0; }
+.hero-status { right: 0; }
+
+.hero-value-number {
+    margin: 0;
+    padding: 0;
+    font-size: 26px;
+    color: rgb(236, 232, 224);
+    text-shadow: 2px 2px 2px rgba(0, 0, 0, 1);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(14, 20, 18);
+    -unity-text-align: middle-center;
+}
+
+.hero-value-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+.hero-name {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 0;
+    height: 16px;
+    margin: 0;
+    padding: 0;
     font-size: 12px;
-    -unity-font-style: bold;
+    color: rgb(240, 236, 226);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 1);
+    -unity-text-outline-width: 0.5px;
+    -unity-text-outline-color: rgb(14, 20, 18);
+    -unity-text-align: middle-center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.attack-value {
-    color: rgb(255, 120, 100);
-    font-size: 34px;
-    -unity-font-style: bold;
-}
-
-.action-row {
-    flex-direction: row;
-}
-
-.action-indicator {
-    width: 20px;
-    height: 20px;
-    border-radius: 10px;
-    background-color: rgb(70, 210, 125);
+.hero-vitals {
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    min-height: 24px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(120, 24, 40, 0.92);
     border-width: 1px;
-    border-color: rgb(10, 45, 20);
-    margin-right: 10px;
+    border-color: rgb(214, 96, 110);
+    border-radius: 8px;
+}
+
+/* Round and boss health in the lower corners */
+.counter {
+    position: absolute;
+    height: 52px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(20, 18, 16, 0.92);
+    border-width: 4px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 12px;
+}
+
+.counter-label {
+    margin: 0;
+    padding: 0;
+    font-size: 28px;
+    color: rgb(226, 222, 214);
+    -unity-text-align: middle-center;
+}
+
+.counter-icon {
+    position: absolute;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.round-panel {
+    left: 12px;
+    bottom: 16px;
+    width: 92px;
+    padding-left: 38px;
+}
+
+.round-icon {
+    left: -8px;
+    top: -12px;
+    width: 48px;
+    height: 68px;
+}
+
+.boss-health {
+    right: 12px;
+    bottom: 16px;
+    width: 140px;
+    padding-right: 58px;
+}
+
+.health-icon {
+    right: -8px;
+    top: -14px;
+    width: 72px;
+    height: 72px;
+}
+
+.boss-poison {
+    right: 90px;
+    bottom: 76px;
+    height: 36px;
+    width: 74px;
+    padding-right: 28px;
+}
+
+.boss-poison .counter-label {
+    font-size: 20px;
+}
+
+.poison-icon {
+    right: -8px;
+    top: -8px;
+    width: 42px;
+    height: 42px;
+}
+
+/* Upper corners */
+.icon-button.defeat-button {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 72px;
+    height: 72px;
+}
+
+.defeat-question {
+    position: absolute;
+    left: 12px;
+    top: 90px;
+    width: 210px;
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 17px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(120, 24, 40, 0.96);
+    border-radius: 10px;
+    white-space: normal;
+}
+
+.icon-button.settings-button {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 80px;
+    height: 80px;
 }
 
 .card-test-row {
-    position: relative;
-    right: 24px;
-    bottom: 24px;
+    position: absolute;
+    left: 110px;
+    bottom: 8px;
     flex-direction: row;
     align-items: flex-end;
     width: 320px;
@@ -268,367 +436,74 @@
     height: 24px;
 }
 
-.round-label {
-    position: absolute;
-    left: 24px;
+/* Beside the skull, so that the face of the boss stays free. */
+.wide .boss-name {
+    left: 100px;
+    right: auto;
+    top: 28px;
+    font-size: 30px;
+}
+
+.wide .boss-poison {
+    right: 168px;
     bottom: 24px;
-    color: rgb(200, 208, 224);
-    font-size: 18px;
-    -unity-font-style: bold;
 }
 
-.report-defeat-button {
-    position: absolute;
-    right: 24px;
-    bottom: 24px;
-    padding: 6px 14px;
-    color: rgb(200, 208, 224);
-    background-color: rgb(32, 36, 44);
-    border-width: 1px;
-    border-color: rgb(60, 66, 78);
+/* Phones held sideways: 960 units wide, but only about 440 high. The heroes use the full
+   height at the sides, everything else stays between them. */
+.phone-landscape .player-row {
+    top: 8px;
+    bottom: 8px;
 }
 
-.report-defeat-button--confirm {
-    color: rgb(255, 255, 255);
-    background-color: rgb(150, 45, 45);
-    border-color: rgb(220, 95, 75);
+.phone-landscape .hero {
+    scale: 0.74;
 }
 
-.phase-popup {
-    display: none;
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.7);
-    align-items: center;
-    justify-content: center;
-}
+.phone-landscape .hero-seat-0 { margin-top: -91px; }
+.phone-landscape .hero-seat-1,
+.phone-landscape .hero-seat-2,
+.phone-landscape .hero-seat-3 { left: -49px; }
+.phone-landscape .hero-seat-4,
+.phone-landscape .hero-seat-5,
+.phone-landscape .hero-seat-6 { right: -49px; }
 
-.phase-popup--notification {
-    background-color: rgba(0, 0, 0, 0);
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-}
+.phone-landscape .defeat-button { left: 96px; }
+.phone-landscape .settings-button { right: 92px; }
+.phone-landscape .defeat-question { left: 96px; }
+.phone-landscape .round-panel { left: 100px; }
+.phone-landscape .boss-health { right: 100px; }
+.phone-landscape .boss-poison { right: 250px; bottom: 24px; }
 
-.phase-popup--notification .phase-popup-content {
-    width: auto;
-    max-width: 480px;
-    padding: 12px 20px;
-}
-
-.phase-popup-content {
-    width: 420px;
-    padding: 24px;
-    background-color: rgb(35, 40, 48);
-    border-width: 2px;
-    border-color: rgb(210, 180, 70);
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
-}
-
-.phase-popup-title {
-    color: rgb(255, 220, 105);
-    font-size: 24px;
-    -unity-font-style: bold;
-    margin-bottom: 10px;
-}
-
-.phase-popup-message {
-    color: rgb(255, 255, 255);
-    white-space: normal;
-    margin-bottom: 16px;
-}
-
-.close-phase-popup-button {
-    align-self: flex-end;
-}
-
-.message-popup {
-    display: none;
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.7);
-    align-items: center;
-    justify-content: center;
-}
-
-.message-popup-content {
-    width: 420px;
-    padding: 24px;
-    background-color: rgb(62, 37, 37);
-    border-width: 2px;
-    border-color: rgb(220, 95, 75);
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
-}
-
-.message-popup-title {
-    color: rgb(255, 155, 130);
-    font-size: 24px;
-    -unity-font-style: bold;
-    margin-bottom: 10px;
-}
-
-.message-popup-text {
-    color: rgb(255, 255, 255);
-    white-space: normal;
-    margin-bottom: 16px;
-}
-
-.close-message-popup-button {
-    align-self: flex-end;
-}
-
-.settings-button {
-    position: absolute;
-    right: 8px;
-    top: 6px;
-    height: 36px;
-    padding: 0 12px;
-    margin: 0;
-    color: rgb(200, 208, 224);
-    background-color: rgb(32, 36, 44);
-    border-width: 1px;
-    border-color: rgb(60, 66, 78);
-}
-
-.settings-popup {
-    display: none;
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.7);
-    align-items: center;
-    justify-content: center;
-}
-
-.settings-popup-content {
-    width: 480px;
-    max-width: 94%;
-    max-height: 94%;
-    padding: 20px;
-    background-color: rgb(35, 40, 48);
-    border-width: 2px;
-    border-color: rgb(90, 130, 190);
-    border-radius: 10px;
-}
-
-.settings-title {
-    color: rgb(170, 205, 255);
-    font-size: 24px;
-    -unity-font-style: bold;
-    margin-bottom: 10px;
-    flex-shrink: 0;
-}
-
-.settings-sections {
-    flex-shrink: 1;
-}
-
-.settings-section {
-    margin-bottom: 14px;
-}
-
-.settings-section-title {
-    color: rgb(255, 255, 255);
-    font-size: 16px;
-    -unity-font-style: bold;
-    margin-bottom: 6px;
-}
-
-.settings-options {
-    flex-direction: row;
-}
-
-.settings-option {
-    flex-grow: 1;
-    flex-basis: 0;
-    height: 48px;
-    font-size: 16px;
-    color: rgb(200, 208, 224);
-    background-color: rgb(32, 36, 44);
-    border-width: 2px;
-    border-color: rgb(60, 66, 78);
-}
-
-.settings-option--selected {
-    color: rgb(255, 255, 255);
-    background-color: rgb(45, 85, 140);
-    border-color: rgb(120, 200, 255);
-}
-
-.settings-hint {
-    color: rgb(200, 208, 224);
-    font-size: 14px;
-    white-space: normal;
-    margin-top: 6px;
-}
-
-.close-settings-button {
-    align-self: flex-end;
-    flex-shrink: 0;
-    height: 48px;
-    min-width: 120px;
-    font-size: 18px;
-}
-
-.stepper-row {
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: 6px;
-}
-
-.stepper-caption {
-    flex-grow: 1;
-    color: rgb(255, 255, 255);
-    font-size: 18px;
-}
-
-.stepper-value {
-    width: 90px;
-    color: rgb(255, 255, 255);
-    font-size: 20px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
-
-.stepper-button {
-    width: 48px;
-    height: 48px;
-    font-size: 24px;
-}
-
-.hero-vitals {
-    align-self: stretch;
-    margin: 0 0 8px 0;
-    padding: 4px 8px;
-    color: rgb(255, 255, 255);
-    font-size: 18px;
-    -unity-font-style: bold;
-    background-color: rgb(110, 40, 45);
-    border-width: 1px;
-    border-color: rgb(200, 80, 80);
-}
-
-/* Phones and tablets held upright: 540 units wide, so touch targets keep a usable size. */
-.portrait .camera-panel {
-    position: relative;
-    left: auto;
-    top: auto;
-    align-self: center;
-    margin-top: 14px;
-    width: 220px;
-    height: 220px;
-}
-
-.portrait .player-row {
-    flex-wrap: wrap;
-    bottom: 76px;
-}
-
-.portrait .player-panel {
-    width: 236px;
-    padding: 10px;
-    margin: 5px;
-}
-
-.portrait .player-panel--active {
-    scale: 1 1;
-}
-
-.portrait .attack-display {
-    margin-bottom: 4px;
-}
-
-.portrait .attack-value {
-    font-size: 24px;
-}
-
-.portrait .phase-popup-message,
-.phone-landscape .phase-popup-message,
-.phone-landscape .message-popup-text,
-.portrait .message-popup-text {
-    font-size: 18px;
-}
-
-.portrait .close-phase-popup-button,
-.phone-landscape .close-phase-popup-button,
-.phone-landscape .close-message-popup-button,
-.portrait .close-message-popup-button {
-    height: 52px;
-    min-width: 120px;
-    font-size: 18px;
-}
-
-.portrait .report-defeat-button,
-.phone-landscape .report-defeat-button {
-    height: 44px;
-}
-
-/* Phones held sideways: 960 units wide, but only about 440 high. */
 .phone-landscape .boss-name {
-    font-size: 24px;
-    margin-bottom: 2px;
-}
-
-.phone-landscape .hp-bar-bg {
-    height: 26px;
-}
-
-.phone-landscape .shield-row {
-    margin-top: 8px;
-}
-
-.phone-landscape .shield-icon {
-    width: 72px;
-    height: 72px;
+    left: 180px;
 }
 
 .phone-landscape .camera-panel {
-    left: 16px;
-    top: 120px;
-    width: 190px;
-    height: 190px;
+    left: 96px;
+    top: 100px;
+    width: 180px;
+    height: 200px;
+    margin-left: 0;
 }
 
-.phone-landscape .player-row {
-    left: 214px;
-    right: 8px;
-    bottom: 76px;
+.phone-landscape .banner {
+    top: 92px;
+    bottom: 104px;
+    padding: 0 376px 0 286px;
 }
 
-.phone-landscape .player-panel {
-    padding: 8px 10px;
-    margin-left: 5px;
-    margin-right: 5px;
+.phone-landscape .banner-title { font-size: 22px; }
+.phone-landscape .banner-text { font-size: 16px; }
+
+.phone-landscape .icon-button.confirm-button {
+    width: 60px;
+    height: 60px;
 }
 
-.phone-landscape .player-panel--active {
-    scale: 1 1;
-}
-
-.phone-landscape .attack-display {
-    margin-bottom: 4px;
-}
-
-.phone-landscape .attack-value {
-    font-size: 24px;
-}
-
-.phone-landscape .phase-popup-content,
-.phone-landscape .message-popup-content {
-    width: 500px;
-    padding: 16px 20px;
+.phone-landscape .shield-row {
+    left: auto;
+    right: 92px;
+    top: 124px;
+    bottom: auto;
 }

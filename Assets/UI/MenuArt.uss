@@ -1,0 +1,35 @@
+/* Every picture of the user interface has its class here. */
+.art-wood { background-image: url("Art/wood.png"); background-size: cover; background-position: center; }
+.art-table { background-image: url("Art/table.png"); background-size: cover; background-position: center; }
+.art-button-back { background-image: url("Art/button-back.png"); }
+.art-button-next { background-image: url("Art/button-next.png"); }
+.art-button-settings { background-image: url("Art/button-settings.png"); }
+.art-difficulty-1 { background-image: url("Art/difficulty-1.png"); }
+.art-difficulty-2 { background-image: url("Art/difficulty-2.png"); }
+.art-difficulty-3 { background-image: url("Art/difficulty-3.png"); }
+.art-difficulty-4 { background-image: url("Art/difficulty-4.png"); }
+.art-heart { background-image: url("Art/heart.png"); }
+.art-skull { background-image: url("Art/skull.png"); }
+.art-status-poison { background-image: url("Art/poison.png"); }
+.art-qr { background-image: url("Art/qr.png"); }
+.art-trash { background-image: url("Art/trash.png"); }
+.art-restore { background-image: url("Art/restore.png"); }
+.art-hero-dwarf { background-image: url("Art/hero-dwarf.png"); }
+.art-hero-elf { background-image: url("Art/hero-elf.png"); }
+.art-hero-troll { background-image: url("Art/hero-troll.png"); }
+.art-hero-halfing { background-image: url("Art/hero-halfing.png"); }
+.art-class-warrior { background-image: url("Art/class-warrior.png"); }
+.art-class-mage { background-image: url("Art/class-mage.png"); }
+.art-class-rogue { background-image: url("Art/class-rogue.png"); }
+.art-class-druid { background-image: url("Art/class-druid.png"); }
+.art-boss-editor { background-image: url("Art/editor-boss.png"); }
+.art-campaign-editor { background-image: url("Art/editor-campaign.png"); }
+.art-give-up { background-image: url("Art/give-up.png"); }
+.art-button-confirm { background-image: url("Art/button-confirm.png"); }
+.art-claw { background-image: url("Art/claw.png"); }
+.art-gem { background-image: url("Art/gem.png"); }
+.art-hourglass { background-image: url("Art/hourglass.png"); }
+.art-shield-banner { background-image: url("Art/shield-banner.png"); }
+.art-type-melee { background-image: url("Art/type-melee.png"); }
+.art-type-ranged { background-image: url("Art/type-ranged.png"); }
+.art-type-magic { background-image: url("Art/type-magic.png"); }
