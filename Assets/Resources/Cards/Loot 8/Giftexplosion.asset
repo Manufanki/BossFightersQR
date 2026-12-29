@@ -18,11 +18,12 @@ MonoBehaviour:
   heroType: 0
   classType: 0
   effects:
-  - rid: 1333486837882881623
+  - rid: 1333486837882889542
   references:
     version: 2
     RefIds:
-    - rid: 1333486837882881623
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1333486837882889542
+      type: {class: PoisonBurstCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: Der Boss verliert pro Giftsymbol sofort 3 Leben. Danach werden alle Giftsymbole des Bosses entfernt.
+        times: 3
+        removesTokens: 1

@@ -18,11 +18,10 @@ MonoBehaviour:
   heroType: 0
   classType: 0
   effects:
-  - rid: 1724022289575287903
+  - rid: 1724022289575295822
   references:
     version: 2
     RefIds:
-    - rid: 1724022289575287903
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
-      data:
-        description: Die zuletzt gespielte Karte mit einem Angriff wird wiederholt.
+    - rid: 1724022289575295822
+      type: {class: RepeatLastAttackCardEffect, ns: , asm: BossFighters.Core}
+      data: 

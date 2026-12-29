@@ -97,6 +97,23 @@
     rotate: 7deg;
 }
 
+/* The answers of a question, instead of the check mark. */
+.message-options {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 6px;
+}
+
+.message-option {
+    min-height: 50px;
+    max-width: 100%;
+    margin: 4px 5px;
+    padding: 4px 18px;
+    font-size: 20px;
+    white-space: normal;
+}
+
 .back-to-menu-button {
     height: 54px;
     margin-top: 8px;
@@ -495,6 +512,7 @@
 
 .phone-landscape .banner-title { font-size: 22px; }
 .phone-landscape .banner-text { font-size: 16px; }
+.phone-landscape .message-option { min-height: 40px; font-size: 16px; }
 
 .phone-landscape .icon-button.confirm-button {
     width: 60px;

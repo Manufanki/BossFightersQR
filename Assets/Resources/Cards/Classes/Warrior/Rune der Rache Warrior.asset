@@ -19,7 +19,8 @@ MonoBehaviour:
   classType: 1
   effects:
   - rid: 1393011631696550265
-  - rid: 1203002890441435597
+  - rid: 1203002890441443516
+  - rid: 1203002890441451435
   references:
     version: 2
     RefIds:
@@ -32,7 +33,17 @@ MonoBehaviour:
           constant: 0
           min: 0
           max: 0
-    - rid: 1203002890441435597
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1203002890441443516
+      type: {class: ConditionCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "F\xFCgt dieser Angriff 9 oder mehr Schaden zu, verlierst du 4 Lebenspunkte."
+        condition: 1
+        minimum: 9
+    - rid: 1203002890441451435
+      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        healing:
+          mode: 0
+          constant: -4
+          min: 0
+          max: 0
+        targetMode: 0

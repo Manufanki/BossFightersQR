@@ -6,7 +6,8 @@ using System.Collections.Generic;
 // resolve strictly one by one without race conditions or mode tracking.
 public class GameStepQueue
 {
-    private readonly Queue<IGameStep> _steps = new Queue<IGameStep>();
+    private readonly List<IGameStep> _steps = new List<IGameStep>();
+    private int _nextInsertIndex;
     private readonly GameSession _session;
 
     public IGameStep CurrentStep { get; private set; }
@@ -26,7 +27,20 @@ public class GameStepQueue
         if (step == null || IsClosed)
             return;
 
-        _steps.Enqueue(step);
+        _steps.Add(step);
+
+        if (CurrentStep == null)
+            Advance();
+    }
+
+    // Runs the step before everything that is already waiting. Several steps inserted by the
+    // same step keep their order.
+    public void EnqueueNext(IGameStep step)
+    {
+        if (step == null || IsClosed)
+            return;
+
+        _steps.Insert(_nextInsertIndex++, step);
 
         if (CurrentStep == null)
             Advance();
@@ -41,9 +55,11 @@ public class GameStepQueue
 
     private void Advance()
     {
+        _nextInsertIndex = 0;
         if (_steps.Count > 0)
         {
-            CurrentStep = _steps.Dequeue();
+            CurrentStep = _steps[0];
+            _steps.RemoveAt(0);
             CurrentStep.Execute(_session);
         }
         else
@@ -63,5 +79,6 @@ public class GameStepQueue
     {
         CurrentStep = null;
         _steps.Clear();
+        _nextInsertIndex = 0;
     }
 }

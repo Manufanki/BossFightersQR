@@ -19,7 +19,7 @@ MonoBehaviour:
   classType: 3
   effects:
   - rid: 2001362675513928366
-  - rid: 1202081713140336455
+  - rid: 1202081713140344374
   references:
     version: 2
     RefIds:
@@ -32,7 +32,7 @@ MonoBehaviour:
           constant: 2
           min: 0
           max: 0
-    - rid: 1202081713140336455
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1202081713140344374
+      type: {class: WardCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Lege diese Karte dauerhaft neben deine Heldenkarte. Lege sie ab, um eine Zeit-F\xE4higkeit des Bosses gegen dich zu verhindern."
+        ward: 0

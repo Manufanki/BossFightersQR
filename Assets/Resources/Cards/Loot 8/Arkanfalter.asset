@@ -19,7 +19,6 @@ MonoBehaviour:
   classType: 0
   effects:
   - rid: 2169370055683972928
-  - rid: 1204085356701741119
   - rid: 1199326567986362162
   references:
     version: 2
@@ -33,10 +32,7 @@ MonoBehaviour:
           constant: 3
           min: 0
           max: 0
-    - rid: 1204085356701741119
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
-      data:
-        description: "Dieser Angriff l\xF6st den Effekt des Boss-Schildes nicht aus."
+        ignoresShieldEffect: 1
     - rid: 1199326567986362162
       type: {class: LightningCardEffect, ns: , asm: BossFighters.Core}
       data:

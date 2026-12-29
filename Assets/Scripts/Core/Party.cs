@@ -11,6 +11,10 @@ public class PartyMember
     public HeroType hero;
     public ClassType heroClass;
 
+    // Whether the card is one of the upgrades, which have an ability.
+    public bool isHeroUpgraded;
+    public bool isClassUpgraded;
+
     // All means that this card has not been scanned yet.
     public bool HasCards => hero != HeroType.All && heroClass != ClassType.All;
     public bool IsEmpty => hero == HeroType.All && heroClass == ClassType.All && string.IsNullOrWhiteSpace(name);
@@ -37,16 +41,18 @@ public sealed class Party
     public IReadOnlyList<PartyMember> Members => _seats.Where(member => member != null).ToArray();
     public bool IsEmpty => Members.Count == 0;
 
-    public void SetHero(HeroType hero)
+    public void SetHero(HeroType hero, bool isUpgraded = false)
     {
         Draft.hero = hero;
+        Draft.isHeroUpgraded = isUpgraded;
         SeatDraftIfComplete();
         OnChanged?.Invoke();
     }
 
-    public void SetClass(ClassType heroClass)
+    public void SetClass(ClassType heroClass, bool isUpgraded = false)
     {
         Draft.heroClass = heroClass;
+        Draft.isClassUpgraded = isUpgraded;
         SeatDraftIfComplete();
         OnChanged?.Invoke();
     }
@@ -103,7 +109,11 @@ public sealed class Party
     }
 
     public List<Player> CreatePlayers() =>
-        Members.Select((member, index) => new Player(index + 1, member.name, member.hero, member.heroClass, member.seat)).ToList();
+        Members.Select((member, index) => new Player(index + 1, member.name, member.hero, member.heroClass, member.seat)
+        {
+            IsHeroUpgraded = member.isHeroUpgraded,
+            IsClassUpgraded = member.isClassUpgraded
+        }).ToList();
 
     private void SeatDraftIfComplete()
     {

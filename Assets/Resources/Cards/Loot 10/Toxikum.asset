@@ -18,11 +18,11 @@ MonoBehaviour:
   heroType: 0
   classType: 0
   effects:
-  - rid: 1779624627303139383
+  - rid: 1779624627303147302
   references:
     version: 2
     RefIds:
-    - rid: 1779624627303139383
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1779624627303147302
+      type: {class: PoisonBoostCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Der Boss verliert ab sofort f\xFCr jedes Giftsymbol jeweils 1 Leben mehr. Entferne Toxikum f\xFCr den restlichen Bosskampf aus dem Spiel."
+        damagePerToken: 1

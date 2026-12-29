@@ -18,11 +18,11 @@ MonoBehaviour:
   heroType: 0
   classType: 0
   effects:
-  - rid: 1662141786626809106
+  - rid: 1662141786626817025
   references:
     version: 2
     RefIds:
-    - rid: 1662141786626809106
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1662141786626817025
+      type: {class: WardCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Lege die Karte dauerhaft neben deine Heldenkarte. W\xFCrde ein Held Lebenspunkte verlieren, darfst du diese Karte ablegen, um es zu verhindern."
+        ward: 1

@@ -18,15 +18,20 @@ MonoBehaviour:
   heroType: 0
   classType: 0
   effects:
-  - rid: 1608319800402160589
+  - rid: 1608319800402168508
   - rid: 2166016259841158651
   references:
     version: 2
     RefIds:
-    - rid: 1608319800402160589
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1608319800402168508
+      type: {class: NextCardCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Hat die n\xE4chste gespielte Karte einen Magie-Angriff, wird sie wiederholt."
+        kind: 1
+        damageType: 2
+        bonus: 0
+        lightning: 0
+        repeats: 1
+        healsByAttack: 0
     - rid: 2166016259841158651
       type: {class: LightningCardEffect, ns: , asm: BossFighters.Core}
       data:

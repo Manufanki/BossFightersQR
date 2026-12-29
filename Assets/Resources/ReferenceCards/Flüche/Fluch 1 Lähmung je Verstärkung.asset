@@ -17,3 +17,7 @@ MonoBehaviour:
   stars: 3
   duration: 0
   copies: 1
+  rule: 2
+  handCards: 2
+  token: 3
+  amount: 1

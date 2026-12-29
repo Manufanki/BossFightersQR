@@ -19,7 +19,8 @@ MonoBehaviour:
   classType: 0
   effects:
   - rid: 1307736592916388743
-  - rid: 1224042291299448555
+  - rid: 1224042291299456474
+  - rid: 1224042291299464393
   references:
     version: 2
     RefIds:
@@ -32,7 +33,17 @@ MonoBehaviour:
           constant: 4
           min: 0
           max: 0
-    - rid: 1224042291299448555
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1224042291299456474
+      type: {class: ConditionCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Hast du danach 15 Lebenspunkte oder mehr: Ziehe 2 Karten."
+        condition: 0
+        minimum: 15
+    - rid: 1224042291299464393
+      type: {class: DrawCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        cardsToDraw:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+        targetMode: 0

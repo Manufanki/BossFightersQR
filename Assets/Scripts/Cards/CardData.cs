@@ -11,7 +11,21 @@ public class CardData : ScriptableObject
     public string qrId;
     public HeroType heroType;
     public ClassType classType;
+    [Tooltip("Items lie beside the device. They are used instead of played, so rules about cards ignore them.")]
+    public bool isItem;
     [Tooltip("Effects resolve from top to bottom when this card is played.")]
     [SerializeReference] public List<CardEffect> effects = new List<CardEffect>();
 
+    // None as type stands for any type. Losses of life and poison do not count as attacks.
+    public bool Contains(CardKind kind, DamageType type = DamageType.None)
+    {
+        bool Fits(DamageType actual) => actual.IsAttack() && (type == DamageType.None || actual == type);
+        switch (kind)
+        {
+            case CardKind.Attack: return effects.Exists(effect => effect is AttackCardEffect attack && Fits(attack.damageType));
+            case CardKind.Support: return effects.Exists(effect => effect is SupportCardEffect support && Fits(support.damageType));
+            case CardKind.Protection: return effects.Exists(effect => effect is ProtectionCardEffect);
+            default: return true;
+        }
+    }
 }

@@ -20,7 +20,7 @@ MonoBehaviour:
   effects:
   - rid: 1628985511213753697
   - rid: 1324223548604717832
-  - rid: 2073135204664363761
+  - rid: 2073135204664371680
   references:
     version: 2
     RefIds:
@@ -42,7 +42,6 @@ MonoBehaviour:
           min: 0
           max: 0
         targetMode: 1
-    - rid: 2073135204664363761
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
-      data:
-        description: Du musst dir 1 Statusmarke deiner Wahl aus dem Vorrat nehmen.
+    - rid: 2073135204664371680
+      type: {class: TakeTokenCardEffect, ns: , asm: BossFighters.Core}
+      data: 

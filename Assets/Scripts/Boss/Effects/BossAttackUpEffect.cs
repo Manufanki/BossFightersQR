@@ -20,7 +20,9 @@ public class BossAttackUpEffect : BossEffect
                 if (targetMode == BossTargetMode.AllPlayers)
                     context.Boss.AddAttackBonus(bonus);
                 else
-                    context.Boss.AddAttackBonusForPlayer(target, bonus);
-            });
+                    targetMode.ForEachTarget(context, target, player => context.Boss.AddAttackBonusForPlayer(player, bonus));
+            },
+            // A bonus for everybody strengthens the boss, it does not target a hero.
+            targetMode == BossTargetMode.AllPlayers ? null : targetMode.GetTargets(context, target));
     }
 }

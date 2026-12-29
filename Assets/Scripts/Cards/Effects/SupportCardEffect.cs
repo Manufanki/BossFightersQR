@@ -9,13 +9,13 @@ public class SupportCardEffect : CardEffect
 
     public override void Resolve(IEffectContext context)
     {
-        if (!context.WasAttackPlayedThisRound(damageType))
+        if (!context.WasAttackPlayedThisRound(damageType) && !HeroAbilities.CanSupportWithoutAttack(context.Player))
         {
             context.Report($"Wirkt nur, wenn in dieser Runde schon ein {GameText.GetPrefix(damageType)}angriff gespielt wurde.");
             return;
         }
 
-        int amount = context.Evaluate(damage);
+        int amount = context.Evaluate(damage) + HeroAbilities.GetSupportBonus(context.Player, damageType);
         context.Report($"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden als Unterstützung.",
             () => context.Boss.TakeDamage(amount, damageType));
     }

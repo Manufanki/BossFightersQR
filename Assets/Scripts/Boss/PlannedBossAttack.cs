@@ -6,7 +6,7 @@ public class PlannedBossAttack
 
     public string Name => _source.name;
     public string Description => _source.description;
-    public Player Target { get; }
+    public Player Target { get; private set; }
     public int Damage { get; private set; }
     public StatusEffectType StatusEffect { get; private set; }
 
@@ -28,6 +28,8 @@ public class PlannedBossAttack
         if (Damage == 0)
             StatusEffect = StatusEffectType.None;
     }
+
+    public void Redirect(Player target) => Target = target;
 
     // Increases the attack damage (e.g. from a boss attack boost or hit reaction).
     public void IncreaseDamage(int amount)

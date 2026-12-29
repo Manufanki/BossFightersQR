@@ -17,6 +17,7 @@ MonoBehaviour:
   qrId: mQAAAA==
   heroType: 0
   classType: 0
+  isItem: 1
   effects:
   - rid: 2193476427230530908
   references:

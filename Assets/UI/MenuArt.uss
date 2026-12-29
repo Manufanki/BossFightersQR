@@ -11,6 +11,11 @@
 .art-heart { background-image: url("Art/heart.png"); }
 .art-skull { background-image: url("Art/skull.png"); }
 .art-status-poison { background-image: url("Art/poison.png"); }
+.art-status-panic { background-image: url("Art/panic.png"); }
+.art-status-paralysis { background-image: url("Art/paralysis.png"); }
+.art-status-fire { background-image: url("Art/fire.png"); }
+.art-status-slime { background-image: url("Art/slime.png"); }
+.art-status-curse { background-image: url("Art/curse.png"); }
 .art-qr { background-image: url("Art/qr.png"); }
 .art-trash { background-image: url("Art/trash.png"); }
 .art-restore { background-image: url("Art/restore.png"); }

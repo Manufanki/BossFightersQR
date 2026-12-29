@@ -19,7 +19,7 @@ MonoBehaviour:
   classType: 0
   effects:
   - rid: 1167690129565647406
-  - rid: 2027170178212419179
+  - rid: 2027170178212427098
   references:
     version: 2
     RefIds:
@@ -32,7 +32,12 @@ MonoBehaviour:
           constant: 4
           min: 0
           max: 0
-    - rid: 2027170178212419179
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 2027170178212427098
+      type: {class: NextCardCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Hat die n\xE4chste gespielte Karte einen Magie-Angriff, wird dieser um 3 erh\xF6ht."
+        kind: 1
+        damageType: 2
+        bonus: 3
+        lightning: 0
+        repeats: 0
+        healsByAttack: 0

@@ -18,11 +18,10 @@ MonoBehaviour:
   heroType: 1
   classType: 0
   effects:
-  - rid: 1764525442436350999
+  - rid: 1764525442436358918
   references:
     version: 2
     RefIds:
-    - rid: 1764525442436350999
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
-      data:
-        description: "Die n\xE4chste Zeit-F\xE4higkeit des Bosses wird verhindert. Entferne Anti-Boss-3000 f\xFCr den restlichen Bosskampf aus dem Spiel."
+    - rid: 1764525442436358918
+      type: {class: PreventAbilityCardEffect, ns: , asm: BossFighters.Core}
+      data: 

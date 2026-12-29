@@ -18,11 +18,10 @@ MonoBehaviour:
   heroType: 0
   classType: 0
   effects:
-  - rid: 1921441621239517773
+  - rid: 1921441621239525692
   references:
     version: 2
     RefIds:
-    - rid: 1921441621239517773
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
-      data:
-        description: Lege 1 aktiven Fluch aus der Auslage eines Helden auf den Fluch-Ablagestapel.
+    - rid: 1921441621239525692
+      type: {class: RemoveCurseCardEffect, ns: , asm: BossFighters.Core}
+      data: 

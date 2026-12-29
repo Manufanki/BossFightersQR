@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 // How a boss effect targets players.
 public enum BossTargetMode
@@ -10,17 +12,18 @@ public enum BossTargetMode
 
 public static class BossTargetModeExtensions
 {
-    // Runs the action for every affected hero.
+    public static IEnumerable<Player> GetTargets(this BossTargetMode mode, IBossEffectContext context, Player target)
+    {
+        if (mode == BossTargetMode.AllPlayers)
+            return context.Heroes.Players;
+
+        return target != null ? new[] { target } : Array.Empty<Player>();
+    }
+
+    // Runs the action for every affected hero who is not protected.
     public static void ForEachTarget(this BossTargetMode mode, IBossEffectContext context, Player target, Action<Player> apply)
     {
-        if (mode != BossTargetMode.AllPlayers)
-        {
-            if (target != null)
-                apply(target);
-            return;
-        }
-
-        foreach (Player player in context.Heroes.Players)
+        foreach (Player player in mode.GetTargets(context, target).Where(player => !context.IsProtected(player)))
             apply(player);
     }
 

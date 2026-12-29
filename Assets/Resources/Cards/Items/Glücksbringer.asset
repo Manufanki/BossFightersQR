@@ -17,12 +17,15 @@ MonoBehaviour:
   qrId: BQEAAA==
   heroType: 0
   classType: 0
+  isItem: 1
   effects:
-  - rid: 2063268532801694527
+  - rid: 2063268532801702446
   references:
     version: 2
     RefIds:
-    - rid: 2063268532801694527
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 2063268532801702446
+      type: {class: PlayFromPileCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Scanne den Gl\xFCcksbringer als Aktion, um die oberste Karte deines Nachziehstapels zu spielen. Blitze auf der gespielten Karte werden ignoriert. Ihr d\xFCrft diesen Gegenstand unbegrenzt oft benutzen."
+        targetMode: 0
+        cards: 1
+        ignoresLightning: 1

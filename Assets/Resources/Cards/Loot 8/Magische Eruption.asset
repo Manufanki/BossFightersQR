@@ -18,15 +18,15 @@ MonoBehaviour:
   heroType: 0
   classType: 0
   effects:
-  - rid: 1990600632004761752
+  - rid: 1990600632004769671
   - rid: 1520048135442845013
   references:
     version: 2
     RefIds:
-    - rid: 1990600632004761752
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1990600632004769671
+      type: {class: WeakenNextAttacksCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Senke alle Boss-Attacken in der n\xE4chsten Runde um 3."
+        amount: 3
     - rid: 1520048135442845013
       type: {class: DrawCardEffect, ns: , asm: BossFighters.Core}
       data:

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -6,12 +7,14 @@ using System.Linq;
 public sealed class PreparedBossTrigger
 {
     private readonly IReadOnlyList<PreparedBossEffect> _effects;
+    private readonly Action<Player> _protect;
 
     public string Message { get; }
     public string Summary { get; }
 
-    public PreparedBossTrigger(string configuredText, IReadOnlyList<PreparedBossEffect> effects)
+    public PreparedBossTrigger(string configuredText, IReadOnlyList<PreparedBossEffect> effects, Action<Player> protect = null)
     {
+        _protect = protect;
         _effects = effects;
         Summary = effects.Count > 0 ? Join(effects) : "Es passiert nichts.";
 
@@ -20,6 +23,11 @@ public sealed class PreparedBossTrigger
             ? Summary
             : string.Join("\n", new[] { configuredText }.Concat(effects.Where(e => e.IsRolled).Select(e => e.Description)));
     }
+
+    public IEnumerable<Player> Targets => _effects.SelectMany(effect => effect.Targets).Distinct();
+
+    // The ability no longer affects this hero.
+    public void Protect(Player player) => _protect?.Invoke(player);
 
     public void Apply()
     {

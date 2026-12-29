@@ -19,7 +19,7 @@ MonoBehaviour:
   classType: 4
   effects:
   - rid: 2008866766072311204
-  - rid: 1181783001715251642
+  - rid: 2008866766072319123
   references:
     version: 2
     RefIds:
@@ -27,7 +27,9 @@ MonoBehaviour:
       type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
       data:
         description: "Schau dir die obersten 3 Karten deines Nachziehstapels an und spiele 1 davon aus. Lege die anderen 2 Karten in beliebiger Reihenfolge zur\xFCck auf oder unter deinen Nachziehstapel."
-    - rid: 1181783001715251642
-      type: {class: ExtraTurnCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 2008866766072319123
+      type: {class: PlayFromPileCardEffect, ns: , asm: BossFighters.Core}
       data:
         targetMode: 0
+        cards: 1
+        ignoresLightning: 0

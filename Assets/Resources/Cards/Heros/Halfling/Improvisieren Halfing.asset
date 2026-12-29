@@ -18,16 +18,13 @@ MonoBehaviour:
   heroType: 4
   classType: 0
   effects:
-  - rid: 8571227120829202592
-  - rid: 8571227120829202594
+  - rid: 8571227120829210511
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202592
-      type: {class: ExtraTurnCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 8571227120829210511
+      type: {class: PlayFromPileCardEffect, ns: , asm: BossFighters.Core}
       data:
         targetMode: 1
-    - rid: 8571227120829202594
-      type: {class: ExtraTurnCardEffect, ns: , asm: BossFighters.Core}
-      data:
-        targetMode: 4
+        cards: 2
+        ignoresLightning: 0

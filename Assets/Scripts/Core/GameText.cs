@@ -41,9 +41,30 @@ public static class GameText
         return $"{prefix}-{GetName(heroClass)}";
     }
 
-    public static string GetName(StatusEffectType type) => type == StatusEffectType.Poison ? "Gift" : type.ToString();
+    public static string GetName(StatusEffectType type)
+    {
+        switch (type)
+        {
+            case StatusEffectType.Poison: return "Gift";
+            case StatusEffectType.Panic: return "Panik";
+            case StatusEffectType.Paralysis: return "Lähmung";
+            case StatusEffectType.Fire: return "Feuer";
+            case StatusEffectType.Slime: return "Schleim";
+            case StatusEffectType.Curse: return "Fluch";
+            default: return string.Empty;
+        }
+    }
 
-    public static string GetTokens(int count, StatusEffectType type) => $"{count} {GetName(type)}marker";
+    public static string GetTokens(int count, StatusEffectType type)
+    {
+        switch (type)
+        {
+            case StatusEffectType.Slime: return count == 1 ? "1 Schleimkarte" : $"{count} Schleimkarten";
+            case StatusEffectType.Curse: return count == 1 ? "1 Fluch" : $"{count} Flüche";
+            case StatusEffectType.Paralysis: return $"{count} Lähmungsmarker";
+            default: return $"{count} {GetName(type)}marker";
+        }
+    }
 
     public static string GetShieldName(ShieldType type)
     {

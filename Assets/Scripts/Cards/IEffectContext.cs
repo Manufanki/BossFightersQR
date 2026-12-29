@@ -15,11 +15,20 @@ public interface IEffectContext
     // Evaluates a value once; random ranges are rolled on every call.
     int Evaluate(EffectValue value);
 
+    // The strength of all attacks this card has dealt so far.
+    int AttackDamage { get; }
+
+    // What earlier cards add to the first effect of this kind on this card. Can be taken once.
+    int TakeBonus(CardKind kind, DamageType type = DamageType.None);
+
     bool WasAttackPlayedThisRound(DamageType type);
     void RegisterAttack(DamageType type, int amount);
 
     // Shows a popup; onAcknowledged runs when the players close it.
     void Report(string message, Action onAcknowledged = null);
+
+    // Asks a question the players answer by tapping one of the options.
+    void Choose(string question, params ChoiceOption[] options);
 
     // Shows the prompt, then waits for a player panel click and remembers the target.
     // canChoose limits the choice, e.g. to a second, different player.
@@ -31,8 +40,25 @@ public interface IEffectContext
     // The acting player keeps the turn for additional actions.
     void GrantExtraActions(int count);
 
+    // Announces and grants additional actions, unless the card is played without its lightning.
+    void GrantLightning(int count);
+
     // The target plays a card right now; this card continues afterwards.
-    void GrantExtraTurn(Player target);
+    void GrantExtraTurn(Player target, CardPlay play = default);
+
+    // The effects below on this card do not happen.
+    void SkipRemainingEffects();
+
+    // Changes the next card anyone plays.
+    void ModifyNextCard(NextCardCardEffect modifier);
+
+    // Plays the last card with an attack again. False if there was none.
+    bool RepeatLastAttackCard();
+
+    // True for the first wound the boss takes in the running turn.
+    bool TryClaimFirstWound();
+
+    void PreventNextRecurringAbility();
 
     void Log(string message);
 }

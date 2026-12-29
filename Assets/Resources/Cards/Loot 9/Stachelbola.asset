@@ -18,15 +18,20 @@ MonoBehaviour:
   heroType: 0
   classType: 0
   effects:
-  - rid: 1284158656075867777
+  - rid: 1284158656075875696
   - rid: 1655626442671761639
   references:
     version: 2
     RefIds:
-    - rid: 1284158656075867777
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1284158656075875696
+      type: {class: NextCardCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Hat die n\xE4chste gespielte Karte einen Fernkampf-Angriff, wird sie wiederholt."
+        kind: 1
+        damageType: 1
+        bonus: 0
+        lightning: 0
+        repeats: 1
+        healsByAttack: 0
     - rid: 1655626442671761639
       type: {class: LightningCardEffect, ns: , asm: BossFighters.Core}
       data:

@@ -8,6 +8,7 @@ public class GameSetup
     public Difficulty Difficulty = Difficulty.Advanced;
     public IReadOnlyList<Player> Players;
     public IEnumerable<CardData> Cards;
+    public IEnumerable<CurseCardData> Curses = new List<CurseCardData>();
     public int ActionsPerPlayer = 3;
 
     // True if the app tracks hero health and tokens instead of the players.

@@ -19,7 +19,7 @@ MonoBehaviour:
   classType: 0
   effects:
   - rid: 1660106677740932980
-  - rid: 2228645018893567176
+  - rid: 2228645018893575095
   references:
     version: 2
     RefIds:
@@ -32,7 +32,12 @@ MonoBehaviour:
           constant: 4
           min: 0
           max: 0
-    - rid: 2228645018893567176
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 2228645018893575095
+      type: {class: NextCardCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Hat die n\xE4chste gespielte Karte einen Fernkampf-Angriff, bekommt sie 1 Blitz."
+        kind: 1
+        damageType: 1
+        bonus: 0
+        lightning: 1
+        repeats: 0
+        healsByAttack: 0

@@ -19,7 +19,8 @@ MonoBehaviour:
   classType: 0
   effects:
   - rid: 1400923113302249547
-  - rid: 1904490386796261181
+  - rid: 1904490386796269100
+  - rid: 1904490386796277019
   references:
     version: 2
     RefIds:
@@ -32,7 +33,17 @@ MonoBehaviour:
           constant: 3
           min: 0
           max: 0
-    - rid: 1904490386796261181
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1904490386796269100
+      type: {class: ConditionCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Hast du danach 15 Lebenspunkte oder mehr: Du erh\xE4ltst 3 Lebenspunkte."
+        condition: 0
+        minimum: 15
+    - rid: 1904490386796277019
+      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        healing:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+        targetMode: 0

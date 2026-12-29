@@ -20,6 +20,9 @@ public class HeroCardRegistry
         return card != null;
     }
 
+    // Basic cards and upgrades never share a code.
+    public bool IsUpgrade(string qrId) => _cards.Exists(card => card.qrId == qrId && card.stars > 0);
+
     // The basic card first, then its upgrades by stars.
     public IReadOnlyList<HeroCardData> GetCards(HeroType hero) =>
         _cards.Where(card => card.heroType == hero && card.classType == ClassType.All).ToList();

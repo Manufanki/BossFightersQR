@@ -18,11 +18,13 @@ MonoBehaviour:
   heroType: 0
   classType: 0
   effects:
-  - rid: 1520987919640022902
+  - rid: 1520987919640030821
   references:
     version: 2
     RefIds:
-    - rid: 1520987919640022902
-      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1520987919640030821
+      type: {class: PlayFromPileCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Ein Held deiner Wahl spielt die obersten 3 Karten seines Nachziehstapels aus. Entferne die Wunderlampe f\xFCr den restlichen Bosskampf aus dem Spiel."
+        targetMode: 1
+        cards: 3
+        ignoresLightning: 0

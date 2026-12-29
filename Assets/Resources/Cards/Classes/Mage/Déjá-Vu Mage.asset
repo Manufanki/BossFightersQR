@@ -19,7 +19,7 @@ MonoBehaviour:
   classType: 2
   effects:
   - rid: 1349933458821700302
-  - rid: 1426818440076377989
+  - rid: 1349933458821708221
   references:
     version: 2
     RefIds:
@@ -27,7 +27,9 @@ MonoBehaviour:
       type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
       data:
         description: "Spiele 1 Karte aus deinem Ablagestapel oder die oberste Karte von deinem Nachziehstapel. Entferne die gespielte Karte f\xFCr den restlichen Bosskampf aus dem Spiel."
-    - rid: 1426818440076377989
-      type: {class: ExtraTurnCardEffect, ns: , asm: BossFighters.Core}
+    - rid: 1349933458821708221
+      type: {class: PlayFromPileCardEffect, ns: , asm: BossFighters.Core}
       data:
         targetMode: 0
+        cards: 1
+        ignoresLightning: 0

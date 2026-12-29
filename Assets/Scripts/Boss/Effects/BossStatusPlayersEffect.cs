@@ -15,6 +15,7 @@ public class BossStatusPlayersEffect : BossEffect
         return new PreparedBossEffect(
             $"{GameText.GetTokens(count, statusEffect)} für {targetMode.Describe(target)}.",
             context.Heroes.IsAutomatic || tokens.IsRandom || targetMode == BossTargetMode.RandomPlayer,
-            () => targetMode.ForEachTarget(context, target, player => context.Heroes.AddTokens(player, statusEffect, count)));
+            () => targetMode.ForEachTarget(context, target, player => context.Heroes.AddTokens(player, statusEffect, count)),
+            targetMode.GetTargets(context, target));
     }
 }

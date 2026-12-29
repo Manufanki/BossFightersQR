@@ -128,10 +128,11 @@ public sealed class TableScreen : MenuScreen
     {
         if (_heroCards.TryGet(code, out HeroType hero, out ClassType heroClass) || _learnedCards.TryGet(code, out hero, out heroClass))
         {
+            bool isUpgraded = _heroCards.IsUpgrade(code);
             if (hero != HeroType.All)
-                _party.SetHero(hero);
+                _party.SetHero(hero, isUpgraded);
             else
-                _party.SetClass(heroClass);
+                _party.SetClass(heroClass, isUpgraded);
         }
         else if (_actionCards.TryGetCard(code, out CardData card))
         {
@@ -146,22 +147,28 @@ public sealed class TableScreen : MenuScreen
         }
     }
 
-    private void ChooseHero() => _popup.Show("Wähle deinen Helden", null, HeroCatalog.Heroes.Select(type => HeroOption(type, null)));
-    private void ChooseClass() => _popup.Show("Wähle deine Klasse", null, HeroCatalog.Classes.Select(type => ClassOption(type, null)));
+    private void ChooseHero() => _popup.Show("Wähle deinen Helden", null, WithUpgrades(HeroCatalog.Heroes, HeroOption));
+    private void ChooseClass() => _popup.Show("Wähle deine Klasse", null, WithUpgrades(HeroCatalog.Classes, ClassOption));
 
-    private MenuPopup.Option HeroOption(HeroType type, Action beforehand) =>
-        new MenuPopup.Option(HeroCatalog.GetName(type), HeroCatalog.GetArtClass(type), () =>
+    // All basic cards, then all upgrades.
+    private static IEnumerable<MenuPopup.Option> WithUpgrades<T>(IReadOnlyList<T> types, Func<T, Action, bool, MenuPopup.Option> createOption) =>
+        types.Select(type => createOption(type, null, false)).Concat(types.Select(type => createOption(type, null, true)));
+
+    private MenuPopup.Option HeroOption(HeroType type, Action beforehand, bool isUpgraded = false) =>
+        new MenuPopup.Option(GetOptionText(HeroCatalog.GetName(type), isUpgraded), HeroCatalog.GetArtClass(type), () =>
         {
             beforehand?.Invoke();
-            _party.SetHero(type);
+            _party.SetHero(type, isUpgraded);
         });
 
-    private MenuPopup.Option ClassOption(ClassType type, Action beforehand) =>
-        new MenuPopup.Option(HeroCatalog.GetName(type), HeroCatalog.GetArtClass(type), () =>
+    private MenuPopup.Option ClassOption(ClassType type, Action beforehand, bool isUpgraded = false) =>
+        new MenuPopup.Option(GetOptionText(HeroCatalog.GetName(type), isUpgraded), HeroCatalog.GetArtClass(type), () =>
         {
             beforehand?.Invoke();
-            _party.SetClass(type);
+            _party.SetClass(type, isUpgraded);
         });
+
+    private static string GetOptionText(string name, bool isUpgraded) => isUpgraded ? $"{name} +" : name;
 
     private void TapSeat(int seat)
     {

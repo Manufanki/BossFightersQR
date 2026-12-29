@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 // Removes status tokens, e.g. poison, from heroes.
 [Serializable]
@@ -13,10 +14,36 @@ public class RemoveStatusCardEffect : CardEffect
         if (context.Heroes.IsAutomatic)
         {
             targetMode.Affect(context, $"bis zu {amount} Marker entfernen",
-                player => context.Heroes.RemoveTokens(player, amount));
+                player => RemoveTokens(context, player, amount));
             return;
         }
 
         context.Report($"{targetMode.Describe(context)}: bis zu {amount} Marker entfernen.");
+    }
+
+    // Asks which token goes whenever the hero has different ones and cannot get rid of all.
+    private static void RemoveTokens(IEffectContext context, Player player, int amount)
+    {
+        while (amount > 0)
+        {
+            StatusEffectType[] types = Player.TokenTypes.Where(type => player.GetTokens(type) > 0).ToArray();
+            if (types.Length == 0)
+                return;
+
+            if (types.Length > 1 && types.Sum(player.GetTokens) > amount)
+            {
+                int left = amount - 1;
+                context.Choose($"{player.DisplayName}: Welchen Marker entfernst du?", types.Select(type =>
+                    new ChoiceOption(GameText.GetName(type), () =>
+                    {
+                        context.Heroes.RemoveToken(player, type);
+                        RemoveTokens(context, player, left);
+                    })).ToArray());
+                return;
+            }
+
+            context.Heroes.RemoveToken(player, types[0]);
+            amount--;
+        }
     }
 }
