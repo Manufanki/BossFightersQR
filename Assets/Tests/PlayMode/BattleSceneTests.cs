@@ -60,6 +60,12 @@ public class BattleSceneTests
 
         for (int i = 0; i < 2000 && !_session.IsGameOver; i++)
         {
+            string state = $"Round {_session.Round}, {_session.CurrentPhase}";
+            Assert.That(new[] { "turn-banner", "phase-popup" }.Count(IsVisible), Is.LessThan(2), $"{state}: two banners overlap.");
+            Assert.That(new[] { "turn-banner", "message-popup" }.Count(IsVisible), Is.LessThan(2), $"{state}: two banners overlap.");
+            if (_session.CurrentPhase != GamePhase.Action)
+                Assert.That(_root.Q(className: "hero--active"), Is.Null, $"{state}: a hero still looks active.");
+
             if (IsVisible("message-popup"))
                 Click(_root.Q<Button>("close-message-popup-button"));
             else if (_session.Dialogs.IsSelectingPlayer)

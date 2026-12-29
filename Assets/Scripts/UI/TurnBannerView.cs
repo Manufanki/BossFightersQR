@@ -23,6 +23,8 @@ public sealed class TurnBannerView : HudView
         // The scan window is updated after every step, so it also covers closed dialogs.
         Bind(() => session.OnScanWindowUpdated += refresh, () => session.OnScanWindowUpdated -= refresh);
         Bind(() => session.OnCurrentPlayerChanged += refreshPlayer, () => session.OnCurrentPlayerChanged -= refreshPlayer);
+        Action<GamePhase, string> refreshPhase = (phase, instruction) => Refresh();
+        Bind(() => dialogs.OnPhasePopupRequested += refreshPhase, () => dialogs.OnPhasePopupRequested -= refreshPhase);
         Bind(() => dialogs.OnMessagePopupRequested += refreshMessage, () => dialogs.OnMessagePopupRequested -= refreshMessage);
         Bind(() => dialogs.OnPlayerSelectionChanged += refresh, () => dialogs.OnPlayerSelectionChanged -= refresh);
         Bind(() => dialogs.OnShieldSelectionChanged += refresh, () => dialogs.OnShieldSelectionChanged -= refresh);

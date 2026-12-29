@@ -28,6 +28,7 @@ public sealed class PlayerRowView : HudView
         Bind(() => session.Boss.OnPlayerAttackDamageChanged += HandleAttackChanged, () => session.Boss.OnPlayerAttackDamageChanged -= HandleAttackChanged);
         Bind(() => session.OnPlanVisibilityChanged += ShowAttacks, () => session.OnPlanVisibilityChanged -= ShowAttacks);
         Bind(() => session.OnCurrentPlayerChanged += ShowActivePlayer, () => session.OnCurrentPlayerChanged -= ShowActivePlayer);
+        Bind(() => session.OnPhaseChanged += HandlePhaseChanged, () => session.OnPhaseChanged -= HandlePhaseChanged);
         Bind(() => session.Dialogs.OnPlayerSelectionChanged += SetSelectable, () => session.Dialogs.OnPlayerSelectionChanged -= SetSelectable);
         Bind(() => session.Heroes.OnModeChanged += ShowTracking, () => session.Heroes.OnModeChanged -= ShowTracking);
         ShowTracking();
@@ -51,10 +52,13 @@ public sealed class PlayerRowView : HudView
             panel.SetVitalsVisible(Session.Heroes.IsAutomatic);
     }
 
+    private void HandlePhaseChanged(GamePhase phase) => ShowActivePlayer(Session.CurrentPlayer);
+
+    // The session remembers the last player for the boss abilities, but only the action phase has turns.
     private void ShowActivePlayer(Player player)
     {
         foreach (PlayerPanelView panel in _panels)
-            panel.SetActive(panel.Player == player);
+            panel.SetActive(Session.CurrentPhase == GamePhase.Action && panel.Player == player);
     }
 
     private void SetSelectable(bool selectable)
