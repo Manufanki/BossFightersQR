@@ -746,3 +746,7 @@
     width: 64px;
     height: 64px;
 }
+
+/* Both rows of a choice fit without scrolling. */
+.phone-landscape .popup-option { height: 116px; }
+.phone-landscape .popup-option-art { height: 82px; }

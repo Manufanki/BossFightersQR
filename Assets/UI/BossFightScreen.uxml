@@ -19,7 +19,9 @@
         <ui:VisualElement name="message-popup" class="banner">
             <ui:Label name="message-popup-title" class="banner-title"/>
             <ui:Label name="message-popup-text" class="banner-text"/>
-            <ui:VisualElement name="message-popup-options" class="message-options"/>
+            <ui:ScrollView name="message-popup-scroll" horizontal-scroller-visibility="Hidden" class="message-scroll">
+                <ui:VisualElement name="message-popup-options" class="message-options"/>
+            </ui:ScrollView>
             <ui:Button name="close-message-popup-button" class="icon-button confirm-button art-button-confirm"/>
         </ui:VisualElement>
         <ui:VisualElement name="camera-panel" class="camera-panel">
