@@ -33,7 +33,7 @@ public class BossTriggerTests
             game.DismissMessages();
             game.FinishActionPhase(0);
             game.AdvanceTo(GamePhase.Planning, round + 1);
-            Assert.That(game.Messages.Count(message => message.Contains("Giftmarker")), Is.EqualTo(round));
+            Assert.That(game.Messages.Count(message => message.Contains("Der Boss erhält 1 Giftmarker.")), Is.EqualTo(round));
         }
     }
 

@@ -27,6 +27,8 @@
     font-size: 24px;
     color: rgb(222, 184, 40);
     text-shadow: 2px 2px 3px rgba(0, 0, 0, 1);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(14, 20, 18);
     -unity-text-align: middle-center;
 }
 
@@ -195,6 +197,8 @@
     border-width: 4px;
     border-color: rgb(158, 150, 142);
     border-radius: 14px;
+    /* Grows away from the name below. */
+    transform-origin: center bottom;
     transition-property: scale;
     transition-duration: 0.2s;
 }
@@ -260,6 +264,8 @@
     font-size: 26px;
     color: rgb(236, 232, 224);
     text-shadow: 2px 2px 2px rgba(0, 0, 0, 1);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(14, 20, 18);
     -unity-text-align: middle-center;
 }
 
@@ -282,6 +288,8 @@
     font-size: 12px;
     color: rgb(240, 236, 226);
     text-shadow: 1px 1px 2px rgba(0, 0, 0, 1);
+    -unity-text-outline-width: 0.5px;
+    -unity-text-outline-color: rgb(14, 20, 18);
     -unity-text-align: middle-center;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -485,12 +493,12 @@
     padding: 0 376px 0 286px;
 }
 
-.phone-landscape .banner-title { font-size: 26px; }
-.phone-landscape .banner-text { font-size: 18px; }
+.phone-landscape .banner-title { font-size: 22px; }
+.phone-landscape .banner-text { font-size: 16px; }
 
-.phone-landscape .confirm-button {
-    width: 72px;
-    height: 72px;
+.phone-landscape .icon-button.confirm-button {
+    width: 60px;
+    height: 60px;
 }
 
 .phone-landscape .shield-row {
