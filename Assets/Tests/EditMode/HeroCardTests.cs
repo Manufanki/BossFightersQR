@@ -48,16 +48,25 @@ public class HeroCardTests
         Assert.That((hero, heroClass), Is.EqualTo((HeroType.All, ClassType.All)));
     }
 
+    // One basic card and two upgrades, which share their effect, and with it the code.
     [Test]
-    public void EveryHeroAndClassHasItsBasicCard()
+    public void EveryHeroAndClassHasItsUpgrades()
     {
         HeroCardDatabase database = AssetDatabase.LoadAssetAtPath<HeroCardDatabase>(DatabasePath);
         var registry = new HeroCardRegistry(database.Cards);
 
         foreach (HeroType hero in new[] { HeroType.Dwarf, HeroType.Elf, HeroType.Troll, HeroType.Halfing })
-            Assert.That(registry.GetCards(hero).First().stars, Is.Zero, hero.ToString());
+            AssertUpgrades(registry.GetCards(hero), 0, 3, 5);
         foreach (ClassType heroClass in new[] { ClassType.Warrior, ClassType.Mage, ClassType.Rogue, ClassType.Druid })
-            Assert.That(registry.GetCards(heroClass).First().stars, Is.Zero, heroClass.ToString());
+            AssertUpgrades(registry.GetCards(heroClass), 0, 6, 8);
+    }
+
+    private static void AssertUpgrades(IReadOnlyList<HeroCardData> cards, params int[] stars)
+    {
+        Assert.That(cards.Select(card => card.stars), Is.EqualTo(stars), cards[0].cardName);
+        Assert.That(cards[1].qrId, Is.EqualTo(cards[2].qrId).And.Not.EqualTo(cards[0].qrId), cards[0].cardName);
+        Assert.That(cards[2].health, Is.GreaterThan(cards[1].health), cards[0].cardName);
+        Assert.That(cards[1].health, Is.EqualTo(cards[0].health), cards[0].cardName);
     }
 
     [Test]
@@ -79,5 +88,21 @@ public class HeroCardTests
             Assert.That(string.IsNullOrEmpty(card.description), Is.EqualTo(card.stars == 0), card.cardName);
             Assert.That(playingCards.Cards.Any(other => other.qrId == card.qrId), Is.False, card.cardName);
         }
+    }
+
+    [Test]
+    public void EveryCurseAndRuleCardIsComplete()
+    {
+        ReferenceCardDatabase database =
+            AssetDatabase.LoadAssetAtPath<ReferenceCardDatabase>("Assets/Resources/ReferenceCards/_ReferenceCardDatabase.asset");
+
+        Assert.That(database.Curses, Has.None.Null);
+        Assert.That(database.Rules, Has.None.Null);
+        Assert.That(database.Curses.Distinct().Count(), Is.EqualTo(AssetDatabase.FindAssets("t:CurseCardData").Length));
+        Assert.That(database.Rules.Distinct().Count(), Is.EqualTo(AssetDatabase.FindAssets("t:RuleCardData").Length));
+        Assert.That(database.Curses.Select(curse => curse.description), Is.Unique);
+        Assert.That(database.Curses.Select(curse => curse.copies), Has.All.Positive);
+        Assert.That(database.Curses.Select(curse => curse.stars), Has.All.Positive);
+        Assert.That(database.Rules.Select(rule => rule.description), Has.None.Empty);
     }
 }
