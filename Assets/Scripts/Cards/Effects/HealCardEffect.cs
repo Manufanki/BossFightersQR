@@ -1,6 +1,6 @@
 using System;
 
-// Restores health; players apply it to their physical Health counter.
+// Restores health, or costs health if the value is negative.
 [Serializable]
 public class HealCardEffect : CardEffect
 {
@@ -9,7 +9,16 @@ public class HealCardEffect : CardEffect
 
     public override void Resolve(IEffectContext context)
     {
-        // Hero health is intentionally tracked on physical counters, not in the app.
-        context.Report($"{targetMode.Describe(context.Player)} recover {context.Evaluate(healing)} health on their counter(s).");
+        int amount = context.Evaluate(healing);
+        if (context.Heroes.IsAutomatic)
+        {
+            targetMode.Affect(context, amount < 0 ? $"loses {-amount} health" : $"recovers {amount} health",
+                player => context.Heroes.Heal(player, amount));
+            return;
+        }
+
+        context.Report(amount < 0
+            ? $"{targetMode.Describe(context)} lose {-amount} health on their counter(s)."
+            : $"{targetMode.Describe(context)} recover {amount} health on their counter(s).");
     }
 }

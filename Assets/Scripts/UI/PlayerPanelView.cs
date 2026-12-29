@@ -1,19 +1,22 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Runtime-built UI panel for one player: boss attack value, one dot per remaining action, and
+// Runtime-built UI panel for one player: boss attack value, health and tokens, one dot per remaining action, and
 // a clickable state used to pick the target of a card effect.
 public class PlayerPanelView
 {
     private readonly Label _attackValue;
+    private readonly Button _vitals;
     private readonly VisualElement _actionRow;
     private readonly List<VisualElement> _actionDots = new List<VisualElement>();
 
     public Player Player { get; }
     public VisualElement Root { get; }
     public event Action<Player> OnClicked;
+    public event Action<Player> OnVitalsClicked;
 
     public PlayerPanelView(Player player)
     {
@@ -37,6 +40,12 @@ public class PlayerPanelView
         attackDisplay.Add(_attackValue);
         Root.Add(attackDisplay);
 
+        _vitals = new Button(() => OnVitalsClicked?.Invoke(player)) { name = "hero-vitals" };
+        _vitals.AddToClassList("hero-vitals");
+        // The panel itself must not react to a click on the button.
+        _vitals.RegisterCallback<ClickEvent>(click => click.StopPropagation());
+        Root.Add(_vitals);
+
         _actionRow = new VisualElement();
         _actionRow.AddToClassList("action-row");
         Root.Add(_actionRow);
@@ -51,6 +60,16 @@ public class PlayerPanelView
         else
             _attackValue.text = $"{attack.Damage} + {attack.StatusEffect}";
     }
+
+    public void ShowVitals(Player player)
+    {
+        IEnumerable<string> tokens = Player.TokenTypes.Where(type => player.GetTokens(type) > 0)
+            .Select(type => $"{type} {player.GetTokens(type)}");
+        _vitals.text = string.Join("\n", tokens.Prepend($"HP {player.Health} / {player.MaxHealth}"));
+    }
+
+    public void SetVitalsVisible(bool visible) =>
+        _vitals.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
     // Extra actions can exceed the regular budget, so dots are added as needed.
     public void ShowActions(Player player)
@@ -70,6 +89,8 @@ public class PlayerPanelView
     public void SetSelectable(bool selectable)
     {
         Root.EnableInClassList("player-panel--selectable", selectable);
+        // While a target is chosen, the whole panel counts as the target.
+        _vitals.pickingMode = selectable ? PickingMode.Ignore : PickingMode.Position;
     }
 
     public void SetActive(bool isActive)

@@ -112,11 +112,14 @@ public class GameHUD : MonoBehaviour
         GameSession session = gameManager.Session;
         _views.Add(new BossView(_root, session));
         _views.Add(new ShieldView(_root, session));
-        _views.Add(new PlayerRowView(_root, session));
+        var heroEditor = new HeroEditorView(_root, session);
+        _views.Add(heroEditor);
+        _views.Add(new PlayerRowView(_root, session, heroEditor.Open));
         _views.Add(new FightStatusView(_root, session));
         _views.Add(new CardInputView(_root, session));
         _views.Add(new CameraView(_root, session, gameManager.QrCodeReader));
         _views.Add(new DialogView(_root, session));
+        _views.Add(new SettingsView(_root, session, gameManager.Settings));
     }
 
     private void ReleaseViews()

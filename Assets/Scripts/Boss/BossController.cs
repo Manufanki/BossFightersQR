@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Runtime state and behaviour for a boss fight, initialized from a BossData asset.
-// Player HP is tracked manually outside the app; this class only tracks the boss itself
-// and raises events describing damage players should manually apply to themselves.
+// Hero health is handled by HeroTracker; this class only tracks the boss itself and the
+// attacks it plans.
 public class BossController
 {
     private readonly IRandom _random;

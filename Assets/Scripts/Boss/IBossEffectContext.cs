@@ -2,6 +2,7 @@
 public interface IBossEffectContext
 {
     BossController Boss { get; }
+    HeroTracker Heroes { get; }
 
     int Evaluate(BossEffectValue value);
 

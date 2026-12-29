@@ -10,6 +10,10 @@ public sealed class StatusPhase : PopupPhase
         if (poison > 0)
             session.Enqueue(new MessagePopupStep("Poison Damage", $"Boss takes {poison} damage from poison.", session.Boss.TickPoison));
 
+        HeroTracker heroes = session.Heroes;
+        if (heroes.IsAutomatic && heroes.HasPoisonedHeroes)
+            session.Enqueue(new MessagePopupStep("Poison Damage", heroes.DescribePoison, heroes.TickPoison));
+
         session.RaisePhaseTriggers(PhaseId);
     }
 }

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 public class CardEffectResolver
 {
     private readonly BossController _boss;
+    private readonly HeroTracker _heroes;
     private readonly Action<string> _log;
     private readonly ICardInteraction _interaction;
     private readonly IRandom _random;
@@ -13,9 +14,10 @@ public class CardEffectResolver
 
     public event Action<DamageType, int> OnAttackEffectExecuted;
 
-    public CardEffectResolver(BossController boss, Action<string> log, ICardInteraction interaction, IRandom random)
+    public CardEffectResolver(BossController boss, HeroTracker heroes, Action<string> log, ICardInteraction interaction, IRandom random)
     {
         _boss = boss;
+        _heroes = heroes;
         _log = log;
         _interaction = interaction;
         _random = random;
@@ -25,7 +27,7 @@ public class CardEffectResolver
     public void Resolve(Player player, CardData card, Action onFinished)
     {
         player.RecordPlayedCard(card);
-        new CardResolution(player, card, this, _boss, _interaction, _random, onFinished).Start();
+        new CardResolution(player, card, this, _boss, _heroes, _interaction, _random, onFinished).Start();
     }
 
     // Supports only work if a matching Attack was played earlier in the same round.

@@ -1,13 +1,14 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-// One panel per player: planned boss attack, remaining actions, active player, and the
+// One panel per player: planned boss attack, health, remaining actions, active player, and the
 // player selection.
 public sealed class PlayerRowView : HudView
 {
     private readonly List<PlayerPanelView> _panels = new List<PlayerPanelView>();
 
-    public PlayerRowView(VisualElement root, GameSession session) : base(session)
+    public PlayerRowView(VisualElement root, GameSession session, Action<Player> editHero) : base(session)
     {
         VisualElement row = root.Q<VisualElement>("player-row");
         row.Clear();
@@ -17,6 +18,9 @@ public sealed class PlayerRowView : HudView
             panel.OnClicked += session.HandlePlayerPanelClicked;
             Bind(() => player.OnActionsChanged += panel.ShowActions, () => player.OnActionsChanged -= panel.ShowActions);
             panel.ShowActions(player);
+            panel.OnVitalsClicked += editHero;
+            Bind(() => player.OnVitalsChanged += panel.ShowVitals, () => player.OnVitalsChanged -= panel.ShowVitals);
+            panel.ShowVitals(player);
             _panels.Add(panel);
             row.Add(panel.Root);
         }
@@ -24,6 +28,8 @@ public sealed class PlayerRowView : HudView
         Bind(() => session.Boss.OnPlayerAttackDamageChanged += HandleAttackChanged, () => session.Boss.OnPlayerAttackDamageChanged -= HandleAttackChanged);
         Bind(() => session.OnCurrentPlayerChanged += ShowActivePlayer, () => session.OnCurrentPlayerChanged -= ShowActivePlayer);
         Bind(() => session.Dialogs.OnPlayerSelectionChanged += SetSelectable, () => session.Dialogs.OnPlayerSelectionChanged -= SetSelectable);
+        Bind(() => session.Heroes.OnModeChanged += ShowTracking, () => session.Heroes.OnModeChanged -= ShowTracking);
+        ShowTracking();
         ShowAttacks();
         ShowActivePlayer(session.CurrentPlayer);
         SetSelectable(session.Dialogs.IsSelectingPlayer);
@@ -35,6 +41,13 @@ public sealed class PlayerRowView : HudView
     {
         foreach (PlayerPanelView panel in _panels)
             panel.ShowAttack(Session.Boss.GetPlannedAttack(panel.Player));
+    }
+
+    // Health is only shown while the app keeps track of it.
+    private void ShowTracking()
+    {
+        foreach (PlayerPanelView panel in _panels)
+            panel.SetVitalsVisible(Session.Heroes.IsAutomatic);
     }
 
     private void ShowActivePlayer(Player player)

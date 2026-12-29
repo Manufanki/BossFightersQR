@@ -20,6 +20,8 @@ public class GameManager : MonoBehaviour
 
     private GameSession _session;
 
+    public GameSettings Settings { get; } = new GameSettings();
+
     // Null if the scene has no camera; cards are then entered by hand.
     public QRCodeReader QrCodeReader => qrCodeReader;
 
@@ -34,20 +36,38 @@ public class GameManager : MonoBehaviour
         if (cardDatabase == null)
             Debug.LogWarning("[GameManager] No CardDatabase assigned; no cards are available.");
 
+        foreach (Player player in players)
+            player.SetMaxHealth(Settings.GetStartHealth(player.PlayerNumber));
+
         var session = new GameSession(new GameSetup
         {
             Boss = bossData,
             Players = players,
             Cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>(),
             ActionsPerPlayer = actionsPerPlayer,
+            TrackHeroes = Settings.TrackHeroes,
             PhaseInstructions = phaseInstructions
         });
         session.OnActionLog += message => Debug.Log($"[GameManager] {message}");
         return session;
     }
 
+    // Settings apply immediately, also in the middle of a fight.
+    private void ApplySettings()
+    {
+        Session.Heroes.SetAutomatic(Settings.TrackHeroes);
+        foreach (Player player in players)
+        {
+            int startHealth = Settings.GetStartHealth(player.PlayerNumber);
+            if (player.MaxHealth != startHealth)
+                player.SetMaxHealth(startHealth);
+        }
+    }
+
     private void Awake()
     {
+        Settings.OnChanged += ApplySettings;
+
         if (qrCodeReader == null)
         {
             Debug.LogWarning("[GameManager] No QRCodeReader assigned; cards can only be played through test controls.");
@@ -60,6 +80,8 @@ public class GameManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        Settings.OnChanged -= ApplySettings;
+
         if (qrCodeReader == null)
             return;
 

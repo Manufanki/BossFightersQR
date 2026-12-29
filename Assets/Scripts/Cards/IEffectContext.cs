@@ -7,6 +7,7 @@ public interface IEffectContext
 {
     Player Player { get; }
     BossController Boss { get; }
+    HeroTracker Heroes { get; }
 
     // The player chosen by an earlier effect of the same card, or null.
     Player PreviousTarget { get; }
@@ -21,7 +22,8 @@ public interface IEffectContext
     void Report(string message, Action onAcknowledged = null);
 
     // Shows the prompt, then waits for a player panel click and remembers the target.
-    void ChoosePlayer(string prompt, Action<Player> onChosen);
+    // canChoose limits the choice, e.g. to a second, different player.
+    void ChoosePlayer(string prompt, Action<Player> onChosen, Func<Player, bool> canChoose = null);
 
     // Shows the prompt, then waits for a shield icon click.
     void ChooseShield(string prompt, Action<ShieldType> onChosen);

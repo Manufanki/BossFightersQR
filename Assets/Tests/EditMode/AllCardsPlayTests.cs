@@ -9,13 +9,13 @@ public class AllCardsPlayTests
     private static IEnumerable<string> CardPaths() =>
         AssetDatabase.FindAssets("t:CardData").Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path);
 
-    [TestCaseSource(nameof(CardPaths))]
-    public void CardResolvesAndCostsOneAction(string path)
+    [Test]
+    public void CardResolvesAndCostsOneAction([ValueSource(nameof(CardPaths))] string path, [Values] bool trackHeroes)
     {
         CardData card = AssetDatabase.LoadAssetAtPath<CardData>(path);
-        CardEffect[] filler = { new HealCardEffect() };
+        CardEffect[] filler = { new HealCardEffect { targetMode = TargetMode.ActivePlayer } };
         using var game = new GameFixture(playerCount: 3, bossHP: 500, shield: 3,
-            cards: new[] { card.effects.ToArray(), filler });
+            cards: new[] { card.effects.ToArray(), filler }, trackHeroes: trackHeroes);
         game.StartActionPhase(1);
         int lightning = card.effects.Sum(effect => effect is LightningCardEffect l ? l.additionalActions
             : effect is ExtraTurnCardEffect { targetMode: TargetMode.ActivePlayer } ? 1 : 0);
