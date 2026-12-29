@@ -17,14 +17,14 @@ public static class TargetModeExtensions
     {
         if (mode.TryReusePrevious(context, out Player previous))
         {
-            context.Report($"Player {previous.PlayerNumber} {consequence}.", () => apply(previous));
+            context.Report($"{previous.DisplayName} {consequence}.", () => apply(previous));
             return;
         }
 
         switch (mode)
         {
             case TargetMode.ActivePlayer:
-                context.Report($"Player {context.Player.PlayerNumber} {consequence}.", () => apply(context.Player));
+                context.Report($"{context.Player.DisplayName} {consequence}.", () => apply(context.Player));
                 break;
             case TargetMode.AllPlayers:
                 context.Report($"Every player {consequence}.", () =>
@@ -55,8 +55,8 @@ public static class TargetModeExtensions
             case TargetMode.TwoPlayers: return "Two chosen players";
             case TargetMode.OnePlayer: return "One chosen player";
             case TargetMode.PreviousTarget:
-                return context.PreviousTarget != null ? $"Player {context.PreviousTarget.PlayerNumber}" : "The player chosen before";
-            default: return $"Player {context.Player.PlayerNumber}";
+                return context.PreviousTarget != null ? $"{context.PreviousTarget.DisplayName}" : "The player chosen before";
+            default: return $"{context.Player.DisplayName}";
         }
     }
 }

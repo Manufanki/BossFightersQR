@@ -59,7 +59,7 @@ public sealed class CardResolution : IEffectContext
         }
 
         CardEffect effect = _card.effects[_nextEffect++];
-        Log($"Player {Player.PlayerNumber} resolving effect {_nextEffect}/{count}: {effect?.GetType().Name}");
+        Log($"{Player.DisplayName} resolving effect {_nextEffect}/{count}: {effect?.GetType().Name}");
 
         _pending++;
         if (effect != null)

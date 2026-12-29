@@ -12,8 +12,8 @@ public class AttackCardEffect : CardEffect
         int boost = context.Player.ConsumePendingAttackBoost();
         int amount = context.Evaluate(damage) + boost;
         string message = boost > 0
-            ? $"Player {context.Player.PlayerNumber} used a boosted {damageType} attack for {amount} damage (+{boost} boost)."
-            : $"Player {context.Player.PlayerNumber} used a {damageType} attack for {amount} damage.";
+            ? $"{context.Player.DisplayName} used a boosted {damageType} attack for {amount} damage (+{boost} boost)."
+            : $"{context.Player.DisplayName} used a {damageType} attack for {amount} damage.";
 
         context.Report(message, () =>
         {

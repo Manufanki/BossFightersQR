@@ -19,7 +19,7 @@ public sealed class AttackPhase : PopupPhase
     // Without automatic tracking the players apply the damage to their physical counters.
     private static string Describe(PlannedBossAttack attack)
     {
-        string player = $"Player {attack.Target.PlayerNumber}";
+        string player = $"{attack.Target.DisplayName}";
         if (attack.Damage <= 0)
             return $"{player} takes 0 damage (attack was protected).";
 

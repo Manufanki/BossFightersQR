@@ -71,9 +71,6 @@ public sealed class DialogView : HudView
         Session.DismissMessagePopup();
     }
 
-    private static void SetVisible(VisualElement element, bool visible) =>
-        element.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-
     // Recursively disables pointer picking so the notification never intercepts clicks.
     private static void SetPickingThrough(VisualElement element, bool passThrough)
     {

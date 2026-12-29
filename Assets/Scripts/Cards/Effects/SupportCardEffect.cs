@@ -16,7 +16,7 @@ public class SupportCardEffect : CardEffect
         }
 
         int amount = context.Evaluate(damage);
-        context.Report($"Player {context.Player.PlayerNumber} used a {damageType} support for {amount} damage.",
+        context.Report($"{context.Player.DisplayName} used a {damageType} support for {amount} damage.",
             () => context.Boss.TakeDamage(amount, damageType));
     }
 }

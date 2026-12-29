@@ -6,12 +6,16 @@ using UnityEngine.UIElements;
 // player selection.
 public sealed class PlayerRowView : HudView
 {
+    // Panels shrink above this number of players, so that all of them fit on a phone.
+    private const int CrowdedCount = 4;
+
     private readonly List<PlayerPanelView> _panels = new List<PlayerPanelView>();
 
     public PlayerRowView(VisualElement root, GameSession session, Action<Player> editHero) : base(session)
     {
         VisualElement row = root.Q<VisualElement>("player-row");
         row.Clear();
+        row.EnableInClassList("player-row--crowded", session.Players.Count > CrowdedCount);
         foreach (Player player in session.Players)
         {
             var panel = new PlayerPanelView(player);

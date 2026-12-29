@@ -29,6 +29,6 @@ public static class BossTargetModeExtensions
         if (mode == BossTargetMode.AllPlayers)
             return "all heroes";
 
-        return target != null ? $"Player {target.PlayerNumber}" : "the active player";
+        return target != null ? $"{target.DisplayName}" : "the active player";
     }
 }

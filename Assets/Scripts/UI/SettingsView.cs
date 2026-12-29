@@ -1,51 +1,65 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-// The settings button and window. Every setting is one "settings-section" in the UXML.
-public sealed class SettingsView : HudView
+// The settings button and window (SettingsWindow.uxml), used by the menu and the fight. Every
+// setting is one "settings-section" in the UXML.
+public sealed class SettingsView : UiView
 {
     private readonly GameSettings _settings;
+    private readonly Func<IReadOnlyList<Player>> _getPlayers;
     private readonly VisualElement _popup;
     private readonly Button _manualButton;
     private readonly Button _automaticButton;
     private readonly Label _trackingHint;
     private readonly VisualElement _startHealthSection;
-    private readonly Dictionary<Player, StepperRow> _startHealthRows = new Dictionary<Player, StepperRow>();
+    private readonly VisualElement _rows;
+    private readonly Dictionary<int, StepperRow> _startHealthRows = new Dictionary<int, StepperRow>();
 
-    public SettingsView(VisualElement root, GameSession session, GameSettings settings) : base(session)
+    // The players at the table may change between two visits of the window.
+    public SettingsView(VisualElement root, GameSettings settings, Func<IReadOnlyList<Player>> getPlayers)
     {
         _settings = settings;
+        _getPlayers = getPlayers;
         _popup = root.Q("settings-popup");
         _manualButton = root.Q<Button>("track-manual-button");
         _automaticButton = root.Q<Button>("track-automatic-button");
         _trackingHint = root.Q<Label>("tracking-hint");
         _startHealthSection = root.Q("start-health-section");
-        Button openButton = root.Q<Button>("settings-button");
-        Button closeButton = root.Q<Button>("close-settings-button");
+        _rows = root.Q("start-health-rows");
 
-        VisualElement rows = root.Q("start-health-rows");
-        rows.Clear();
-        foreach (Player player in session.Players)
-        {
-            int number = player.PlayerNumber;
-            var row = new StepperRow($"Player {number}", step => settings.SetStartHealth(number, settings.GetStartHealth(number) + step));
-            _startHealthRows[player] = row;
-            rows.Add(row);
-        }
-
-        Bind(() => openButton.clicked += Open, () => openButton.clicked -= Open);
-        Bind(() => closeButton.clicked += Close, () => closeButton.clicked -= Close);
-        Bind(() => _manualButton.clicked += ChooseManual, () => _manualButton.clicked -= ChooseManual);
-        Bind(() => _automaticButton.clicked += ChooseAutomatic, () => _automaticButton.clicked -= ChooseAutomatic);
+        BindClick(root.Q<Button>("settings-button"), Open);
+        BindClick(root.Q<Button>("close-settings-button"), Close);
+        BindClick(_manualButton, ChooseManual);
+        BindClick(_automaticButton, ChooseAutomatic);
         Bind(() => settings.OnChanged += Refresh, () => settings.OnChanged -= Refresh);
         Close();
         Refresh();
     }
 
-    private void Open() => _popup.style.display = DisplayStyle.Flex;
-    private void Close() => _popup.style.display = DisplayStyle.None;
+    public void Open()
+    {
+        BuildStartHealthRows();
+        Refresh();
+        SetVisible(_popup, true);
+    }
+
+    private void Close() => SetVisible(_popup, false);
     private void ChooseManual() => _settings.TrackHeroes = false;
     private void ChooseAutomatic() => _settings.TrackHeroes = true;
+
+    private void BuildStartHealthRows()
+    {
+        _rows.Clear();
+        _startHealthRows.Clear();
+        foreach (Player player in _getPlayers())
+        {
+            int number = player.PlayerNumber;
+            var row = new StepperRow(player.DisplayName, step => _settings.SetStartHealth(number, _settings.GetStartHealth(number) + step));
+            _startHealthRows[number] = row;
+            _rows.Add(row);
+        }
+    }
 
     private void Refresh()
     {
@@ -53,11 +67,11 @@ public sealed class SettingsView : HudView
         _manualButton.EnableInClassList("settings-option--selected", !isAutomatic);
         _automaticButton.EnableInClassList("settings-option--selected", isAutomatic);
         _trackingHint.text = isAutomatic
-            ? "The game applies damage, healing and poison to your heroes. Tap the health of a hero to correct it, e.g. after using an item."
-            : "You track health and status tokens with your counters. The game tells you what changes.";
+            ? "Das Spiel verrechnet Schaden, Heilung und Gift eurer Helden. Tippt im Kampf auf die Lebenspunkte eines Helden, um sie zu korrigieren, zum Beispiel nach einem Gegenstand."
+            : "Ihr verfolgt Lebenspunkte und Statusmarken mit euren Zählern. Das Spiel sagt euch, was sich ändert.";
 
-        _startHealthSection.style.display = isAutomatic ? DisplayStyle.Flex : DisplayStyle.None;
-        foreach (KeyValuePair<Player, StepperRow> entry in _startHealthRows)
-            entry.Value.ShowValue(_settings.GetStartHealth(entry.Key.PlayerNumber).ToString());
+        SetVisible(_startHealthSection, isAutomatic && _startHealthRows.Count > 0);
+        foreach (KeyValuePair<int, StepperRow> entry in _startHealthRows)
+            entry.Value.ShowValue(_settings.GetStartHealth(entry.Key).ToString());
     }
 }

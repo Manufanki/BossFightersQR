@@ -26,6 +26,7 @@ public class BattleSceneTests
         settings.TrackHeroes = false;
         settings.SetStartHealth(1, Player.DefaultMaxHealth);
 
+        FightRequest.Current = null;
         SceneManager.sceneLoaded += KeepCameraOff;
         yield return SceneManager.LoadSceneAsync("BattleSimulation");
         SceneManager.sceneLoaded -= KeepCameraOff;

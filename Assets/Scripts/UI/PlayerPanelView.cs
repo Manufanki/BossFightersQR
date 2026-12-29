@@ -26,9 +26,18 @@ public class PlayerPanelView
         Root.AddToClassList("player-panel");
         Root.RegisterCallback<ClickEvent>(_ => OnClicked?.Invoke(player));
 
-        var header = new Label($"P{player.PlayerNumber}  {player.HeroType} {player.ClassType}");
+        var header = new Label($"{player.DisplayName}  {player.HeroType} {player.ClassType}");
         header.AddToClassList("player-panel-header");
         Root.Add(header);
+
+        // Test scenes may use players without a hero.
+        if (player.HeroType != HeroType.All)
+        {
+            var portrait = new VisualElement { pickingMode = PickingMode.Ignore };
+            portrait.AddToClassList("player-panel-portrait");
+            portrait.AddToClassList(HeroCatalog.GetArtClass(player.HeroType));
+            Root.Add(portrait);
+        }
 
         var attackDisplay = new VisualElement();
         attackDisplay.AddToClassList("attack-display");

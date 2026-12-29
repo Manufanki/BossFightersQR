@@ -31,6 +31,14 @@ public class GameManager : MonoBehaviour
 
     private GameSession CreateSession()
     {
+        // The menu decides who fights whom. Without it, the Inspector data is used.
+        FightRequest request = FightRequest.Current;
+        if (request != null)
+        {
+            bossData = request.Boss;
+            players = request.Party.CreatePlayers();
+        }
+
         if (bossData == null)
             Debug.LogWarning("[GameManager] No BossData assigned; boss will remain uninitialized.");
         if (cardDatabase == null)
@@ -42,6 +50,7 @@ public class GameManager : MonoBehaviour
         var session = new GameSession(new GameSetup
         {
             Boss = bossData,
+            Difficulty = request?.Difficulty ?? Difficulty.Advanced,
             Players = players,
             Cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>(),
             ActionsPerPlayer = actionsPerPlayer,
@@ -49,6 +58,11 @@ public class GameManager : MonoBehaviour
             PhaseInstructions = phaseInstructions
         });
         session.OnActionLog += message => Debug.Log($"[GameManager] {message}");
+        session.OnGameEnded += outcome =>
+        {
+            if (request != null && outcome == GameOutcome.Victory)
+                new CampaignProgress().RecordVictory(request.Boss, request.Difficulty);
+        };
         return session;
     }
 

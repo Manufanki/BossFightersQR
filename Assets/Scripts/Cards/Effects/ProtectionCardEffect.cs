@@ -13,7 +13,7 @@ public class ProtectionCardEffect : CardEffect
 
         if (targetMode.TryReusePrevious(context, out Player previous))
         {
-            context.Report($"Protection: Player {previous.PlayerNumber}'s boss attack is reduced by {amount}.",
+            context.Report($"Protection: {previous.DisplayName}'s boss attack is reduced by {amount}.",
                 () => context.Boss.ReducePlayerAttackDamage(previous, amount));
             return;
         }
@@ -21,7 +21,7 @@ public class ProtectionCardEffect : CardEffect
         context.ChoosePlayer($"Protection: after closing this, choose a player to reduce their boss attack by {amount}.", target =>
         {
             context.Boss.ReducePlayerAttackDamage(target, amount);
-            context.Log($"Protection: Player {target.PlayerNumber}'s boss attack is reduced by {amount}.");
+            context.Log($"Protection: {target.DisplayName}'s boss attack is reduced by {amount}.");
         });
     }
 }

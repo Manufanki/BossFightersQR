@@ -10,6 +10,7 @@ using UnityEngine;
 public class Player
 {
     [SerializeField] private int playerNumber;
+    [SerializeField] private string name;
     [SerializeField] private HeroType heroType;
     [SerializeField] private ClassType classType;
 
@@ -24,6 +25,7 @@ public class Player
     private int _maxHealth;
 
     public int PlayerNumber => playerNumber;
+    public string DisplayName => string.IsNullOrWhiteSpace(name) ? $"Player {playerNumber}" : name;
     public HeroType HeroType => heroType;
     public ClassType ClassType => classType;
 
@@ -46,9 +48,12 @@ public class Player
     // Raised when health, starting health or tokens change.
     public event Action<Player> OnVitalsChanged;
 
-    public Player(int playerNumber)
+    public Player(int playerNumber, string name = null, HeroType heroType = HeroType.All, ClassType classType = ClassType.All)
     {
         this.playerNumber = playerNumber;
+        this.name = name;
+        this.heroType = heroType;
+        this.classType = classType;
     }
 
     // Full health and no tokens, as at the start of a fight.

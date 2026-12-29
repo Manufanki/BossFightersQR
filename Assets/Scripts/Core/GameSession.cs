@@ -52,7 +52,7 @@ public sealed class GameSession : ICardInteraction
 
         Boss = new BossController(setup.Random);
         if (setup.Boss != null)
-            Boss.Initialize(setup.Boss);
+            Boss.Initialize(setup.Boss, setup.Difficulty);
         Boss.SetPlayers(_players);
         Heroes = new HeroTracker(_players, setup.TrackHeroes);
         Heroes.OnHeroDefeated += _ => EndGame(GameOutcome.Defeat);
@@ -69,7 +69,7 @@ public sealed class GameSession : ICardInteraction
         };
         Boss.OnShieldDestroyed += type => Log($"Boss {type} shield destroyed!");
         Boss.OnPoisonTokensChanged += tokens => Log($"Boss poison tokens: {tokens}");
-        Boss.OnBossAttackPlanned += attack => Log($"Boss plans '{attack.Name}' on Player {attack.Target.PlayerNumber}: {attack.Damage} damage" +
+        Boss.OnBossAttackPlanned += attack => Log($"Boss plans '{attack.Name}' on {attack.Target.DisplayName}: {attack.Damage} damage" +
             (attack.StatusEffect != StatusEffectType.None ? $" + {attack.StatusEffect}" : string.Empty));
 
         var phases = new List<IGamePhase>
@@ -341,7 +341,7 @@ public sealed class GameSession : ICardInteraction
 
         if (!CanCurrentPlayerUseCard(card))
         {
-            string message = $"Player {CurrentPlayer.PlayerNumber} is {CurrentPlayer.HeroType} {CurrentPlayer.ClassType}, " +
+            string message = $"{CurrentPlayer.DisplayName} is {CurrentPlayer.HeroType} {CurrentPlayer.ClassType}, " +
                 $"but '{card.cardName}' requires {card.heroType} {card.classType}.";
             Log($"Card '{card.cardName}' cannot be played: {message}");
             ShowMessagePopup("Card Cannot Be Played", message);

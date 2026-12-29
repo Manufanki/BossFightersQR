@@ -1,5 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/BossHUD.uss?fileID=7433441132597879392&amp;guid=6e51c26690e6e834283eefcdbe408b06&amp;type=3#BossHUD"/>
+    <Style src="CommonStyle.uss"/>
+    <Style src="MenuArt.uss"/>
+    <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
+    <Style src="SettingsStyle.uss"/>
     <ui:VisualElement name="root" class="screen-root" style="flex-grow: 1;">
         <ui:VisualElement name="boss-header" class="boss-header">
             <ui:Label name="boss-name" text="Boss Name" class="boss-name"/>
@@ -26,8 +30,8 @@
         <ui:VisualElement name="camera-panel" class="camera-panel">
             <ui:Image name="camera-preview" class="camera-preview"/>
             <ui:Label name="camera-status" text="" class="camera-status"/>
-            <ui:Button name="camera-start-button" text="Start camera" class="camera-start-button"/>
-            <ui:Button name="camera-switch-button" text="Switch" class="camera-switch-button"/>
+            <ui:Button name="camera-start-button" text="Kamera starten" class="camera-start-button"/>
+            <ui:Button name="camera-switch-button" text="Wechseln" class="camera-switch-button"/>
         </ui:VisualElement>
         <ui:VisualElement name="player-row" picking-mode="Ignore" class="player-row"/>
         <ui:VisualElement name="card-test-row" class="card-test-row" style="display: none;">
@@ -36,6 +40,7 @@
         </ui:VisualElement>
         <ui:Label name="round-label" text="Round 1" class="round-label"/>
         <ui:Button name="report-defeat-button" text="Heroes defeated" class="report-defeat-button"/>
+        <ui:Button name="back-to-menu-button" text="Zum Menü" class="report-defeat-button" style="display: none;"/>
         <ui:VisualElement name="phase-popup" class="phase-popup">
             <ui:VisualElement class="phase-popup-content">
                 <ui:Label name="phase-popup-title" text="Phase" class="phase-popup-title"/>
@@ -50,33 +55,14 @@
                 <ui:Button name="close-message-popup-button" text="OK" class="close-message-popup-button"/>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:Button name="settings-button" text="Settings" class="settings-button"/>
+        <ui:Button name="settings-button" class="settings-button icon-button art-button-settings"/>
         <ui:VisualElement name="hero-editor-popup" class="settings-popup">
             <ui:VisualElement class="settings-popup-content">
                 <ui:Label name="hero-editor-title" text="Player" class="settings-title"/>
                 <ui:VisualElement name="hero-editor-rows"/>
-                <ui:Button name="close-hero-editor-button" text="Close" class="close-settings-button"/>
+                <ui:Button name="close-hero-editor-button" text="Schließen" class="close-settings-button"/>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="settings-popup" class="settings-popup">
-            <ui:VisualElement class="settings-popup-content">
-                <ui:Label text="Settings" class="settings-title"/>
-                <ui:ScrollView name="settings-sections" class="settings-sections">
-                    <ui:VisualElement class="settings-section">
-                        <ui:Label text="Hero health and tokens" class="settings-section-title"/>
-                        <ui:VisualElement class="settings-options">
-                            <ui:Button name="track-manual-button" text="We track them" class="settings-option"/>
-                            <ui:Button name="track-automatic-button" text="Game tracks them" class="settings-option"/>
-                        </ui:VisualElement>
-                        <ui:Label name="tracking-hint" text="" class="settings-hint"/>
-                    </ui:VisualElement>
-                    <ui:VisualElement name="start-health-section" class="settings-section">
-                        <ui:Label text="Starting health (Hero card + Class card)" class="settings-section-title"/>
-                        <ui:VisualElement name="start-health-rows"/>
-                    </ui:VisualElement>
-                </ui:ScrollView>
-                <ui:Button name="close-settings-button" text="Close" class="close-settings-button"/>
-            </ui:VisualElement>
-        </ui:VisualElement>
+        <ui:Instance template="SettingsWindow" name="settings-window" picking-mode="Ignore" class="overlay"/>
     </ui:VisualElement>
 </ui:UXML>

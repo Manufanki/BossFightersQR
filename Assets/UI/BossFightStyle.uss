@@ -4,7 +4,9 @@
     top: 0;
     right: 0;
     bottom: 0;
-    background-color: rgb(22, 25, 31);
+    background-color: rgb(43, 22, 20);
+    background-image: url("Art/wood.png");
+    background-size: cover;
 }
 
 .boss-header {
@@ -14,9 +16,9 @@
 
 .boss-name {
     font-size: 34px;
-    -unity-font-style: bold;
-    color: rgb(255, 255, 255);
-    margin-bottom: 10px;
+    color: rgb(222, 184, 40);
+    text-shadow: 2px 3px 3px rgba(0, 0, 0, 0.9);
+    margin-bottom: 4px;
 }
 
 .hp-bar-bg {
@@ -50,13 +52,11 @@
 .hp-label {
     color: rgb(255, 255, 255);
     font-size: 16px;
-    -unity-font-style: bold;
 }
 
 .poison-label {
     color: rgb(150, 220, 100);
     font-size: 20px;
-    -unity-font-style: bold;
     margin-top: 6px;
     display: none;
 }
@@ -120,7 +120,6 @@
 .shield-label {
     color: rgb(255, 255, 255);
     font-size: 26px;
-    -unity-font-style: bold;
 }
 
 .shield-caption {
@@ -188,25 +187,39 @@
 
 .player-panel {
     position: relative;
+    min-width: 176px;
     flex-direction: column;
     align-items: flex-start;
-    background-color: rgb(32, 36, 44);
-    padding: 16px;
+    background-color: rgba(26, 24, 23, 0.94);
+    padding: 12px;
     margin-left: 10px;
     margin-right: 10px;
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
     border-bottom-left-radius: 10px;
     border-bottom-right-radius: 10px;
-    border-width: 2px;
-    border-color: rgb(60, 66, 78);
+    border-width: 3px;
+    border-color: rgb(158, 150, 142);
+}
+
+.player-panel-portrait {
+    position: absolute;
+    right: 8px;
+    top: 34px;
+    width: 52px;
+    height: 52px;
+    background-size: cover;
+    border-radius: 8px;
 }
 
 .player-panel-header {
     color: rgb(200, 208, 224);
-    font-size: 13px;
-    -unity-font-style: bold;
-    margin-bottom: 8px;
+    align-self: stretch;
+    font-size: 14px;
+    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .player-panel--selectable {
@@ -220,20 +233,18 @@
 }
 
 .attack-display {
-    align-items: center;
-    margin-bottom: 10px;
+    align-items: flex-start;
+    margin-bottom: 4px;
 }
 
 .attack-caption {
     color: rgb(170, 178, 192);
     font-size: 12px;
-    -unity-font-style: bold;
 }
 
 .attack-value {
     color: rgb(255, 120, 100);
     font-size: 34px;
-    -unity-font-style: bold;
 }
 
 .action-row {
@@ -274,7 +285,6 @@
     bottom: 24px;
     color: rgb(200, 208, 224);
     font-size: 18px;
-    -unity-font-style: bold;
 }
 
 .report-defeat-button {
@@ -322,9 +332,9 @@
 .phase-popup-content {
     width: 420px;
     padding: 24px;
-    background-color: rgb(35, 40, 48);
-    border-width: 2px;
-    border-color: rgb(210, 180, 70);
+    background-color: rgb(38, 30, 27);
+    border-width: 4px;
+    border-color: rgb(158, 150, 142);
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
     border-bottom-left-radius: 10px;
@@ -332,9 +342,8 @@
 }
 
 .phase-popup-title {
-    color: rgb(255, 220, 105);
+    color: rgb(222, 184, 40);
     font-size: 24px;
-    -unity-font-style: bold;
     margin-bottom: 10px;
 }
 
@@ -375,7 +384,6 @@
 .message-popup-title {
     color: rgb(255, 155, 130);
     font-size: 24px;
-    -unity-font-style: bold;
     margin-bottom: 10px;
 }
 
@@ -389,125 +397,12 @@
     align-self: flex-end;
 }
 
-.settings-button {
+.icon-button.settings-button {
     position: absolute;
-    right: 8px;
-    top: 6px;
-    height: 36px;
-    padding: 0 12px;
-    margin: 0;
-    color: rgb(200, 208, 224);
-    background-color: rgb(32, 36, 44);
-    border-width: 1px;
-    border-color: rgb(60, 66, 78);
-}
-
-.settings-popup {
-    display: none;
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.7);
-    align-items: center;
-    justify-content: center;
-}
-
-.settings-popup-content {
-    width: 480px;
-    max-width: 94%;
-    max-height: 94%;
-    padding: 20px;
-    background-color: rgb(35, 40, 48);
-    border-width: 2px;
-    border-color: rgb(90, 130, 190);
-    border-radius: 10px;
-}
-
-.settings-title {
-    color: rgb(170, 205, 255);
-    font-size: 24px;
-    -unity-font-style: bold;
-    margin-bottom: 10px;
-    flex-shrink: 0;
-}
-
-.settings-sections {
-    flex-shrink: 1;
-}
-
-.settings-section {
-    margin-bottom: 14px;
-}
-
-.settings-section-title {
-    color: rgb(255, 255, 255);
-    font-size: 16px;
-    -unity-font-style: bold;
-    margin-bottom: 6px;
-}
-
-.settings-options {
-    flex-direction: row;
-}
-
-.settings-option {
-    flex-grow: 1;
-    flex-basis: 0;
-    height: 48px;
-    font-size: 16px;
-    color: rgb(200, 208, 224);
-    background-color: rgb(32, 36, 44);
-    border-width: 2px;
-    border-color: rgb(60, 66, 78);
-}
-
-.settings-option--selected {
-    color: rgb(255, 255, 255);
-    background-color: rgb(45, 85, 140);
-    border-color: rgb(120, 200, 255);
-}
-
-.settings-hint {
-    color: rgb(200, 208, 224);
-    font-size: 14px;
-    white-space: normal;
-    margin-top: 6px;
-}
-
-.close-settings-button {
-    align-self: flex-end;
-    flex-shrink: 0;
-    height: 48px;
-    min-width: 120px;
-    font-size: 18px;
-}
-
-.stepper-row {
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: 6px;
-}
-
-.stepper-caption {
-    flex-grow: 1;
-    color: rgb(255, 255, 255);
-    font-size: 18px;
-}
-
-.stepper-value {
-    width: 90px;
-    color: rgb(255, 255, 255);
-    font-size: 20px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
-
-.stepper-button {
+    right: 6px;
+    top: 2px;
     width: 48px;
     height: 48px;
-    font-size: 24px;
 }
 
 .hero-vitals {
@@ -516,7 +411,6 @@
     padding: 4px 8px;
     color: rgb(255, 255, 255);
     font-size: 18px;
-    -unity-font-style: bold;
     background-color: rgb(110, 40, 45);
     border-width: 1px;
     border-color: rgb(200, 80, 80);
@@ -529,8 +423,8 @@
     top: auto;
     align-self: center;
     margin-top: 14px;
-    width: 220px;
-    height: 220px;
+    width: 210px;
+    height: 210px;
 }
 
 .portrait .player-row {
@@ -548,8 +442,9 @@
     scale: 1 1;
 }
 
-.portrait .attack-display {
-    margin-bottom: 4px;
+.portrait .attack-caption,
+.phone-landscape .attack-caption {
+    display: none;
 }
 
 .portrait .attack-value {
@@ -610,9 +505,15 @@
 }
 
 .phone-landscape .player-panel {
+    min-width: 168px;
     padding: 8px 10px;
-    margin-left: 5px;
-    margin-right: 5px;
+    margin-left: 3px;
+    margin-right: 3px;
+}
+
+.phone-landscape .player-panel-portrait {
+    width: 36px;
+    height: 36px;
 }
 
 .phone-landscape .player-panel--active {
@@ -631,4 +532,67 @@
 .phone-landscape .message-popup-content {
     width: 500px;
     padding: 16px 20px;
+}
+
+/* More than four heroes: smaller panels, so that all seven fit on a phone. */
+.player-row--crowded .player-panel {
+    min-width: 150px;
+    padding: 6px 8px;
+    margin: 3px;
+}
+
+.player-row--crowded .player-panel-header {
+    font-size: 12px;
+    margin-bottom: 0;
+}
+
+.player-row--crowded .player-panel-portrait {
+    width: 36px;
+    height: 36px;
+    top: 30px;
+}
+
+.player-row--crowded .attack-display {
+    margin-bottom: 0;
+}
+
+.player-row--crowded .attack-value {
+    font-size: 20px;
+    margin: 0;
+}
+
+.player-row--crowded .attack-caption {
+    display: none;
+}
+
+.player-row--crowded .action-indicator {
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    margin-right: 5px;
+}
+
+.player-row--crowded .hero-vitals {
+    margin-bottom: 3px;
+    padding: 0 4px;
+    font-size: 14px;
+}
+
+.portrait .player-row--crowded .player-panel {
+    width: 170px;
+}
+
+.phone-landscape .player-row--crowded .player-panel {
+    width: 98px;
+    min-width: 98px;
+    padding: 4px;
+    margin: 2px;
+}
+
+.phone-landscape .player-row--crowded .player-panel-portrait {
+    display: none;
+}
+
+.phone-landscape .player-row--crowded .attack-value {
+    font-size: 15px;
 }

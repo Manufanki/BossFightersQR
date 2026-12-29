@@ -14,10 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: BossFighters.Core::BossData
   bossName: Peter
   maxHP: 50
+  difficultyHealth:
+    beginner: 80
+    advanced: 100
+    professional: 125
+    insane: 150
   initialShields:
     melee: 3
     ranged: 3
     magic: 3
+  rank: 0
+  enrageRound: 5
+  banner: {fileID: 2800000, guid: 22e69993c0f26200c66912083c0cc14f, type: 3}
+  backdrop: {fileID: 2800000, guid: 2375d0f9a9de14c28d81c1ed7cd134d5, type: 3}
+  legend: "Peter wohnt im Wald neben der \xDCbungsarena und verleiht sich gern als Gegner. Er hat nur ein Auge, aber damit sieht er jeden Fehler. Wer gegen ihn \xFCbt, sollte trotzdem genug Heiltr\xE4nke einpacken."
+  tips: "Konzentriert euch auf ein oder zwei Schilde, statt alle drei anzugreifen."
+  abilities: "Gift: Seine Angriffe vergiften euch, wenn ihr sie nicht ganz abwehrt.\nGerade Runden: Sein Angriff steigt gewaltig.\nNahkampfschild zerst\xF6rt: Alle Helden erleiden Schaden in H\xF6he der Runde.\nHarter Treffer (ab 3 Schaden): Er schl\xE4gt mit 3 Schaden zur\xFCck.\nH\xF6chstens 25 Leben: Er heilt sich einmal um 5."
   attacks:
   - name: Attack1
     target: 0
