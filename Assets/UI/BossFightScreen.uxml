@@ -1,9 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
-    <Style src="project://database/Assets/UI/BossHUD.uss?fileID=7433441132597879392&amp;guid=6e51c26690e6e834283eefcdbe408b06&amp;type=3#BossHUD"/>
     <Style src="CommonStyle.uss"/>
     <Style src="MenuArt.uss"/>
-    <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
     <Style src="SettingsStyle.uss"/>
+    <Style src="BossFightStyle.uss"/>
+    <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
     <ui:VisualElement name="root" class="screen-root" style="flex-grow: 1;">
         <ui:VisualElement name="boss-header" class="boss-header">
             <ui:Label name="boss-name" text="Boss Name" class="boss-name"/>

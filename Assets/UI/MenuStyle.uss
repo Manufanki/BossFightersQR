@@ -109,8 +109,8 @@
 }
 
 .menu-camera {
-    width: 200px;
-    height: 170px;
+    width: 210px;
+    height: 190px;
     margin: 6px 0;
     flex-shrink: 0;
     align-items: center;
@@ -360,7 +360,9 @@
 }
 
 .banner-title {
+    align-self: stretch;
     margin: 0;
+    background-color: rgba(20, 8, 4, 0.55);
     font-size: 32px;
     color: rgb(226, 222, 214);
     -unity-text-align: middle-center;
@@ -428,6 +430,9 @@
 
 .info-victory {
     margin: 0;
+    padding: 0 8px;
+    background-color: rgba(10, 16, 14, 0.72);
+    border-radius: 6px;
     font-size: 15px;
     color: rgb(222, 184, 40);
     text-shadow: 1px 2px 2px rgba(0, 0, 0, 1);
@@ -636,6 +641,7 @@
 
 /* Wide screens */
 .wide .table {
+    padding-left: 236px;
     left: 120px;
     right: 120px;
     top: 12px;
@@ -645,9 +651,11 @@
 }
 
 .wide .table-intro {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
     width: 236px;
-    align-self: stretch;
-    justify-content: flex-start;
 }
 
 .wide .table-title {
@@ -659,8 +667,8 @@
 }
 
 .wide .menu-camera {
-    width: 150px;
-    height: 190px;
+    width: 176px;
+    height: 230px;
 }
 
 .wide .player-name-input {
@@ -678,6 +686,11 @@
 .wide .seat-5 { top: 50%; margin-top: -46px; }
 .wide .seat-6 { top: auto; bottom: 26px; margin-right: 0; }
 .wide .corner-button { right: 116px; }
+
+/* All four heroes or classes in one row. */
+.wide .settings-popup-content {
+    width: 560px;
+}
 
 .wide .banner-card {
     width: 420px;
@@ -698,10 +711,23 @@
     justify-content: flex-end;
 }
 
+/* The ribbons become tabs, which leaves more height for the text. */
+.phone-landscape .chapters {
+    margin: 0 96px;
+    padding: 36px 0 0 0;
+}
+
 .phone-landscape .ribbon {
+    position: absolute;
+    top: 0;
+    width: 32.6%;
     height: 32px;
     font-size: 18px;
 }
+
+.phone-landscape #legend-ribbon { left: 0; }
+.phone-landscape #tips-ribbon { left: 33.7%; }
+.phone-landscape #abilities-ribbon { right: 0; }
 
 .phone-landscape .chapter-text {
     font-size: 17px;
