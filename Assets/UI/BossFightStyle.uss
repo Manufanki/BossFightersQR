@@ -37,7 +37,7 @@
     position: absolute;
     left: 116px;
     right: 116px;
-    top: 190px;
+    top: 194px;
     align-items: center;
 }
 
@@ -535,11 +535,12 @@
     font-size: 30px;
 }
 
+/* Between the hero at the left and the camera */
 .wide .boss-body {
-    left: 100px;
+    left: 112px;
     right: auto;
-    width: 360px;
-    top: 66px;
+    width: 286px;
+    top: 74px;
     align-items: flex-start;
 }
 
@@ -578,13 +579,32 @@
 
 .phone-landscape .boss-name {
     left: 180px;
+    top: 2px;
+    font-size: 24px;
 }
 
+/* Two rows of chips have to fit above the banner and the camera, so the form stands beside them. */
 .phone-landscape .boss-body {
+    flex-direction: row;
     left: 180px;
-    top: 58px;
-    width: 420px;
+    top: 38px;
+    width: 600px;
 }
+
+.phone-landscape .boss-form {
+    flex-shrink: 0;
+    margin-right: 6px;
+}
+
+.phone-landscape .boss-chips { flex-shrink: 1; }
+
+.phone-landscape .boss-chip {
+    height: 24px;
+    margin: 1px;
+    padding: 0 5px;
+}
+
+.phone-landscape .boss-chip-label { font-size: 14px; }
 
 .phone-landscape .camera-panel {
     left: 96px;
