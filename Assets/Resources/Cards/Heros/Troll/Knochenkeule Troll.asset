@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: Knochenkeule Troll
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Knochenkeule
-  description: 
+  description: "Nahkampf-Angriff 4.\nHast du danach 15 Lebenspunkte oder mehr: Ziehe 2 Karten."
   qrId: AQAAAA==
   heroType: 3
   classType: 0
   effects:
-  - rid: 8571227120829202604
-  - rid: 8571227120829202605
+  - rid: 1307736592916388743
+  - rid: 1224042291299448555
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202604
+    - rid: 1307736592916388743
       type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 0
@@ -32,9 +32,7 @@ MonoBehaviour:
           constant: 4
           min: 0
           max: 0
-    - rid: 8571227120829202605
+    - rid: 1224042291299448555
       type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: 'Hast du danach 15 Lebenspunkte oder mehr: Ziehe 2 Karten
-
-'
+        description: "Hast du danach 15 Lebenspunkte oder mehr: Ziehe 2 Karten."

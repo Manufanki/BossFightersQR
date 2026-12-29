@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "D\xE4monischer Pakt Mage"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "D\xE4monischer Pakt"
-  description: 
+  description: "Schutz 5.\nDu verlierst 2 Lebenspunkte."
   qrId: AQEAAA==
   heroType: 0
   classType: 2

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sonnenfeuer Elf
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Sonnenfeuer
-  description: 
+  description: Magie-Angriff 4.
   qrId: IgAAAA==
   heroType: 2
   classType: 0

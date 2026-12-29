@@ -13,27 +13,31 @@ MonoBehaviour:
   m_Name: Arkane Klinge
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Arkane Klinge
-  description: 
+  description: "Nahkampf-Verst\xE4rkung 4.\nMagie-Verst\xE4rkung 3."
   qrId: FgEAAA==
   heroType: 0
   classType: 0
   effects:
-  - rid: 8571227120829202522
-  - rid: 8571227120829202523
+  - rid: 1187447190815101363
+  - rid: 1433423145916793881
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202522
+    - rid: 1187447190815101363
       type: {class: SupportCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 0
         damage:
           mode: 0
           constant: 4
-    - rid: 8571227120829202523
+          min: 0
+          max: 0
+    - rid: 1433423145916793881
       type: {class: SupportCardEffect, ns: , asm: BossFighters.Core}
       data:
-        damageType: 1
+        damageType: 2
         damage:
           mode: 0
           constant: 3
+          min: 0
+          max: 0

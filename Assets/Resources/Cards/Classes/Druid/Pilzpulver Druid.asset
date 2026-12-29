@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Pilzpulver Druid
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Pilzpulver
-  description: 
+  description: "Ein Held deiner Wahl erh\xE4lt 5 Lebenspunkte.\nDieser Held darf sofort eine Aktion ausf\xFChren."
   qrId: XQAAAA==
   heroType: 0
   classType: 4

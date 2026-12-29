@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Schattenrobe Rogue
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Schattenrobe
-  description: 
+  description: Schutz 3.
   qrId: UAAAAA==
   heroType: 0
   classType: 3

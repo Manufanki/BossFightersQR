@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
+  m_Name: Explosivkristall
+  m_EditorClassIdentifier: BossFighters.Core::CardData
+  cardName: Explosivkristall
+  description: "Senke einen Boss-Schild deiner Wahl um 7.\nDies l\xF6st den Effekt des Boss-Schildes nicht aus."
+  qrId: OgEAAA==
+  heroType: 0
+  classType: 0
+  effects:
+  - rid: 1210895320072892701
+  references:
+    version: 2
+    RefIds:
+    - rid: 1210895320072892701
+      type: {class: ShieldStrikeCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        damage:
+          mode: 0
+          constant: 7
+          min: 0
+          max: 0
+        suppressShieldTrigger: 1
+        poisonOnBreak:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Diadem der Unsichtbarkeit Elf
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Diadem der Unsichtbarkeit
-  description: 
+  description: "Spielst du als n\xE4chstes einen Angriff, erh\xF6ht sich dieser um 3.\nF\xFChre 1 weitere Aktion aus."
   qrId: WAEAAA==
   heroType: 2
   classType: 0

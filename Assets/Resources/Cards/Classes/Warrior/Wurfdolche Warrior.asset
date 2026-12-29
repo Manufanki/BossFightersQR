@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wurfdolche Warrior
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Wurfdolche
-  description: 
+  description: "Fernkampf-Verst\xE4rkung 3."
   qrId: OgAAAA==
   heroType: 0
   classType: 1

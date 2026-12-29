@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Schwert der Rubingarde Warrior
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Schwert der Rubingarde
-  description: 
+  description: Nahkampf-Angriff 4.
   qrId: NwAAAA==
   heroType: 0
   classType: 1

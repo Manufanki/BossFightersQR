@@ -13,27 +13,31 @@ MonoBehaviour:
   m_Name: Pestbote
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Pestbote
-  description: 
+  description: "Du darfst diese Karte nur ausspielen, wenn du zus\xE4tzlich eine andere Handkarte auf deinen Nachziehstapel legst. Der Boss erh\xE4lt 2 Gift."
   qrId: aAEAAA==
   heroType: 0
   classType: 0
   effects:
-  - rid: 8571227120829202529
-  - rid: 8571227120829202530
+  - rid: 1708399458177608998
+  - rid: 2215242618698514060
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202529
+    - rid: 1708399458177608998
       type: {class: DrawCardEffect, ns: , asm: BossFighters.Core}
       data:
         cardsToDraw:
           mode: 0
           constant: -1
-        targetMode: 1
-    - rid: 8571227120829202530
+          min: 0
+          max: 0
+        targetMode: 0
+    - rid: 2215242618698514060
       type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 4
         damage:
           mode: 0
           constant: 2
+          min: 0
+          max: 0

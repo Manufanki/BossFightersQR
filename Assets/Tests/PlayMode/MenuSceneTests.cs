@@ -130,6 +130,18 @@ public class MenuSceneTests
     }
 
     [UnityTest]
+    public IEnumerator PrintedHeroAndClassCardsAreKnown()
+    {
+        HeroCardData[] cards = Resources.LoadAll<HeroCardData>("HeroCards");
+        yield return Scan(cards.First(card => card.heroType == HeroType.Troll).qrId);
+        yield return Scan(cards.First(card => card.classType == ClassType.Druid).qrId);
+
+        PartyMember draft = Object.FindAnyObjectByType<MenuHUD>().Party.Draft;
+        Assert.That((draft.hero, draft.heroClass), Is.EqualTo((HeroType.Troll, ClassType.Druid)));
+        Assert.That(IsVisible("menu-popup"), Is.False);
+    }
+
+    [UnityTest]
     public IEnumerator PlayingCardsAreNotAcceptedAtTheTable()
     {
         yield return Scan(Resources.LoadAll<CardData>("Cards").First().qrId);

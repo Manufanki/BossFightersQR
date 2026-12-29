@@ -17,7 +17,8 @@ public sealed class TableScreen : MenuScreen
 
     private readonly Party _party;
     private readonly PartyStore _store;
-    private readonly HeroCardStore _heroCards;
+    private readonly HeroCardRegistry _heroCards;
+    private readonly HeroCardStore _learnedCards;
     private readonly CardRegistry _actionCards;
     private readonly QRCodeReader _reader;
     private readonly MenuPopup _popup;
@@ -41,12 +42,13 @@ public sealed class TableScreen : MenuScreen
     private string _shownClassClass;
     private bool _isActive;
 
-    public TableScreen(VisualElement root, Party party, PartyStore store, HeroCardStore heroCards, CardRegistry actionCards,
-        QRCodeReader reader, MenuPopup popup, Action onNext) : base(root, "table-screen")
+    public TableScreen(VisualElement root, Party party, PartyStore store, HeroCardRegistry heroCards, HeroCardStore learnedCards,
+        CardRegistry actionCards, QRCodeReader reader, MenuPopup popup, Action onNext) : base(root, "table-screen")
     {
         _party = party;
         _store = store;
         _heroCards = heroCards;
+        _learnedCards = learnedCards;
         _actionCards = actionCards;
         _reader = reader;
         _popup = popup;
@@ -124,7 +126,7 @@ public sealed class TableScreen : MenuScreen
     // Enters a scanned card. Unknown codes are learned by asking once.
     public void EnterCard(string code)
     {
-        if (_heroCards.TryGet(code, out HeroType hero, out ClassType heroClass))
+        if (_heroCards.TryGet(code, out HeroType hero, out ClassType heroClass) || _learnedCards.TryGet(code, out hero, out heroClass))
         {
             if (hero != HeroType.All)
                 _party.SetHero(hero);
@@ -137,8 +139,8 @@ public sealed class TableScreen : MenuScreen
         }
         else
         {
-            IEnumerable<MenuPopup.Option> heroes = HeroCatalog.Heroes.Select(type => HeroOption(type, () => _heroCards.Learn(code, type)));
-            IEnumerable<MenuPopup.Option> classes = HeroCatalog.Classes.Select(type => ClassOption(type, () => _heroCards.Learn(code, type)));
+            IEnumerable<MenuPopup.Option> heroes = HeroCatalog.Heroes.Select(type => HeroOption(type, () => _learnedCards.Learn(code, type)));
+            IEnumerable<MenuPopup.Option> classes = HeroCatalog.Classes.Select(type => ClassOption(type, () => _learnedCards.Learn(code, type)));
             _popup.Show("Welche Karte ist das?", $"Diese Karte kenne ich noch nicht. Ich merke sie mir für das nächste Mal. (Code {code})",
                 heroes.Concat(classes));
         }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wurzelwand Druid
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Wurzelwand
-  description: 
+  description: Schutz 3.
   qrId: WQAAAA==
   heroType: 0
   classType: 4

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: "Horn des H\xE4uptlings Troll"
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: "Horn des H\xE4uptlings"
-  description: 
+  description: "Ein Held deiner Wahl zieht 3 Karten.\nDieser Held darf sofort eine Aktion ausf\xFChren."
   qrId: EQAAAA==
   heroType: 3
   classType: 0

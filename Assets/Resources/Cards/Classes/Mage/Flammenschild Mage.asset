@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Flammenschild Mage
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Flammenschild
-  description: 
+  description: "Magie-Verst\xE4rkung 2.\nSchutz 2."
   qrId: RQAAAA==
   heroType: 0
   classType: 2

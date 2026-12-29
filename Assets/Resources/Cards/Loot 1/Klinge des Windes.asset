@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Klinge des Windes
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Klinge des Windes
-  description: 
+  description: "Nahkampf-Angriff 3.\nF\xFChre 1 weitere Aktion aus."
   qrId: CwEAAA==
   heroType: 0
   classType: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Improvisieren Halfing
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Improvisieren
-  description: 
+  description: Ein Held deiner Wahl spielt nacheinander die obersten 2 Karten seines Nachziehstapels aus.
   qrId: NQAAAA==
   heroType: 4
   classType: 0

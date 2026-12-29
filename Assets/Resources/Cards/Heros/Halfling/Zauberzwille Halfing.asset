@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Zauberzwille Halfing
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Zauberzwille
-  description: 
+  description: "Fernkampf-Angriff 2.\nMagie-Angriff 2."
   qrId: NAAAAA==
   heroType: 4
   classType: 0

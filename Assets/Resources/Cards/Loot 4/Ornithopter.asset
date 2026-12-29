@@ -13,19 +13,26 @@ MonoBehaviour:
   m_Name: Ornithopter
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Ornithopter
-  description: 
+  description: "Der Boss verliert sofort 3 Leben.\nF\xFChre 1 weitere Aktion aus."
   qrId: GgEAAA==
   heroType: 0
   classType: 0
   effects:
-  - rid: 8571227120829202527
+  - rid: 2217488203154944103
+  - rid: 1355875723844814137
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202527
+    - rid: 2217488203154944103
       type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 3
         damage:
           mode: 0
           constant: 3
+          min: 0
+          max: 0
+    - rid: 1355875723844814137
+      type: {class: LightningCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        additionalActions: 1

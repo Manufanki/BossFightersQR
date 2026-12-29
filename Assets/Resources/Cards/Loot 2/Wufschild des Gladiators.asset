@@ -12,28 +12,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Wufschild des Gladiators
   m_EditorClassIdentifier: BossFighters.Core::CardData
-  cardName: Wufschild des Gladiators
-  description: 
+  cardName: Wurfschild des Gladiators
+  description: "Fernkampf-Verst\xE4rkung 3.\nSchutz 3."
   qrId: DAEAAA==
   heroType: 0
   classType: 0
   effects:
-  - rid: 8571227120829202510
-  - rid: 8571227120829202511
+  - rid: 1342109290828008047
+  - rid: 2301197975294415347
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202510
+    - rid: 1342109290828008047
       type: {class: SupportCardEffect, ns: , asm: BossFighters.Core}
       data:
         damageType: 1
         damage:
           mode: 0
           constant: 3
-    - rid: 8571227120829202511
-      type: {class: HealCardEffect, ns: , asm: BossFighters.Core}
+          min: 0
+          max: 0
+    - rid: 2301197975294415347
+      type: {class: ProtectionCardEffect, ns: , asm: BossFighters.Core}
       data:
-        healing:
+        protection:
           mode: 0
           constant: 3
+          min: 0
+          max: 0
         targetMode: 1

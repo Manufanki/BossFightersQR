@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lyrias Ring Elf
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Lyrias Ring
-  description: 
+  description: "Alle Helden erhalten je 2 Lebenspunkte.\nF\xFChre 1 weitere Aktion aus."
   qrId: JgAAAA==
   heroType: 2
   classType: 0

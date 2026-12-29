@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Hand-Armbrust Warrior 1
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Klingenblitz
-  description: 
+  description: Magie-Angriff 3.
   qrId: OwAAAA==
   heroType: 0
   classType: 1

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Hand-Armbrust Rogue
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Hand-Armbrust
-  description: 
+  description: Fernkampf-Angriff 3.
   qrId: TQAAAA==
   heroType: 0
   classType: 3

@@ -39,11 +39,11 @@ Assets/Resources/Cards/Classes/Warrior/Rune der Rache Warrior.asset|AttackCardEf
 Assets/Resources/Cards/Classes/Warrior/Schulterdornen Warrior.asset|AttackCardEffect,ProtectionCardEffect
 Assets/Resources/Cards/Classes/Warrior/Schwert der Rubingarde Warrior.asset|AttackCardEffect
 Assets/Resources/Cards/Classes/Warrior/Wurfdolche Warrior.asset|SupportCardEffect
-Assets/Resources/Cards/Heros/Dwarf/Anti-Boss-3000 -SPECIAL Dwarf.asset|
+Assets/Resources/Cards/Heros/Dwarf/Anti-Boss-3000 -SPECIAL Dwarf.asset|SpecialCardEffect
 Assets/Resources/Cards/Heros/Dwarf/Felsspalter Dwarf.asset|AttackCardEffect
 Assets/Resources/Cards/Heros/Dwarf/Gardenhelm Dwarf.asset|ProtectionCardEffect,RemoveStatusCardEffect
 Assets/Resources/Cards/Heros/Dwarf/Morgenstern Dwarf.asset|SupportCardEffect,HealCardEffect
-Assets/Resources/Cards/Heros/Dwarf/Runenstein Dwarf.asset|AttackCardEffect
+Assets/Resources/Cards/Heros/Dwarf/Runenstein Dwarf.asset|AttackCardEffect,LightningCardEffect
 Assets/Resources/Cards/Heros/Dwarf/Schlagring Dwarf.asset|SupportCardEffect
 Assets/Resources/Cards/Heros/Dwarf/Stollensprenger Dwarf.asset|AttackCardEffect
 Assets/Resources/Cards/Heros/Dwarf/Titan-Armschoner Dwarf.asset|ProtectionCardEffect,ProtectionCardEffect
@@ -78,16 +78,30 @@ Assets/Resources/Cards/Heros/Troll/Omas Helm Troll.asset|ProtectionCardEffect,Sp
 Assets/Resources/Cards/Heros/Troll/Opas Gürtel Troll.asset|ProtectionCardEffect
 Assets/Resources/Cards/Heros/Troll/Schulterramme Troll.asset|SupportCardEffect,SpecialCardEffect
 Assets/Resources/Cards/Heros/Troll/Wurfbeil Troll.asset|AttackCardEffect
+Assets/Resources/Cards/Items/Glücksbringer.asset|SpecialCardEffect
+Assets/Resources/Cards/Items/Heiltrank.asset|HealCardEffect
+Assets/Resources/Cards/Items/Medizintasche.asset|RemoveStatusCardEffect
+Assets/Resources/Cards/Items/Rucksack.asset|DrawCardEffect
+Assets/Resources/Cards/Items/Trinkschlauch.asset|HealCardEffect
 Assets/Resources/Cards/Loot 1/Arkanes Monokel.asset|SupportCardEffect,SupportCardEffect
 Assets/Resources/Cards/Loot 1/Benner des Mutes.asset|ExtraTurnCardEffect,LightningCardEffect
+Assets/Resources/Cards/Loot 1/Borax' Kriegshammer.asset|AttackCardEffect,RemoveStatusCardEffect
 Assets/Resources/Cards/Loot 1/Fluchbrecher.asset|SpecialCardEffect
+Assets/Resources/Cards/Loot 1/Harlekinpeitsche.asset|SupportCardEffect,SupportCardEffect,SupportCardEffect
 Assets/Resources/Cards/Loot 1/Klinge des Windes.asset|AttackCardEffect,LightningCardEffect
 Assets/Resources/Cards/Loot 1/Lebendige Stiefel.asset|ProtectionCardEffect,DrawCardEffect,LightningCardEffect
+Assets/Resources/Cards/Loot 1/Rune des Königs.asset|DrawCardEffect,LightningCardEffect
+Assets/Resources/Cards/Loot 1/Wunderlampe.asset|SpecialCardEffect
+Assets/Resources/Cards/Loot 10/Astrale Linse.asset|SpecialCardEffect,LightningCardEffect
+Assets/Resources/Cards/Loot 10/Pfeilhagel.asset|SupportCardEffect,AttackCardEffect
+Assets/Resources/Cards/Loot 10/Stachel des Frostskorpions.asset|AttackCardEffect,AttackCardEffect
+Assets/Resources/Cards/Loot 10/Toxikum.asset|SpecialCardEffect
+Assets/Resources/Cards/Loot 10/Träne des Mitleids.asset|SpecialCardEffect
 Assets/Resources/Cards/Loot 2/Anspornen.asset|DrawCardEffect,ExtraTurnCardEffect
 Assets/Resources/Cards/Loot 2/Himmelsrune.asset|AttackCardEffect,DrawCardEffect
 Assets/Resources/Cards/Loot 2/Schicksalsmünze.asset|SupportCardEffect
 Assets/Resources/Cards/Loot 2/Waffengift.asset|ShieldStrikeCardEffect
-Assets/Resources/Cards/Loot 2/Wufschild des Gladiators.asset|SupportCardEffect,HealCardEffect
+Assets/Resources/Cards/Loot 2/Wufschild des Gladiators.asset|SupportCardEffect,ProtectionCardEffect
 Assets/Resources/Cards/Loot 3/Elexier der Sorglosigkeit.asset|RemoveStatusCardEffect,RemoveStatusCardEffect
 Assets/Resources/Cards/Loot 3/Feenkokon.asset|HealCardEffect,LightningCardEffect
 Assets/Resources/Cards/Loot 3/Geweihte Schulterplatten.asset|ProtectionCardEffect,CleanseAttackCardEffect
@@ -95,7 +109,30 @@ Assets/Resources/Cards/Loot 3/Opas Glasauge Troll.asset|SpecialCardEffect
 Assets/Resources/Cards/Loot 3/Pyrofalle.asset|ShieldStrikeCardEffect
 Assets/Resources/Cards/Loot 3/Todsicherer Pfeil.asset|SupportCardEffect
 Assets/Resources/Cards/Loot 4/Arkane Klinge.asset|SupportCardEffect,SupportCardEffect
-Assets/Resources/Cards/Loot 4/Magische Haut.asset|HealCardEffect,LightningCardEffect
-Assets/Resources/Cards/Loot 4/Ornithopter.asset|AttackCardEffect
+Assets/Resources/Cards/Loot 4/Magische Haut.asset|ProtectionCardEffect,LightningCardEffect
+Assets/Resources/Cards/Loot 4/Ornithopter.asset|AttackCardEffect,LightningCardEffect
 Assets/Resources/Cards/Loot 4/Perfektes Zusammenspiel.asset|DrawCardEffect,DrawCardEffect,LightningCardEffect
 Assets/Resources/Cards/Loot 4/Pestbote.asset|DrawCardEffect,AttackCardEffect
+Assets/Resources/Cards/Loot 5/Amulett der Zeit.asset|SpecialCardEffect
+Assets/Resources/Cards/Loot 5/Geisterrüstung.asset|ProtectionCardEffect,ProtectionCardEffect,SpecialCardEffect
+Assets/Resources/Cards/Loot 5/Hypernova.asset|SupportCardEffect,HealCardEffect
+Assets/Resources/Cards/Loot 6/Helm des Windes.asset|ProtectionCardEffect,LightningCardEffect
+Assets/Resources/Cards/Loot 6/Kettenblitz.asset|AttackCardEffect,SpecialCardEffect
+Assets/Resources/Cards/Loot 6/Lichtpfeile.asset|AttackCardEffect,SpecialCardEffect
+Assets/Resources/Cards/Loot 6/Schwelende Keule.asset|AttackCardEffect,SpecialCardEffect
+Assets/Resources/Cards/Loot 6/Trommel der Ahnen.asset|RemoveStatusCardEffect
+Assets/Resources/Cards/Loot 7/Astralschild.asset|SupportCardEffect,ProtectionCardEffect
+Assets/Resources/Cards/Loot 7/Drachenspeichel.asset|HealCardEffect
+Assets/Resources/Cards/Loot 7/Gaias Köcher.asset|AttackCardEffect,AttackCardEffect
+Assets/Resources/Cards/Loot 7/Lava-Axt.asset|AttackCardEffect,HealCardEffect
+Assets/Resources/Cards/Loot 7/Stab der Vergiftung.asset|SpecialCardEffect,LightningCardEffect
+Assets/Resources/Cards/Loot 8/Arkanfalter.asset|AttackCardEffect,SpecialCardEffect,LightningCardEffect
+Assets/Resources/Cards/Loot 8/Donnerspeer.asset|AttackCardEffect,SpecialCardEffect
+Assets/Resources/Cards/Loot 8/Giftexplosion.asset|SpecialCardEffect
+Assets/Resources/Cards/Loot 8/Magische Eruption.asset|SpecialCardEffect,DrawCardEffect
+Assets/Resources/Cards/Loot 9/Explosivkristall.asset|ShieldStrikeCardEffect
+Assets/Resources/Cards/Loot 9/Geflügelter Schild.asset|ProtectionCardEffect,LightningCardEffect
+Assets/Resources/Cards/Loot 9/Stachelbola.asset|SpecialCardEffect,LightningCardEffect
+Assets/Resources/Cards/Loot 9/Vampirischer Sog.asset|AttackCardEffect,HealCardEffect
+Assets/Resources/Cards/Loot 9/Zwillingsklinge.asset|SupportCardEffect,AttackCardEffect
+Assets/Resources/Cards/Statuseffekte/Schleim.asset|SpecialCardEffect

@@ -13,24 +13,26 @@ MonoBehaviour:
   m_Name: Gezielter Schuss Elf
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Gezielter Schuss
-  description: 
+  description: "Fernkampf-Angriff: Die St\xE4rke des Angriffs entspricht der aktuellen Runde (1 in Runde 1, 2 in Runde 2, usw.). F\xFChre 1 weitere Aktion aus."
   qrId: VwEAAA==
   heroType: 2
   classType: 0
   effects:
-  - rid: 8571227120829202557
-  - rid: 8571227120829202558
+  - rid: 1436658349373600769
+  - rid: 2199928796957204936
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202557
+    - rid: 1436658349373600769
       type: {class: AttackCardEffect, ns: , asm: BossFighters.Core}
       data:
-        damageType: 0
+        damageType: 1
         damage:
           mode: 1
           constant: 0
-    - rid: 8571227120829202558
+          min: 0
+          max: 0
+    - rid: 2199928796957204936
       type: {class: LightningCardEffect, ns: , asm: BossFighters.Core}
       data:
         additionalActions: 1

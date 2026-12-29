@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
+  m_Name: Harlekinpeitsche
+  m_EditorClassIdentifier: BossFighters.Core::CardData
+  cardName: Harlekinpeitsche
+  description: "Nahkampf-Verst\xE4rkung 3.\nFernkampf-Verst\xE4rkung 3.\nMagie-Verst\xE4rkung 3."
+  qrId: MQEAAA==
+  heroType: 0
+  classType: 0
+  effects:
+  - rid: 1483445759840634114
+  - rid: 2045877862230263140
+  - rid: 1795352253146242814
+  references:
+    version: 2
+    RefIds:
+    - rid: 1483445759840634114
+      type: {class: SupportCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        damageType: 0
+        damage:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+    - rid: 2045877862230263140
+      type: {class: SupportCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        damageType: 1
+        damage:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+    - rid: 1795352253146242814
+      type: {class: SupportCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        damageType: 2
+        damage:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0

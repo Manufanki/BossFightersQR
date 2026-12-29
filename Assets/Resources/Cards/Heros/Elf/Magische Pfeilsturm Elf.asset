@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Magische Pfeilsturm Elf
   m_EditorClassIdentifier: BossFighters.Core::CardData
-  cardName: Magische Pfeilsturm
-  description: 
+  cardName: Magischer Pfeilsturm
+  description: "Magie-Verst\xE4rkung 3."
   qrId: IwAAAA==
   heroType: 2
   classType: 0

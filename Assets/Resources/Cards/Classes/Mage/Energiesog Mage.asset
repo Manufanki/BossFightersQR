@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Energiesog Mage
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Energiesog
-  description: 
+  description: "Magie-Angriff 2.\nEin Held deiner Wahl erh\xE4lt 2 Lebenspunkte."
   qrId: SgAAAA==
   heroType: 0
   classType: 2

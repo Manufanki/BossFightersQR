@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wyrmzahnklinge Druid
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Wyrmzahnklinge
-  description: 
+  description: Nahkampf-Angriff 3.
   qrId: WgAAAA==
   heroType: 0
   classType: 4

@@ -10,6 +10,7 @@ public class MenuHUD : MonoBehaviour
 {
     [SerializeField] private CampaignLibrary library;
     [SerializeField] private CardDatabase cardDatabase;
+    [SerializeField] private HeroCardDatabase heroCardDatabase;
     [SerializeField] private QRCodeReader qrCodeReader;
     [Tooltip("Reference width and height for screens that are taller than wide, e.g. phones.")]
     [SerializeField] private Vector2Int portraitResolution = new Vector2Int(540, 960);
@@ -78,7 +79,9 @@ public class MenuHUD : MonoBehaviour
         var settings = new SettingsView(_root, new GameSettings(), () => Party.CreatePlayers());
         var popup = new MenuPopup(_root);
         IEnumerable<CardData> cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
-        _table = new TableScreen(_root, Party, new PartyStore(), new HeroCardStore(), new CardRegistry(cards), qrCodeReader, popup, ShowOverview);
+        IEnumerable<HeroCardData> heroCards = heroCardDatabase != null ? heroCardDatabase.Cards : new List<HeroCardData>();
+        _table = new TableScreen(_root, Party, new PartyStore(), new HeroCardRegistry(heroCards), new HeroCardStore(), new CardRegistry(cards), qrCodeReader,
+            popup, ShowOverview);
         _overview = new OverviewScreen(_root, library, _progress, ShowTable, ShowBossList);
         _bossList = new BossListScreen(_root, library, _progress, ShowOverview, ShowBossInfo, settings.Open);
         _bossInfo = new BossInfoScreen(_root, _progress, ShowBossList, StartFight);

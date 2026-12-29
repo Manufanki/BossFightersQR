@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Vipernzahn Rogue
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Vipernzahn
-  description: 
+  description: "Fernkampf-Angriff 2.\nDer Boss erh\xE4lt 1 Gift."
   qrId: UQAAAA==
   heroType: 0
   classType: 3

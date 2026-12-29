@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Elexier der Sorglosigkeit
   m_EditorClassIdentifier: BossFighters.Core::CardData
-  cardName: Elexier der Sorglosigkeit
-  description: 
+  cardName: Elixier der Sorglosigkeit
+  description: Entferne 1 Statusmarke von einem Helden deiner Wahl. Entferne je 1 Statusmarke von jedem Helden.
   qrId: EQEAAA==
   heroType: 0
   classType: 0

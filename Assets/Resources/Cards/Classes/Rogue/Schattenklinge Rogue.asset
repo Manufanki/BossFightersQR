@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Schattenklinge Rogue
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Schattenklinge
-  description: 
+  description: Nahkampf-Angriff 3.
   qrId: SwAAAA==
   heroType: 0
   classType: 3

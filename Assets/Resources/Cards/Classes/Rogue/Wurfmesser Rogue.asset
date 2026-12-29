@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wurfmesser Rogue
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Wurfmesser
-  description: 
+  description: "Fernkampf-Verst\xE4rkung 3."
   qrId: TgAAAA==
   heroType: 0
   classType: 3

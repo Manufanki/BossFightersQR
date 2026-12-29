@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Obsidiansplitter Mage
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Obsidiansplitter
-  description: 
+  description: Fernkampf-Angriff 3.
   qrId: RwAAAA==
   heroType: 0
   classType: 2

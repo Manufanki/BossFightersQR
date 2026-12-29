@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Perfektes Zusammenspiel
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Perfektes Zusammenspiel
-  description: 
+  description: "Jeder Held zieht 2 Karten.\nJeder Held legt 1 seiner Handkarten verdeckt auf seinen Nachziehstapel.\nF\xFChre 1 weitere Aktion aus."
   qrId: FwEAAA==
   heroType: 0
   classType: 0

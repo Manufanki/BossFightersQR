@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Beulenmacher Halfing
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Beulenmacher
-  description: 
+  description: Fernkampf-Angriff 3.
   qrId: LwAAAA==
   heroType: 4
   classType: 0

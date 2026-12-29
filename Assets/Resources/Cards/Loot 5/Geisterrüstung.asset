@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
+  m_Name: "Geisterr\xFCstung"
+  m_EditorClassIdentifier: BossFighters.Core::CardData
+  cardName: "Geisterr\xFCstung"
+  description: "Schutz 3.\nSchutz 3.\nDu musst dir 1 Statusmarke deiner Wahl aus dem Vorrat nehmen."
+  qrId: HwEAAA==
+  heroType: 0
+  classType: 0
+  effects:
+  - rid: 1628985511213753697
+  - rid: 1324223548604717832
+  - rid: 2073135204664363761
+  references:
+    version: 2
+    RefIds:
+    - rid: 1628985511213753697
+      type: {class: ProtectionCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        protection:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+        targetMode: 1
+    - rid: 1324223548604717832
+      type: {class: ProtectionCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        protection:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+        targetMode: 1
+    - rid: 2073135204664363761
+      type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
+      data:
+        description: Du musst dir 1 Statusmarke deiner Wahl aus dem Vorrat nehmen.

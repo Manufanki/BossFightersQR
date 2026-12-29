@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wurfbeil Troll
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Wurfbeil
-  description: 
+  description: Fernkampf-Angriff 2.
   qrId: AgAAAA==
   heroType: 3
   classType: 0

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 801510caa6a2fac4da879fb421225fcb, type: 3}
   m_Name: Meteroitenschauer Mage
   m_EditorClassIdentifier: BossFighters.Core::CardData
-  cardName: Meteroitenschauer
-  description: 
+  cardName: Meteoritenschauer
+  description: "Der Schaden dieser Karte wird zuf\xE4llig bestimmt.\nNahkampf-Angriff 1\u20133.\nFernkampf-Angriff 1\u20133.\nMagie-Angriff 1\u20133.\nDu verlierst 2 Lebenspunkte."
   qrId: WQEAAA==
   heroType: 0
   classType: 2

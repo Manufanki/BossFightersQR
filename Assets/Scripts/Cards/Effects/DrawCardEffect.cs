@@ -1,6 +1,7 @@
 using System;
 
-// Instructs the player to draw cards from their physical draw pile.
+// Instructs the player to draw cards from their physical draw pile, or to put hand cards back on
+// it if the value is negative.
 [Serializable]
 public class DrawCardEffect : CardEffect
 {
@@ -10,6 +11,9 @@ public class DrawCardEffect : CardEffect
     public override void Resolve(IEffectContext context)
     {
         // Physical draw piles are handled by the players; the app only reports the instruction.
-        context.Report($"{targetMode.Describe(context)}: {GameText.GetCards(context.Evaluate(cardsToDraw))} ziehen.");
+        int count = context.Evaluate(cardsToDraw);
+        context.Report(count < 0
+            ? $"{targetMode.Describe(context)}: {GameText.GetCards(-count)} aus der Hand auf den Nachziehstapel legen."
+            : $"{targetMode.Describe(context)}: {GameText.GetCards(count)} ziehen.");
     }
 }

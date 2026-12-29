@@ -205,4 +205,15 @@ public class CardFlowTests
         Assert.That(game.Scan(0), Is.False);
         Assert.That(game.Boss.CurrentHP, Is.EqualTo(47));
     }
+    [Test]
+    public void NegativeDrawsPutHandCardsBack()
+    {
+        using var game = new GameFixture(cards: new[]
+        {
+            Card(new DrawCardEffect { cardsToDraw = Value(-1), targetMode = TargetMode.AllPlayers })
+        });
+        game.StartActionPhase(1);
+        game.Play(0);
+        Assert.That(game.Messages, Has.Some.EqualTo("Alle Helden: 1 Karte aus der Hand auf den Nachziehstapel legen."));
+    }
 }

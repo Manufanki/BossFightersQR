@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Arkanes Monokel
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Arkanes Monokel
-  description: 
+  description: "Fernkampf-Verst\xE4rkung 3.\nMagie-Verst\xE4rkung 3."
   qrId: BwEAAA==
   heroType: 0
   classType: 0

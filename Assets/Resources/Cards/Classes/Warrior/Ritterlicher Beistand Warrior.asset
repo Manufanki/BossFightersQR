@@ -13,18 +13,16 @@ MonoBehaviour:
   m_Name: Ritterlicher Beistand Warrior
   m_EditorClassIdentifier: BossFighters.Core::CardData
   cardName: Ritterlicher Beistand
-  description: 
+  description: "Die Boss-Attacke, die dich aktuell bedroht, entf\xE4llt. Lenke stattdessen eine Boss-Attacke, die einen anderen Helden bedroht, auf dich um."
   qrId: PQAAAA==
   heroType: 0
   classType: 1
   effects:
-  - rid: 8571227120829202579
+  - rid: 1644346197418435371
   references:
     version: 2
     RefIds:
-    - rid: 8571227120829202579
+    - rid: 1644346197418435371
       type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
       data:
-        description: "Die Boss-Attacke die dich aktuell bedroht, enf\xE4llt. Lenke
-          stattdessen eine Boss-Attacke, die einen anderen Helden bedroht auf dich
-          um.\n"
+        description: "Die Boss-Attacke, die dich aktuell bedroht, entf\xE4llt. Lenke stattdessen eine Boss-Attacke, die einen anderen Helden bedroht, auf dich um."

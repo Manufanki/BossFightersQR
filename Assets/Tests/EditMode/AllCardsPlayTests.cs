@@ -20,12 +20,15 @@ public class AllCardsPlayTests
         int lightning = card.effects.Sum(effect => effect is LightningCardEffect l ? l.additionalActions
             : effect is ExtraTurnCardEffect { targetMode: TargetMode.ActivePlayer } ? 1 : 0);
 
+        // Two different heroes have to be chosen.
+        bool hasTwoTargets = card.effects.Any(effect => effect is HealCardEffect { targetMode: TargetMode.TwoPlayers });
+
         game.Play(0);
         // Answer every selection; extra turns of player 3 are played with a neutral card.
         for (int i = 0; i < 20 && (game.Game.Dialogs.IsSelectingPlayer || game.Game.Dialogs.IsSelectingShield || game.Game.CurrentPlayer == game.Player(3)); i++)
         {
             if (game.Game.Dialogs.IsSelectingPlayer)
-                game.ChoosePlayer(3);
+                game.ChoosePlayer(hasTwoTargets && i % 2 == 1 ? 2 : 3);
             else if (game.Game.Dialogs.IsSelectingShield)
                 game.ChooseShield(ShieldType.Melee);
             else
