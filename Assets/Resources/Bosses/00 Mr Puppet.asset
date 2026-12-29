@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
   m_Name: 00 Mr Puppet
   m_EditorClassIdentifier: BossFighters.Core::BossData
-  bossName: "Mr. Puppet"
+  bossName: Mr. Puppet
   maxHP: 60
   healthForHeroes: 2
   difficultyHealth:
@@ -36,12 +36,19 @@ MonoBehaviour:
   banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
   backdrop: {fileID: 2800000, guid: 2375d0f9a9de14c28d81c1ed7cd134d5, type: 3}
   fightPicture: {fileID: 0}
-  legend: "Fr\xFCher stand Mr. Puppet stumm auf dem \xDCbungsplatz und lie\xDF sich verhauen. Irgendwann hat jemand Giftfl\xE4schchen in seinem Stroh vergessen. Seitdem schl\xE4gt er zur\xFCck."
-  tips: "In der ersten Runde tr\xE4gt er keine Schilde. Nutzt sie f\xFCr eure st\xE4rksten Angriffe.\nWird es zu lang, verl\xE4sst ihn die Kraft: Kurz nach seiner Wut verliert er viele Leben."
-  abilities: "Ohne Deckung: In Runde 1 hat er keine Schilde.\nGiftwirbel: Am Ende gerader Runden verliert ein zuf\xE4lliger Held 4 Leben und erh\xE4lt 2 Gift.\nGiftschild: Wer einen Schild mit Giftzeichen zerst\xF6rt, erh\xE4lt 1 Gift.\nAlte N\xE4hte: In Runde 5 verliert er 26 Leben."
+  legend: "Fr\xFCher stand Mr. Puppet stumm auf dem \xDCbungsplatz und lie\xDF sich
+    verhauen. Irgendwann hat jemand Giftfl\xE4schchen in seinem Stroh vergessen.
+    Seitdem schl\xE4gt er zur\xFCck."
+  tips: "In der ersten Runde tr\xE4gt er keine Schilde. Nutzt sie f\xFCr eure st\xE4rksten
+    Angriffe.\nWird es zu lang, verl\xE4sst ihn die Kraft: Kurz nach seiner Wut verliert
+    er viele Leben."
+  abilities: "Ohne Deckung: In Runde 1 hat er keine Schilde.\nGiftwirbel: Am Ende
+    gerader Runden verliert ein zuf\xE4lliger Held 4 Leben und erh\xE4lt 2 Gift.\nGiftschild:
+    Wer einen Schild mit Giftzeichen zerst\xF6rt, erh\xE4lt 1 Gift.\nAlte N\xE4hte:
+    In Runde 5 verliert er 26 Leben."
   attackSelection: 1
   attacks:
-  - name: "Strohfaust"
+  - name: Strohfaust
     target: 0
     minDamage: 2
     maxDamage: 4
@@ -51,7 +58,7 @@ MonoBehaviour:
     fromRound: 1
     minDifficulty: 0
     description: 
-  - name: "Giftnadel"
+  - name: Giftnadel
     target: 0
     minDamage: 1
     maxDamage: 3
@@ -76,8 +83,9 @@ MonoBehaviour:
     - rid: 1000
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Ohne Deckung"
-        popupText: "Mr. Puppet ist noch nicht ganz wach. In dieser Runde tr\xE4gt er keine Schilde."
+        triggerName: Ohne Deckung
+        popupText: "Mr. Puppet ist noch nicht ganz wach. In dieser Runde tr\xE4gt
+          er keine Schilde."
         showEffects: 0
         silent: 0
         limit: 0
@@ -92,8 +100,8 @@ MonoBehaviour:
     - rid: 1001
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Giftwirbel"
-        popupText: "Mr. Puppet dreht sich wild im Kreis."
+        triggerName: Giftwirbel
+        popupText: Mr. Puppet dreht sich wild im Kreis.
         showEffects: 1
         silent: 0
         limit: 0
@@ -109,8 +117,8 @@ MonoBehaviour:
     - rid: 1002
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Giftschild"
-        popupText: "Aus dem Schild spritzt Gift."
+        triggerName: Giftschild
+        popupText: Aus dem Schild spritzt Gift.
         showEffects: 1
         silent: 0
         limit: 0

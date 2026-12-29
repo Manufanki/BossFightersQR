@@ -36,12 +36,23 @@ MonoBehaviour:
   banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
   backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
   fightPicture: {fileID: 0}
-  legend: "Sapper ist gemein, H\xF6rnchen beleidigt jeden und Zottel h\xE4lt sich f\xFCr einen Trainer. Leider teilen sich alle drei einen K\xF6rper und werden sich nur beim Pr\xFCgeln einig."
-  tips: "Jede Runde f\xFChrt ein anderer Kopf. Bet\xE4ubt ihn, bevor die Runde endet.\nSapper trefft ihr mit Nahkampf, H\xF6rnchen mit Fernkampf und Zottel mit Magie.\nLasst Zottel nie wach in das Rundenende kommen."
-  abilities: "Drei K\xF6pfe: Sapper, H\xF6rnchen und Zottel f\xFChren abwechselnd. Der f\xFChrende Kopf hat eigene Leben. Bet\xE4ubt ihr ihn, werden Angriffe und F\xE4higkeit schw\xE4cher. In seiner n\xE4chsten Runde ist er wieder wach.\nGiftspucke (Sapper): 1 Gift zu Beginn und 2 Gift am Ende f\xFCr alle.\nFluchtirade (H\xF6rnchen): Am Ende entfernt jeder 2 Karten vom Nachziehstapel aus dem Spiel und erh\xE4lt 2 Fl\xFCche, bet\xE4ubt je 1.\nMotivation (Zottel): In seiner Runde sind die Angriffe st\xE4rker.\nEntfesselte Macht (Zottel): Ist er am Ende wach, bleiben die Angriffe f\xFCr den Rest des Kampfes st\xE4rker."
+  legend: "Sapper ist gemein, H\xF6rnchen beleidigt jeden und Zottel h\xE4lt sich
+    f\xFCr einen Trainer. Leider teilen sich alle drei einen K\xF6rper und werden
+    sich nur beim Pr\xFCgeln einig."
+  tips: "Jede Runde f\xFChrt ein anderer Kopf. Bet\xE4ubt ihn, bevor die Runde endet.\nSapper
+    trefft ihr mit Nahkampf, H\xF6rnchen mit Fernkampf und Zottel mit Magie.\nLasst
+    Zottel nie wach in das Rundenende kommen."
+  abilities: "Drei K\xF6pfe: Sapper, H\xF6rnchen und Zottel f\xFChren abwechselnd.
+    Der f\xFChrende Kopf hat eigene Leben. Bet\xE4ubt ihr ihn, werden Angriffe und
+    F\xE4higkeit schw\xE4cher. In seiner n\xE4chsten Runde ist er wieder wach.\nGiftspucke
+    (Sapper): 1 Gift zu Beginn und 2 Gift am Ende f\xFCr alle.\nFluchtirade (H\xF6rnchen):
+    Am Ende entfernt jeder 2 Karten vom Nachziehstapel aus dem Spiel und erh\xE4lt
+    2 Fl\xFCche, bet\xE4ubt je 1.\nMotivation (Zottel): In seiner Runde sind die
+    Angriffe st\xE4rker.\nEntfesselte Macht (Zottel): Ist er am Ende wach, bleiben
+    die Angriffe f\xFCr den Rest des Kampfes st\xE4rker."
   attackSelection: 1
   attacks:
-  - name: "Keule"
+  - name: Keule
     target: 0
     minDamage: 4
     maxDamage: 7
@@ -53,7 +64,7 @@ MonoBehaviour:
     description: 
   attackPerDifficulty: 1
   forms:
-  - name: "Sapper"
+  - name: Sapper
     maxHP: 0
     shields:
       melee: 3
@@ -76,7 +87,7 @@ MonoBehaviour:
       fromRound: 1
       minDifficulty: 0
       description: 
-    - name: "Keule"
+    - name: Keule
       target: 0
       minDamage: 4
       maxDamage: 7
@@ -111,7 +122,7 @@ MonoBehaviour:
       fromRound: 1
       minDifficulty: 0
       description: 
-    - name: "Keule"
+    - name: Keule
       target: 0
       minDamage: 4
       maxDamage: 7
@@ -123,7 +134,7 @@ MonoBehaviour:
       description: 
     attackBonus: 0
     immuneTo: 
-  - name: "Zottel"
+  - name: Zottel
     maxHP: 0
     shields:
       melee: 6
@@ -136,7 +147,7 @@ MonoBehaviour:
       markedShields: 1
       marks: 03000000
     attacks:
-    - name: "Kopfnuss"
+    - name: Kopfnuss
       target: 0
       minDamage: 3
       maxDamage: 6
@@ -146,7 +157,7 @@ MonoBehaviour:
       fromRound: 1
       minDifficulty: 0
       description: 
-    - name: "Keule"
+    - name: Keule
       target: 0
       minDamage: 4
       maxDamage: 7
@@ -158,16 +169,16 @@ MonoBehaviour:
       description: 
     attackBonus: 0
     immuneTo: 
-  startForm: "Sapper"
+  startForm: Sapper
   parts:
-  - name: "Kopf Sapper"
+  - name: Kopf Sapper
     health: 14
     rule: 0
     weakness: 0
     source: 0
     otherDamage: 1
     damageToBoss: 0
-    form: "Sapper"
+    form: Sapper
     startsDefeated: 0
   - name: "Kopf H\xF6rnchen"
     health: 14
@@ -178,14 +189,14 @@ MonoBehaviour:
     damageToBoss: 0
     form: "H\xF6rnchen"
     startsDefeated: 0
-  - name: "Kopf Zottel"
+  - name: Kopf Zottel
     health: 14
     rule: 0
     weakness: 2
     source: 0
     otherDamage: 1
     damageToBoss: 0
-    form: "Zottel"
+    form: Zottel
     startsDefeated: 0
   modularTriggers:
   - rid: 1000
@@ -209,7 +220,8 @@ MonoBehaviour:
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: "Sapper f\xFChrt"
-        popupText: "Sapper \xFCbernimmt die F\xFChrung und spuckt zur Begr\xFC\xDFung. Jeder Held erh\xE4lt 1 Gift."
+        popupText: "Sapper \xFCbernimmt die F\xFChrung und spuckt zur Begr\xFC\xDFung.
+          Jeder Held erh\xE4lt 1 Gift."
         showEffects: 0
         silent: 0
         limit: 0
@@ -228,7 +240,8 @@ MonoBehaviour:
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: "H\xF6rnchen f\xFChrt"
-        popupText: "H\xF6rnchen \xFCbernimmt die F\xFChrung und f\xE4ngt sofort an zu schimpfen."
+        popupText: "H\xF6rnchen \xFCbernimmt die F\xFChrung und f\xE4ngt sofort an
+          zu schimpfen."
         showEffects: 0
         silent: 0
         limit: 0
@@ -246,7 +259,8 @@ MonoBehaviour:
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: "Zottel f\xFChrt"
-        popupText: "Zottel \xFCbernimmt die F\xFChrung und feuert alle an. Die Angriffe sind in dieser Runde um 2 st\xE4rker."
+        popupText: "Zottel \xFCbernimmt die F\xFChrung und feuert alle an. Die Angriffe
+          sind in dieser Runde um 2 st\xE4rker."
         showEffects: 0
         silent: 0
         limit: 0
@@ -265,7 +279,7 @@ MonoBehaviour:
       type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: "Sapper ist bet\xE4ubt"
-        popupText: "Sapper verdreht die Augen. Seine Runde endet harmloser."
+        popupText: Sapper verdreht die Augen. Seine Runde endet harmloser.
         showEffects: 1
         silent: 0
         limit: 0
@@ -273,7 +287,7 @@ MonoBehaviour:
         effects:
         - rid: 1025
         moment: 1
-        part: "Kopf Sapper"
+        part: Kopf Sapper
     - rid: 1004
       type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
       data:
@@ -291,7 +305,7 @@ MonoBehaviour:
       type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: "Zottel ist bet\xE4ubt"
-        popupText: "Zottel verdreht die Augen. Seine Runde endet harmloser."
+        popupText: Zottel verdreht die Augen. Seine Runde endet harmloser.
         showEffects: 1
         silent: 0
         limit: 0
@@ -299,11 +313,11 @@ MonoBehaviour:
         effects:
         - rid: 1027
         moment: 1
-        part: "Kopf Zottel"
+        part: Kopf Zottel
     - rid: 1006
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Giftspucke"
+        triggerName: Giftspucke
         popupText: "Sapper spuckt noch einmal kr\xE4ftig."
         showEffects: 1
         silent: 0
@@ -321,7 +335,7 @@ MonoBehaviour:
     - rid: 1007
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Schwache Giftspucke"
+        triggerName: Schwache Giftspucke
         popupText: "Dem bet\xE4ubten Sapper l\xE4uft das Gift aus dem Mund."
         showEffects: 1
         silent: 0
@@ -339,7 +353,7 @@ MonoBehaviour:
     - rid: 1008
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Fluchtirade"
+        triggerName: Fluchtirade
         popupText: "H\xF6rnchen flucht, dass sich die Balken biegen."
         showEffects: 1
         silent: 0
@@ -358,7 +372,7 @@ MonoBehaviour:
     - rid: 1009
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Leises Fluchen"
+        triggerName: Leises Fluchen
         popupText: "H\xF6rnchen murmelt benommen vor sich hin."
         showEffects: 1
         silent: 0
@@ -377,8 +391,8 @@ MonoBehaviour:
     - rid: 1010
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Entfesselte Macht"
-        popupText: "Zottel hat alle drei in Bestform gebracht."
+        triggerName: Entfesselte Macht
+        popupText: Zottel hat alle drei in Bestform gebracht.
         showEffects: 1
         silent: 0
         limit: 0
@@ -395,8 +409,8 @@ MonoBehaviour:
     - rid: 1011
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Giftschild"
-        popupText: "Aus dem Schild spritzt Gift."
+        triggerName: Giftschild
+        popupText: Aus dem Schild spritzt Gift.
         showEffects: 1
         silent: 0
         limit: 0
@@ -407,7 +421,7 @@ MonoBehaviour:
     - rid: 1012
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Fluchschild"
+        triggerName: Fluchschild
         popupText: "Der Schild schimpft zur\xFCck."
         showEffects: 1
         silent: 0
@@ -438,7 +452,7 @@ MonoBehaviour:
     - rid: 1015
       type: {class: BossPartEffect, ns: , asm: BossFighters.Core}
       data:
-        part: "Kopf Sapper"
+        part: Kopf Sapper
         change: 0
         amount:
           mode: 0
@@ -452,7 +466,7 @@ MonoBehaviour:
     - rid: 1016
       type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
       data:
-        form: "Sapper"
+        form: Sapper
     - rid: 1017
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -504,7 +518,7 @@ MonoBehaviour:
     - rid: 1022
       type: {class: BossPartEffect, ns: , asm: BossFighters.Core}
       data:
-        part: "Kopf Zottel"
+        part: Kopf Zottel
         change: 0
         amount:
           mode: 0
@@ -518,7 +532,7 @@ MonoBehaviour:
     - rid: 1023
       type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
       data:
-        form: "Zottel"
+        form: Zottel
     - rid: 1024
       type: {class: BossAttackUpEffect, ns: , asm: BossFighters.Core}
       data:
@@ -582,7 +596,7 @@ MonoBehaviour:
     - rid: 1029
       type: {class: BossPartCondition, ns: , asm: BossFighters.Core}
       data:
-        part: "Kopf Sapper"
+        part: Kopf Sapper
         isDefeated: 0
     - rid: 1030
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
@@ -610,7 +624,7 @@ MonoBehaviour:
     - rid: 1032
       type: {class: BossPartCondition, ns: , asm: BossFighters.Core}
       data:
-        part: "Kopf Sapper"
+        part: Kopf Sapper
         isDefeated: 1
     - rid: 1033
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
@@ -726,7 +740,7 @@ MonoBehaviour:
     - rid: 1043
       type: {class: BossPartCondition, ns: , asm: BossFighters.Core}
       data:
-        part: "Kopf Zottel"
+        part: Kopf Zottel
         isDefeated: 0
     - rid: 1044
       type: {class: BossAttackUpEffect, ns: , asm: BossFighters.Core}

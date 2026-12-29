@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
   m_Name: 07 Magmaros
   m_EditorClassIdentifier: BossFighters.Core::BossData
-  bossName: "Magmaros"
+  bossName: Magmaros
   maxHP: 70
   healthForHeroes: 2
   difficultyHealth:
@@ -36,12 +36,25 @@ MonoBehaviour:
   banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
   backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
   fightPicture: {fileID: 0}
-  legend: "Im Inneren des Vulkans regiert Magmaros \xFCber einen Hofstaat aus Glut. Seine Diener verl\xF6schen jeden Abend und werden jeden Morgen neu entfacht. Beschwert hat sich noch keiner."
-  tips: "Jeder Diener f\xE4ngt eine Angriffsart ab. Was \xFCber seine Leben hinausgeht, verf\xE4llt.\nWer einen Diener besiegt, sollte selbst kein Feuer haben.\nLasst am Rundenende keinen Diener stehen, sonst heilt sich Magmaros."
-  abilities: "Glutdiener: Drei Diener stehen vor ihm, einer pro Angriffsart. \xDCbersch\xFCssiger Schaden verf\xE4llt. Jede Runde kommen sie zur\xFCck.\nZorn: Trefft ihr einen Diener, wird sein Angriff auf den Helden um 1 st\xE4rker.\nFeuerball: Der erste Treffer jedes Helden gegen einen Diener bringt 1 Feuer.\nVergl\xFChen: Wer einen Diener besiegt, verliert 2 Leben pro Feuermarker, h\xF6chstens einmal pro Runde.\nHypernova: Beim ersten besiegten Diener jeder Runde verlieren alle 2 Leben.\nGluthitze: Nach dem dritten Angriff eines Helden in einer Runde sinken seine Angriffe um 1. Jeder weitere bringt 1 Feuer.\nGlutheilung: Am Rundenende heilen ihn die \xFCbrigen Diener um ihre Leben.\nFeuerregen: Am Rundenende erhalten alle 1 Feuer.\nFeuerschild: 1 Feuer f\xFCr den Angreifer."
+  legend: "Im Inneren des Vulkans regiert Magmaros \xFCber einen Hofstaat aus Glut.
+    Seine Diener verl\xF6schen jeden Abend und werden jeden Morgen neu entfacht.
+    Beschwert hat sich noch keiner."
+  tips: "Jeder Diener f\xE4ngt eine Angriffsart ab. Was \xFCber seine Leben hinausgeht,
+    verf\xE4llt.\nWer einen Diener besiegt, sollte selbst kein Feuer haben.\nLasst
+    am Rundenende keinen Diener stehen, sonst heilt sich Magmaros."
+  abilities: "Glutdiener: Drei Diener stehen vor ihm, einer pro Angriffsart. \xDCbersch\xFCssiger
+    Schaden verf\xE4llt. Jede Runde kommen sie zur\xFCck.\nZorn: Trefft ihr einen
+    Diener, wird sein Angriff auf den Helden um 1 st\xE4rker.\nFeuerball: Der erste
+    Treffer jedes Helden gegen einen Diener bringt 1 Feuer.\nVergl\xFChen: Wer einen
+    Diener besiegt, verliert 2 Leben pro Feuermarker, h\xF6chstens einmal pro Runde.\nHypernova:
+    Beim ersten besiegten Diener jeder Runde verlieren alle 2 Leben.\nGluthitze:
+    Nach dem dritten Angriff eines Helden in einer Runde sinken seine Angriffe um
+    1. Jeder weitere bringt 1 Feuer.\nGlutheilung: Am Rundenende heilen ihn die \xFCbrigen
+    Diener um ihre Leben.\nFeuerregen: Am Rundenende erhalten alle 1 Feuer.\nFeuerschild:
+    1 Feuer f\xFCr den Angreifer."
   attackSelection: 1
   attacks:
-  - name: "Lavafaust"
+  - name: Lavafaust
     target: 0
     minDamage: 3
     maxDamage: 6
@@ -51,7 +64,7 @@ MonoBehaviour:
     fromRound: 1
     minDifficulty: 0
     description: 
-  - name: "Glutatem"
+  - name: Glutatem
     target: 0
     minDamage: 3
     maxDamage: 5
@@ -61,7 +74,7 @@ MonoBehaviour:
     fromRound: 1
     minDifficulty: 0
     description: 
-  - name: "Eruption"
+  - name: Eruption
     target: 0
     minDamage: 3
     maxDamage: 6
@@ -75,7 +88,7 @@ MonoBehaviour:
   forms: []
   startForm: 
   parts:
-  - name: "Klingendiener"
+  - name: Klingendiener
     health: 4
     rule: 1
     weakness: 0
@@ -84,7 +97,7 @@ MonoBehaviour:
     damageToBoss: 0
     form: 
     startsDefeated: 0
-  - name: "Bogendiener"
+  - name: Bogendiener
     health: 4
     rule: 1
     weakness: 1
@@ -93,7 +106,7 @@ MonoBehaviour:
     damageToBoss: 0
     form: 
     startsDefeated: 0
-  - name: "Zauberdiener"
+  - name: Zauberdiener
     health: 4
     rule: 1
     weakness: 2
@@ -119,8 +132,8 @@ MonoBehaviour:
     - rid: 1000
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Neue Glut"
-        popupText: "Magmaros entfacht seine Diener neu."
+        triggerName: Neue Glut
+        popupText: Magmaros entfacht seine Diener neu.
         showEffects: 0
         silent: 0
         limit: 0
@@ -135,7 +148,7 @@ MonoBehaviour:
     - rid: 1001
       type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Zorn"
+        triggerName: Zorn
         popupText: "Niemand schl\xE4gt ungestraft seine Diener!"
         showEffects: 1
         silent: 0
@@ -148,7 +161,7 @@ MonoBehaviour:
     - rid: 1002
       type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Feuerball"
+        triggerName: Feuerball
         popupText: "Der Diener wirft einen Feuerball zur\xFCck."
         showEffects: 1
         silent: 0
@@ -174,7 +187,7 @@ MonoBehaviour:
     - rid: 1004
       type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Hypernova"
+        triggerName: Hypernova
         popupText: "Eine Hitzewelle rollt \xFCber die Gruppe."
         showEffects: 1
         silent: 0
@@ -187,7 +200,7 @@ MonoBehaviour:
     - rid: 1005
       type: {class: BossCardPlayedTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Gluthitze"
+        triggerName: Gluthitze
         popupText: "Die Hitze zehrt an den Kr\xE4ften."
         showEffects: 1
         silent: 0
@@ -202,8 +215,8 @@ MonoBehaviour:
     - rid: 1006
       type: {class: BossCardPlayedTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Verbrannt"
-        popupText: "Wer jetzt noch angreift, verbrennt sich."
+        triggerName: Verbrannt
+        popupText: Wer jetzt noch angreift, verbrennt sich.
         showEffects: 1
         silent: 0
         limit: 0
@@ -217,7 +230,7 @@ MonoBehaviour:
     - rid: 1007
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Glutheilung"
+        triggerName: Glutheilung
         popupText: "Die \xFCbrigen Diener geben ihrem Herrn ihre Kraft."
         showEffects: 1
         silent: 0
@@ -234,7 +247,7 @@ MonoBehaviour:
     - rid: 1008
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Feuerregen"
+        triggerName: Feuerregen
         popupText: "Gl\xFChende Asche f\xE4llt vom Himmel."
         showEffects: 1
         silent: 0
@@ -250,8 +263,8 @@ MonoBehaviour:
     - rid: 1009
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Feuerschild"
-        popupText: "Der Schild zerplatzt in Flammen."
+        triggerName: Feuerschild
+        popupText: Der Schild zerplatzt in Flammen.
         showEffects: 1
         silent: 0
         limit: 0

@@ -36,12 +36,22 @@ MonoBehaviour:
   banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
   backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
   fightPicture: {fileID: 0}
-  legend: "Der \xC4therdrache schl\xE4ft auf Gewitterwolken. Wer ihn weckt, sollte einen sehr guten Grund haben oder sehr schnelle Beine."
-  tips: "In der Luft helfen nur Fernkampf und Magie. Zwingt ihn schnell zur Landung.\nAm Boden z\xE4hlt er eure Karten. Nutzt sie, bevor er wieder abhebt.\nMit wenigen Handkarten trifft euch der Schwingenschlag kaum."
-  abilities: "Fliegen: In der Luft erreicht ihn kein Nahkampf. Schaden leert seinen Landebalken.\nLandung: Am Boden hat er hohe Schilde mit Stacheln, greift aber schw\xE4cher an.\nAbheben: Nach einigen gespielten Karten greift er sofort an und fliegt wieder.\nZu verletzt: Mit h\xF6chstens einem Drittel seiner Leben bleibt er am Boden.\nSchwingenschlag: Am Rundenende in der Luft verliert jeder Held 1 Leben pro Handkarte.\nSchwanzhieb: Am Rundenende am Boden verliert der Held mit den meisten Leben 4 bis 6 Leben und erh\xE4lt 1 Panik.\nStachelschild: Wer ihn zerst\xF6rt, verliert 5 Leben. Panikschild: 1 Panik."
+  legend: "Der \xC4therdrache schl\xE4ft auf Gewitterwolken. Wer ihn weckt, sollte
+    einen sehr guten Grund haben oder sehr schnelle Beine."
+  tips: "In der Luft helfen nur Fernkampf und Magie. Zwingt ihn schnell zur Landung.\nAm
+    Boden z\xE4hlt er eure Karten. Nutzt sie, bevor er wieder abhebt.\nMit wenigen
+    Handkarten trifft euch der Schwingenschlag kaum."
+  abilities: "Fliegen: In der Luft erreicht ihn kein Nahkampf. Schaden leert seinen
+    Landebalken.\nLandung: Am Boden hat er hohe Schilde mit Stacheln, greift aber
+    schw\xE4cher an.\nAbheben: Nach einigen gespielten Karten greift er sofort an
+    und fliegt wieder.\nZu verletzt: Mit h\xF6chstens einem Drittel seiner Leben
+    bleibt er am Boden.\nSchwingenschlag: Am Rundenende in der Luft verliert jeder
+    Held 1 Leben pro Handkarte.\nSchwanzhieb: Am Rundenende am Boden verliert der
+    Held mit den meisten Leben 4 bis 6 Leben und erh\xE4lt 1 Panik.\nStachelschild:
+    Wer ihn zerst\xF6rt, verliert 5 Leben. Panikschild: 1 Panik."
   attackSelection: 1
   attacks:
-  - name: "Donneratem"
+  - name: Donneratem
     target: 0
     minDamage: 4
     maxDamage: 6
@@ -51,7 +61,7 @@ MonoBehaviour:
     fromRound: 1
     minDifficulty: 0
     description: 
-  - name: "Schreckensruf"
+  - name: Schreckensruf
     target: 0
     minDamage: 3
     maxDamage: 5
@@ -61,7 +71,7 @@ MonoBehaviour:
     fromRound: 1
     minDifficulty: 0
     description: 
-  - name: "Sturmblick"
+  - name: Sturmblick
     target: 0
     minDamage: 3
     maxDamage: 5
@@ -73,7 +83,7 @@ MonoBehaviour:
     description: 
   attackPerDifficulty: 1
   forms:
-  - name: "In der Luft"
+  - name: In der Luft
     maxHP: 0
     shields:
       melee: 4
@@ -88,7 +98,7 @@ MonoBehaviour:
     attacks: []
     attackBonus: 0
     immuneTo: 00000000
-  - name: "Am Boden"
+  - name: Am Boden
     maxHP: 0
     shields:
       melee: 7
@@ -103,16 +113,16 @@ MonoBehaviour:
     attacks: []
     attackBonus: -2
     immuneTo: 
-  startForm: "In der Luft"
+  startForm: In der Luft
   parts:
-  - name: "Landung"
+  - name: Landung
     health: 12
     rule: 0
     weakness: 5
     source: 0
     otherDamage: 1
     damageToBoss: 0
-    form: "In der Luft"
+    form: In der Luft
     startsDefeated: 0
   modularTriggers:
   - rid: 1000
@@ -129,7 +139,7 @@ MonoBehaviour:
     - rid: 1000
       type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Landung"
+        triggerName: Landung
         popupText: "Der Drache st\xFCrzt zu Boden und stellt die Stacheln auf."
         showEffects: 0
         silent: 0
@@ -140,7 +150,7 @@ MonoBehaviour:
         - rid: 1009
         - rid: 1010
         moment: 1
-        part: "Landung"
+        part: Landung
     - rid: 1001
       type: {class: BossCardPlayedTrigger, ns: , asm: BossFighters.Core}
       data:
@@ -161,8 +171,9 @@ MonoBehaviour:
     - rid: 1002
       type: {class: BossCounterTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Abheben"
-        popupText: "Der Drache breitet die Schwingen aus. Er greift sofort an und hebt ab!"
+        triggerName: Abheben
+        popupText: Der Drache breitet die Schwingen aus. Er greift sofort an und
+          hebt ab!
         showEffects: 0
         silent: 0
         limit: 0
@@ -173,14 +184,14 @@ MonoBehaviour:
         - rid: 1016
         - rid: 1017
         - rid: 1018
-        counter: "Startet in"
+        counter: Startet in
         direction: 1
         reaches: 0
     - rid: 1003
       type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Zu verletzt zum Fliegen"
-        popupText: "Seine Schwingen tragen ihn nicht mehr. Ab jetzt bleibt er am Boden."
+        triggerName: Zu verletzt zum Fliegen
+        popupText: Seine Schwingen tragen ihn nicht mehr. Ab jetzt bleibt er am Boden.
         showEffects: 0
         silent: 0
         limit: 0
@@ -195,7 +206,7 @@ MonoBehaviour:
     - rid: 1004
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Schwingenschlag"
+        triggerName: Schwingenschlag
         popupText: "Ein Sturm fegt euch die Karten aus den H\xE4nden."
         showEffects: 1
         silent: 0
@@ -212,7 +223,7 @@ MonoBehaviour:
     - rid: 1005
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Schwanzhieb"
+        triggerName: Schwanzhieb
         popupText: "Der Drache schl\xE4gt mit dem Schwanz um sich."
         showEffects: 1
         silent: 0
@@ -230,8 +241,8 @@ MonoBehaviour:
     - rid: 1006
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Stachelschild"
-        popupText: "Die Stacheln bohren sich in den Angreifer."
+        triggerName: Stachelschild
+        popupText: Die Stacheln bohren sich in den Angreifer.
         showEffects: 1
         silent: 0
         limit: 0
@@ -242,7 +253,7 @@ MonoBehaviour:
     - rid: 1007
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Panikschild"
+        triggerName: Panikschild
         popupText: "Ein ohrenbet\xE4ubendes Kreischen."
         showEffects: 1
         silent: 0
@@ -259,11 +270,11 @@ MonoBehaviour:
     - rid: 1009
       type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
       data:
-        form: "Am Boden"
+        form: Am Boden
     - rid: 1010
       type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: "Startet in"
+        counter: Startet in
         change: 2
         amount:
           mode: 3
@@ -277,7 +288,7 @@ MonoBehaviour:
     - rid: 1011
       type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
       data:
-        form: "Am Boden"
+        form: Am Boden
         isNot: 0
     - rid: 1012
       type: {class: BossHealthCondition, ns: , asm: BossFighters.Core}
@@ -287,7 +298,7 @@ MonoBehaviour:
     - rid: 1013
       type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: "Startet in"
+        counter: Startet in
         change: 1
         amount:
           mode: 0
@@ -301,7 +312,7 @@ MonoBehaviour:
     - rid: 1014
       type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
       data:
-        form: "Am Boden"
+        form: Am Boden
         isNot: 0
     - rid: 1015
       type: {class: BossHealthCondition, ns: , asm: BossFighters.Core}
@@ -315,11 +326,11 @@ MonoBehaviour:
     - rid: 1017
       type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
       data:
-        form: "In der Luft"
+        form: In der Luft
     - rid: 1018
       type: {class: BossPartEffect, ns: , asm: BossFighters.Core}
       data:
-        part: "Landung"
+        part: Landung
         change: 0
         amount:
           mode: 0
@@ -333,11 +344,11 @@ MonoBehaviour:
     - rid: 1019
       type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
       data:
-        form: "Am Boden"
+        form: Am Boden
     - rid: 1020
       type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: "Startet in"
+        counter: Startet in
         change: 2
         amount:
           mode: 0
@@ -351,7 +362,7 @@ MonoBehaviour:
     - rid: 1021
       type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
       data:
-        form: "In der Luft"
+        form: In der Luft
         isNot: 0
     - rid: 1022
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
@@ -372,7 +383,7 @@ MonoBehaviour:
     - rid: 1023
       type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
       data:
-        form: "Am Boden"
+        form: Am Boden
         isNot: 0
     - rid: 1024
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
   m_Name: 01 Der Prinz
   m_EditorClassIdentifier: BossFighters.Core::BossData
-  bossName: "Der Prinz"
+  bossName: Der Prinz
   maxHP: 49
   healthForHeroes: 2
   difficultyHealth:
@@ -36,9 +36,18 @@ MonoBehaviour:
   banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
   backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
   fightPicture: {fileID: 0}
-  legend: "Er war einmal ein sch\xF6ner Prinz. Dann kam ein Kuss dazwischen, der gr\xFCndlich schiefging. Jetzt sitzt er als riesige Kr\xF6te auf seinem Thron und nimmt jedem \xFCbel, der ihn schief ansieht."
-  tips: "Viele kleine Treffer reizen ihn weniger als ein gro\xDFer.\nHaltet Heilung f\xFCr den Moment bereit, in dem er sich aufbl\xE4ht.\nDer Held mit den meisten Leben sollte sich vor dem Ende ungerader Runden sch\xFCtzen."
-  abilities: "Giftspucken: Ein Treffer ab 5 Schaden bringt dem Helden 1 Gift, einmal pro Runde und Held.\nZungenhieb: Am Ende ungerader Runden verliert der Held mit den meisten Leben Leben und erh\xE4lt 1 Gift.\n\xDCberrollen: Am Ende gerader Runden verlieren alle Helden Leben.\nAufbl\xE4hen: Bei halbem Leben steigen sofort seine Angriffe und Schilde.\nGiftschild: Wer einen Schild mit Giftzeichen zerst\xF6rt, erh\xE4lt 1 Gift."
+  legend: "Er war einmal ein sch\xF6ner Prinz. Dann kam ein Kuss dazwischen, der
+    gr\xFCndlich schiefging. Jetzt sitzt er als riesige Kr\xF6te auf seinem Thron
+    und nimmt jedem \xFCbel, der ihn schief ansieht."
+  tips: "Viele kleine Treffer reizen ihn weniger als ein gro\xDFer.\nHaltet Heilung
+    f\xFCr den Moment bereit, in dem er sich aufbl\xE4ht.\nDer Held mit den meisten
+    Leben sollte sich vor dem Ende ungerader Runden sch\xFCtzen."
+  abilities: "Giftspucken: Ein Treffer ab 5 Schaden bringt dem Helden 1 Gift, einmal
+    pro Runde und Held.\nZungenhieb: Am Ende ungerader Runden verliert der Held mit
+    den meisten Leben Leben und erh\xE4lt 1 Gift.\n\xDCberrollen: Am Ende gerader
+    Runden verlieren alle Helden Leben.\nAufbl\xE4hen: Bei halbem Leben steigen sofort
+    seine Angriffe und Schilde.\nGiftschild: Wer einen Schild mit Giftzeichen zerst\xF6rt,
+    erh\xE4lt 1 Gift."
   attackSelection: 1
   attacks:
   - name: "Kr\xF6tenhieb"
@@ -51,7 +60,7 @@ MonoBehaviour:
     fromRound: 1
     minDifficulty: 0
     description: 
-  - name: "Giftschleuder"
+  - name: Giftschleuder
     target: 0
     minDamage: 2
     maxDamage: 5
@@ -61,7 +70,7 @@ MonoBehaviour:
     fromRound: 1
     minDifficulty: 0
     description: 
-  - name: "Gallebad"
+  - name: Gallebad
     target: 0
     minDamage: 3
     maxDamage: 5
@@ -87,7 +96,7 @@ MonoBehaviour:
     - rid: 1000
       type: {class: BossHitReactionTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Giftspucken"
+        triggerName: Giftspucken
         popupText: "Das hat gesessen! Der Prinz spuckt zur\xFCck."
         showEffects: 1
         silent: 0
@@ -101,8 +110,8 @@ MonoBehaviour:
     - rid: 1001
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Zungenhieb"
-        popupText: "Seine Zunge schnellt vor."
+        triggerName: Zungenhieb
+        popupText: Seine Zunge schnellt vor.
         showEffects: 1
         silent: 0
         limit: 0
@@ -119,7 +128,7 @@ MonoBehaviour:
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: "\xDCberrollen"
-        popupText: "Der Prinz macht sich rund und rollt los."
+        popupText: Der Prinz macht sich rund und rollt los.
         showEffects: 1
         silent: 0
         limit: 0
@@ -135,7 +144,7 @@ MonoBehaviour:
       type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: "Aufbl\xE4hen"
-        popupText: "Der Prinz pumpt sich auf und wird riesig."
+        popupText: Der Prinz pumpt sich auf und wird riesig.
         showEffects: 1
         silent: 0
         limit: 0
@@ -150,8 +159,8 @@ MonoBehaviour:
     - rid: 1004
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Giftschild"
-        popupText: "Aus dem Schild spritzt Gift."
+        triggerName: Giftschild
+        popupText: Aus dem Schild spritzt Gift.
         showEffects: 1
         silent: 0
         limit: 0

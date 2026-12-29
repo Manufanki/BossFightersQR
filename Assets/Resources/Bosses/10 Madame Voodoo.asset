@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
   m_Name: 10 Madame Voodoo
   m_EditorClassIdentifier: BossFighters.Core::BossData
-  bossName: "Madame Voodoo"
+  bossName: Madame Voodoo
   maxHP: 100
   healthForHeroes: 2
   difficultyHealth:
@@ -36,12 +36,23 @@ MonoBehaviour:
   banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
   backdrop: {fileID: 2800000, guid: 2375d0f9a9de14c28d81c1ed7cd134d5, type: 3}
   fightPicture: {fileID: 0}
-  legend: "Madame Voodoo n\xE4ht am liebsten bei Kerzenlicht. Wenn euch pl\xF6tzlich der R\xFCcken zwickt, dann sitzt sie gerade an eurer Puppe."
-  tips: "Die App merkt sich, wessen Puppe sie h\xE4lt. Legt die Karte \u201EVoodoopuppe\u201C vor diesen Helden.\nHarte Treffer schaden dem Helden mit der Puppe. Sprecht euch ab, bevor ihr zuschlagt.\nWerdet Fl\xFCche los, bevor eine gerade Runde endet."
-  abilities: "Voodoopuppe: Zu Beginn jeder Runde n\xE4ht sie die Puppe eines zuf\xE4lligen Helden.\nNadelstich: Ein Treffer ab 7 Schaden kostet den Helden mit der Puppe 3 Leben.\nGeborgtes Leben: Spielt ihr eine Heilkarte, heilt sie sich um 3.\nHexentrank: Am Ende ungerader Runden trifft alle Helden Gift, Panik, L\xE4hmung oder Feuer.\nFluchernte: Am Ende gerader Runden verliert jeder Held 2 Leben pro Fluch.\nGeisterstunde: Bei halbem Leben wird sie zum Geist. Alle erhalten 1 Fluch, ihre Angriffe steigen, und ihr seht deren Zusatzeffekte nicht mehr.\nSchildzeichen: 1 Fluch, Gift, Panik oder L\xE4hmung f\xFCr den Angreifer.\nDiese F\xE4higkeiten sind den Regeln des Spiels nachempfunden, nicht vom Original \xFCbernommen."
+  legend: "Madame Voodoo n\xE4ht am liebsten bei Kerzenlicht. Wenn euch pl\xF6tzlich
+    der R\xFCcken zwickt, dann sitzt sie gerade an eurer Puppe."
+  tips: "Die App merkt sich, wessen Puppe sie h\xE4lt. Legt die Karte \u201EVoodoopuppe\u201C
+    vor diesen Helden.\nHarte Treffer schaden dem Helden mit der Puppe. Sprecht euch
+    ab, bevor ihr zuschlagt.\nWerdet Fl\xFCche los, bevor eine gerade Runde endet."
+  abilities: "Voodoopuppe: Zu Beginn jeder Runde n\xE4ht sie die Puppe eines zuf\xE4lligen
+    Helden.\nNadelstich: Ein Treffer ab 7 Schaden kostet den Helden mit der Puppe
+    3 Leben.\nGeborgtes Leben: Spielt ihr eine Heilkarte, heilt sie sich um 3.\nHexentrank:
+    Am Ende ungerader Runden trifft alle Helden Gift, Panik, L\xE4hmung oder Feuer.\nFluchernte:
+    Am Ende gerader Runden verliert jeder Held 2 Leben pro Fluch.\nGeisterstunde:
+    Bei halbem Leben wird sie zum Geist. Alle erhalten 1 Fluch, ihre Angriffe steigen,
+    und ihr seht deren Zusatzeffekte nicht mehr.\nSchildzeichen: 1 Fluch, Gift, Panik
+    oder L\xE4hmung f\xFCr den Angreifer.\nDiese F\xE4higkeiten sind den Regeln des
+    Spiels nachempfunden, nicht vom Original \xFCbernommen."
   attackSelection: 1
   attacks:
-  - name: "Knochenrassel"
+  - name: Knochenrassel
     target: 0
     minDamage: 5
     maxDamage: 8
@@ -71,7 +82,7 @@ MonoBehaviour:
     fromRound: 1
     minDifficulty: 0
     description: 
-  - name: "Trommelwirbel"
+  - name: Trommelwirbel
     target: 0
     minDamage: 4
     maxDamage: 7
@@ -83,7 +94,7 @@ MonoBehaviour:
     description: 
   attackPerDifficulty: 1
   forms:
-  - name: "Geistergestalt"
+  - name: Geistergestalt
     maxHP: 0
     shields:
       melee: 8
@@ -117,8 +128,8 @@ MonoBehaviour:
     - rid: 1000
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Voodoopuppe"
-        popupText: "Mit schnellen Stichen entsteht eine neue Puppe."
+        triggerName: Voodoopuppe
+        popupText: Mit schnellen Stichen entsteht eine neue Puppe.
         showEffects: 1
         silent: 0
         limit: 0
@@ -133,7 +144,7 @@ MonoBehaviour:
     - rid: 1001
       type: {class: BossHitReactionTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Nadelstich"
+        triggerName: Nadelstich
         popupText: "L\xE4chelnd sticht sie eine Nadel in die Puppe."
         showEffects: 1
         silent: 0
@@ -147,8 +158,8 @@ MonoBehaviour:
     - rid: 1002
       type: {class: BossCardPlayedTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Geborgtes Leben"
-        popupText: "Sie zweigt sich einen Teil der Heilkraft ab."
+        triggerName: Geborgtes Leben
+        popupText: Sie zweigt sich einen Teil der Heilkraft ab.
         showEffects: 1
         silent: 0
         limit: 0
@@ -162,8 +173,8 @@ MonoBehaviour:
     - rid: 1003
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Hexentrank"
-        popupText: "Aus dem Kessel steigt farbiger Dampf."
+        triggerName: Hexentrank
+        popupText: Aus dem Kessel steigt farbiger Dampf.
         showEffects: 1
         silent: 0
         limit: 0
@@ -178,8 +189,8 @@ MonoBehaviour:
     - rid: 1004
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Fluchernte"
-        popupText: "Jeder Fluch an euch beginnt zu brennen."
+        triggerName: Fluchernte
+        popupText: Jeder Fluch an euch beginnt zu brennen.
         showEffects: 1
         silent: 0
         limit: 0
@@ -194,7 +205,7 @@ MonoBehaviour:
     - rid: 1005
       type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Geisterstunde"
+        triggerName: Geisterstunde
         popupText: "Die Kerzen erl\xF6schen. Madame Voodoo wird durchsichtig."
         showEffects: 1
         silent: 0
@@ -211,8 +222,8 @@ MonoBehaviour:
     - rid: 1006
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Fluchschild"
-        popupText: "Aus den Scherben kriecht ein Fluch."
+        triggerName: Fluchschild
+        popupText: Aus den Scherben kriecht ein Fluch.
         showEffects: 1
         silent: 0
         limit: 0
@@ -223,8 +234,8 @@ MonoBehaviour:
     - rid: 1007
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Giftschild"
-        popupText: "Aus dem Schild spritzt Gift."
+        triggerName: Giftschild
+        popupText: Aus dem Schild spritzt Gift.
         showEffects: 1
         silent: 0
         limit: 0
@@ -235,8 +246,8 @@ MonoBehaviour:
     - rid: 1008
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Panikschild"
-        popupText: "Der Schild schreit auf."
+        triggerName: Panikschild
+        popupText: Der Schild schreit auf.
         showEffects: 1
         silent: 0
         limit: 0
@@ -248,7 +259,7 @@ MonoBehaviour:
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: "L\xE4hmungsschild"
-        popupText: "Die Finger werden taub."
+        popupText: Die Finger werden taub.
         showEffects: 1
         silent: 0
         limit: 0
@@ -262,7 +273,7 @@ MonoBehaviour:
         targetMode: 2
         filter: 0
         filterStatus: 1
-        mark: "Puppe"
+        mark: Puppe
     - rid: 1011
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -326,7 +337,7 @@ MonoBehaviour:
     - rid: 1015
       type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
       data:
-        form: "Geistergestalt"
+        form: Geistergestalt
     - rid: 1016
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
       data:
