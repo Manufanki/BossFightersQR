@@ -17,6 +17,7 @@ MonoBehaviour:
   qrId: MwEAAA==
   heroType: 0
   classType: 0
+  lootStars: 8
   effects:
   - rid: 1990600632004769671
   - rid: 1520048135442845013

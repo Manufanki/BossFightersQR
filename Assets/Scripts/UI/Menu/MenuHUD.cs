@@ -13,6 +13,7 @@ public class MenuHUD : MonoBehaviour
     [SerializeField] private CampaignLibrary library;
     [SerializeField] private CardDatabase cardDatabase;
     [SerializeField] private HeroCardDatabase heroCardDatabase;
+    [SerializeField] private ReferenceCardDatabase referenceCards;
     [SerializeField] private QRCodeReader qrCodeReader;
     [Tooltip("Reference width and height for screens that are taller than wide, e.g. phones.")]
     [SerializeField] private Vector2Int portraitResolution = new Vector2Int(540, 960);
@@ -22,6 +23,7 @@ public class MenuHUD : MonoBehaviour
     private readonly List<UiView> _views = new List<UiView>();
     private GroupStore _groups;
     private HeroCardRegistry _heroCards;
+    private SimulationCards _simulationCards;
     private PanelRenderer _panelRenderer;
     private ResponsivePanel _panel;
     private VisualElement _root;
@@ -107,7 +109,11 @@ public class MenuHUD : MonoBehaviour
         _table = new TableScreen(_root, Party, () => Rank, _heroCards, new HeroCardStore(), new CardRegistry(cards), qrCodeReader,
             _popup, () => _afterTable());
         _bossList = new BossListScreen(_root, _groups, ShowOverview, ShowBossInfo, settings.Open);
-        _bossInfo = new BossInfoScreen(_root, _groups, ShowBossList, StartFight);
+        bool canAnalyze = cardDatabase != null && heroCardDatabase != null && referenceCards != null;
+        BossAnalysisView analysis = canAnalyze ? new BossAnalysisView(_root, GetSimulationCards, () => Party.Members, () => _groups.Active?.rank) : null;
+        _bossInfo = new BossInfoScreen(_root, _groups, analysis, ShowBossList, StartFight);
+        if (analysis != null)
+            _views.Add(analysis);
         _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader), _overview, _groupList, _group, _table, _bossList, _bossInfo });
         _showCurrent();
 
@@ -122,6 +128,10 @@ public class MenuHUD : MonoBehaviour
             view.Dispose();
         _views.Clear();
     }
+
+    // Only needed once somebody wants to know their chances.
+    private SimulationCards GetSimulationCards() => _simulationCards ??= new SimulationCards(cardDatabase.Cards, heroCardDatabase.Cards,
+        referenceCards.Curses, ScriptableObject.CreateInstance<CardData>());
 
     private int Rank => _groups.Active?.rank ?? 0;
 

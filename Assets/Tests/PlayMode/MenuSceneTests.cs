@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -250,7 +251,24 @@ public class MenuSceneTests
         yield return Click(_root.Q("boss-list").Q<BannerCard>());
         yield return Wait(5);
         AssertFits("boss-info-back-button", "boss-info-name", "boss-info-health", "legend-ribbon", "legend-panel", "tips-ribbon",
-            "abilities-ribbon", "difficulty-beginner", "difficulty-insane", "start-fight-button");
+            "abilities-ribbon", "analysis-ribbon", "difficulty-beginner", "difficulty-insane", "start-fight-button");
+    }
+
+    [UnityTest]
+    public IEnumerator TheChancesAppearForEveryRank()
+    {
+        yield return Click(_root.Q("overview-list").Q<BannerCard>());
+        yield return Click(_root.Q("boss-list").Q<BannerCard>());
+        Assert.That(IsVisible("analysis-panel"), Is.False);
+        yield return Click("analysis-ribbon");
+        Assert.That(IsVisible("analysis-panel"), Is.True);
+
+        List<Label> chances = _root.Q("analysis-ranks").Query<Label>(className: "analysis-chance").ToList();
+        Assert.That(chances, Has.Count.EqualTo(HeroGroup.MaxRank + 1));
+        for (float end = Time.realtimeSinceStartup + 30; chances.Exists(chance => chance.text == "…") && Time.realtimeSinceStartup < end;)
+            yield return null;
+        Assert.That(chances.Select(chance => chance.text), Has.All.EndsWith("%"));
+        Assert.That(_root.Q<Label>("analysis-text").text, Does.Contain("Beliebige Gruppen"));
     }
 
     // The fight has to stay playable with a full table.

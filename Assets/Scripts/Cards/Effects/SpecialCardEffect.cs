@@ -9,6 +9,7 @@ public class SpecialCardEffect : CardEffect
 
     public override void Resolve(IEffectContext context)
     {
+        context.Heroes.CardTable?.PrepareSpecial(description);
         context.Report(string.IsNullOrWhiteSpace(description) ? "Führt den Spezialeffekt der Karte aus." : description);
     }
 }

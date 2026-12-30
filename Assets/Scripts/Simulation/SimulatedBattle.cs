@@ -1,90 +1,92 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 
 // Who fights whom, and how.
-public sealed class BattleSetup
+public sealed class SimulationSetup
 {
     public BossData Boss;
     public Difficulty Difficulty;
-    public Tactic Tactic;
+    public HeroTactic Tactic = HeroTactic.Balanced;
     public (HeroType Hero, ClassType Class)[] Party;
+
+    // The rank of the group: its hero and class cards, and one loot card of every star up to it.
+    // Null: the rank of a group that defeated every boss before this one.
+    public int? Rank;
+    public int GroupRank => Rank ?? Math.Max(0, Boss.rank - 1);
 
     // The loot of every hero, at most one card of every star. Null: drawn at random.
     public CardData[][] Loot;
 }
 
-public sealed class BattleResult
+public sealed class SimulationResult
 {
     public bool IsVictory;
     public int Rounds;
     public float BossHealthLeft;
     public float HeroHealthLeft;
+
+    // The abilities of the boss set each other off without end. Counts as a defeat.
+    public bool IsStuck;
     public CardData[][] Loot;
 }
 
 // Plays one fight to its end the way a group at the table does.
-public sealed class Battle
+public sealed class SimulatedBattle
 {
     private const int LongestFight = 40;
-    private const int MostSteps = 200000;
+    private const int MostSteps = 50000;
     private const int SmallestDeck = 20;
 
-    private static readonly FieldInfo TurnsField = typeof(ActionPhase).GetField("_turns", BindingFlags.Instance | BindingFlags.NonPublic);
-    private static readonly FieldInfo MachineField = typeof(GameSession).GetField("_phaseStateMachine", BindingFlags.Instance | BindingFlags.NonPublic);
-    private static FieldInfo _nextPlayField;
-
-    private readonly Library _library;
-    private readonly BattleSetup _setup;
+    private readonly SimulationCards _library;
+    private readonly SimulationSetup _setup;
     private readonly IRandom _random;
     private readonly GameSession _game;
-    private readonly Table _table;
-    private readonly Brain _brain;
-    private readonly PhaseStateMachine _machine;
+    private readonly SimulatedTable _table;
+    private readonly HeroBrain _brain;
     private readonly int _rank;
     private Player _dwarfTurn;
     private CardData _lastCard;
     private string _title;
     private string _text;
+    private int _refusals;
 
     // For the checks: called after every card with everything a check may want to see.
-    public Action<Battle, Seat, CardData> OnCardPlayed;
+    public Action<SimulatedBattle, SimulatedSeat, CardData> OnCardPlayed;
     public Action<string> Log;
     public GameSession Game => _game;
-    public Table Table => _table;
+    public SimulatedTable Table => _table;
     public int CardsPerDeck { get; }
 
-    public Battle(Library library, BattleSetup setup, int seed)
+    public SimulatedBattle(SimulationCards library, SimulationSetup setup, int seed)
     {
         _library = library;
         _setup = setup;
         _random = new SystemRandom(seed);
-        _rank = Math.Max(0, setup.Boss.rank - 1);
+        _rank = setup.GroupRank;
 
-        CardData[][] loot = setup.Loot ?? DrawLoot(library, setup.Boss.rank, setup.Party.Length, _random);
-        List<Seat> seats = setup.Party.Select((member, index) => CreateSeat(member, index, loot[index])).ToList();
+        CardData[][] loot = setup.Loot ?? DrawLoot(library, _rank, setup.Party.Length, _random);
+        List<SimulatedSeat> seats = setup.Party.Select((member, index) => CreateSeat(member, index, loot[index])).ToList();
         CardsPerDeck = seats[0].Deck.Length;
-        _table = new Table(library, seats, _random);
-        Table.Current = _table;
+        _table = new SimulatedTable(library, seats, _random);
 
         _game = new GameSession(new GameSetup
         {
             Boss = setup.Boss,
             Difficulty = setup.Difficulty,
             Players = seats.Select(seat => seat.Player).ToList(),
-            Cards = library.Cards,
+            Cards = library.All,
             Curses = library.Curses,
             TrackHeroes = true,
+            CardTable = _table,
             Random = _random
         });
-        _machine = (PhaseStateMachine)MachineField.GetValue(_game);
-        _brain = new Brain(_game, _table, setup.Tactic, _random);
+        _brain = new HeroBrain(_game, _table, setup.Tactic, _random);
         _table.Brain = _brain;
-        if (setup.Boss.rank >= 4)
+        if (_rank >= 3)
             _brain.Waterskin = library.Item("Trinkschlauch");
 
-        foreach (Seat seat in seats)
+        foreach (SimulatedSeat seat in seats)
         {
             seat.DrawPile.AddRange(seat.Deck);
             _table.Shuffle(seat.DrawPile);
@@ -106,25 +108,28 @@ public sealed class Battle
         };
     }
 
-    // Before boss n the group owns the loot with fewer than n stars. There is one copy of every
-    // card, so two heroes never have the same one.
-    public static CardData[][] DrawLoot(Library library, int bossRank, int heroes, IRandom random)
+    // A group of rank n owns the loot with up to n stars. There is one copy of every card, so two
+    // heroes never have the same one.
+    public static CardData[][] DrawLoot(SimulationCards library, int groupRank, int heroes, IRandom random)
     {
         var loot = Enumerable.Range(0, heroes).Select(_ => new List<CardData>()).ToArray();
-        for (int stars = 1; stars < bossRank; stars++)
+        for (int stars = 1; stars <= groupRank; stars++)
         {
-            var left = library.Loot[stars].ToList();
+            List<CardData> left = library.Loot.TryGetValue(stars, out CardData[] cards) ? cards.ToList() : new List<CardData>();
             foreach (List<CardData> hero in loot)
             {
+                // Five cards of every star, but up to seven seats.
+                if (left.Count == 0)
+                    break;
                 CardData card = left[random.Range(0, left.Count)];
                 left.Remove(card);
                 hero.Add(card);
             }
         }
-        return loot.Select(cards => cards.ToArray()).ToArray();
+        return loot.Select(hero => hero.ToArray()).ToArray();
     }
 
-    private Seat CreateSeat((HeroType Hero, ClassType Class) member, int index, CardData[] loot)
+    private SimulatedSeat CreateSeat((HeroType Hero, ClassType Class) member, int index, CardData[] loot)
     {
         HeroCardData hero = _library.GetCard(member.Hero, _rank);
         HeroCardData heroClass = _library.GetCard(member.Class, _rank);
@@ -136,40 +141,42 @@ public sealed class Battle
         player.SetMaxHealth(hero.health + heroClass.health);
 
         // For every loot card one action card may stay at home, down to 20 cards.
-        List<CardData> deck = _library.Cards.Where(card => !card.isItem
+        List<CardData> deck = _library.All.Where(card => !card.isItem
             && (card.heroType == member.Hero && card.classType == ClassType.All || card.classType == member.Class && card.heroType == HeroType.All)).ToList();
-        foreach (CardData card in deck.OrderBy(card => Brain.GetWorth(card, _setup.Tactic)).Take(Math.Min(loot.Length, deck.Count + loot.Length - SmallestDeck)).ToArray())
+        foreach (CardData card in deck.OrderBy(card => HeroBrain.GetWorth(card, _setup.Tactic)).Take(Math.Min(loot.Length, deck.Count + loot.Length - SmallestDeck)).ToArray())
             deck.Remove(card);
         deck.AddRange(loot);
 
-        return new Seat
+        return new SimulatedSeat
         {
             Player = player,
             BaseHandLimit = hero.handCards + heroClass.handCards,
             Loot = loot,
             Deck = deck.ToArray(),
-            KeepValue = deck.Average(card => Brain.GetWorth(card, _setup.Tactic)) * 1.3f
+            KeepValue = deck.Average(card => HeroBrain.GetWorth(card, _setup.Tactic)) * 1.3f
         };
     }
 
-    public BattleResult Play()
+    public SimulationResult Play()
     {
-        Table.Current = _table;
         _game.Start();
+        bool isStuck = false;
         for (int step = 0; !_game.IsGameOver; step++)
         {
-            if (_game.Round > LongestFight)
+            isStuck = step > MostSteps;
+            if (isStuck || _game.Round > LongestFight)
                 _game.ReportDefeat();
-            else if (step > MostSteps)
-                throw new InvalidOperationException($"Stuck: {_setup.Boss.bossName}, {_game.CurrentPhase}, round {_game.Round}, last card {_lastCard?.cardName}, last message {_title}: {_text}");
             else
                 Step();
         }
+        if (isStuck)
+            Log?.Invoke($"Stuck: {_setup.Boss.bossName}, {_game.CurrentPhase}, round {_game.Round}, last card {_lastCard?.cardName}, last message {_title}: {_text}");
 
-        return new BattleResult
+        return new SimulationResult
         {
             IsVictory = _game.Outcome == GameOutcome.Victory,
             Rounds = _game.Round,
+            IsStuck = isStuck,
             BossHealthLeft = _game.Boss.CurrentHP / (float)_game.Boss.MaxHP,
             HeroHealthLeft = _game.Players.Sum(player => player.Health) / (float)_game.Players.Sum(player => player.MaxHealth),
             Loot = _table.Seats.Select(seat => seat.Loot).ToArray()
@@ -182,7 +189,12 @@ public sealed class Battle
         if (dialogs.IsStartPlayerSelectionActive)
             _game.HandlePlayerPanelClicked(_brain.ChooseStartPlayer());
         else if (dialogs.IsSelectingPlayer)
+        {
             _game.HandlePlayerPanelClicked(_brain.ChooseTarget(_title, _text));
+            // Not everyone may be allowed, so somebody else has to do.
+            while (dialogs.IsSelectingPlayer && !_game.IsGameOver && _refusals++ < 100)
+                _game.HandlePlayerPanelClicked(_brain.ChooseAnyone());
+        }
         else if (dialogs.IsSelectingShield)
             _game.TrySelectShieldTarget(_brain.ChooseShield(_table[_game.CurrentPlayer], _lastCard));
         else if (dialogs.IsChoosing)
@@ -204,7 +216,7 @@ public sealed class Battle
         Log?.Invoke($"      ? {dialogs.ActiveMessageTitle}: {question} -> {dialogs.ActiveOptions[answer]}");
         if (dialogs.ActiveMessageTitle == "Feuer")
         {
-            Seat seat = _table.Seats.First(other => question.StartsWith(other.Player.DisplayName + ":"));
+            SimulatedSeat seat = _table.Seats.First(other => question.StartsWith(other.Player.DisplayName + ":", StringComparison.Ordinal));
             _table.MoveTop(seat, answer == 0 ? seat.Removed : seat.DiscardPile);
         }
         else if (answer == 0 && question.Contains("Die Attacke ist ganz abgewehrt"))
@@ -218,31 +230,16 @@ public sealed class Battle
     {
         (_title, _text) = (dialogs.ActiveMessageTitle, dialogs.ActiveMessageText);
         Log?.Invoke($"      {_title}: {_text}");
-
-        // Attacks can bring slime cards, which the app only tells.
-        if (_text.Contains(" erleidet ") && _text.Contains("Schleimkarte"))
-        {
-            Seat seat = _table.Seats.First(other => _text.StartsWith(other.Player.DisplayName + " "));
-            BossAttack attack = _setup.Boss.attacks.Concat(_setup.Boss.forms.SelectMany(form => form.attacks)).First(other => other.name == _title);
-            _table.GiveSlime(seat.Player, attack.statusTokens);
-        }
         _game.DismissMessagePopup();
-    }
-
-    private bool IsNextCardFromPile()
-    {
-        object turn = ((System.Collections.IEnumerable)TurnsField.GetValue(_machine.CurrentPhase)).Cast<object>().First();
-        _nextPlayField ??= turn.GetType().GetField("NextPlay");
-        return ((CardPlay)_nextPlayField.GetValue(turn)).IsFromPile;
     }
 
     private void TakeAction()
     {
-        Seat seat = _table[_game.CurrentPlayer];
+        SimulatedSeat seat = _table[_game.CurrentPlayer];
         bool isDwarfTurn = _dwarfTurn == seat.Player;
         _dwarfTurn = null;
 
-        if (IsNextCardFromPile())
+        if (_game.IsNextCardFromPile)
             PlayFromPile(seat);
         else if (isDwarfTurn)
             PlayFromHand(seat, _brain.ChooseBest(seat, _brain.DwarfCards(seat), out _));
@@ -250,7 +247,7 @@ public sealed class Battle
             PlayFreely(seat);
     }
 
-    private void PlayFromPile(Seat seat)
+    private void PlayFromPile(SimulatedSeat seat)
     {
         PileMode mode = _table.NextPileMode;
         _table.NextPileMode = PileMode.Top;
@@ -280,7 +277,7 @@ public sealed class Battle
             Scan(seat, card, isRemoved: mode == PileMode.FromDiscardPile);
     }
 
-    private void PlayFreely(Seat seat)
+    private void PlayFreely(SimulatedSeat seat)
     {
         Player player = seat.Player;
         CardData item = _brain.ChooseBest(seat, GetItems(), out float itemScore);
@@ -317,37 +314,35 @@ public sealed class Battle
         PlayFromHand(seat, card);
     }
 
-    private static bool NeedsAnotherCard(CardData card) => card.description.StartsWith("Du darfst diese Karte nur ausspielen, wenn du zusätzlich");
+    private static bool NeedsAnotherCard(CardData card) => card.description.StartsWith("Du darfst diese Karte nur ausspielen, wenn du zusätzlich", StringComparison.Ordinal);
 
-    // The items a group owns before this boss. The training fight has none.
+    // The items a group of this rank owns.
     private IEnumerable<CardData> GetItems()
     {
-        int boss = _setup.Boss.rank;
         yield return _library.Pass;
-        if (boss >= 1)
-            yield return _library.Item("Rucksack");
-        if (boss >= 1 && _table.Potions > 0)
+        yield return _library.Item("Rucksack");
+        if (_table.Potions > 0)
             yield return _library.Item("Heiltrank");
-        if (boss >= 2)
+        if (_rank >= 1)
             yield return _library.Item("Glücksbringer");
-        if (boss >= 3)
+        if (_rank >= 2)
             yield return _library.Item("Medizintasche");
-        if (boss >= 4)
+        if (_rank >= 3)
             yield return _library.Item("Trinkschlauch");
     }
 
-    private void PlayFromHand(Seat seat, CardData card)
+    private void PlayFromHand(SimulatedSeat seat, CardData card)
     {
         seat.Hand.Remove(card);
         Scan(seat, card);
     }
 
-    private void Scan(Seat seat, CardData card, bool isRemoved = false)
+    private void Scan(SimulatedSeat seat, CardData card, bool isRemoved = false)
     {
         Log?.Invoke($"  R{_game.Round} {seat.Player.DisplayName} ({seat.Player.Health} LP): {card.cardName} [{card.description?.Split('\n')[0]}]");
         _lastCard = card;
         _brain.Remember(card);
-        if (card.name == "Heiltrank")
+        if (_library.IsPotion(card))
             _table.Potions--;
         if (!card.isItem)
             _table.PutDown(seat, card, isRemoved || card.description.Contains("für den restlichen Bosskampf aus dem Spiel") && !card.effects.Exists(effect => effect is PlayFromPileCardEffect { targetMode: TargetMode.ActivePlayer }));

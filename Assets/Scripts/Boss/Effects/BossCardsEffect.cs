@@ -22,7 +22,8 @@ public class BossCardsEffect : BossHeroEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int count = context.Evaluate(cards);
-        return Prepare(context, who => $"{Describe(GameText.GetCards(count))} (gilt für {who}).", cards.IsVariable, player => { });
+        return Prepare(context, who => $"{Describe(GameText.GetCards(count))} (gilt für {who}).", cards.IsVariable,
+            player => context.Heroes.CardTable?.MoveByBoss(player, action, count));
     }
 
     private string Describe(string count)

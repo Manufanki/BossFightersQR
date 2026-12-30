@@ -22,10 +22,11 @@ public static class Program
             return index >= 0 && index + 1 < args.Length ? args[index + 1] : fallback;
         }
 
-        var library = new Library(Option("project", null) ?? FindProject());
+        var project = new ProjectFiles(Option("project", null) ?? FindProject());
         BossData[] bosses = Option("boss", null) is string chosen
-            ? chosen.Split(',').Select(name => library.Bosses.Single(boss => boss.rank.ToString() == name || boss.name == name)).ToArray()
-            : library.Bosses.ToArray();
+            ? chosen.Split(',').Select(name => project.Bosses.Single(boss => boss.rank.ToString() == name || boss.name == name)).ToArray()
+            : project.Bosses.ToArray();
+        SimulationCards library = project.Cards;
         int fights = int.Parse(Option("fights", "100"));
         int seed = int.Parse(Option("seed", "1"));
 
@@ -34,15 +35,27 @@ public static class Program
             case "sweep":
                 Sweep.Run(library, bosses, AllParties(), fights, seed, Option("out", "results"), Option("loot", null));
                 return 0;
+            case "analyze":
+                foreach (BossData boss in bosses)
+                    Analyze(library, boss, Enum.Parse<Difficulty>(Option("difficulty", "Advanced")), int.Parse(Option("players", "2")), float.Parse(Option("seconds", "3")), seed);
+                return 0;
+            case "ranks":
+                RankTable.Run(library, bosses, int.Parse(Option("repeats", "3")), seed, Option("out", "results"));
+                return 0;
+            case "random":
+                return Checks.RunRandom(library, AllParties(), int.Parse(Option("bosses", "2000")), seed);
             case "check":
-                return Checks.Run(library, AllParties());
+                return Checks.Run(project, AllParties());
             case "fight":
                 ShowFight(library, bosses[0], int.Parse(Option("players", "2")), Option("tactic", "ausgewogen"), Enum.Parse<Difficulty>(Option("difficulty", "Advanced")), seed);
                 return 0;
             default:
+                Console.WriteLine("dotnet run -c Release -- analyze --boss 4 [--players 2] [--difficulty Advanced] [--seconds 3]");
+                Console.WriteLine("dotnet run -c Release -- ranks [--boss 1,2] [--out results]");
                 Console.WriteLine("dotnet run -c Release -- sweep [--boss 1,2] [--fights 100] [--out results] [--loot results/loot.csv]");
                 Console.WriteLine("dotnet run -c Release -- fight --boss 1 [--players 2] [--tactic defensiv|ausgewogen|aggressiv] [--difficulty Advanced] [--seed 1]");
                 Console.WriteLine("dotnet run -c Release -- check");
+                Console.WriteLine("dotnet run -c Release -- random [--bosses 2000]");
                 return 1;
         }
     }
@@ -74,22 +87,33 @@ public static class Program
         throw new DirectoryNotFoundException("Start the simulator inside the project or pass --project.");
     }
 
-    private static void ShowFight(Library library, BossData boss, int players, string tactic, Difficulty difficulty, int seed)
+    // One thread only, as in the browser.
+    private static void Analyze(SimulationCards cards, BossData boss, Difficulty difficulty, int players, float seconds, int seed)
+    {
+        var analysis = new BossAnalysis(cards, new AnalysisSetup { Boss = boss, Difficulty = difficulty, Heroes = players }, seed);
+        var watch = Stopwatch.StartNew();
+        analysis.Run(seconds);
+        Console.WriteLine($"{boss.bossName}, {difficulty}, {players} heroes: {analysis.Fights} fights in {watch.Elapsed.TotalSeconds:F1} s");
+        foreach (RankResult rank in analysis.Ranks)
+            Console.WriteLine($"  Rank {rank.Rank,2}: {rank.WinRate,4:P0} +-{rank.Margin * 100,2:F0}  {rank.AverageRounds,4:F1} rounds  {rank.Verdict}");
+    }
+
+    private static void ShowFight(SimulationCards library, BossData boss, int players, string tactic, Difficulty difficulty, int seed)
     {
         var parties = AllParties().Where(party => party.Length == players).ToList();
-        var battle = new Battle(library, new BattleSetup
+        var battle = new SimulatedBattle(library, new SimulationSetup
         {
             Boss = boss,
             Difficulty = difficulty,
-            Tactic = Tactic.All.Single(entry => entry.Name == tactic),
+            Tactic = HeroTactic.All.Single(entry => entry.Name == tactic),
             Party = parties[seed % parties.Count]
         }, seed)
         { Log = Console.WriteLine };
-        foreach (Seat seat in battle.Table.Seats)
+        foreach (SimulatedSeat seat in battle.Table.Seats)
             Console.WriteLine($"{seat.Player.DisplayName}: {seat.Player.MaxHealth} LP, {seat.BaseHandLimit} Handkarten, {seat.Deck.Length} Karten, Loot: {string.Join(", ", seat.Loot.Select(card => card.cardName))}");
         battle.Game.OnRoundChanged += round => Console.WriteLine($"== Runde {round}, Boss {battle.Game.Boss.CurrentHP}/{battle.Game.Boss.MaxHP}, " +
             string.Join(", ", battle.Table.Seats.Select(seat => $"{seat.Player.DisplayName} {seat.Player.Health} LP {seat.Hand.Count} Karten Gift {seat.Player.GetTokens(StatusEffectType.Poison)}")));
-        BattleResult result = battle.Play();
+        SimulationResult result = battle.Play();
         Console.WriteLine($"{(result.IsVictory ? "SIEG" : "NIEDERLAGE")} in Runde {result.Rounds}, Boss {result.BossHealthLeft:P0}");
     }
 }

@@ -4,15 +4,15 @@ using System.Linq;
 
 // Decides for all heroes: which card, which target, which answer. It looks one card ahead and
 // knows the hands of all heroes, as players who talk to each other do.
-public sealed class Brain
+public sealed class HeroBrain
 {
     private const float ActionValue = 4.5f;
     private const float Forced = 100f;
     private static readonly DamageType[] AttackTypes = { DamageType.Melee, DamageType.Ranged, DamageType.Magic };
 
     private readonly GameSession _game;
-    private readonly Table _table;
-    private readonly Tactic _tactic;
+    private readonly SimulatedTable _table;
+    private readonly HeroTactic _tactic;
     private readonly IRandom _random;
     private readonly State _state;
 
@@ -33,7 +33,7 @@ public sealed class Brain
         public IRandom Random => Rolls;
     }
 
-    public Brain(GameSession game, Table table, Tactic tactic, IRandom random)
+    public HeroBrain(GameSession game, SimulatedTable table, HeroTactic tactic, IRandom random)
     {
         _game = game;
         _table = table;
@@ -66,7 +66,7 @@ public sealed class Brain
 
     public float GetWorth(CardData card) => GetWorth(card, _tactic);
 
-    public static float GetWorth(CardData card, Tactic tactic)
+    public static float GetWorth(CardData card, HeroTactic tactic)
     {
         float worth = 0;
         foreach (CardEffect effect in card.effects)
@@ -101,11 +101,11 @@ public sealed class Brain
     };
 
     // Slime is never discarded or given away.
-    public CardData FindWorst(Seat seat, CardData except = null) =>
-        seat.Hand.Where(card => card.name != "Schleim" && card != except).MinBy(GetWorth);
+    public CardData FindWorst(SimulatedSeat seat, CardData except = null) =>
+        seat.Hand.Where(card => !_table.Cards.IsSlime(card) && card != except).Lowest(GetWorth);
 
     // Phase 6: everything over the limit, and cards that are weaker than what the pile offers.
-    public List<CardData> ChooseDiscards(Seat seat)
+    public List<CardData> ChooseDiscards(SimulatedSeat seat)
     {
         float Keep(CardData card)
         {
@@ -114,7 +114,7 @@ public sealed class Brain
             return support != null && !seat.Hand.Any(other => other.Contains(CardKind.Attack, support.damageType)) ? worth * 0.8f : worth;
         }
 
-        List<CardData> sorted = seat.Hand.Where(card => card.name != "Schleim").OrderBy(Keep).ToList();
+        List<CardData> sorted = seat.Hand.Where(card => !_table.Cards.IsSlime(card)).OrderBy(Keep).ToList();
         int over = seat.Hand.Count - seat.HandLimit;
         return sorted.Where((card, index) => index < over || Keep(card) < seat.KeepValue).ToList();
     }
@@ -124,10 +124,10 @@ public sealed class Brain
     public Player ChooseStartPlayer()
     {
         Look();
-        return _table.Seats.MaxBy(seat => seat.Hand.Count == 0 ? -1 : seat.Hand.Max(card => Score(seat, card))).Player;
+        return _table.Seats.Highest(seat => seat.Hand.Count == 0 ? -1 : seat.Hand.Max(card => Score(seat, card))).Player;
     }
 
-    public CardData ChooseBest(Seat seat, IEnumerable<CardData> cards, out float score)
+    public CardData ChooseBest(SimulatedSeat seat, IEnumerable<CardData> cards, out float score)
     {
         Look();
         CardData best = null;
@@ -142,7 +142,7 @@ public sealed class Brain
     }
 
     // The average result of a random hand card.
-    public float ScoreRandom(Seat seat)
+    public float ScoreRandom(SimulatedSeat seat)
     {
         Look();
         return seat.Hand.Average(card => Score(seat, card));
@@ -156,12 +156,12 @@ public sealed class Brain
     // What the heroes could still do this round, per type of damage.
     private void Look()
     {
-        Array.Clear(_attackPower);
-        Array.Clear(_supportPower);
+        Array.Clear(_attackPower, 0, _attackPower.Length);
+        Array.Clear(_supportPower, 0, _supportPower.Length);
         bool isHurt = Boss.CurrentHP < Boss.MaxHP;
         _shieldPoint = isHurt && HealsBy(BossEffectValue.Mode.RemainingShields) ? 0.95f : 0;
         _partPoint = isHurt && HealsBy(BossEffectValue.Mode.PartHealth) ? 1f : 0.8f;
-        foreach (Seat seat in _table.Seats)
+        foreach (SimulatedSeat seat in _table.Seats)
         {
             int actions = seat.Player.ActionsRemaining;
             if (actions == 0)
@@ -247,7 +247,7 @@ public sealed class Brain
     }
 
     // The worth of a hit, including what the boss does in return.
-    private float ScoreDamage(Seat seat, float amount, DamageType type, bool isSupport, bool ignoresShield, float powerInHand)
+    private float ScoreDamage(SimulatedSeat seat, float amount, DamageType type, bool isSupport, bool ignoresShield, float powerInHand)
     {
         if (amount <= 0 || Boss.IsImmuneTo(type))
             return 0;
@@ -307,7 +307,7 @@ public sealed class Brain
     }
 
     // What the abilities of the boss that would answer now cost the heroes.
-    private float Cost(Seat seat, Func<BossTrigger, bool> fires)
+    private float Cost(SimulatedSeat seat, Func<BossTrigger, bool> fires)
     {
         float cost = 0;
         _state.ActiveHero = seat.Player;
@@ -318,7 +318,7 @@ public sealed class Brain
         return cost;
     }
 
-    private float Cost(Seat seat, BossEffect effect)
+    private float Cost(SimulatedSeat seat, BossEffect effect)
     {
         float Each(BossTargetMode mode, Func<Player, float> cost) => mode switch
         {
@@ -369,11 +369,11 @@ public sealed class Brain
     }
 
     // What the boss does in return for the card itself, whatever it hits.
-    private float CostOfPlaying(Seat seat, CardData card) => Cost(seat, trigger => trigger is BossCardPlayedTrigger reaction
+    private float CostOfPlaying(SimulatedSeat seat, CardData card) => Cost(seat, trigger => trigger is BossCardPlayedTrigger reaction
         && reaction.kind.Fits(card, reaction.damageType) && CountFits(reaction, seat.Player));
 
     // The same for an unknown card from the pile.
-    private float CostOfUnknownCard(Seat seat)
+    private float CostOfUnknownCard(SimulatedSeat seat)
     {
         if (!Boss.Data.modularTriggers.Exists(trigger => trigger is BossCardPlayedTrigger))
             return 0;
@@ -388,7 +388,7 @@ public sealed class Brain
         : value.Evaluate(_state);
 
     // How good it is to play this card right now.
-    public float Score(Seat seat, CardData card)
+    public float Score(SimulatedSeat seat, CardData card)
     {
         Player player = seat.Player;
         float score = 0;
@@ -481,7 +481,7 @@ public sealed class Brain
                     else if (heal.targetMode == TargetMode.OnePlayer)
                         score += _table.Seats.Max(other => GainOfHealth(other.Player, amount));
                     else
-                        score += _table.Seats.Select(other => GainOfHealth(other.Player, amount)).OrderDescending()
+                        score += _table.Seats.Select(other => GainOfHealth(other.Player, amount)).OrderByDescending(gain => gain)
                             .Take(heal.targetMode == TargetMode.TwoPlayers ? 2 : 9).Sum();
                     break;
                 }
@@ -556,7 +556,7 @@ public sealed class Brain
             }
         }
 
-        if (card.name == "Schleim")
+        if (_table.Cards.IsSlime(card))
             score += 2.5f + 1.2f * Math.Min(2, seat.Lost.Count);
 
         score -= CostOfPlaying(seat, card);
@@ -566,7 +566,7 @@ public sealed class Brain
                     score -= curse.token == StatusEffectType.None ? LossCost(player, curse.amount) : curse.amount * TokenCost(player, curse.token);
 
         // Healing potions are few, so they wait until they are needed.
-        if (card.name == "Heiltrank")
+        if (_table.Cards.IsPotion(card))
             score -= 5 * _tactic.Healing;
         return score;
     }
@@ -580,7 +580,7 @@ public sealed class Brain
         return count >= reaction.fromCount && (reaction.toCount == 0 || count <= reaction.toCount);
     }
 
-    private float ScoreDraw(Seat seat, DrawCardEffect draw)
+    private float ScoreDraw(SimulatedSeat seat, DrawCardEffect draw)
     {
         float count = Average(draw.cardsToDraw, _game.Round, 0);
         if (count < 0)
@@ -594,10 +594,10 @@ public sealed class Brain
     }
 
     // Cards are worth most to a hero who has more actions than cards.
-    private static float NeedForCards(Seat seat) =>
+    private static float NeedForCards(SimulatedSeat seat) =>
         seat.Hand.Count <= seat.Player.ActionsRemaining ? 1.5f : seat.Player.ActionsRemaining > 0 ? 0.6f : 0.4f;
 
-    public Seat ChooseWhoDraws(int count) => _table.Seats.MaxBy(NeedForCards);
+    public SimulatedSeat ChooseWhoDraws(int count) => _table.Seats.Highest(NeedForCards);
 
     private float GainOfCleansing(Player player)
     {
@@ -630,7 +630,7 @@ public sealed class Brain
         from = null;
         float best = 0;
         float Danger(Player hero, int damage) => damage <= 0 ? 0 : hero.Health <= damage + hero.GetTokens(StatusEffectType.Poison) ? 60 : damage * _tactic.Protection * Urgency(hero);
-        foreach (Seat seat in _table.Seats)
+        foreach (SimulatedSeat seat in _table.Seats)
         {
             int threat = Threat(seat.Player);
             if (seat.Player == player || threat <= 0)
@@ -642,7 +642,7 @@ public sealed class Brain
         return best;
     }
 
-    private float ScoreStrike(Seat seat, ShieldStrikeCardEffect strike, ShieldType type)
+    private float ScoreStrike(SimulatedSeat seat, ShieldStrikeCardEffect strike, ShieldType type)
     {
         int shield = Boss.GetShield(type);
         if (shield == 0)
@@ -659,16 +659,20 @@ public sealed class Brain
             + (seat.Player.Has(HeroType.Halfing) ? HeroAbilities.HalflingShieldDamage : 0);
     }
 
-    // Answers. The prompts are the texts of the game; an unknown one stops the simulation.
+    // Answers. The prompts are the texts of the game; for an unknown one, chance decides.
 
-    public Player ChooseTarget(string title, string prompt)
+    public Player ChooseAnyone() => _table.Seats[_random.Range(0, _table.Seats.Count)].Player;
+
+    public Player ChooseTarget(string title, string prompt) => FindTarget(title, prompt) ?? ChooseAnyone();
+
+    private Player FindTarget(string title, string prompt)
     {
         Look();
         Player active = _game.CurrentPlayer;
         Player Best(Func<Player, float> value, Func<Player, bool> fits = null) =>
-            _table.Seats.Select(seat => seat.Player).Where(player => fits == null || fits(player)).MaxBy(value);
+            _table.Seats.Select(seat => seat.Player).Where(player => fits == null || fits(player)).Highest(value);
 
-        if (prompt.StartsWith("Schutz:"))
+        if (prompt.StartsWith("Schutz:", StringComparison.Ordinal))
         {
             int amount = ReadNumber(prompt);
             return Best(player => GainOfProtection(player, amount, Threat(player)));
@@ -704,7 +708,7 @@ public sealed class Brain
         }
         if (prompt.Contains("Fluch verliert"))
             return Best(player => player.Curses.Count, player => player.Curses.Count > 0);
-        throw new InvalidOperationException($"Unknown prompt: {title}: {prompt}");
+        return null;
     }
 
     private Player _firstHealed;
@@ -720,16 +724,16 @@ public sealed class Brain
         return int.Parse(text.AsSpan(start, end - start + 1));
     }
 
-    public ShieldType ChooseShield(Seat seat, CardData card)
+    public ShieldType ChooseShield(SimulatedSeat seat, CardData card)
     {
         Look();
         ShieldStrikeCardEffect strike = card.effects.OfType<ShieldStrikeCardEffect>().First();
-        return (ShieldType)AttackTypes.MaxBy(type => ScoreStrike(seat, strike, (ShieldType)type));
+        return (ShieldType)AttackTypes.Highest(type => ScoreStrike(seat, strike, (ShieldType)type));
     }
 
     public int ChooseOption(string title, string question, IReadOnlyList<string> options)
     {
-        Seat asked = _table.Seats.FirstOrDefault(seat => question.StartsWith(seat.Player.DisplayName + ":") || question.StartsWith(seat.Player.DisplayName + " "));
+        SimulatedSeat asked = _table.Seats.FirstOrDefault(seat => question.StartsWith(seat.Player.DisplayName + ":", StringComparison.Ordinal) || question.StartsWith(seat.Player.DisplayName + " ", StringComparison.Ordinal));
         if (title == "Feuer")
         {
             CardData top = asked.DrawPile.Count > 0 ? asked.DrawPile[^1] : null;
@@ -755,20 +759,20 @@ public sealed class Brain
             return 0;
         // The first answer costs cards from the hand, the second one health.
         if (question.Contains("Wie oft wählst du") && question.Contains("Handkarte"))
-            return Math.Min(asked.Hand.Count(card => card.name != "Schleim"), options.Count - 1);
+            return Math.Min(asked.Hand.Count(card => !_table.Cards.IsSlime(card)), options.Count - 1);
         // New bosses may ask something else; nobody knows the best answer.
         return _random.Range(0, options.Count);
     }
 
     private static int IndexOfToken(IReadOnlyList<string> options, Func<StatusEffectType, float> value) =>
-        Enumerable.Range(0, options.Count).MaxBy(i => value(Player.TokenTypes.First(type => GameText.GetName(type) == options[i])));
+        Enumerable.Range(0, options.Count).Highest(i => value(Player.TokenTypes.First(type => GameText.GetName(type) == options[i])));
 
     // Null as long as the group does not own it.
     public CardData Waterskin { get; set; }
 
     // What the ability of the dwarf allows: an attack from the hand or the waterskin. Panic would
     // turn the attack into a random card.
-    public IEnumerable<CardData> DwarfCards(Seat seat)
+    public IEnumerable<CardData> DwarfCards(SimulatedSeat seat)
     {
         IEnumerable<CardData> cards = seat.Player.GetTokens(StatusEffectType.Panic) > 0
             ? Enumerable.Empty<CardData>()

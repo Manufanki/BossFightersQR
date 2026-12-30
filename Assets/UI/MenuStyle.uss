@@ -733,6 +733,57 @@
     white-space: normal;
 }
 
+/* The chances of every rank. */
+.analysis-ranks {
+    margin-top: 8px;
+}
+
+.analysis-row {
+    flex-direction: row;
+    align-items: center;
+    height: 26px;
+    padding: 0 4px;
+    border-radius: 4px;
+}
+
+.analysis-row--own {
+    background-color: rgba(255, 214, 110, 0.28);
+}
+
+.analysis-row Label {
+    font-size: 17px;
+    color: rgb(222, 218, 210);
+    white-space: nowrap;
+}
+
+.analysis-rank {
+    width: 74px;
+}
+
+.analysis-track {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 12px;
+    background-color: rgba(222, 218, 210, 0.15);
+    border-radius: 3px;
+}
+
+.analysis-bar {
+    height: 100%;
+    background-color: rgb(74, 166, 198);
+    border-radius: 3px;
+}
+
+.analysis-chance {
+    width: 62px;
+    -unity-text-align: middle-right;
+}
+
+.analysis-verdict {
+    width: 128px;
+    padding-left: 10px;
+}
+
 .info-footer {
     flex-direction: row;
     align-items: flex-end;
@@ -918,14 +969,15 @@
 .phone-landscape .ribbon {
     position: absolute;
     top: 0;
-    width: 32.6%;
+    width: 24.4%;
     height: 32px;
     font-size: 18px;
 }
 
 .phone-landscape #legend-ribbon { left: 0; }
-.phone-landscape #tips-ribbon { left: 33.7%; }
-.phone-landscape #abilities-ribbon { right: 0; }
+.phone-landscape #tips-ribbon { left: 25.2%; }
+.phone-landscape #abilities-ribbon { left: 50.4%; }
+.phone-landscape #analysis-ribbon { right: 0; }
 
 .phone-landscape .chapter-text {
     font-size: 17px;

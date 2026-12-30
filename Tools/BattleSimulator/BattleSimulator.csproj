@@ -12,9 +12,8 @@
     <NoWarn>CS0649</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Assets/Scripts/Core/**/*.cs" LinkBase="Rules/Core" />
-    <Compile Include="../../Assets/Scripts/Cards/**/*.cs" LinkBase="Rules/Cards" />
-    <Compile Include="../../Assets/Scripts/Boss/**/*.cs" LinkBase="Rules/Boss" />
+    <Compile Remove="Rules/**" />
+    <ProjectReference Include="Rules/BattleRules.csproj" />
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // The cards of one hero: everything the players hold in their hands instead of the app.
-public sealed class Seat
+public sealed class SimulatedSeat
 {
     public Player Player;
     public int BaseHandLimit;
@@ -30,28 +30,25 @@ public sealed class Seat
 public enum PileMode { Top, BestOfThree, FromDiscardPile }
 
 // The physical table of one fight.
-public sealed class Table
+public sealed class SimulatedTable : ICardTable
 {
-    // One fight runs on one thread; the effects of the assets are shared between all fights.
-    [ThreadStatic] public static Table Current;
-
     public const int SlimeCards = 20;
 
     private readonly IRandom _random;
-    private readonly Library _library;
-    private readonly Dictionary<Player, Seat> _byPlayer;
+    private readonly Dictionary<Player, SimulatedSeat> _byPlayer;
 
-    public IReadOnlyList<Seat> Seats { get; }
-    public Brain Brain { get; set; }
+    public SimulationCards Cards { get; }
+    public IReadOnlyList<SimulatedSeat> Seats { get; }
+    public HeroBrain Brain { get; set; }
     public int SlimePile { get; private set; } = SlimeCards;
     public int Potions { get; set; }
     public PileMode NextPileMode { get; set; }
     public Player LastDrawTarget { get; private set; }
-    public Seat this[Player player] => _byPlayer[player];
+    public SimulatedSeat this[Player player] => _byPlayer[player];
 
-    public Table(Library library, IReadOnlyList<Seat> seats, IRandom random)
+    public SimulatedTable(SimulationCards library, IReadOnlyList<SimulatedSeat> seats, IRandom random)
     {
-        _library = library;
+        Cards = library;
         _random = random;
         Seats = seats;
         _byPlayer = seats.ToDictionary(seat => seat.Player);
@@ -68,7 +65,7 @@ public sealed class Table
     }
 
     // Null if both piles are empty.
-    public CardData TakeTop(Seat seat)
+    public CardData TakeTop(SimulatedSeat seat)
     {
         if (seat.DrawPile.Count == 0)
         {
@@ -84,22 +81,22 @@ public sealed class Table
         return card;
     }
 
-    public void Draw(Seat seat, int count)
+    public void Draw(SimulatedSeat seat, int count)
     {
         for (int i = 0; i < count && TakeTop(seat) is CardData card; i++)
             seat.Hand.Add(card);
     }
 
-    public void DrawByCard(IEffectContext context, TargetMode mode, int count)
+    public void DrawByCard(Player player, Player previousTarget, TargetMode mode, int count)
     {
-        IEnumerable<Seat> targets = mode switch
+        IEnumerable<SimulatedSeat> targets = mode switch
         {
-            TargetMode.ActivePlayer => new[] { this[context.Player] },
+            TargetMode.ActivePlayer => new[] { this[player] },
             TargetMode.AllPlayers => Seats,
-            TargetMode.PreviousTarget when context.PreviousTarget != null => new[] { this[context.PreviousTarget] },
+            TargetMode.PreviousTarget when previousTarget != null => new[] { this[previousTarget] },
             _ => new[] { Brain.ChooseWhoDraws(count) }
         };
-        foreach (Seat seat in targets)
+        foreach (SimulatedSeat seat in targets)
         {
             LastDrawTarget = seat.Player;
             Draw(seat, count);
@@ -113,15 +110,15 @@ public sealed class Table
 
     public void PrepareSpecial(string description)
     {
-        if (description.StartsWith("Schau dir die obersten 3 Karten"))
+        if (description.StartsWith("Schau dir die obersten 3 Karten", StringComparison.Ordinal))
             NextPileMode = PileMode.BestOfThree;
-        else if (description.StartsWith("Spiele 1 Karte aus deinem Ablagestapel"))
+        else if (description.StartsWith("Spiele 1 Karte aus deinem Ablagestapel", StringComparison.Ordinal))
             NextPileMode = PileMode.FromDiscardPile;
     }
 
     public void MoveByBoss(Player player, BossCardAction action, int count)
     {
-        Seat seat = this[player];
+        SimulatedSeat seat = this[player];
         for (int i = 0; i < count; i++)
         {
             switch (action)
@@ -143,13 +140,13 @@ public sealed class Table
         }
     }
 
-    public void MoveTop(Seat seat, List<CardData> target)
+    public void MoveTop(SimulatedSeat seat, List<CardData> target)
     {
         if (TakeTop(seat) is CardData card)
             target.Add(card);
     }
 
-    private void MoveWorst(Seat seat, List<CardData> target)
+    private void MoveWorst(SimulatedSeat seat, List<CardData> target)
     {
         if (Brain.FindWorst(seat) is CardData card)
         {
@@ -161,13 +158,13 @@ public sealed class Table
     public void GiveSlime(Player player, int count)
     {
         for (int i = 0; i < count && SlimePile > 0; i++, SlimePile--)
-            this[player].Hand.Add(_library.Slime);
+            this[player].Hand.Add(Cards.Slime);
     }
 
     // Puts a card that was just played where it belongs.
-    public void PutDown(Seat seat, CardData card, bool isRemoved)
+    public void PutDown(SimulatedSeat seat, CardData card, bool isRemoved)
     {
-        if (card == _library.Slime)
+        if (Cards.IsSlime(card))
         {
             SlimePile++;
             foreach (CardData lost in seat.Lost.OrderByDescending(Brain.GetWorth).Take(2).ToArray())
@@ -187,7 +184,7 @@ public sealed class Table
     // Wards the app took away go to the discard pile.
     public void DiscardUsedWards()
     {
-        foreach (Seat seat in Seats)
+        foreach (SimulatedSeat seat in Seats)
             for (int i = seat.Wards.Count - 1; i >= 0; i--)
                 if (!seat.Player.HasWard(seat.Wards[i].Ward))
                 {
@@ -198,7 +195,7 @@ public sealed class Table
 
     public void DropCards()
     {
-        foreach (Seat seat in Seats)
+        foreach (SimulatedSeat seat in Seats)
         {
             seat.DiscardPile.AddRange(seat.PlayArea);
             seat.PlayArea.Clear();
@@ -212,7 +209,7 @@ public sealed class Table
 
     public void DrawUp()
     {
-        foreach (Seat seat in Seats)
+        foreach (SimulatedSeat seat in Seats)
             Draw(seat, seat.HandLimit - seat.Hand.Count);
     }
 }

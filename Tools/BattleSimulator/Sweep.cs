@@ -19,13 +19,13 @@ public static class Sweep
         public double HeroLeft;
     }
 
-    public static void Run(Library library, BossData[] bosses, List<(HeroType, ClassType)[]> parties, int fights, int seed, string folder, string lootFile)
+    public static void Run(SimulationCards library, BossData[] bosses, List<(HeroType, ClassType)[]> parties, int fights, int seed, string folder, string lootFile)
     {
         var setups = (from boss in bosses
                       from difficulty in Enum.GetValues<Difficulty>()
                       from party in parties
-                      from tactic in Tactic.All
-                      select new BattleSetup { Boss = boss, Difficulty = difficulty, Party = party, Tactic = tactic }).ToArray();
+                      from tactic in HeroTactic.All
+                      select new SimulationSetup { Boss = boss, Difficulty = difficulty, Party = party, Tactic = tactic }).ToArray();
         LootAdvice advice = lootFile != null ? new LootAdvice(library, lootFile) : null;
 
         var rows = new string[setups.Length];
@@ -34,19 +34,19 @@ public static class Sweep
         int done = 0;
         Parallel.For(0, setups.Length, i =>
         {
-            BattleSetup setup = setups[i];
+            SimulationSetup setup = setups[i];
             var tally = new Tally();
             var cards = new Dictionary<string, int[]>();
             for (int fight = 0; fight < fights; fight++)
             {
                 // The same seed for the same fight, whatever else is simulated.
                 int fightSeed = HashSeed(seed, setup, fight);
-                BattleSetup played = advice == null ? setup : new BattleSetup
+                SimulationSetup played = advice == null ? setup : new SimulationSetup
                 {
                     Boss = setup.Boss, Difficulty = setup.Difficulty, Party = setup.Party, Tactic = setup.Tactic,
                     Loot = advice.Choose(setup, new SystemRandom(fightSeed ^ 0x5bd1e995))
                 };
-                BattleResult result = new Battle(library, played, fightSeed).Play();
+                SimulationResult result = new SimulatedBattle(library, played, fightSeed).Play();
                 tally.Fights++;
                 tally.Rounds += result.Rounds;
                 tally.HeroLeft += result.HeroHealthLeft;
@@ -85,7 +85,7 @@ public static class Sweep
         Console.WriteLine($"{setups.Length} combinations, {setups.Length * (long)fights} fights in {watch.Elapsed:hh\\:mm\\:ss}");
     }
 
-    private static int HashSeed(int seed, BattleSetup setup, int fight)
+    private static int HashSeed(int seed, SimulationSetup setup, int fight)
     {
         unchecked
         {
@@ -105,10 +105,10 @@ public static class Sweep
 // Loot chosen by experience: what won most often in an earlier run with random loot.
 public sealed class LootAdvice
 {
-    private readonly Library _library;
+    private readonly SimulationCards _library;
     private readonly Dictionary<(string, string, string), double> _wins = new Dictionary<(string, string, string), double>();
 
-    public LootAdvice(Library library, string file)
+    public LootAdvice(SimulationCards library, string file)
     {
         _library = library;
         foreach (var group in File.ReadLines(file).Skip(1).Select(line => line.Split(';')).GroupBy(row => (row[0], row[3], row[4])))
@@ -116,7 +116,7 @@ public sealed class LootAdvice
     }
 
     // The best cards of every star go to the group; who gets which is drawn.
-    public CardData[][] Choose(BattleSetup setup, IRandom random)
+    public CardData[][] Choose(SimulationSetup setup, IRandom random)
     {
         int heroes = setup.Party.Length;
         var loot = Enumerable.Range(0, heroes).Select(_ => new List<CardData>()).ToArray();

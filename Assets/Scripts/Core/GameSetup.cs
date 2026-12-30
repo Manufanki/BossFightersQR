@@ -14,6 +14,9 @@ public class GameSetup
     // True if the app tracks hero health and tokens instead of the players.
     public bool TrackHeroes;
 
+    // Null if real players move their cards.
+    public ICardTable CardTable;
+
     public PhaseInstructions PhaseInstructions = new PhaseInstructions();
     public IRandom Random = new SystemRandom();
 }

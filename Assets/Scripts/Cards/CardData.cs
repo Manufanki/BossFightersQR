@@ -13,6 +13,8 @@ public class CardData : ScriptableObject
     public ClassType classType;
     [Tooltip("Items lie beside the device. They are used instead of played, so rules about cards ignore them.")]
     public bool isItem;
+    [Tooltip("Loot: the number in the star. 0 for all other cards.")]
+    [Min(0)] public int lootStars;
     [Tooltip("Effects resolve from top to bottom when this card is played.")]
     [SerializeReference] public List<CardEffect> effects = new List<CardEffect>();
 

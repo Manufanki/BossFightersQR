@@ -17,6 +17,7 @@ MonoBehaviour:
   qrId: IAEAAA==
   heroType: 0
   classType: 0
+  lootStars: 6
   effects:
   - rid: 1394203177930185377
   references:

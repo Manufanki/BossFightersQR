@@ -13,15 +13,6 @@ public static class AssetLoader
 {
     private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-    // What the game leaves to the players at the table is carried out by these classes instead.
-    private static readonly Dictionary<string, Type> Replacements = new Dictionary<string, Type>
-    {
-        [nameof(DrawCardEffect)] = typeof(TableDrawCardEffect),
-        [nameof(SpecialCardEffect)] = typeof(TableSpecialCardEffect),
-        [nameof(BossCardsEffect)] = typeof(TableBossCardsEffect),
-        [nameof(BossStatusPlayersEffect)] = typeof(TableBossStatusPlayersEffect)
-    };
-
     public static T Load<T>(string path) where T : ScriptableObject, new()
     {
         // Unity's own header lines are no standard YAML.
@@ -76,8 +67,7 @@ public static class AssetLoader
             string name = Text(Get((YamlMappingNode)Get(entry, "type"), "class"));
             if (name.Length == 0)
                 return null;
-            type = Replacements.TryGetValue(name, out Type replacement) ? replacement
-                : typeof(AssetLoader).Assembly.GetType(name) ?? throw new InvalidDataException($"Unknown class {name}");
+            type = typeof(BossData).Assembly.GetType(name) ?? throw new InvalidDataException($"Unknown class {name}");
             map = Get(entry, "data") as YamlMappingNode ?? new YamlMappingNode();
         }
         object result = Activator.CreateInstance(type);
