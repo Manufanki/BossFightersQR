@@ -1,0 +1,778 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+// Decides for all heroes: which card, which target, which answer. It looks one card ahead and
+// knows the hands of all heroes, as players who talk to each other do.
+public sealed class Brain
+{
+    private const float ActionValue = 4.5f;
+    private const float Forced = 100f;
+    private static readonly DamageType[] AttackTypes = { DamageType.Melee, DamageType.Ranged, DamageType.Magic };
+
+    private readonly GameSession _game;
+    private readonly Table _table;
+    private readonly Tactic _tactic;
+    private readonly IRandom _random;
+    private readonly State _state;
+
+    // What the last card promises to the next one.
+    private List<NextCardCardEffect> _promises = new List<NextCardCardEffect>();
+    private CardData _lastAttackCard;
+
+    private BossController Boss => _game.Boss;
+
+    private sealed class State : IBossState
+    {
+        public GameSession Game;
+        public IRandom Rolls;
+        public BossController Boss => Game.Boss;
+        public HeroTracker Heroes => Game.Heroes;
+        public Player ActiveHero { get; set; }
+        public int Round => Game.Round;
+        public IRandom Random => Rolls;
+    }
+
+    public Brain(GameSession game, Table table, Tactic tactic, IRandom random)
+    {
+        _game = game;
+        _table = table;
+        _tactic = tactic;
+        _random = random;
+        _state = new State { Game = game, Rolls = random };
+    }
+
+    // Some bosses heal by what is left of their shields or parts at the end of the round. Then every
+    // point the heroes take away there is as good as damage.
+    private bool HealsBy(BossEffectValue.Mode source)
+    {
+        foreach (BossTrigger trigger in Boss.Data.modularTriggers)
+            if (trigger is BossRoundTrigger)
+                foreach (BossEffect effect in trigger.effects)
+                    if (effect is BossHealEffect heal && heal.amount.mode == source)
+                        return true;
+        return false;
+    }
+
+    public void Remember(CardData card)
+    {
+        if (!card.isItem)
+            _promises = card.effects.OfType<NextCardCardEffect>().ToList();
+        if (card.Contains(CardKind.Attack))
+            _lastAttackCard = card;
+    }
+
+    // The worth of a card without knowing the situation
+
+    public float GetWorth(CardData card) => GetWorth(card, _tactic);
+
+    public static float GetWorth(CardData card, Tactic tactic)
+    {
+        float worth = 0;
+        foreach (CardEffect effect in card.effects)
+            worth += effect switch
+            {
+                AttackCardEffect { damageType: DamageType.Poison } poison => 3f * Average(poison.damage, 3, 4) * tactic.Attack,
+                AttackCardEffect attack => Average(attack.damage, 3, 4) * tactic.Attack,
+                SupportCardEffect support => Average(support.damage, 3, 4) * 0.8f * tactic.Attack,
+                ProtectionCardEffect protection => Average(protection.protection, 3, 4) * tactic.Protection,
+                HealCardEffect heal => Average(heal.healing, 3, 4) * 0.7f * tactic.Healing * (heal.targetMode == TargetMode.AllPlayers ? 2 : heal.targetMode == TargetMode.TwoPlayers ? 1.7f : 1),
+                LightningCardEffect lightning => lightning.additionalActions * 3.6f,
+                ExtraTurnCardEffect => 2.5f,
+                PlayFromPileCardEffect pile => pile.cards * 3f,
+                DrawCardEffect draw => Average(draw.cardsToDraw, 3, 4) * (draw.targetMode == TargetMode.AllPlayers ? 1.8f : 0.8f),
+                AttackBoostCardEffect or NextCardCardEffect or RepeatLastAttackCardEffect => 3f,
+                WeakenNextAttacksCardEffect weaken => weaken.amount * 2.5f * tactic.Protection,
+                WardCardEffect or PreventAbilityCardEffect => 3f * tactic.Protection + 1,
+                ShieldStrikeCardEffect strike => Average(strike.damage, 3, 4) * 0.7f,
+                PoisonBurstCardEffect or PoisonBoostCardEffect => 3f,
+                RemoveStatusCardEffect or RemoveCurseCardEffect => 1.2f,
+                _ => 0f
+            };
+        return worth;
+    }
+
+    private static float Average(EffectValue value, int round, int bossAttack) => value.mode switch
+    {
+        EffectValue.Mode.CurrentRound => round,
+        EffectValue.Mode.RandomRange => (value.min + value.max) / 2f,
+        EffectValue.Mode.BossAttackAgainstPlayer => bossAttack,
+        _ => value.constant
+    };
+
+    // Slime is never discarded or given away.
+    public CardData FindWorst(Seat seat, CardData except = null) =>
+        seat.Hand.Where(card => card.name != "Schleim" && card != except).MinBy(GetWorth);
+
+    // Phase 6: everything over the limit, and cards that are weaker than what the pile offers.
+    public List<CardData> ChooseDiscards(Seat seat)
+    {
+        float Keep(CardData card)
+        {
+            float worth = GetWorth(card);
+            SupportCardEffect support = card.effects.OfType<SupportCardEffect>().FirstOrDefault();
+            return support != null && !seat.Hand.Any(other => other.Contains(CardKind.Attack, support.damageType)) ? worth * 0.8f : worth;
+        }
+
+        List<CardData> sorted = seat.Hand.Where(card => card.name != "Schleim").OrderBy(Keep).ToList();
+        int over = seat.Hand.Count - seat.HandLimit;
+        return sorted.Where((card, index) => index < over || Keep(card) < seat.KeepValue).ToList();
+    }
+
+    // Choosing cards
+
+    public Player ChooseStartPlayer()
+    {
+        Look();
+        return _table.Seats.MaxBy(seat => seat.Hand.Count == 0 ? -1 : seat.Hand.Max(card => Score(seat, card))).Player;
+    }
+
+    public CardData ChooseBest(Seat seat, IEnumerable<CardData> cards, out float score)
+    {
+        Look();
+        CardData best = null;
+        score = float.MinValue;
+        foreach (CardData card in cards)
+        {
+            float value = Score(seat, card);
+            if (value > score)
+                (best, score) = (card, value);
+        }
+        return best;
+    }
+
+    // The average result of a random hand card.
+    public float ScoreRandom(Seat seat)
+    {
+        Look();
+        return seat.Hand.Average(card => Score(seat, card));
+    }
+
+    private readonly float[] _attackPower = new float[3];
+    private readonly float[] _supportPower = new float[3];
+    private float _shieldPoint;
+    private float _partPoint;
+
+    // What the heroes could still do this round, per type of damage.
+    private void Look()
+    {
+        Array.Clear(_attackPower);
+        Array.Clear(_supportPower);
+        bool isHurt = Boss.CurrentHP < Boss.MaxHP;
+        _shieldPoint = isHurt && HealsBy(BossEffectValue.Mode.RemainingShields) ? 0.95f : 0;
+        _partPoint = isHurt && HealsBy(BossEffectValue.Mode.PartHealth) ? 1f : 0.8f;
+        foreach (Seat seat in _table.Seats)
+        {
+            int actions = seat.Player.ActionsRemaining;
+            if (actions == 0)
+                continue;
+            float share = Math.Min(1f, (actions + 0.5f) / Math.Max(1, seat.Hand.Count));
+            int threat = Boss.GetPlannedAttack(seat.Player)?.Damage ?? 0;
+            foreach (CardData card in seat.Hand)
+                foreach (CardEffect effect in card.effects)
+                {
+                    if (effect is AttackCardEffect attack && attack.damageType.IsAttack())
+                        _attackPower[(int)attack.damageType] += share * Average(attack.damage, _game.Round, threat);
+                    else if (effect is SupportCardEffect support)
+                        _supportPower[(int)support.damageType] += share * Average(support.damage, _game.Round, threat);
+                }
+        }
+    }
+
+    // Rounds the fight will probably still last.
+    private float RoundsLeft
+    {
+        get
+        {
+            float perRound = _game.Round > 1 ? Math.Max(5f, (Boss.MaxHP - Boss.CurrentHP) / (float)(_game.Round - 1)) : Boss.MaxHP / 5f;
+            return Math.Clamp(Boss.CurrentHP / Math.Max(1f, perRound), 1f, 6f);
+        }
+    }
+
+    private int Threat(Player player) => Boss.GetPlannedAttack(player)?.Damage ?? 0;
+    private int SureLoss(Player player) => Threat(player) + player.GetTokens(StatusEffectType.Poison);
+
+    // Health is worth more the closer a hero is to defeat.
+    private float Urgency(Player player)
+    {
+        float left = player.Health - SureLoss(player) - 3;
+        return 0.5f + Math.Clamp((16 - left) / 16f, 0, 1) * 1.2f;
+    }
+
+    private float TokenCost(Player player, StatusEffectType type) => type switch
+    {
+        StatusEffectType.Poison => RoundsLeft * _tactic.Healing * Urgency(player),
+        StatusEffectType.Fire => 0.9f * RoundsLeft,
+        StatusEffectType.Panic => 1.8f,
+        StatusEffectType.Paralysis => 0.5f + 0.5f * RoundsLeft,
+        StatusEffectType.Curse or StatusEffectType.Slime => 2.5f,
+        _ => 0f
+    };
+
+    private float LossCost(Player player, float amount)
+    {
+        if (amount <= 0)
+            return 0;
+        // A defeat now is worse than anything else.
+        return amount >= player.Health ? 60 : amount * Math.Max(0.3f, _tactic.Healing) * Urgency(player);
+    }
+
+    private float GainOfHealth(Player player, float amount)
+    {
+        float gain = Math.Min(amount, player.MaxHealth - player.Health);
+        if (gain <= 0)
+            return 0;
+        int left = player.Health - SureLoss(player);
+        if (left <= 0)
+            return left + gain > 0 ? 40 : gain * 3;
+        return gain * _tactic.Healing * Urgency(player);
+    }
+
+    private float GainOfProtection(Player player, float amount, int threat)
+    {
+        float blocked = Math.Min(amount, threat);
+        if (blocked <= 0)
+            return 0;
+
+        PlannedBossAttack attack = Boss.GetPlannedAttack(player);
+        float value = blocked * _tactic.Protection * Urgency(player) - 0.1f * (amount - blocked);
+        if (blocked >= threat)
+            value += attack.StatusTokens * TokenCost(player, attack.StatusEffect) * Math.Min(1, _tactic.Protection);
+        int left = player.Health - threat - player.GetTokens(StatusEffectType.Poison);
+        if (left <= 0)
+            value += left + blocked > 0 ? 40 : blocked * 3;
+        if (_tactic.ProtectsFirst)
+            value += Forced;
+        return value;
+    }
+
+    // The worth of a hit, including what the boss does in return.
+    private float ScoreDamage(Seat seat, float amount, DamageType type, bool isSupport, bool ignoresShield, float powerInHand)
+    {
+        if (amount <= 0 || Boss.IsImmuneTo(type))
+            return 0;
+        if (type == DamageType.Poison)
+            return amount * (RoundsLeft - 0.3f) * _tactic.Attack;
+
+        float value = 0;
+        float left = amount;
+        if (type.TryGetShield(out ShieldType shieldType))
+        {
+            int shield = Boss.GetShield(shieldType);
+            float absorbed = Math.Min(shield, amount);
+            left -= absorbed;
+            // A shield is only worth breaking if enough damage follows.
+            float total = Math.Max(amount, powerInHand);
+            value += absorbed * Math.Max(_shieldPoint, Math.Max(0.1f, (total - shield) / total) * 0.9f);
+            if (shield > 0 && left >= 0 && amount >= shield)
+            {
+                if (seat.Player.Has(HeroType.Halfing))
+                    value += HeroAbilities.HalflingShieldDamage;
+                ShieldMark mark = Boss.GetShieldMark(shieldType);
+                if (mark != ShieldMark.None && !ignoresShield)
+                    value -= Cost(seat, trigger => trigger is BossMarkedShieldTrigger marked && marked.mark == mark);
+            }
+        }
+
+        if (left > 0)
+        {
+            float toBoss = left;
+            BossPart part = type.IsAttack() ? FindPart(type, isSupport ? DamageSource.Support : DamageSource.Attack) : null;
+            if (part != null)
+            {
+                float taken = Math.Min(part.Health, part.IsWeakTo(type, isSupport ? DamageSource.Support : DamageSource.Attack) ? left : Math.Min(left, part.Data.otherDamage));
+                if (part.Data.rule != BossPartRule.Shares)
+                    toBoss = Math.Min(toBoss, part.Data.damageToBoss);
+                value += taken * (part.Data.rule == BossPartRule.Shares ? 0.4f : _partPoint);
+                bool isDefeated = taken >= part.Health;
+                value -= 0.7f * Cost(seat, trigger => trigger is BossPartTrigger hit && (string.IsNullOrEmpty(hit.part) || hit.part == part.Name)
+                    && (hit.moment == BossPartMoment.Hit || isDefeated));
+            }
+            if (toBoss >= Boss.CurrentHP)
+                value += 500;
+            value += Math.Min(toBoss, Boss.CurrentHP);
+        }
+
+        value *= _tactic.Attack;
+        value -= Cost(seat, trigger => trigger is BossHitReactionTrigger hit && amount >= hit.hitThreshold && (hit.damageType == DamageType.None || hit.damageType == type));
+        return value;
+    }
+
+    private BossPart FindPart(DamageType type, DamageSource source)
+    {
+        foreach (BossPart part in Boss.Parts)
+            if (Boss.IsPresent(part) && part.Data.rule != BossPartRule.Guards && part.IsWeakTo(type, source))
+                return part;
+        return Boss.Guard;
+    }
+
+    // What the abilities of the boss that would answer now cost the heroes.
+    private float Cost(Seat seat, Func<BossTrigger, bool> fires)
+    {
+        float cost = 0;
+        _state.ActiveHero = seat.Player;
+        foreach (BossTrigger trigger in Boss.Data.modularTriggers)
+            if (fires(trigger) && trigger.AreConditionsMet(_state))
+                foreach (BossEffect effect in trigger.effects)
+                    cost += Cost(seat, effect);
+        return cost;
+    }
+
+    private float Cost(Seat seat, BossEffect effect)
+    {
+        float Each(BossTargetMode mode, Func<Player, float> cost) => mode switch
+        {
+            BossTargetMode.ActivePlayer => cost(seat.Player),
+            BossTargetMode.AllPlayers => _table.Seats.Sum(other => cost(other.Player)),
+            BossTargetMode.MarkedPlayer => Boss.MarkedHero != null ? cost(Boss.MarkedHero) : 0,
+            _ => cost(seat.Player)
+        };
+
+        switch (effect)
+        {
+            case BossDamagePlayersEffect damage:
+                float amount = Average(damage.damage);
+                return Each(damage.targetMode, player => LossCost(player, amount * (damage.per switch
+                {
+                    BossDamagePer.PoisonToken => player.GetTokens(StatusEffectType.Poison),
+                    BossDamagePer.PanicToken => player.GetTokens(StatusEffectType.Panic),
+                    BossDamagePer.ParalysisToken => player.GetTokens(StatusEffectType.Paralysis),
+                    BossDamagePer.FireToken => player.GetTokens(StatusEffectType.Fire),
+                    BossDamagePer.Curse => player.HiddenCurses + player.Curses.Count,
+                    _ => 1
+                })));
+            case BossStatusPlayersEffect status:
+                return Average(status.tokens) * Each(status.targetMode, player => TokenCost(player, status.statusEffect));
+            case BossHealEffect heal:
+                return Math.Min(Average(heal.amount), Boss.MaxHP - Boss.CurrentHP) * _tactic.Attack;
+            case BossAttackUpEffect up:
+                return Average(up.amount) * Math.Max(0.3f, _tactic.Protection) * (up.targetMode == BossTargetMode.ActivePlayer ? 1 : _table.Seats.Count);
+            case BossThreatenEffect or BossMarkHeroEffect:
+                return 3;
+            // A counter that sets the damage of another ability hurts for the rest of the fight.
+            case BossCounterEffect { change: BossCounterChange.Add } counter when IsDamage(counter.counter):
+                return Average(counter.amount) * RoundsLeft * _table.Seats.Count * Math.Max(0.4f, _tactic.Healing);
+            case BossCardsEffect or BossWeakenHeroesEffect or BossCounterEffect:
+                return 1.2f;
+            default:
+                return 0;
+        }
+    }
+
+    private bool IsDamage(string counter)
+    {
+        foreach (BossTrigger trigger in Boss.Data.modularTriggers)
+            foreach (BossEffect effect in trigger.effects)
+                if (effect is BossDamagePlayersEffect { damage: { mode: BossEffectValue.Mode.Counter } } damage && damage.damage.name == counter)
+                    return true;
+        return false;
+    }
+
+    // What the boss does in return for the card itself, whatever it hits.
+    private float CostOfPlaying(Seat seat, CardData card) => Cost(seat, trigger => trigger is BossCardPlayedTrigger reaction
+        && reaction.kind.Fits(card, reaction.damageType) && CountFits(reaction, seat.Player));
+
+    // The same for an unknown card from the pile.
+    private float CostOfUnknownCard(Seat seat)
+    {
+        if (!Boss.Data.modularTriggers.Exists(trigger => trigger is BossCardPlayedTrigger))
+            return 0;
+        float cost = 0;
+        foreach (CardData card in seat.Deck)
+            cost += CostOfPlaying(seat, card);
+        return cost / seat.Deck.Length;
+    }
+
+    private float Average(BossEffectValue value) => value.IsRandom
+        ? (value.min + value.max) / 2f * Math.Max(1, value.multiplier) + value.bonus
+        : value.Evaluate(_state);
+
+    // How good it is to play this card right now.
+    public float Score(Seat seat, CardData card)
+    {
+        Player player = seat.Player;
+        float score = 0;
+        int threat = Threat(player);
+        Span<bool> played = stackalloc bool[3];
+        for (int i = 0; i < 3; i++)
+            played[i] = _game.WasAttackTypePlayedThisRound(AttackTypes[i]);
+        int[] threats = null;
+        float attackDamage = 0;
+        float boost = player.PendingAttackBoost;
+        bool hasProtected = player.HasProtectedThisRound;
+        bool hasOtherCards = seat.Hand.Count > 1;
+        bool isStopped = false;
+
+        if (!card.isItem)
+            foreach (NextCardCardEffect promise in _promises)
+                if (card.Contains(promise.kind, promise.damageType))
+                    score += 2.5f;
+
+        foreach (CardEffect effect in card.effects)
+        {
+            if (isStopped)
+                break;
+            switch (effect)
+            {
+                case AttackCardEffect attack:
+                {
+                    bool isAttack = attack.damageType.IsAttack();
+                    float amount = Average(attack.damage, _game.Round, threat) + boost;
+                    boost = 0;
+                    if (isAttack)
+                        amount = Math.Max(0, amount - player.AttackPenalty);
+                    float power = 0;
+                    if (isAttack)
+                    {
+                        int type = (int)attack.damageType;
+                        power = _attackPower[type] + _supportPower[type];
+                        if (!played[type])
+                        {
+                            float shield = Boss.GetShield((ShieldType)attack.damageType);
+                            score += 0.5f * _supportPower[type] * Math.Max(0.1f, (power - shield) / Math.Max(1, power)) * _tactic.Attack;
+                        }
+                        played[type] = true;
+                        attackDamage += amount;
+                        // The troll plays another card after the first wound.
+                        if (player.Has(HeroType.Troll) && amount > Boss.GetShield((ShieldType)attack.damageType))
+                            score += 2;
+                    }
+                    score += ScoreDamage(seat, amount, attack.damageType, false,
+                        attack.ignoresShieldEffect || HeroAbilities.IgnoresShieldEffect(player), power);
+                    break;
+                }
+                case SupportCardEffect support:
+                {
+                    int type = (int)support.damageType;
+                    if (!played[type] && !HeroAbilities.CanSupportWithoutAttack(player))
+                        break;
+                    float amount = Math.Max(0, Average(support.damage, _game.Round, threat) + HeroAbilities.GetSupportBonus(player, support.damageType) - player.AttackPenalty);
+                    score += ScoreDamage(seat, amount, support.damageType, true, false, _attackPower[type] + _supportPower[type]);
+                    break;
+                }
+                case ProtectionCardEffect protection:
+                {
+                    threats ??= _table.Seats.Select(other => Threat(other.Player)).ToArray();
+                    float amount = Average(protection.protection, _game.Round, threat);
+                    int best = 0;
+                    float bestValue = 0;
+                    for (int i = 0; i < threats.Length; i++)
+                    {
+                        float value = GainOfProtection(_table.Seats[i].Player, amount, threats[i]);
+                        if (value > bestValue)
+                            (best, bestValue) = (i, value);
+                    }
+                    score += bestValue;
+                    if (bestValue > 0 && player.Has(HeroType.Dwarf) && amount >= threats[best] && seat.Hand.Any(other => other != card && other.Contains(CardKind.Attack)))
+                        score += ActionValue;
+                    threats[best] = Math.Max(0, threats[best] - (int)amount);
+                    if (!hasProtected && player.Has(ClassType.Druid))
+                        score += ActionValue;
+                    hasProtected = true;
+                    break;
+                }
+                case HealCardEffect heal:
+                {
+                    float amount = Average(heal.healing, _game.Round, threat);
+                    if (amount < 0)
+                        score -= LossCost(player, -amount);
+                    else if (heal.targetMode == TargetMode.ActivePlayer)
+                        score += GainOfHealth(player, amount);
+                    else if (heal.targetMode == TargetMode.OnePlayer)
+                        score += _table.Seats.Max(other => GainOfHealth(other.Player, amount));
+                    else
+                        score += _table.Seats.Select(other => GainOfHealth(other.Player, amount)).OrderDescending()
+                            .Take(heal.targetMode == TargetMode.TwoPlayers ? 2 : 9).Sum();
+                    break;
+                }
+                case LightningCardEffect lightning:
+                    score += lightning.additionalActions * (hasOtherCards ? ActionValue : 1.5f);
+                    break;
+                case ExtraTurnCardEffect:
+                    score += ActionValue;
+                    break;
+                case PlayFromPileCardEffect pile:
+                    score += pile.cards * ((pile.ignoresLightning ? 2.4f : ActionValue + 0.4f) - CostOfUnknownCard(seat));
+                    break;
+                case DrawCardEffect draw:
+                    score += ScoreDraw(seat, draw);
+                    break;
+                case CleanseAttackCardEffect:
+                    score += _table.Seats.Max(other => GainOfCleansing(other.Player));
+                    break;
+                case RedirectAttackCardEffect:
+                    score += ScoreRedirect(player, out _);
+                    break;
+                case RemoveStatusCardEffect remove:
+                {
+                    int amount = (int)Average(remove.tokensToRemove, _game.Round, threat);
+                    score += remove.targetMode switch
+                    {
+                        TargetMode.ActivePlayer => GainOfRemoving(player, amount),
+                        TargetMode.AllPlayers => _table.Seats.Sum(other => GainOfRemoving(other.Player, amount)),
+                        _ => _table.Seats.Max(other => GainOfRemoving(other.Player, amount))
+                    };
+                    break;
+                }
+                case RemoveCurseCardEffect:
+                    score += _table.Seats.Any(other => other.Player.Curses.Count > 0) ? 3 : 0;
+                    break;
+                case AttackBoostCardEffect attackBoost:
+                    score += seat.Hand.Any(other => other.Contains(CardKind.Attack)) ? Average(attackBoost.boost, _game.Round, threat) * _tactic.Attack : 0;
+                    break;
+                case NextCardCardEffect next:
+                    score += (next.bonus > 0 ? next.bonus : 3) * (seat.Hand.Any(other => other != card && other.Contains(next.kind, next.damageType)) ? 1 : 0.2f);
+                    break;
+                case WeakenNextAttacksCardEffect weaken:
+                    score += RoundsLeft > 1.2f ? weaken.amount * _table.Seats.Count * _tactic.Protection * 0.8f : 0;
+                    break;
+                case ShieldStrikeCardEffect strike:
+                    score += AttackTypes.Max(type => ScoreStrike(seat, strike, (ShieldType)type));
+                    break;
+                case PoisonBurstCardEffect burst:
+                {
+                    float damage = Boss.PoisonDamage * burst.times;
+                    score += damage >= Boss.CurrentHP ? 500 : (damage - (burst.removesTokens ? Boss.PoisonDamage * RoundsLeft : 0)) * _tactic.Attack;
+                    break;
+                }
+                case PoisonBoostCardEffect:
+                    score += Boss.PoisonTokens * RoundsLeft * _tactic.Attack;
+                    break;
+                case WardCardEffect ward:
+                    score += (ward.ward == Ward.HealthLoss ? 5 : 3.5f) * Math.Max(0.4f, _tactic.Protection);
+                    break;
+                case PreventAbilityCardEffect:
+                    score += (1.5f + 1.5f * _table.Seats.Count) * Math.Max(0.4f, _tactic.Protection);
+                    break;
+                case RepeatLastAttackCardEffect when _lastAttackCard != null:
+                    score += Score(seat, _lastAttackCard);
+                    break;
+                case TakeTokenCardEffect:
+                    score -= 1.8f;
+                    break;
+                case ConditionCardEffect condition:
+                    isStopped = (condition.condition == CardCondition.AttackDamage ? attackDamage : player.Health) < condition.minimum;
+                    break;
+            }
+        }
+
+        if (card.name == "Schleim")
+            score += 2.5f + 1.2f * Math.Min(2, seat.Lost.Count);
+
+        score -= CostOfPlaying(seat, card);
+        if (!card.isItem)
+            foreach (CurseCardData curse in player.Curses)
+                if (curse.rule == CurseRule.ForEachHandCard && card.Contains(curse.handCards))
+                    score -= curse.token == StatusEffectType.None ? LossCost(player, curse.amount) : curse.amount * TokenCost(player, curse.token);
+
+        // Healing potions are few, so they wait until they are needed.
+        if (card.name == "Heiltrank")
+            score -= 5 * _tactic.Healing;
+        return score;
+    }
+
+    private static bool CountFits(BossCardPlayedTrigger reaction, Player player)
+    {
+        int count = 1;
+        foreach (CardData card in player.PlayedCards)
+            if (reaction.kind.Fits(card, reaction.damageType))
+                count++;
+        return count >= reaction.fromCount && (reaction.toCount == 0 || count <= reaction.toCount);
+    }
+
+    private float ScoreDraw(Seat seat, DrawCardEffect draw)
+    {
+        float count = Average(draw.cardsToDraw, _game.Round, 0);
+        if (count < 0)
+            return draw.targetMode == TargetMode.ActivePlayer ? count * 1.2f : count * 0.3f;
+        return draw.targetMode switch
+        {
+            TargetMode.AllPlayers => _table.Seats.Sum(other => count * NeedForCards(other)),
+            TargetMode.ActivePlayer => count * NeedForCards(seat),
+            _ => count * _table.Seats.Max(NeedForCards)
+        };
+    }
+
+    // Cards are worth most to a hero who has more actions than cards.
+    private static float NeedForCards(Seat seat) =>
+        seat.Hand.Count <= seat.Player.ActionsRemaining ? 1.5f : seat.Player.ActionsRemaining > 0 ? 0.6f : 0.4f;
+
+    public Seat ChooseWhoDraws(int count) => _table.Seats.MaxBy(NeedForCards);
+
+    private float GainOfCleansing(Player player)
+    {
+        PlannedBossAttack attack = Boss.GetPlannedAttack(player);
+        return attack == null || attack.Damage <= 0 ? 0 : attack.StatusTokens * TokenCost(player, attack.StatusEffect) * _tactic.Protection;
+    }
+
+    private float GainOfRemoving(Player player, int amount)
+    {
+        float gain = 0;
+        Span<int> left = stackalloc int[Player.TokenTypes.Count];
+        for (int i = 0; i < left.Length; i++)
+            left[i] = player.GetTokens(Player.TokenTypes[i]);
+        for (; amount > 0; amount--)
+        {
+            int best = -1;
+            for (int i = 0; i < left.Length; i++)
+                if (left[i] > 0 && (best < 0 || TokenCost(player, Player.TokenTypes[i]) > TokenCost(player, Player.TokenTypes[best])))
+                    best = i;
+            if (best < 0)
+                break;
+            left[best]--;
+            gain += TokenCost(player, Player.TokenTypes[best]);
+        }
+        return gain;
+    }
+
+    private float ScoreRedirect(Player player, out Player from)
+    {
+        from = null;
+        float best = 0;
+        float Danger(Player hero, int damage) => damage <= 0 ? 0 : hero.Health <= damage + hero.GetTokens(StatusEffectType.Poison) ? 60 : damage * _tactic.Protection * Urgency(hero);
+        foreach (Seat seat in _table.Seats)
+        {
+            int threat = Threat(seat.Player);
+            if (seat.Player == player || threat <= 0)
+                continue;
+            float gain = Danger(player, Threat(player)) + Danger(seat.Player, threat) - Danger(player, threat);
+            if (from == null || gain > best)
+                (from, best) = (seat.Player, gain);
+        }
+        return best;
+    }
+
+    private float ScoreStrike(Seat seat, ShieldStrikeCardEffect strike, ShieldType type)
+    {
+        int shield = Boss.GetShield(type);
+        if (shield == 0)
+            return 0;
+        int amount = strike.damage.constant;
+        float power = _attackPower[(int)type] + _supportPower[(int)type];
+        float value = Math.Min(shield, amount) * Math.Max(_shieldPoint, Math.Clamp(power / Math.Max(1f, shield), 0.1f, 1f)) * _tactic.Attack;
+        if (amount < shield)
+            return value;
+        ShieldMark mark = Boss.GetShieldMark(type);
+        if (mark != ShieldMark.None && !strike.suppressShieldTrigger)
+            value -= Cost(seat, trigger => trigger is BossMarkedShieldTrigger marked && marked.mark == mark);
+        return value + strike.poisonOnBreak.constant * RoundsLeft * _tactic.Attack
+            + (seat.Player.Has(HeroType.Halfing) ? HeroAbilities.HalflingShieldDamage : 0);
+    }
+
+    // Answers. The prompts are the texts of the game; an unknown one stops the simulation.
+
+    public Player ChooseTarget(string title, string prompt)
+    {
+        Look();
+        Player active = _game.CurrentPlayer;
+        Player Best(Func<Player, float> value, Func<Player, bool> fits = null) =>
+            _table.Seats.Select(seat => seat.Player).Where(player => fits == null || fits(player)).MaxBy(value);
+
+        if (prompt.StartsWith("Schutz:"))
+        {
+            int amount = ReadNumber(prompt);
+            return Best(player => GainOfProtection(player, amount, Threat(player)));
+        }
+        if (prompt.Contains("Leben zurück"))
+        {
+            int amount = ReadNumber(prompt);
+            // The second target of a card must be another hero.
+            Player taken = prompt.Contains("weiteren") ? _firstHealed : null;
+            _firstHealed = Best(player => GainOfHealth(player, amount) + 0.01f * (player.MaxHealth - player.Health), player => player != taken);
+            return _firstHealed;
+        }
+        if (prompt.Contains("Marker entfernen"))
+            return Best(player => GainOfRemoving(player, ReadNumber(prompt)));
+        if (prompt.Contains("sofort an der Reihe"))
+        {
+            CardData card = _game.CurrentPlayer.PlayedCards.LastOrDefault(played => played.cardName == title);
+            // "This hero" is the one who just drew cards.
+            if (card != null && card.effects.Exists(effect => effect is ExtraTurnCardEffect turn && turn.targetMode == TargetMode.PreviousTarget) && _table.LastDrawTarget != null)
+                return _table.LastDrawTarget;
+            bool isForOthers = card != null && card.description.Contains("anderer Held");
+            return Best(player => _table[player].Hand.Count == 0 ? -100 : _table[player].Hand.Max(other => Score(_table[player], other)),
+                player => !isForOthers || player != active);
+        }
+        if (prompt.Contains("obersten"))
+            return Best(player => _table[player].KeepValue);
+        if (prompt.Contains("Zusatzeffekt"))
+            return Best(GainOfCleansing);
+        if (prompt.Contains("Angriff du übernimmst"))
+        {
+            ScoreRedirect(active, out Player from);
+            return from;
+        }
+        if (prompt.Contains("Fluch verliert"))
+            return Best(player => player.Curses.Count, player => player.Curses.Count > 0);
+        throw new InvalidOperationException($"Unknown prompt: {title}: {prompt}");
+    }
+
+    private Player _firstHealed;
+
+    private static int ReadNumber(string text)
+    {
+        int end = text.Length - 1;
+        while (!char.IsDigit(text[end]))
+            end--;
+        int start = end;
+        while (start > 0 && char.IsDigit(text[start - 1]))
+            start--;
+        return int.Parse(text.AsSpan(start, end - start + 1));
+    }
+
+    public ShieldType ChooseShield(Seat seat, CardData card)
+    {
+        Look();
+        ShieldStrikeCardEffect strike = card.effects.OfType<ShieldStrikeCardEffect>().First();
+        return (ShieldType)AttackTypes.MaxBy(type => ScoreStrike(seat, strike, (ShieldType)type));
+    }
+
+    public int ChooseOption(string title, string question, IReadOnlyList<string> options)
+    {
+        Seat asked = _table.Seats.FirstOrDefault(seat => question.StartsWith(seat.Player.DisplayName + ":") || question.StartsWith(seat.Player.DisplayName + " "));
+        if (title == "Feuer")
+        {
+            CardData top = asked.DrawPile.Count > 0 ? asked.DrawPile[^1] : null;
+            // Losing a weak card hurts less than losing health.
+            return asked.Player.Health <= 6 || top == null || GetWorth(top) < asked.KeepValue * 1.3f ? 0 : 1;
+        }
+        if (question.Contains("Wie viele Handkarten"))
+            return Math.Min(asked.Hand.Count, options.Count - 1);
+        if (question.Contains("Die Attacke ist ganz abgewehrt"))
+            return DwarfCards(asked).Any() ? 0 : 1;
+        if (question.Contains("Fluch des Raben"))
+            return 0;
+        if (title == "Träne des Mitleids")
+        {
+            int loss = int.Parse(System.Text.RegularExpressions.Regex.Match(question, @"verliert (\d+) Leben").Groups[1].Value);
+            return loss >= asked.Player.Health || loss >= (_tactic.ProtectsFirst ? 3 : 4) ? 0 : 1;
+        }
+        if (question.Contains("Welchen Marker entfernst du"))
+            return IndexOfToken(options, type => TokenCost(asked.Player, type));
+        if (question.Contains("Welche Statusmarke nimmst du"))
+            return IndexOfToken(options, type => -TokenCost(asked.Player, type));
+        if (question.Contains("Welchen Fluch wirst du los"))
+            return 0;
+        // The first answer costs cards from the hand, the second one health.
+        if (question.Contains("Wie oft wählst du") && question.Contains("Handkarte"))
+            return Math.Min(asked.Hand.Count(card => card.name != "Schleim"), options.Count - 1);
+        // New bosses may ask something else; nobody knows the best answer.
+        return _random.Range(0, options.Count);
+    }
+
+    private static int IndexOfToken(IReadOnlyList<string> options, Func<StatusEffectType, float> value) =>
+        Enumerable.Range(0, options.Count).MaxBy(i => value(Player.TokenTypes.First(type => GameText.GetName(type) == options[i])));
+
+    // Null as long as the group does not own it.
+    public CardData Waterskin { get; set; }
+
+    // What the ability of the dwarf allows: an attack from the hand or the waterskin. Panic would
+    // turn the attack into a random card.
+    public IEnumerable<CardData> DwarfCards(Seat seat)
+    {
+        IEnumerable<CardData> cards = seat.Player.GetTokens(StatusEffectType.Panic) > 0
+            ? Enumerable.Empty<CardData>()
+            : seat.Hand.Where(card => card.Contains(CardKind.Attack));
+        return Waterskin != null && seat.Player.Health < seat.Player.MaxHealth ? cards.Append(Waterskin) : cards;
+    }
+}
