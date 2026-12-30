@@ -12,6 +12,9 @@ public sealed class HeroTracker
     public IReadOnlyList<Player> Players { get; }
     public bool IsAutomatic { get; private set; }
 
+    // Null if real players move their cards.
+    public ICardTable CardTable { get; set; }
+
     public event Action OnModeChanged;
     public event Action<Player> OnHeroDefeated;
     public event Action<Player, int> OnHealthLost;
@@ -72,7 +75,7 @@ public sealed class HeroTracker
             player.SetHealth(player.Health + amount);
     }
 
-    // Slime cards go to the hand of the player, so there is nothing to track.
+    // Slime cards go to the hand of the player, so the app has nothing to track.
     public void AddTokens(Player player, StatusEffectType type, int amount)
     {
         if (!IsAutomatic || player == null || amount <= 0)
@@ -80,6 +83,8 @@ public sealed class HeroTracker
 
         if (type == StatusEffectType.Curse)
             player.AddHiddenCurses(amount);
+        else if (type == StatusEffectType.Slime)
+            CardTable?.GiveSlime(player, amount);
         else
             player.SetTokens(type, player.GetTokens(type) + amount);
     }

@@ -14,6 +14,7 @@ public class DrawCardEffect : CardEffect
         int count = context.Evaluate(cardsToDraw);
         context.Report(count < 0
             ? $"{targetMode.Describe(context)}: {GameText.GetCards(-count)} aus der Hand auf den Nachziehstapel legen."
-            : $"{targetMode.Describe(context)}: {GameText.GetCards(count)} ziehen.");
+            : $"{targetMode.Describe(context)}: {GameText.GetCards(count)} ziehen.",
+            () => context.Heroes.CardTable?.DrawByCard(context.Player, context.PreviousTarget, targetMode, count));
     }
 }

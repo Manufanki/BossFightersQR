@@ -7,7 +7,10 @@ public sealed class BossInfoScreen : MenuScreen
 {
     private const string BumpClass = "stat-value--bump";
 
+    private const int AnalysisChapter = 3;
+
     private readonly GroupStore _groups;
+    private readonly BossAnalysisView _analysis;
     private readonly VisualElement _backdrop;
     private readonly Label _name;
     private readonly Label _victory;
@@ -23,11 +26,13 @@ public sealed class BossInfoScreen : MenuScreen
     private CampaignData _campaign;
     private BossData _boss;
     private Difficulty _difficulty = Difficulty.Advanced;
+    private int _openChapter;
 
-    public BossInfoScreen(VisualElement root, GroupStore groups, Action<CampaignData> onBack,
+    public BossInfoScreen(VisualElement root, GroupStore groups, BossAnalysisView analysis, Action<CampaignData> onBack,
         Action<CampaignData, BossData, Difficulty> onStart) : base(root, "boss-info-screen")
     {
         _groups = groups;
+        _analysis = analysis;
         _backdrop = root.Q("boss-info-backdrop");
         _name = root.Q<Label>("boss-info-name");
         _victory = root.Q<Label>("boss-info-victory");
@@ -38,7 +43,7 @@ public sealed class BossInfoScreen : MenuScreen
         _statusEffects = root.Q("boss-info-status-effects");
         _difficultyName = root.Q<Label>("difficulty-name");
 
-        foreach (string chapter in new[] { "legend", "tips", "abilities" })
+        foreach (string chapter in new[] { "legend", "tips", "abilities", "analysis" })
         {
             int index = _chapters.Count;
             _chapters.Add((root.Q<Button>($"{chapter}-ribbon"), root.Q($"{chapter}-panel"), root.Q<Label>($"{chapter}-text")));
@@ -77,22 +82,42 @@ public sealed class BossInfoScreen : MenuScreen
         }
 
         string[] texts = { boss.legend, boss.tips, boss.abilities };
-        for (int i = 0; i < _chapters.Count; i++)
+        for (int i = 0; i < texts.Length; i++)
         {
             _chapters[i].text.text = texts[i];
             SetVisible(_chapters[i].ribbon, !string.IsNullOrWhiteSpace(texts[i]));
         }
+        // Bosses without an attack are not finished yet.
+        SetVisible(_chapters[AnalysisChapter].ribbon, _analysis != null && boss.attacks.Count > 0);
         OpenChapter(Math.Max(0, Array.FindIndex(texts, text => !string.IsNullOrWhiteSpace(text))));
         ShowDifficulty();
     }
 
+    public override void SetActive(bool isActive)
+    {
+        base.SetActive(isActive);
+        if (!isActive)
+            _analysis?.Stop();
+    }
+
     private void OpenChapter(int index)
     {
+        _openChapter = index;
         for (int i = 0; i < _chapters.Count; i++)
         {
-            SetVisible(_chapters[i].panel, i == index && !string.IsNullOrWhiteSpace(_chapters[i].text.text));
+            SetVisible(_chapters[i].panel, i == index && (i == AnalysisChapter || !string.IsNullOrWhiteSpace(_chapters[i].text.text)));
             _chapters[i].ribbon.EnableInClassList("ribbon--open", i == index);
         }
+        ShowAnalysis();
+    }
+
+    // Only runs while the players look at it.
+    private void ShowAnalysis()
+    {
+        if (_openChapter == AnalysisChapter)
+            _analysis.Show(_boss, _difficulty);
+        else
+            _analysis?.Stop();
     }
 
     private void ChooseDifficulty(Difficulty difficulty)
@@ -102,6 +127,7 @@ public sealed class BossInfoScreen : MenuScreen
 
         _difficulty = difficulty;
         ShowDifficulty();
+        ShowAnalysis();
 
         // A short jump draws the eye to the new value.
         _health.AddToClassList(BumpClass);

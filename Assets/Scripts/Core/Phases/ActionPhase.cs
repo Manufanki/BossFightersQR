@@ -107,6 +107,9 @@ public class ActionPhase : IGamePhase
         _turns.Peek().ExtraActions += count;
     }
 
+    // How the next card will be played.
+    public CardPlay NextPlay => _turns.Count > 0 ? _turns.Peek().NextPlay : default;
+
     // Only the first card of an extra turn may come from a pile.
     public CardPlay TakeNextPlay()
     {

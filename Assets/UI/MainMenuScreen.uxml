@@ -136,6 +136,11 @@
                 <ui:ScrollView name="abilities-panel" class="chapter">
                     <ui:Label name="abilities-text" class="chapter-text"/>
                 </ui:ScrollView>
+                <ui:Button name="analysis-ribbon" text="Chancen" class="ribbon"/>
+                <ui:ScrollView name="analysis-panel" class="chapter">
+                    <ui:Label name="analysis-text" class="chapter-text"/>
+                    <ui:VisualElement name="analysis-ranks" class="analysis-ranks"/>
+                </ui:ScrollView>
             </ui:VisualElement>
             <ui:VisualElement class="info-footer">
                 <ui:VisualElement class="difficulty">

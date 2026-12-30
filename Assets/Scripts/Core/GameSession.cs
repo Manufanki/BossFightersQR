@@ -44,6 +44,9 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     // True while any queue step (popup or selection) is waiting for user interaction.
     public bool HasPendingSteps => _stepQueue.IsBusy;
 
+    // True if the next card does not come from the hand.
+    public bool IsNextCardFromPile => _phaseStateMachine.CurrentPhase is ActionPhase actionPhase && actionPhase.NextPlay.IsFromPile;
+
     public bool WasAttackTypePlayedThisRound(DamageType type) =>
         _cardEffectResolver.WasAttackTypePlayedThisRound(type);
 
@@ -63,7 +66,10 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         if (setup.Boss != null)
             Boss.Initialize(setup.Boss, setup.Difficulty);
         Heroes = new HeroTracker(_players, setup.TrackHeroes,
-            new CurseDeck(setup.Curses, CurseDeck.GetHighestStars(setup.Boss != null ? setup.Boss.rank : 0), setup.Random));
+            new CurseDeck(setup.Curses, CurseDeck.GetHighestStars(setup.Boss != null ? setup.Boss.rank : 0), setup.Random))
+        {
+            CardTable = setup.CardTable
+        };
         Heroes.OnHeroDefeated += _ => EndGame(GameOutcome.Defeat);
         Heroes.OnPreventableDamage = AskToPreventDamage;
         Heroes.OnHealthLost += HandleHealthLost;
