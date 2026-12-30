@@ -16,7 +16,7 @@ public sealed class TableScreen : MenuScreen
     private const float TapSeconds = 0.5f;
 
     private readonly Party _party;
-    private readonly PartyStore _store;
+    private readonly Func<int> _getRank;
     private readonly HeroCardRegistry _heroCards;
     private readonly HeroCardStore _learnedCards;
     private readonly CardRegistry _actionCards;
@@ -32,8 +32,6 @@ public sealed class TableScreen : MenuScreen
     private readonly VisualElement _classArt;
     private readonly TextField _name;
     private readonly Button _clearButton;
-    private readonly Button _restoreButton;
-    private readonly Button _nextButton;
 
     private string _lastCode;
     private float _lastCodeTime;
@@ -42,11 +40,11 @@ public sealed class TableScreen : MenuScreen
     private string _shownClassClass;
     private bool _isActive;
 
-    public TableScreen(VisualElement root, Party party, PartyStore store, HeroCardRegistry heroCards, HeroCardStore learnedCards,
+    public TableScreen(VisualElement root, Party party, Func<int> getRank, HeroCardRegistry heroCards, HeroCardStore learnedCards,
         CardRegistry actionCards, QRCodeReader reader, MenuPopup popup, Action onNext) : base(root, "table-screen")
     {
         _party = party;
-        _store = store;
+        _getRank = getRank;
         _heroCards = heroCards;
         _learnedCards = learnedCards;
         _actionCards = actionCards;
@@ -62,8 +60,6 @@ public sealed class TableScreen : MenuScreen
         _name = root.Q<TextField>("player-name-input");
         _name.textEdition.placeholder = "Dein Name?";
         _clearButton = root.Q<Button>("clear-hero-button");
-        _restoreButton = root.Q<Button>("restore-party-button");
-        _nextButton = root.Q<Button>("table-next-button");
 
         VisualElement seats = root.Q("seats");
         seats.Clear();
@@ -77,8 +73,7 @@ public sealed class TableScreen : MenuScreen
         BindClick(_heroButton, ChooseHero);
         BindClick(_classButton, ChooseClass);
         BindClick(_clearButton, party.ClearDraft);
-        BindClick(_restoreButton, RestoreParty);
-        BindClick(_nextButton, Continue);
+        BindClick(root.Q<Button>("table-next-button"), Continue);
         // Reports the name when the players finish typing, not for every letter.
         _name.isDelayed = true;
         Bind(() => _name.RegisterValueChangedCallback(HandleName), () => _name.UnregisterValueChangedCallback(HandleName));
@@ -128,11 +123,11 @@ public sealed class TableScreen : MenuScreen
     {
         if (_heroCards.TryGet(code, out HeroType hero, out ClassType heroClass) || _learnedCards.TryGet(code, out hero, out heroClass))
         {
-            bool isUpgraded = _heroCards.IsUpgrade(code);
             if (hero != HeroType.All)
-                _party.SetHero(hero, isUpgraded);
+                _party.SetHero(hero);
             else
-                _party.SetClass(heroClass, isUpgraded);
+                _party.SetClass(heroClass);
+            WarnAboutRank(_heroCards.FindFirst(code));
         }
         else if (_actionCards.TryGetCard(code, out CardData card))
         {
@@ -147,28 +142,30 @@ public sealed class TableScreen : MenuScreen
         }
     }
 
-    private void ChooseHero() => _popup.Show("Wähle deinen Helden", null, WithUpgrades(HeroCatalog.Heroes, HeroOption));
-    private void ChooseClass() => _popup.Show("Wähle deine Klasse", null, WithUpgrades(HeroCatalog.Classes, ClassOption));
+    // The rank of the group decides which version of a card counts, not the scanned one.
+    private void WarnAboutRank(HeroCardData card)
+    {
+        if (card != null && card.stars > _getRank())
+            _popup.ShowMessage("Rang zu niedrig", $"„{card.cardName}“ gibt es ab Rang {card.stars}, eure Gruppe hat Rang {_getRank()}. " +
+                "Bis dahin zählen die Werte der Grundkarte. Den Rang könnt ihr bei der Gruppe ändern.");
+    }
 
-    // All basic cards, then all upgrades.
-    private static IEnumerable<MenuPopup.Option> WithUpgrades<T>(IReadOnlyList<T> types, Func<T, Action, bool, MenuPopup.Option> createOption) =>
-        types.Select(type => createOption(type, null, false)).Concat(types.Select(type => createOption(type, null, true)));
+    private void ChooseHero() => _popup.Show("Wähle deinen Helden", null, HeroCatalog.Heroes.Select(type => HeroOption(type)));
+    private void ChooseClass() => _popup.Show("Wähle deine Klasse", null, HeroCatalog.Classes.Select(type => ClassOption(type)));
 
-    private MenuPopup.Option HeroOption(HeroType type, Action beforehand, bool isUpgraded = false) =>
-        new MenuPopup.Option(GetOptionText(HeroCatalog.GetName(type), isUpgraded), HeroCatalog.GetArtClass(type), () =>
+    private MenuPopup.Option HeroOption(HeroType type, Action beforehand = null) =>
+        new MenuPopup.Option(HeroCatalog.GetName(type), HeroCatalog.GetArtClass(type), () =>
         {
             beforehand?.Invoke();
-            _party.SetHero(type, isUpgraded);
+            _party.SetHero(type);
         });
 
-    private MenuPopup.Option ClassOption(ClassType type, Action beforehand, bool isUpgraded = false) =>
-        new MenuPopup.Option(GetOptionText(HeroCatalog.GetName(type), isUpgraded), HeroCatalog.GetArtClass(type), () =>
+    private MenuPopup.Option ClassOption(ClassType type, Action beforehand = null) =>
+        new MenuPopup.Option(HeroCatalog.GetName(type), HeroCatalog.GetArtClass(type), () =>
         {
             beforehand?.Invoke();
-            _party.SetClass(type, isUpgraded);
+            _party.SetClass(type);
         });
-
-    private static string GetOptionText(string name, bool isUpgraded) => isUpgraded ? $"{name} +" : name;
 
     private void TapSeat(int seat)
     {
@@ -184,8 +181,6 @@ public sealed class TableScreen : MenuScreen
             _party.TapSeat(seat);
     }
 
-    private void RestoreParty() => _store.LoadInto(_party);
-
     private void Continue()
     {
         CommitName();
@@ -194,13 +189,7 @@ public sealed class TableScreen : MenuScreen
             _popup.ShowMessage("Noch nicht fertig", "Gebt dem neuen Helden einen freien Platz oder verwerft ihn mit dem Papierkorb.");
             return;
         }
-        if (_party.IsEmpty)
-        {
-            _popup.ShowMessage("Der Tisch ist leer", "Mindestens ein Held muss Platz nehmen.");
-            return;
-        }
 
-        _store.Save(_party);
         _onNext();
     }
 
@@ -219,9 +208,7 @@ public sealed class TableScreen : MenuScreen
         ShowCard(_classArt, ref _shownClassClass, draft.heroClass == ClassType.All ? "art-qr" : HeroCatalog.GetArtClass(draft.heroClass));
         _name.SetValueWithoutNotify(draft.name);
         _hint.text = DescribeNextStep();
-        SetVisible(_restoreButton, _party.IsEmpty && _store.HasParty);
         SetVisible(_clearButton, !draft.IsEmpty || _party.ChosenSeat.HasValue);
-        _nextButton.EnableInClassList("icon-button--inactive", _party.IsEmpty);
         for (int i = 0; i < _seats.Length; i++)
             _seats[i].Show(_party.GetMember(i), _party.ChosenSeat == i, draft.HasCards);
     }

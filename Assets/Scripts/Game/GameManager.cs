@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // Scene adapter and composition root: builds a GameSession from the Inspector data, connects
@@ -37,7 +38,7 @@ public class GameManager : MonoBehaviour
         if (request != null)
         {
             bossData = request.Boss;
-            players = request.Party.CreatePlayers();
+            players = request.Party.CreatePlayers(request.Rank, request.HeroCards);
         }
 
         if (bossData == null)
@@ -45,7 +46,7 @@ public class GameManager : MonoBehaviour
         if (cardDatabase == null)
             Debug.LogWarning("[GameManager] No CardDatabase assigned; no cards are available.");
 
-        foreach (Player player in players)
+        foreach (Player player in players.Where(player => !player.HasKnownCards))
             player.SetMaxHealth(Settings.GetStartHealth(player.PlayerNumber));
 
         var session = new GameSession(new GameSetup
@@ -63,16 +64,27 @@ public class GameManager : MonoBehaviour
         session.OnGameEnded += outcome =>
         {
             if (request != null && outcome == GameOutcome.Victory)
-                new CampaignProgress().RecordVictory(request.Boss, request.Difficulty);
+                RecordVictory(request);
         };
         return session;
+    }
+
+    private static void RecordVictory(FightRequest request)
+    {
+        var groups = new GroupStore();
+        HeroGroup group = groups.Find(request.GroupId);
+        if (group == null)
+            return;
+
+        group.RecordVictory(request.Boss, request.Difficulty);
+        groups.Save();
     }
 
     // Settings apply immediately, also in the middle of a fight.
     private void ApplySettings()
     {
         Session.Heroes.SetAutomatic(Settings.TrackHeroes);
-        foreach (Player player in players)
+        foreach (Player player in players.Where(player => !player.HasKnownCards))
         {
             int startHealth = Settings.GetStartHealth(player.PlayerNumber);
             if (player.MaxHealth != startHealth)

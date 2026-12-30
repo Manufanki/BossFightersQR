@@ -69,6 +69,31 @@ public class HeroCardTests
         Assert.That(cards[1].health, Is.EqualTo(cards[0].health), cards[0].cardName);
     }
 
+    // Health and hand limit are the sum of both cards; the abilities come with the upgrades.
+    [TestCase(0, 21, 7, false, false)]
+    [TestCase(2, 21, 7, false, false)]
+    [TestCase(3, 21, 7, true, false)]
+    [TestCase(5, 26, 7, true, false)]
+    [TestCase(6, 26, 7, true, true)]
+    [TestCase(8, 30, 7, true, true)]
+    [TestCase(10, 30, 7, true, true)]
+    public void TheRankOfTheGroupChoosesTheCards(int rank, int health, int handCards, bool hasHeroAbility, bool hasClassAbility)
+    {
+        HeroCardDatabase database = AssetDatabase.LoadAssetAtPath<HeroCardDatabase>(DatabasePath);
+        var party = new Party();
+        party.SetHero(HeroType.Elf);
+        party.SetClass(ClassType.Mage);
+        party.TapSeat(0);
+
+        Player player = party.CreatePlayers(rank, new HeroCardRegistry(database.Cards)).Single();
+
+        Assert.That((player.MaxHealth, player.HandLimit), Is.EqualTo((health, handCards)));
+        Assert.That((player.Has(HeroType.Elf), player.Has(ClassType.Mage)), Is.EqualTo((hasHeroAbility, hasClassAbility)));
+        player.SetTokens(StatusEffectType.Paralysis, 2);
+        Assert.That(player.HandLimit, Is.EqualTo(handCards - 2));
+        Assert.That(GameText.AddHandLimits("Zieht.", new[] { player, new Player(2) }), Is.EqualTo("Zieht.\nHandkarten: Elfen-Magier 5"));
+    }
+
     [Test]
     public void EveryHeroCardIsComplete()
     {

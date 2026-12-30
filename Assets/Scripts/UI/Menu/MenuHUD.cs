@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// The menu before a fight: table, overview, bosses of a campaign, boss information. Exactly
-// one screen is visible. Views are rebuilt whenever PanelRenderer reloads its UI tree.
+// The menu before a fight: overview, groups, table, bosses of a campaign, boss information.
+// Exactly one screen is visible; only a fight needs a group with heroes at the table. Views are
+// rebuilt whenever PanelRenderer reloads its UI tree.
 [RequireComponent(typeof(PanelRenderer))]
 public class MenuHUD : MonoBehaviour
 {
@@ -18,34 +20,54 @@ public class MenuHUD : MonoBehaviour
     [SerializeField] private Vector2Int phoneLandscapeResolution = new Vector2Int(960, 440);
 
     private readonly List<UiView> _views = new List<UiView>();
-    private readonly CampaignProgress _progress = new CampaignProgress();
+    private GroupStore _groups;
+    private HeroCardRegistry _heroCards;
     private PanelRenderer _panelRenderer;
     private ResponsivePanel _panel;
     private VisualElement _root;
     private int _uiVersion = -1;
 
-    private TableScreen _table;
     private OverviewScreen _overview;
+    private GroupListScreen _groupList;
+    private GroupScreen _group;
+    private TableScreen _table;
     private BossListScreen _bossList;
     private BossInfoScreen _bossInfo;
+    private MenuPopup _popup;
 
     // Shows the current screen again after a UI reload.
     private Action _showCurrent;
 
-    public Party Party { get; private set; }
+    // Where the players wanted to go when they were asked for their group.
+    private Action _afterGroup;
+    private Action _afterTable;
+
+    // Shown once, after a fight that raised the rank.
+    private string _rankNews;
+
+    // The table of the active group.
+    public Party Party { get; } = new Party();
 
     private void Awake()
     {
         _panelRenderer = GetComponent<PanelRenderer>();
         _panel = new ResponsivePanel(_panelRenderer, portraitResolution, phoneLandscapeResolution);
 
-        // After a fight the group is still at the table and continues its campaign.
+        _heroCards = new HeroCardRegistry(heroCardDatabase != null ? heroCardDatabase.Cards : new List<HeroCardData>());
+        _groups = new GroupStore();
+        OldSaveImport.Run(_groups, library.campaigns.SelectMany(campaign => campaign.bosses).Select(entry => entry.boss).Distinct());
+        SeatActiveGroup();
+        Party.OnChanged += SaveParty;
+
+        // After a fight the group continues its campaign.
+        _afterGroup = ShowOverview;
         FightRequest lastFight = FightRequest.Current;
-        Party = lastFight?.Party ?? new Party();
-        if (lastFight != null)
+        if (lastFight?.Campaign != null)
             _showCurrent = () => ShowBossList(lastFight.Campaign);
         else
-            _showCurrent = ShowTable;
+            _showCurrent = ShowOverview;
+        if (lastFight != null)
+            _rankNews = DescribeNewRank(lastFight);
 
         _panelRenderer.RegisterUIReloadCallback(HandleUIReload);
     }
@@ -76,17 +98,22 @@ public class MenuHUD : MonoBehaviour
         if (_root == null)
             return;
 
-        var settings = new SettingsView(_root, new GameSettings(), () => Party.CreatePlayers());
-        var popup = new MenuPopup(_root);
+        var settings = new SettingsView(_root, new GameSettings(), CreatePlayers);
+        _popup = new MenuPopup(_root);
         IEnumerable<CardData> cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
-        IEnumerable<HeroCardData> heroCards = heroCardDatabase != null ? heroCardDatabase.Cards : new List<HeroCardData>();
-        _table = new TableScreen(_root, Party, new PartyStore(), new HeroCardRegistry(heroCards), new HeroCardStore(), new CardRegistry(cards), qrCodeReader,
-            popup, ShowOverview);
-        _overview = new OverviewScreen(_root, library, _progress, ShowTable, ShowBossList);
-        _bossList = new BossListScreen(_root, library, _progress, ShowOverview, ShowBossInfo, settings.Open);
-        _bossInfo = new BossInfoScreen(_root, _progress, ShowBossList, StartFight);
-        _views.AddRange(new UiView[] { settings, popup, new CameraView(_root, qrCodeReader), _table, _overview, _bossList, _bossInfo });
+        _overview = new OverviewScreen(_root, library, _groups, () => ShowGroups(ShowOverview), ShowBossList);
+        _groupList = new GroupListScreen(_root, _groups, () => _afterGroup(), ChooseGroup, EditGroup);
+        _group = new GroupScreen(_root, _groups, _heroCards, CreatePlayers, _popup, LeaveGroup, () => ShowTable(ShowGroup), () => _afterGroup());
+        _table = new TableScreen(_root, Party, () => Rank, _heroCards, new HeroCardStore(), new CardRegistry(cards), qrCodeReader,
+            _popup, () => _afterTable());
+        _bossList = new BossListScreen(_root, _groups, ShowOverview, ShowBossInfo, settings.Open);
+        _bossInfo = new BossInfoScreen(_root, _groups, ShowBossList, StartFight);
+        _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader), _overview, _groupList, _group, _table, _bossList, _bossInfo });
         _showCurrent();
+
+        if (_rankNews != null)
+            _popup.ShowMessage("Neuer Rang", _rankNews);
+        _rankNews = null;
     }
 
     private void ReleaseViews()
@@ -96,9 +123,63 @@ public class MenuHUD : MonoBehaviour
         _views.Clear();
     }
 
-    private void ShowTable()
+    private int Rank => _groups.Active?.rank ?? 0;
+
+    private IReadOnlyList<Player> CreatePlayers() => Party.CreatePlayers(Rank, _heroCards);
+
+    private void SeatActiveGroup() => Party.Load(_groups.Active?.members.ToArray() ?? new PartyMember[0]);
+
+    // A hero who was picked up keeps their old seat until they sit down again or are discarded.
+    private void SaveParty()
     {
-        _showCurrent = ShowTable;
+        if (_groups.Active == null || !Party.Draft.IsEmpty)
+            return;
+
+        _groups.Active.members = Party.Members.ToList();
+        _groups.Save();
+    }
+
+    private void ChooseGroup(HeroGroup group)
+    {
+        _groups.Activate(group);
+        SeatActiveGroup();
+        _afterGroup();
+    }
+
+    // The group that is edited is the active one, because the table belongs to it.
+    private void EditGroup(HeroGroup group)
+    {
+        _groups.Activate(group);
+        SeatActiveGroup();
+        ShowGroup();
+    }
+
+    // The group may have been deleted.
+    private void LeaveGroup()
+    {
+        SeatActiveGroup();
+        ShowGroups(_afterGroup);
+    }
+
+    private void ShowGroups(Action afterwards)
+    {
+        _afterGroup = afterwards;
+        _showCurrent = () => ShowGroups(afterwards);
+        _groupList.Refresh();
+        ShowOnly(_groupList);
+    }
+
+    private void ShowGroup()
+    {
+        _showCurrent = ShowGroup;
+        _group.Refresh(_groups.Active);
+        ShowOnly(_group);
+    }
+
+    private void ShowTable(Action afterwards)
+    {
+        _afterTable = afterwards;
+        _showCurrent = () => ShowTable(afterwards);
         ShowOnly(_table);
     }
 
@@ -125,10 +206,46 @@ public class MenuHUD : MonoBehaviour
 
     private void ShowOnly(MenuScreen visible)
     {
-        foreach (MenuScreen screen in new MenuScreen[] { _table, _overview, _bossList, _bossInfo })
+        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo })
             screen.SetActive(screen == visible);
     }
 
-    private void StartFight(CampaignData campaign, BossData boss, Difficulty difficulty) =>
-        GameScenes.OpenFight(new FightRequest { Party = Party, Campaign = campaign, Boss = boss, Difficulty = difficulty });
+    private void StartFight(CampaignData campaign, BossData boss, Difficulty difficulty)
+    {
+        if (Party.IsEmpty)
+        {
+            if (_groups.Active == null)
+                _groups.Create();
+            ShowTable(() => ShowBossInfo(campaign, boss));
+            _popup.ShowMessage("Wer kämpft?", $"Nehmt zuerst Platz am Tisch. „{_groups.Active.name}“ merkt sich eure Helden für das nächste Mal.");
+            return;
+        }
+
+        GameScenes.OpenFight(new FightRequest
+        {
+            Party = Party,
+            GroupId = _groups.Active?.id,
+            Rank = Rank,
+            HeroCards = _heroCards,
+            Campaign = campaign,
+            Boss = boss,
+            Difficulty = difficulty
+        });
+    }
+
+    // Null if the fight did not raise the rank.
+    private string DescribeNewRank(FightRequest fight)
+    {
+        HeroGroup group = _groups.Find(fight.GroupId);
+        if (group == null || group.rank <= fight.Rank)
+            return null;
+
+        IEnumerable<string> newCards = Party.Members.SelectMany(member => new[]
+        {
+            (before: _heroCards.GetCard(member.hero, fight.Rank), now: _heroCards.GetCard(member.hero, group.rank)),
+            (before: _heroCards.GetCard(member.heroClass, fight.Rank), now: _heroCards.GetCard(member.heroClass, group.rank))
+        }).Where(change => change.now != change.before).Select(change => $"„{change.now.cardName}“ statt „{change.before.cardName}“").Distinct();
+        string swap = string.Join("\n", newCards);
+        return $"„{group.name}“ hat jetzt Rang {group.rank}." + (swap.Length > 0 ? $"\n\nTauscht eure Karten:\n{swap}" : string.Empty);
+    }
 }

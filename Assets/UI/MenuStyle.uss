@@ -1,4 +1,4 @@
-/* The menu: table, overview, bosses of a campaign, boss information. Upright phones are the
+/* The menu: overview, groups, table, bosses of a campaign, boss information. Upright phones are the
    base, 540 units wide; everything under .wide is for screens that are wider than high. */
 .menu-root {
     flex-grow: 1;
@@ -71,6 +71,193 @@
     margin-right: 8px;
     font-size: 24px;
     flex-shrink: 0;
+}
+
+.header-lines {
+    flex-shrink: 1;
+    align-items: center;
+}
+
+.header-group {
+    margin: -8px 0 0 0;
+    font-size: 18px;
+    color: rgb(222, 184, 40);
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* As wide as an icon button, so the title stays in the middle. */
+.header-spacer {
+    width: 76px;
+    flex-shrink: 0;
+}
+
+/* Groups */
+.group-button {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 76px;
+    margin: 0 12px 0 0;
+    padding: 0 10px;
+    background-color: rgba(26, 24, 23, 0.86);
+    border-width: 4px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 12px;
+}
+
+.group-button:active {
+    border-color: rgb(255, 214, 110);
+}
+
+.group-button-name {
+    flex-shrink: 1;
+    margin: 0;
+    font-size: 30px;
+    color: rgb(222, 218, 210);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 2px 3px 4px rgba(0, 0, 0, 0.9);
+}
+
+.group-hint {
+    flex-shrink: 0;
+    margin: 0 24px 8px 24px;
+    font-size: 20px;
+    color: rgb(222, 218, 210);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.group-column {
+    align-self: center;
+    width: 500px;
+    max-width: 96%;
+}
+
+.group-row {
+    flex-direction: row;
+    margin-bottom: 10px;
+    background-color: rgba(26, 24, 23, 0.92);
+    border-width: 4px;
+    border-color: rgb(96, 96, 112);
+    border-radius: 10px;
+}
+
+.group-row--active {
+    border-color: rgb(222, 184, 40);
+}
+
+.group-choose {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: center;
+    min-height: 84px;
+    margin: 0;
+    padding: 6px 8px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.group-star {
+    width: 56px;
+    height: 56px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    font-size: 22px;
+}
+
+.group-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.group-name {
+    margin: 0;
+    font-size: 26px;
+    color: rgb(222, 218, 210);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.group-members {
+    margin: 0;
+    font-size: 16px;
+    color: rgb(190, 184, 174);
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.group-edit {
+    flex-shrink: 0;
+    width: 96px;
+    margin: 8px;
+    font-size: 18px;
+}
+
+.group-text-button {
+    height: 56px;
+    margin: 8px 0 0 0;
+    padding: 0 20px;
+    font-size: 22px;
+}
+
+.new-group-button {
+    align-self: center;
+    flex-shrink: 0;
+    width: 300px;
+    margin: 10px 0 16px 0;
+}
+
+.group-panel {
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    background-color: rgba(10, 16, 14, 0.82);
+    border-width: 4px;
+    border-color: rgb(84, 84, 98);
+    border-radius: 8px;
+}
+
+.group-panel .stepper-caption {
+    font-size: 26px;
+    color: rgb(222, 184, 40);
+}
+
+.group-note,
+.group-hero-values {
+    margin: 0;
+    font-size: 17px;
+    color: rgb(222, 218, 210);
+    white-space: normal;
+}
+
+.group-hero-values {
+    margin-bottom: 8px;
+}
+
+.group-hero-name {
+    margin: 0;
+    font-size: 22px;
+    color: rgb(222, 184, 40);
+}
+
+.group-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    padding: 8px 8px 10px 20px;
+}
+
+.group-delete {
+    margin: 0;
+    background-color: rgb(120, 40, 34);
+    border-color: rgb(84, 26, 22);
 }
 
 /* Table */
@@ -169,11 +356,6 @@
     background-color: rgb(88, 104, 116);
 }
 
-.diamond-restore {
-    left: 182px;
-    background-color: rgb(20, 100, 122);
-}
-
 /* Large enough to cover the corners of the diamond. */
 .diamond-art {
     width: 144px;
@@ -185,8 +367,7 @@
 }
 
 .diamond-art.art-qr,
-.diamond-art.art-trash,
-.diamond-art.art-restore {
+.diamond-art.art-trash {
     width: 56px;
     height: 56px;
     background-size: contain;
@@ -207,6 +388,13 @@
     border-radius: 12px;
     font-size: 26px;
     color: rgb(240, 236, 226);
+}
+
+.player-name-input.group-name-input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    align-self: center;
+    margin: 0;
 }
 
 .corner-button {
@@ -678,6 +866,16 @@
     width: 224px;
     margin: 0;
 }
+
+.wide .player-name-input.group-name-input {
+    position: relative;
+    left: 0;
+    bottom: 0;
+    width: auto;
+    max-width: 420px;
+}
+
+.wide .group-column { width: 640px; }
 
 .wide .seat-1 { top: auto; bottom: 26px; }
 .wide .seat-2 { top: 50%; margin-top: -46px; }

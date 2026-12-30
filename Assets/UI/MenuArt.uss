@@ -18,7 +18,6 @@
 .art-status-curse { background-image: url("Art/curse.png"); }
 .art-qr { background-image: url("Art/qr.png"); }
 .art-trash { background-image: url("Art/trash.png"); }
-.art-restore { background-image: url("Art/restore.png"); }
 .art-hero-dwarf { background-image: url("Art/hero-dwarf.png"); }
 .art-hero-elf { background-image: url("Art/hero-elf.png"); }
 .art-hero-troll { background-image: url("Art/hero-troll.png"); }

@@ -20,8 +20,12 @@ public class HeroCardRegistry
         return card != null;
     }
 
-    // Basic cards and upgrades never share a code.
-    public bool IsUpgrade(string qrId) => _cards.Exists(card => card.qrId == qrId && card.stars > 0);
+    // Upgrades that share a code are unlocked one after the other; this is the first of them.
+    public HeroCardData FindFirst(string qrId) => _cards.Find(card => card.qrId == qrId);
+
+    // The best card a group of this rank has, or null if the hero has no cards.
+    public HeroCardData GetCard(HeroType hero, int rank) => GetCards(hero).LastOrDefault(card => card.stars <= rank);
+    public HeroCardData GetCard(ClassType heroClass, int rank) => GetCards(heroClass).LastOrDefault(card => card.stars <= rank);
 
     // The basic card first, then its upgrades by stars.
     public IReadOnlyList<HeroCardData> GetCards(HeroType hero) =>

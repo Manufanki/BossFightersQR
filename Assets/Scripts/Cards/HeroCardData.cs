@@ -12,8 +12,10 @@ public class HeroCardData : ScriptableObject
     public string qrId;
     public HeroType heroType;
     public ClassType classType;
-    [Tooltip("The number in the star at the bottom left; 0 for the cards of the first game.")]
+    [Tooltip("The number in the star at the bottom left: the rank a group needs for this card; 0 for the cards of the first game.")]
     [Min(0)] public int stars;
     [Min(0)] public int health;
     [Min(0)] public int handCards;
+
+    public bool IsUpgrade => stars > 0;
 }

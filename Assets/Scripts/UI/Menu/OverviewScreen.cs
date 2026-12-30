@@ -3,33 +3,42 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine.UIElements;
 
-// Everything there is to play, by category, and the place for the editors.
+// The first screen: everything there is to play, by category, and the place for the editors. None
+// of it needs a group; the button at the top chooses one.
 public sealed class OverviewScreen : MenuScreen
 {
     private readonly CampaignLibrary _library;
-    private readonly CampaignProgress _progress;
+    private readonly GroupStore _groups;
     private readonly Action<CampaignData> _onOpen;
+    private readonly Label _groupStar;
+    private readonly Label _groupName;
     private readonly VisualElement _list;
 
-    public OverviewScreen(VisualElement root, CampaignLibrary library, CampaignProgress progress, Action onBack,
+    public OverviewScreen(VisualElement root, CampaignLibrary library, GroupStore groups, Action onGroups,
         Action<CampaignData> onOpen) : base(root, "overview-screen")
     {
         _library = library;
-        _progress = progress;
+        _groups = groups;
         _onOpen = onOpen;
         _list = root.Q("overview-list");
-        BindClick(root.Q<Button>("overview-back-button"), onBack);
+        _groupStar = root.Q<Label>("overview-group-star");
+        _groupName = root.Q<Label>("overview-group-name");
+        BindClick(root.Q<Button>("group-button"), onGroups);
     }
 
     public void Refresh()
     {
         _list.Clear();
-        int stars = _progress.CountStars(_library.campaigns);
+        HeroGroup group = _groups.Active;
+        _groupName.text = group?.name ?? "Gruppe anlegen";
+        _groupStar.text = (group?.rank ?? 0).ToString();
+        SetVisible(_groupStar, group != null);
+
         foreach (CampaignCategory category in Enum.GetValues(typeof(CampaignCategory)))
         {
             CampaignData[] campaigns = _library.campaigns.Where(campaign => campaign.category == category).ToArray();
             if (campaigns.Length > 0)
-                AddSection(GetTitle(category), campaigns.Select(campaign => CreateCard(campaign, stars)));
+                AddSection(GetTitle(category), campaigns.Select(campaign => CreateCard(campaign, group)));
         }
 
         var bossEditor = new BannerCard("Monster-Editor", null, null) { name = "boss-editor-card" };
@@ -39,12 +48,12 @@ public sealed class OverviewScreen : MenuScreen
         AddSection("Werkstatt", new[] { bossEditor.ComingSoon(), campaignEditor.ComingSoon() });
     }
 
-    private BannerCard CreateCard(CampaignData campaign, int stars)
+    private BannerCard CreateCard(CampaignData campaign, HeroGroup group)
     {
         var card = new BannerCard(campaign.title, campaign.banner, () => _onOpen(campaign));
-        return stars < campaign.requiredStars
-            ? card.Locked(campaign.requiredStars)
-            : card.WithStar(_progress.CountStars(campaign));
+        if ((group?.rank ?? 0) < campaign.requiredStars)
+            return card.Locked(campaign.requiredStars);
+        return group != null ? card.WithStar(group.rank) : card;
     }
 
     private void AddSection(string title, IEnumerable<BannerCard> cards)

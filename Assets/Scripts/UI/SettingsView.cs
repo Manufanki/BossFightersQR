@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine.UIElements;
 
 // The settings button and window (SettingsWindow.uxml), used by the menu and the fight. Every
@@ -52,7 +53,7 @@ public sealed class SettingsView : UiView
     {
         _rows.Clear();
         _startHealthRows.Clear();
-        foreach (Player player in _getPlayers())
+        foreach (Player player in _getPlayers().Where(player => !player.HasKnownCards))
         {
             int number = player.PlayerNumber;
             var row = new StepperRow(player.DisplayName, step => _settings.SetStartHealth(number, _settings.GetStartHealth(number) + step));
