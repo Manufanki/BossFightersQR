@@ -33,7 +33,12 @@
 .art-claw { background-image: url("Art/claw.png"); }
 .art-gem { background-image: url("Art/gem.png"); }
 .art-hourglass { background-image: url("Art/hourglass.png"); }
-.art-shield-banner { background-image: url("Art/shield-banner.png"); }
+.art-shield-head { background-image: url("Art/shield-head.png"); }
+.art-shield-glow { background-image: url("Art/shield-glow.png"); }
+.art-shield-shard-1 { background-image: url("Art/shield-shard-1.png"); }
+.art-shield-shard-2 { background-image: url("Art/shield-shard-2.png"); }
+.art-shield-shard-3 { background-image: url("Art/shield-shard-3.png"); }
+.art-shield-shard-4 { background-image: url("Art/shield-shard-4.png"); }
 .art-type-melee { background-image: url("Art/type-melee.png"); }
 .art-type-ranged { background-image: url("Art/type-ranged.png"); }
 .art-type-magic { background-image: url("Art/type-magic.png"); }

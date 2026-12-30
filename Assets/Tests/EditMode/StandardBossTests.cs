@@ -37,6 +37,16 @@ public class StandardBossTests
         Assert.That(campaign.bosses.Select(entry => entry.boss.rank), Is.EqualTo(Enumerable.Range(1, 10)));
     }
 
+    [Test]
+    public void EveryStandardBossHasItsOwnPictures()
+    {
+        BossData[] bosses = BossPaths().Where(path => path.StartsWith("Assets/Resources/Bosses/", StringComparison.Ordinal))
+            .Select(AssetDatabase.LoadAssetAtPath<BossData>).ToArray();
+        Assert.That(bosses.Select(boss => boss.fightPicture), Has.None.Null.And.Unique);
+        Assert.That(bosses.Select(boss => boss.banner), Is.Unique);
+        Assert.That(bosses.Select(boss => boss.backdrop), Is.Unique);
+    }
+
     // Random cards, answers and targets. Nothing may block the fight, whoever wins.
     [Test]
     public void AFightReachesItsEnd([ValueSource(nameof(BossPaths))] string path, [Values(1, 2, 4, 7)] int heroes,

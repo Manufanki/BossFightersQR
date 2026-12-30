@@ -204,12 +204,51 @@
     margin: 0 3px;
     padding-top: 80px;
     align-items: center;
+    border-radius: 12px;
+    transition-property: scale, translate, rotate;
+    transition-duration: 0.15s, 0.08s, 0.08s;
+}
+
+.shield-column {
+    position: absolute;
+    left: 17px;
+    right: 17px;
+    top: 38px;
+    bottom: 4px;
+    overflow: hidden;
+    background-color: rgb(22, 21, 14);
+    border-width: 5px;
+    border-left-color: rgb(166, 160, 152);
+    border-top-color: rgb(176, 170, 162);
+    border-right-color: rgb(118, 112, 106);
+    border-bottom-color: rgb(112, 106, 101);
+    border-radius: 8px;
+}
+
+/* Rises from below when the shield is hit, in the colour of the damage type. */
+.shield-glow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    opacity: 0;
+    background-size: 100% 100%;
+}
+
+.shield--melee .shield-glow { -unity-background-image-tint-color: rgb(200, 34, 62); }
+.shield--ranged .shield-glow { -unity-background-image-tint-color: rgb(226, 142, 30); }
+.shield--magic .shield-glow { -unity-background-image-tint-color: rgb(48, 112, 232); }
+
+.shield-head, .shield-shard {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 86px;
+    height: 84px;
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
-    border-radius: 12px;
-    transition-property: scale;
-    transition-duration: 0.15s;
 }
 
 .shield-label {
@@ -219,6 +258,8 @@
     font-size: 28px;
     color: rgb(226, 222, 214);
     -unity-text-align: middle-center;
+    transition-property: scale;
+    transition-duration: 0.12s;
 }
 
 .shield-type {
@@ -226,6 +267,67 @@
     height: 34px;
     background-size: contain;
     background-repeat: no-repeat;
+}
+
+/* The strength of the hit, on the symbol of the damage type */
+.shield-hit {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 108px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    font-size: 26px;
+    color: rgb(255, 255, 255);
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(20, 12, 8);
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 1);
+}
+
+/* A hit: the shield cracks and lights up, its value counts down. ShieldBanner sets these classes one after another. */
+.shield--cracked .shield-head { background-image: url("Art/shield-cracked.png"); }
+
+.shield--cracked .shield-glow {
+    opacity: 1;
+    transition-property: opacity;
+    transition-duration: 0.3s;
+}
+
+.shield--struck {
+    translate: 0 -7px;
+    rotate: -4deg;
+}
+
+.shield--hit .shield-hit { opacity: 1; }
+.shield--hit .shield-type { opacity: 0.45; }
+
+.shield-label--counting { scale: 1.5; }
+
+/* Broken: the pieces fly apart, then the column shrinks to the symbol. */
+.shield-shard { visibility: hidden; }
+.shield--shattered .shield-head, .shield--shattered .shield-label, .shield--shattered .shield-mark { visibility: hidden; }
+
+.shield--shattered .shield-shard {
+    visibility: visible;
+    opacity: 0;
+    transition-property: translate, rotate, opacity;
+    transition-duration: 0.7s;
+    transition-timing-function: ease-out-cubic, ease-out-cubic, ease-in-cubic;
+}
+
+.shield--shattered .shield-shard-1 { translate: 8px -58px; rotate: 16deg; }
+.shield--shattered .shield-shard-2 { translate: -44px -12px; rotate: -38deg; }
+.shield--shattered .shield-shard-3 { translate: 44px -18px; rotate: 34deg; }
+.shield--shattered .shield-shard-4 { translate: 10px 26px; rotate: 48deg; }
+
+.shield--broken .shield-column { top: 103px; }
+
+.shield--shattered .shield-column {
+    transition-property: top;
+    transition-duration: 0.4s;
 }
 
 /* What a broken shield does, on its upper edge */

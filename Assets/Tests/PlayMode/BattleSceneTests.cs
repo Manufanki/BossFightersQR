@@ -89,6 +89,39 @@ public class BattleSceneTests
     }
 
     [UnityTest]
+    public IEnumerator AShieldCracksBreaksAndComesBack()
+    {
+        VisualElement shield = _root.Q("melee-shield-icon");
+        Label value = _root.Q<Label>("melee-shield-label");
+        BossController boss = _session.Boss;
+        boss.ResetShields();
+        boss.SetShield(ShieldType.Melee, 0);
+        boss.IncreaseShield(ShieldType.Melee, 5);
+        Assert.That(value.text, Is.EqualTo("5"));
+        Assert.That(shield.ClassListContains(ShieldBanner.CrackedClass), Is.False);
+        Assert.That(shield.ClassListContains(ShieldBanner.BrokenClass), Is.False);
+
+        boss.DamageShield(ShieldType.Melee, 2);
+        yield return new WaitForSecondsRealtime(3);
+        Assert.That(value.text, Is.EqualTo("3"));
+        Assert.That(shield.ClassListContains(ShieldBanner.CrackedClass), Is.True);
+        Assert.That(shield.ClassListContains(ShieldBanner.ShatteredClass), Is.False);
+
+        boss.DamageShield(ShieldType.Melee, 3);
+        yield return new WaitForSecondsRealtime(3);
+        Assert.That(value.text, Is.EqualTo("0"));
+        Assert.That(shield.ClassListContains(ShieldBanner.ShatteredClass), Is.True);
+        Assert.That(shield.ClassListContains(ShieldBanner.BrokenClass), Is.True);
+
+        // New shields arrive whole and without an animation.
+        boss.ResetShields();
+        int start = boss.GetShield(ShieldType.Melee);
+        Assert.That(value.text, Is.EqualTo(start.ToString()));
+        Assert.That(shield.ClassListContains(ShieldBanner.CrackedClass), Is.False);
+        Assert.That(shield.ClassListContains(ShieldBanner.BrokenClass), Is.EqualTo(start <= 0));
+    }
+
+    [UnityTest]
     public IEnumerator DefeatNeedsAConfirmation()
     {
         Button button = _root.Q<Button>("report-defeat-button");

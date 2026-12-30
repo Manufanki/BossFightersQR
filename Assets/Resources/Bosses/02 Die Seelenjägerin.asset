@@ -33,9 +33,9 @@ MonoBehaviour:
   rank: 2
   enrageRound: 6
   enrageAttack: 2
-  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
-  backdrop: {fileID: 2800000, guid: 2375d0f9a9de14c28d81c1ed7cd134d5, type: 3}
-  fightPicture: {fileID: 0}
+  banner: {fileID: 2800000, guid: 7eb31dd56ab8429d983da4d3312cb566, type: 3}
+  backdrop: {fileID: 2800000, guid: ae938c0f2b354b8aa1ec6e52b5be6b35, type: 3}
+  fightPicture: {fileID: 2800000, guid: 08bed9279ef54d4aa5f024dc556a9590, type: 3}
   legend: "Sie sammelt Seelen wie andere Leute Briefmarken. Ihre eigene hat sie vorsichtshalber
     versteckt, darum gen\xFCgt es nicht, sie nur einmal zu besiegen."
   tips: "Ihr erster Tod ist nur der Anfang. Spart Karten f\xFCr die zweite Gestalt.\nWehrt
