@@ -33,9 +33,9 @@ MonoBehaviour:
   rank: 3
   enrageRound: 5
   enrageAttack: 2
-  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
-  backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
-  fightPicture: {fileID: 0}
+  banner: {fileID: 2800000, guid: 5b08aeb84b294404b4ecc425f6e5c622, type: 3}
+  backdrop: {fileID: 2800000, guid: 8a10a52cef4247af8767671205f879a9, type: 3}
+  fightPicture: {fileID: 2800000, guid: defd0d4c84d649679ea3855e561e4a43, type: 3}
   legend: "Der \xC4therdrache schl\xE4ft auf Gewitterwolken. Wer ihn weckt, sollte
     einen sehr guten Grund haben oder sehr schnelle Beine."
   tips: "In der Luft helfen nur Fernkampf und Magie. Zwingt ihn schnell zur Landung.\nAm

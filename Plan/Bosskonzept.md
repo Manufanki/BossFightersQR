@@ -91,7 +91,6 @@ Zu Boss 8 bis 10 sind nur die neuen Regeln bekannt (Tickende Bombe, Teilen und S
 
 - Das Gift auf dem Boss sinkt im Original nach jeder Statusphase. Um wie viel, ist unbekannt, deshalb bleibt es konstant.
 - „Tickende Bombe“ und „Voodoopuppe“ sind keine scanbaren Karten im Projekt. Die App merkt sich nur, vor wem sie liegen.
-- Eigene Bilder der Bosse fehlen. Sie nutzen vorhandene Hintergründe.
 
 ## Tests
 

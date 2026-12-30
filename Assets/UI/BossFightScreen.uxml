@@ -36,17 +36,32 @@
         </ui:VisualElement>
         <ui:Label name="boss-name" text="Boss" picking-mode="Ignore" class="boss-name"/>
         <ui:VisualElement name="shield-row" picking-mode="Ignore" class="shield-row">
-            <ui:VisualElement name="melee-shield-icon" class="shield art-shield-banner">
+            <ui:VisualElement name="melee-shield-icon" class="shield shield--melee">
+                <ui:VisualElement picking-mode="Ignore" class="shield-column">
+                    <ui:VisualElement picking-mode="Ignore" class="shield-glow art-shield-glow"/>
+                </ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="shield-head art-shield-head"/>
                 <ui:Label name="melee-shield-label" text="0" class="shield-label"/>
                 <ui:VisualElement class="shield-type art-type-melee"/>
+                <ui:Label name="shield-hit" picking-mode="Ignore" class="shield-hit"/>
             </ui:VisualElement>
-            <ui:VisualElement name="ranged-shield-icon" class="shield art-shield-banner">
+            <ui:VisualElement name="ranged-shield-icon" class="shield shield--ranged">
+                <ui:VisualElement picking-mode="Ignore" class="shield-column">
+                    <ui:VisualElement picking-mode="Ignore" class="shield-glow art-shield-glow"/>
+                </ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="shield-head art-shield-head"/>
                 <ui:Label name="ranged-shield-label" text="0" class="shield-label"/>
                 <ui:VisualElement class="shield-type art-type-ranged"/>
+                <ui:Label name="shield-hit" picking-mode="Ignore" class="shield-hit"/>
             </ui:VisualElement>
-            <ui:VisualElement name="magic-shield-icon" class="shield art-shield-banner">
+            <ui:VisualElement name="magic-shield-icon" class="shield shield--magic">
+                <ui:VisualElement picking-mode="Ignore" class="shield-column">
+                    <ui:VisualElement picking-mode="Ignore" class="shield-glow art-shield-glow"/>
+                </ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="shield-head art-shield-head"/>
                 <ui:Label name="magic-shield-label" text="0" class="shield-label"/>
                 <ui:VisualElement class="shield-type art-type-magic"/>
+                <ui:Label name="shield-hit" picking-mode="Ignore" class="shield-hit"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="player-row" picking-mode="Ignore" class="player-row"/>

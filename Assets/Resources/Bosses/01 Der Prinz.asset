@@ -33,9 +33,9 @@ MonoBehaviour:
   rank: 1
   enrageRound: 5
   enrageAttack: 2
-  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
-  backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
-  fightPicture: {fileID: 0}
+  banner: {fileID: 2800000, guid: a12b7ef7b0f64adcb300b1ef8f77fdf9, type: 3}
+  backdrop: {fileID: 2800000, guid: 2a435bba635e4a32adb803ac95191450, type: 3}
+  fightPicture: {fileID: 2800000, guid: 130d32d2e04f4e098ce04e8521118bca, type: 3}
   legend: "Er war einmal ein sch\xF6ner Prinz. Dann kam ein Kuss dazwischen, der
     gr\xFCndlich schiefging. Jetzt sitzt er als riesige Kr\xF6te auf seinem Thron
     und nimmt jedem \xFCbel, der ihn schief ansieht."
