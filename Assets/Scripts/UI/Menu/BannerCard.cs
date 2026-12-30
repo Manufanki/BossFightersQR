@@ -26,22 +26,22 @@ public sealed class BannerCard : Button
         return picture;
     }
 
-    // The star in the corner, e.g. the number of defeated bosses.
+    // The star in the corner: the rank of the group, or of a defeated boss.
     public BannerCard WithStar(int number)
     {
         AddStar(this, number, "banner-star");
         return this;
     }
 
-    // Greys the picture out behind a lock with the number of stars needed to open it.
-    public BannerCard Locked(int requiredStars)
+    // Greys the picture out behind a lock with the rank needed to open it.
+    public BannerCard Locked(int requiredRank)
     {
         AddToClassList("banner-card--locked");
         SetEnabled(false);
         var padlock = new VisualElement { name = "banner-lock", pickingMode = PickingMode.Ignore };
         padlock.AddToClassList("banner-lock");
         Add(padlock);
-        AddStar(padlock, requiredStars, "banner-lock-star");
+        AddStar(padlock, requiredRank, "banner-lock-star");
         return this;
     }
 
@@ -56,11 +56,6 @@ public sealed class BannerCard : Button
         return this;
     }
 
-    private static void AddStar(VisualElement parent, int number, string className)
-    {
-        var star = new Label(number.ToString()) { name = "banner-star", pickingMode = PickingMode.Ignore };
-        star.AddToClassList("star");
-        star.AddToClassList(className);
-        parent.Add(star);
-    }
+    private static void AddStar(VisualElement parent, int number, string className) =>
+        parent.Add(new StarLabel(number, className) { name = "banner-star" });
 }

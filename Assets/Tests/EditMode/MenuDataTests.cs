@@ -21,6 +21,7 @@ public class MenuDataTests
         _assets.Clear();
         PlayerPrefs.DeleteKey(Prefix + "Cards");
         PlayerPrefs.DeleteKey(Prefix + "Party");
+        PlayerPrefs.DeleteKey(Prefix + "Groups");
     }
 
     private T Create<T>(string name) where T : ScriptableObject
@@ -60,20 +61,30 @@ public class MenuDataTests
     }
 
     [Test]
-    public void ProgressKeepsTheBestVictoryAndCountsEachBossOnce()
+    public void AGroupKeepsItsBestVictoryAndRisesToTheRankOfTheBoss()
     {
-        BossData first = Create<BossData>("First"), second = Create<BossData>("Second");
-        CampaignData campaign = Create<CampaignData>("Campaign");
-        campaign.bosses.Add(new CampaignBoss { boss = first });
-        campaign.bosses.Add(new CampaignBoss { boss = second });
-        var progress = new CampaignProgress(Prefix);
-        Assert.That(progress.GetBestVictory(first), Is.Null);
+        BossData third = Create<BossData>("Third"), first = Create<BossData>("First");
+        third.rank = 3;
+        first.rank = 1;
+        var group = new HeroGroup();
+        Assert.That(group.GetBestVictory(third), Is.Null);
 
-        progress.RecordVictory(first, Difficulty.Professional);
-        progress.RecordVictory(first, Difficulty.Beginner);
+        group.RecordVictory(third, Difficulty.Professional);
+        group.RecordVictory(third, Difficulty.Beginner);
+        group.RecordVictory(first, Difficulty.Beginner);
 
-        Assert.That(progress.GetBestVictory(first), Is.EqualTo(Difficulty.Professional));
-        Assert.That(progress.CountStars(new[] { campaign, campaign }), Is.EqualTo(1));
+        Assert.That(group.GetBestVictory(third), Is.EqualTo(Difficulty.Professional));
+        Assert.That(group.rank, Is.EqualTo(3), "An easier boss never lowers the rank.");
+    }
+
+    [TestCase(-1, 0)]
+    [TestCase(4, 4)]
+    [TestCase(11, HeroGroup.MaxRank)]
+    public void TheRankStaysInItsRange(int rank, int expected)
+    {
+        var group = new HeroGroup();
+        group.SetRank(rank);
+        Assert.That(group.rank, Is.EqualTo(expected));
     }
 
     [Test]
@@ -94,21 +105,41 @@ public class MenuDataTests
     }
 
     [Test]
-    public void TheLastGroupIsRemembered()
+    public void SeveralGroupsAreRememberedWithTheirOwnHeroesAndRank()
     {
-        var store = new PartyStore(Prefix + "Party");
-        Assert.That(store.HasParty, Is.False);
-        var party = new Party();
-        party.SetHero(HeroType.Troll);
-        party.SetClass(ClassType.Druid);
-        party.SetName("Jörg");
-        party.TapSeat(4);
-        store.Save(party);
+        var store = new GroupStore(Prefix + "Groups");
+        Assert.That(store.Active, Is.Null);
+        HeroGroup first = store.Create();
+        first.members.Add(new PartyMember { seat = 4, name = "Jörg", hero = HeroType.Troll, heroClass = ClassType.Druid });
+        first.SetRank(5);
+        HeroGroup second = store.Create();
+        Assert.That(new[] { first.name, second.name }, Is.EqualTo(new[] { "Gruppe 1", "Gruppe 2" }));
+        store.Activate(first);
 
-        var restored = new Party();
-        new PartyStore(Prefix + "Party").LoadInto(restored);
-        PartyMember member = restored.GetMember(4);
-        Assert.That((member.name, member.hero, member.heroClass), Is.EqualTo(("Jörg", HeroType.Troll, ClassType.Druid)));
+        var reloaded = new GroupStore(Prefix + "Groups");
+        Assert.That(reloaded.Groups.Select(group => (group.name, group.rank)), Is.EqualTo(new[] { ("Gruppe 1", 5), ("Gruppe 2", 0) }));
+        Assert.That(reloaded.Active.id, Is.EqualTo(first.id));
+        PartyMember member = reloaded.Active.members.Single();
+        Assert.That((member.seat, member.name, member.hero, member.heroClass), Is.EqualTo((4, "Jörg", HeroType.Troll, ClassType.Druid)));
+
+        reloaded.Delete(reloaded.Active);
+        Assert.That(new GroupStore(Prefix + "Groups").Active.id, Is.EqualTo(second.id));
+    }
+
+    [Test]
+    public void ThePartyFromBeforeTheGroupsBecomesTheFirstGroupOnce()
+    {
+        BossData boss = Create<BossData>("Boss");
+        boss.rank = 2;
+        PlayerPrefs.SetString(Prefix + "Party", "{\"members\":[{\"seat\":1,\"name\":\"Lisa\",\"hero\":2,\"heroClass\":2,\"isHeroUpgraded\":true}]}");
+        PlayerPrefs.SetInt(Prefix + "Boss", (int)Difficulty.Insane + 1);
+
+        OldSaveImport.Run(new GroupStore(Prefix + "Groups"), new[] { boss }, Prefix + "Party", Prefix);
+        OldSaveImport.Run(new GroupStore(Prefix + "Groups"), new[] { boss }, Prefix + "Party", Prefix);
+
+        HeroGroup group = new GroupStore(Prefix + "Groups").Groups.Single();
+        Assert.That((group.rank, group.members.Single().name), Is.EqualTo((2, "Lisa")));
+        Assert.That(group.GetBestVictory(boss), Is.EqualTo(Difficulty.Insane));
     }
 
     [Test]

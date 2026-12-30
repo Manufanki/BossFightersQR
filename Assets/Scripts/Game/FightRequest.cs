@@ -8,6 +8,14 @@ public sealed class FightRequest
     public static FightRequest Current { get; set; }
 
     public Party Party;
+
+    // The group that gets the victory. Empty for a table without a group.
+    public string GroupId;
+
+    // The rank of the group before the fight and the cards it chooses from.
+    public int Rank;
+    public HeroCardRegistry HeroCards;
+
     public CampaignData Campaign;
     public BossData Boss;
     public Difficulty Difficulty;

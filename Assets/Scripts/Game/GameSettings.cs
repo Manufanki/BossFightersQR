@@ -25,7 +25,7 @@ public sealed class GameSettings
         set => Write("TrackHeroes", value ? 1 : 0);
     }
 
-    // The sum of the health values on the Hero and Class card of this player.
+    // Only for players whose hero and class cards are not known, see Player.HasKnownCards.
     public int GetStartHealth(int playerNumber) => Read(StartHealthKey(playerNumber), Player.DefaultMaxHealth);
 
     public void SetStartHealth(int playerNumber, int health) =>

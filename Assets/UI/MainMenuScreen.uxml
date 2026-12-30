@@ -5,7 +5,7 @@
     <Style src="MenuStyle.uss"/>
     <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
     <ui:VisualElement name="menu-root" class="menu-root art-wood">
-        <ui:VisualElement name="table-screen" class="screen">
+        <ui:VisualElement name="table-screen" class="screen" style="display: none;">
             <ui:VisualElement name="table" class="table art-table">
                 <ui:VisualElement class="table-intro">
                     <ui:Label text="Nehmt Platz!" class="table-title"/>
@@ -27,32 +27,74 @@
                     <ui:Button name="clear-hero-button" class="diamond diamond--small diamond-clear">
                         <ui:VisualElement picking-mode="Ignore" class="diamond-art art-trash"/>
                     </ui:Button>
-                    <ui:Button name="restore-party-button" class="diamond diamond--small diamond-restore">
-                        <ui:VisualElement picking-mode="Ignore" class="diamond-art art-restore"/>
-                    </ui:Button>
                 </ui:VisualElement>
                 <ui:TextField name="player-name-input" max-length="14" class="player-name-input"/>
             </ui:VisualElement>
             <ui:VisualElement name="seats" picking-mode="Ignore" class="overlay"/>
             <ui:Button name="table-next-button" class="icon-button corner-button art-button-next"/>
         </ui:VisualElement>
-        <ui:VisualElement name="overview-screen" class="screen" style="display: none;">
+        <ui:VisualElement name="overview-screen" class="screen">
             <ui:VisualElement class="screen-header">
-                <ui:Button name="overview-back-button" class="icon-button art-button-back"/>
-                <ui:VisualElement class="screen-header-title"/>
+                <ui:Button name="group-button" class="group-button">
+                    <ui:Label name="overview-group-star" text="0" picking-mode="Ignore" class="star header-star"/>
+                    <ui:Label name="overview-group-name" picking-mode="Ignore" class="group-button-name"/>
+                </ui:Button>
                 <ui:Button name="settings-button" class="icon-button art-button-settings"/>
             </ui:VisualElement>
             <ui:ScrollView horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="screen-scroll">
                 <ui:VisualElement name="overview-list"/>
             </ui:ScrollView>
         </ui:VisualElement>
+        <ui:VisualElement name="group-list-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="group-list-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label text="Gruppen" class="screen-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="header-spacer"/>
+            </ui:VisualElement>
+            <ui:Label name="group-list-hint" class="group-hint"/>
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="group-list" class="group-column"/>
+            </ui:ScrollView>
+            <ui:Button name="new-group-button" text="Neue Gruppe" class="group-text-button new-group-button"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="group-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="group-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label name="group-rank-star" text="0" class="star header-star"/>
+                    <ui:TextField name="group-name-input" max-length="16" class="player-name-input group-name-input"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="header-spacer"/>
+            </ui:VisualElement>
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement class="group-column">
+                    <ui:VisualElement class="group-panel">
+                        <ui:VisualElement name="group-rank-row"/>
+                        <ui:Label text="Der Rang steigt, wenn ihr einen Boss mit höherem Rang besiegt. Er bestimmt, welche Helden- und Klassenkarten ihr nutzt." class="group-note"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="group-panel">
+                        <ui:VisualElement name="group-heroes"/>
+                        <ui:Button name="group-table-button" text="Plätze am Tisch" class="group-text-button"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:ScrollView>
+            <ui:VisualElement class="group-footer">
+                <ui:Button name="delete-group-button" text="Gruppe löschen" class="group-text-button group-delete"/>
+                <ui:Button name="group-next-button" class="icon-button art-button-next"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="boss-list-screen" class="screen" style="display: none;">
             <ui:VisualElement name="boss-list-backdrop" picking-mode="Ignore" class="backdrop"/>
             <ui:VisualElement class="screen-header">
                 <ui:Button name="boss-list-back-button" class="icon-button art-button-back"/>
                 <ui:VisualElement class="screen-header-title">
-                    <ui:Label name="boss-list-stars" text="0" class="star header-star"/>
-                    <ui:Label name="boss-list-title" class="screen-title"/>
+                    <ui:Label name="boss-list-star" text="0" class="star header-star"/>
+                    <ui:VisualElement class="header-lines">
+                        <ui:Label name="boss-list-title" class="screen-title"/>
+                        <ui:Label name="boss-list-group" class="header-group"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Button name="boss-list-settings-button" class="icon-button art-button-settings"/>
             </ui:VisualElement>

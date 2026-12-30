@@ -16,8 +16,10 @@ public abstract class PopupPhase : IGamePhase
     {
         IsComplete = false;
         session.Log($"Entering phase: {PhaseId}");
-        session.ShowPhasePopup(PhaseId, _instructionText);
+        session.ShowPhasePopup(PhaseId, Describe(session, _instructionText));
     }
+
+    protected virtual string Describe(GameSession session, string instructionText) => instructionText;
 
     // Phases without rules of their own only fire the boss triggers of the phase.
     public virtual void Execute(GameSession session) => session.RaisePhaseTriggers(PhaseId);

@@ -14,7 +14,7 @@ public class Player
     [SerializeField] private HeroType heroType;
     [SerializeField] private ClassType classType;
 
-    // Warrior Dwarf from the rulebook. The players set the real value in the settings.
+    // Warrior Dwarf from the rulebook. Used while the cards of the hero are not known.
     public const int DefaultMaxHealth = 24;
 
     // Slime and curses are cards, so they have no tokens.
@@ -41,6 +41,20 @@ public class Player
     // Upgraded hero and class cards bring an ability, see HeroAbilities.
     public bool IsHeroUpgraded { get; set; }
     public bool IsClassUpgraded { get; set; }
+
+    // The hand limit printed on both cards, or 0 if the cards are not known.
+    public int BaseHandLimit { get; private set; }
+    public bool HasKnownCards => BaseHandLimit > 0;
+    public int HandLimit => Mathf.Max(0, BaseHandLimit - HandLimitReduction);
+
+    // Health and hand limit are the sum of both cards.
+    public void UseCards(HeroCardData hero, HeroCardData heroClass)
+    {
+        IsHeroUpgraded = hero.IsUpgrade;
+        IsClassUpgraded = heroClass.IsUpgrade;
+        BaseHandLimit = hero.handCards + heroClass.handCards;
+        SetMaxHealth(hero.health + heroClass.health);
+    }
 
     public bool Has(HeroType ability) => IsHeroUpgraded && heroType == ability;
     public bool Has(ClassType ability) => IsClassUpgraded && classType == ability;

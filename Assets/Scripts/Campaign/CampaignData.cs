@@ -19,7 +19,7 @@ public class CampaignData : ScriptableObject
     public Texture2D banner;
     [Tooltip("Upright picture behind the list of bosses.")]
     public Texture2D backdrop;
-    [Tooltip("Stars the group needs to open this campaign. Each defeated boss is worth one star.")]
+    [Tooltip("Rank the group needs to open this campaign.")]
     public int requiredStars;
     public List<CampaignBoss> bosses = new List<CampaignBoss>();
 }
@@ -28,6 +28,6 @@ public class CampaignData : ScriptableObject
 public class CampaignBoss
 {
     public BossData boss;
-    [Tooltip("Stars the group needs to fight this boss.")]
+    [Tooltip("Rank the group needs to fight this boss.")]
     public int requiredStars;
 }
