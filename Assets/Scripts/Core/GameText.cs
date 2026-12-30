@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+
 // German names of everything the messages of a fight mention.
 public static class GameText
 {
@@ -39,6 +42,14 @@ public static class GameText
             _ => GetName(hero)
         };
         return $"{prefix}-{GetName(heroClass)}";
+    }
+
+    // Appends how many cards every hero holds, as far as their cards are known.
+    public static string AddHandLimits(string text, IEnumerable<Player> players)
+    {
+        string limits = string.Join(", ", players.Where(player => player.HasKnownCards)
+            .Select(player => $"{player.DisplayName} {player.HandLimit}"));
+        return limits.Length > 0 ? $"{text}\nHandkarten: {limits}" : text;
     }
 
     public static string GetName(StatusEffectType type)

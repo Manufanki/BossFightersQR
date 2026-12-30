@@ -11,10 +11,6 @@ public class PartyMember
     public HeroType hero;
     public ClassType heroClass;
 
-    // Whether the card is one of the upgrades, which have an ability.
-    public bool isHeroUpgraded;
-    public bool isClassUpgraded;
-
     // All means that this card has not been scanned yet.
     public bool HasCards => hero != HeroType.All && heroClass != ClassType.All;
     public bool IsEmpty => hero == HeroType.All && heroClass == ClassType.All && string.IsNullOrWhiteSpace(name);
@@ -41,18 +37,16 @@ public sealed class Party
     public IReadOnlyList<PartyMember> Members => _seats.Where(member => member != null).ToArray();
     public bool IsEmpty => Members.Count == 0;
 
-    public void SetHero(HeroType hero, bool isUpgraded = false)
+    public void SetHero(HeroType hero)
     {
         Draft.hero = hero;
-        Draft.isHeroUpgraded = isUpgraded;
         SeatDraftIfComplete();
         OnChanged?.Invoke();
     }
 
-    public void SetClass(ClassType heroClass, bool isUpgraded = false)
+    public void SetClass(ClassType heroClass)
     {
         Draft.heroClass = heroClass;
-        Draft.isClassUpgraded = isUpgraded;
         SeatDraftIfComplete();
         OnChanged?.Invoke();
     }
@@ -108,12 +102,20 @@ public sealed class Party
         OnChanged?.Invoke();
     }
 
-    public List<Player> CreatePlayers() =>
-        Members.Select((member, index) => new Player(index + 1, member.name, member.hero, member.heroClass, member.seat)
-        {
-            IsHeroUpgraded = member.isHeroUpgraded,
-            IsClassUpgraded = member.isClassUpgraded
-        }).ToList();
+    // The rank of the group decides which of the cards the heroes use. Without the cards, the
+    // players have to set their health in the settings.
+    public List<Player> CreatePlayers(int rank = 0, HeroCardRegistry cards = null) =>
+        Members.Select((member, index) => CreatePlayer(member, index + 1, rank, cards)).ToList();
+
+    private static Player CreatePlayer(PartyMember member, int number, int rank, HeroCardRegistry cards)
+    {
+        var player = new Player(number, member.name, member.hero, member.heroClass, member.seat);
+        HeroCardData hero = cards?.GetCard(member.hero, rank);
+        HeroCardData heroClass = cards?.GetCard(member.heroClass, rank);
+        if (hero != null && heroClass != null)
+            player.UseCards(hero, heroClass);
+        return player;
+    }
 
     private void SeatDraftIfComplete()
     {

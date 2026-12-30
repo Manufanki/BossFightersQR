@@ -7,7 +7,7 @@ public sealed class BossInfoScreen : MenuScreen
 {
     private const string BumpClass = "stat-value--bump";
 
-    private readonly CampaignProgress _progress;
+    private readonly GroupStore _groups;
     private readonly VisualElement _backdrop;
     private readonly Label _name;
     private readonly Label _victory;
@@ -24,10 +24,10 @@ public sealed class BossInfoScreen : MenuScreen
     private BossData _boss;
     private Difficulty _difficulty = Difficulty.Advanced;
 
-    public BossInfoScreen(VisualElement root, CampaignProgress progress, Action<CampaignData> onBack,
+    public BossInfoScreen(VisualElement root, GroupStore groups, Action<CampaignData> onBack,
         Action<CampaignData, BossData, Difficulty> onStart) : base(root, "boss-info-screen")
     {
-        _progress = progress;
+        _groups = groups;
         _backdrop = root.Q("boss-info-backdrop");
         _name = root.Q<Label>("boss-info-name");
         _victory = root.Q<Label>("boss-info-victory");
@@ -64,7 +64,7 @@ public sealed class BossInfoScreen : MenuScreen
         _enrageRound.text = boss.enrageRound.ToString();
         SetVisible(_enrage, boss.enrageRound > 0);
 
-        Difficulty? victory = _progress.GetBestVictory(boss);
+        Difficulty? victory = _groups.Active?.GetBestVictory(boss);
         _victory.text = victory.HasValue ? $"Besiegt: {HeroCatalog.GetName(victory.Value)}" : "Noch nicht besiegt";
 
         _statusEffects.Clear();
