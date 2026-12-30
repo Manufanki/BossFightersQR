@@ -9,6 +9,7 @@ public class PlannedBossAttack
     public Player Target { get; private set; }
     public int Damage { get; private set; }
     public StatusEffectType StatusEffect { get; private set; }
+    public int StatusTokens => _source.statusTokens;
 
     public PlannedBossAttack(BossAttack source, Player target, int damage)
     {
@@ -16,6 +17,16 @@ public class PlannedBossAttack
         Target = target;
         Damage = damage;
         StatusEffect = source.statusEffect;
+    }
+
+    // What the players read when the attack hits.
+    public string Describe()
+    {
+        if (Damage <= 0)
+            return $"{Target.DisplayName} hat den Angriff ganz abgewehrt.";
+
+        string status = StatusEffect != StatusEffectType.None ? $" und erhält {GameText.GetTokens(StatusTokens, StatusEffect)}." : ".";
+        return $"{Target.DisplayName} erleidet {Damage} Schaden{status}";
     }
 
     // Protection effects reduce damage (floored at 0); at 0 the additional effect is lost too.

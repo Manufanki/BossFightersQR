@@ -13,6 +13,9 @@ public struct EffectValue
     public int min;
     public int max;
 
+    // True for a loss, e.g. healing that costs health.
+    public bool IsNegative => mode == Mode.Constant && constant < 0;
+
     // bossAttackAgainstPlayer is the planned boss attack damage against the playing player.
     public int Evaluate(int currentRound, int bossAttackAgainstPlayer, IRandom random)
     {

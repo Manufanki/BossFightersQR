@@ -3,22 +3,29 @@ using System.Collections.Generic;
 using System.Linq;
 
 // Reports battle events to the triggers configured on BossData and raises due ones. The
-// conditions live in the trigger classes, the behaviour in the effect classes.
+// conditions live in the trigger and condition classes, the behaviour in the effect classes.
 public class BossAbilitySystem
 {
+    // Abilities may set off each other. Data that never ends must not freeze the game.
+    private const int DeepestChain = 20;
+
     private readonly BossController _boss;
     private readonly HeroTracker _heroes;
     private readonly Func<Player> _getCurrentPlayer;
     private readonly Func<int> _getRound;
-    private readonly Action<BossTrigger> _onTriggerDue;
+    private readonly Action<BossTrigger, BattleEvent> _onTriggerDue;
     private readonly Action<BossTrigger> _onTriggerPrevented;
+    private readonly IBossInteraction _interaction;
     private readonly IRandom _random;
     private int _preventedRecurring;
+    private int _chain;
     private readonly HashSet<BossTrigger> _firedThisFight = new HashSet<BossTrigger>();
     private readonly HashSet<BossTrigger> _firedSinceRefill = new HashSet<BossTrigger>();
+    private readonly Dictionary<(BossTrigger, Player), int> _lastRoundFired = new Dictionary<(BossTrigger, Player), int>();
 
     public BossAbilitySystem(BossController boss, HeroTracker heroes, Func<Player> getCurrentPlayer,
-        Func<int> getRound, Action<BossTrigger> onTriggerDue, Action<BossTrigger> onTriggerPrevented, IRandom random)
+        Func<int> getRound, Action<BossTrigger, BattleEvent> onTriggerDue, Action<BossTrigger> onTriggerPrevented,
+        IBossInteraction interaction, IRandom random)
     {
         _boss = boss;
         _heroes = heroes;
@@ -26,43 +33,63 @@ public class BossAbilitySystem
         _getRound = getRound;
         _onTriggerDue = onTriggerDue;
         _onTriggerPrevented = onTriggerPrevented;
+        _interaction = interaction;
         _random = random;
 
-        _boss.OnShieldDestroyed += shield => Raise(new ShieldBrokenEvent(shield));
+        _boss.OnShieldDestroyed += (shield, mark) => Raise(new ShieldBrokenEvent(shield, mark));
         _boss.OnShieldsRefilled += _firedSinceRefill.Clear;
-        _boss.OnHitTaken += damage => Raise(new BossHitEvent(damage));
+        _boss.OnHitTaken += (damage, type) => Raise(new BossHitEvent(damage, type));
+        _boss.OnFormEntered += form => Raise(new FormEnteredEvent(form));
+        _boss.OnPartHit += part => Raise(new PartHitEvent(part.Name));
+        _boss.OnPartDefeated += part => Raise(new PartDefeatedEvent(part.Name));
+        _boss.OnCounterChanged += (counter, before, now) => Raise(new CounterChangedEvent(counter, before, now));
     }
 
     // The next recurring ability does not happen.
     public void PreventNextRecurring() => _preventedRecurring++;
 
-    public void Raise(BattleEvent battleEvent)
+    // Returns how many abilities are due.
+    public int Raise(BattleEvent battleEvent)
     {
-        if (_boss.Data?.modularTriggers == null)
-            return;
+        if (_boss.Data?.modularTriggers == null || _chain >= DeepestChain)
+            return 0;
 
-        var state = new BattleState(_getRound(), _boss.CurrentHP);
-        foreach (BossTrigger trigger in _boss.Data.modularTriggers)
+        _chain++;
+        int due = 0;
+        battleEvent.Hero ??= _getCurrentPlayer();
+        var state = new BattleState(_getRound(), _boss.CurrentHP, _boss.MaxHP);
+        var context = new EffectContext(this, battleEvent.Hero, string.Empty);
+
+        // Abilities see the fight as it was when the event happened, whatever the others change.
+        BossTrigger[] matching = _boss.Data.modularTriggers.Where(trigger => trigger != null && MayFire(trigger, battleEvent.Hero)
+            && trigger.Matches(battleEvent, state) && trigger.AreConditionsMet(context)).ToArray();
+        foreach (BossTrigger trigger in matching)
         {
-            if (trigger == null || !MayFire(trigger) || !trigger.Matches(battleEvent, state))
-                continue;
-
             _firedThisFight.Add(trigger);
             _firedSinceRefill.Add(trigger);
-            if (trigger.IsRecurring && _preventedRecurring > 0)
+            _lastRoundFired[GetRoundKey(trigger, battleEvent.Hero)] = state.Round;
+            if (trigger.IsRecurring && !trigger.silent && _preventedRecurring > 0)
             {
                 _preventedRecurring--;
                 _onTriggerPrevented(trigger);
             }
             else
             {
-                _onTriggerDue(trigger);
+                due++;
+                _onTriggerDue(trigger, battleEvent);
             }
         }
+        _chain--;
+        return due;
     }
 
-    private bool MayFire(BossTrigger trigger)
+    private bool MayFire(BossTrigger trigger, Player hero)
     {
+        if (trigger.limit == TriggerLimit.OncePerFight && _firedThisFight.Contains(trigger))
+            return false;
+        if (trigger.limit != TriggerLimit.None && _lastRoundFired.TryGetValue(GetRoundKey(trigger, hero), out int round) && round == _getRound())
+            return false;
+
         switch (trigger.Repeat)
         {
             case TriggerRepeat.OncePerFight: return !_firedThisFight.Contains(trigger);
@@ -71,42 +98,60 @@ public class BossAbilitySystem
         }
     }
 
+    private static (BossTrigger, Player) GetRoundKey(BossTrigger trigger, Player hero) =>
+        (trigger, trigger.limit == TriggerLimit.OncePerHeroAndRound ? hero : null);
+
     // Rolls the targets and values of a due trigger exactly once, so the popup text and the
     // applied effects always agree.
-    public PreparedBossTrigger Prepare(BossTrigger trigger)
+    public PreparedBossTrigger Prepare(BossTrigger trigger, BattleEvent battleEvent)
     {
-        var context = new EffectContext(this);
+        var context = new EffectContext(this, battleEvent.Hero, trigger.triggerName);
         List<PreparedBossEffect> effects = (trigger.effects ?? new List<BossEffect>())
             .Select(effect => effect?.Prepare(context) ?? new PreparedBossEffect("Diese Fähigkeit enthält einen leeren Effekt."))
             .ToList();
-        return new PreparedBossTrigger(trigger.popupText, effects, context.Protect);
+        return new PreparedBossTrigger(trigger.popupText, effects, context.Protect, trigger.showEffects);
     }
 
     private sealed class EffectContext : IBossEffectContext
     {
         private readonly BossAbilitySystem _system;
-        private readonly HashSet<Player> _protected = new HashSet<Player>();
-        private Player _randomPlayer;
+        private readonly Player _hero;
+        private readonly string _title;
+        private readonly HashSet<Player> _protected;
+        private readonly Dictionary<BossTargetMode, BossTargets> _targets = new Dictionary<BossTargetMode, BossTargets>();
 
         public BossController Boss => _system._boss;
         public HeroTracker Heroes => _system._heroes;
+        public int Round => _system._getRound();
+        public IRandom Random => _system._random;
 
-        public EffectContext(BossAbilitySystem system) => _system = system;
+        // Phases have no hero of their own, so the active one counts when the effect is prepared.
+        public Player ActiveHero => _hero ?? _system._getCurrentPlayer();
+
+        public EffectContext(BossAbilitySystem system, Player hero, string title, HashSet<Player> isProtected = null)
+        {
+            _system = system;
+            _hero = hero;
+            _title = title;
+            _protected = isProtected ?? new HashSet<Player>();
+        }
 
         public void Protect(Player player) => _protected.Add(player);
         public bool IsProtected(Player player) => _protected.Contains(player);
+        public IBossEffectContext ForHero(Player hero) => new EffectContext(_system, hero, _title, _protected);
 
-        public int Evaluate(BossEffectValue value) => value.Evaluate(
-            _system._getRound(), _system._heroes.Players.Count, Math.Max(0, Boss.MaxHP - Boss.CurrentHP), _system._random);
+        public int Evaluate(BossEffectValue value) => value.Evaluate(this);
 
-        public Player ResolveTarget(BossTargetMode mode)
+        public BossTargets GetTargets(BossTargetMode mode)
         {
-            switch (mode)
-            {
-                case BossTargetMode.ActivePlayer: return _system._getCurrentPlayer();
-                case BossTargetMode.RandomPlayer: return _randomPlayer ??= Boss.GetRandomPlayer();
-                default: return null;
-            }
+            if (!_targets.TryGetValue(mode, out BossTargets targets))
+                _targets[mode] = targets = mode.Resolve(Heroes, ActiveHero, Random, Boss.MarkedHero);
+            return targets;
         }
+
+        public void Tell(string message, Action onDismissed) => _system._interaction.Tell(_title, message, onDismissed);
+        public void Ask(string question, IReadOnlyList<ChoiceOption> options) => _system._interaction.Ask(_title, question, options);
+        public void ChooseHero(string prompt, Action<Player> onChosen) => _system._interaction.ChooseHero(_title, prompt, onChosen);
+        public void ExecutePlannedAttacks(bool planNewAttacks) => _system._interaction.ExecutePlannedAttacks(planNewAttacks);
     }
 }

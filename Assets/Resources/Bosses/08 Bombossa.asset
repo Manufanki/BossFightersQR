@@ -1,0 +1,452 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
+  m_Name: 08 Bombossa
+  m_EditorClassIdentifier: BossFighters.Core::BossData
+  bossName: Bombossa
+  maxHP: 85
+  healthForHeroes: 2
+  difficultyHealth:
+    beginner: 80
+    advanced: 100
+    professional: 125
+    insane: 150
+  initialShields:
+    melee: 6
+    ranged: 6
+    magic: 6
+  shieldRules:
+    scalesWithHeroes: 1
+    growthPerRound: 0
+    variation: 2
+    markedShields: 1
+    marks: 0800000004000000
+  rank: 8
+  enrageRound: 5
+  enrageAttack: 2
+  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
+  backdrop: {fileID: 2800000, guid: 2375d0f9a9de14c28d81c1ed7cd134d5, type: 3}
+  fightPicture: {fileID: 0}
+  legend: "Bombossa hat zwei Regeln: Alles l\xE4sst sich sprengen, und wer zuletzt
+    lacht, hat die k\xFCrzere Z\xFCndschnur. Seine Bomben haben Namen. Freunde hat
+    er keine."
+  tips: "Die App merkt sich, vor wem die Bombe liegt. Legt die Karte \u201ETickende
+    Bombe\u201C dorthin.\nHarte Treffer holen die Bombe zu euch. Haltet sie von geschw\xE4chten
+    Helden fern.\nEin Schild mit Totenkopf verl\xE4ngert die Z\xFCndschnur, wenn
+    ihr ihn zerst\xF6rt."
+  abilities: "Tickende Bombe: Sie liegt immer vor einem Helden. Am Ende jeder Runde
+    brennt die Z\xFCndschnur um 1 ab. Bei 0 verliert dieser Held 10 Leben und alle
+    anderen 3. Danach folgt eine neue Bombe.\nHei\xDFe Ware: Ein Treffer ab 7 Schaden
+    holt die Bombe zum Angreifer.\nFunkenflug: Eine Karte mit Blitzsymbol verk\xFCrzt
+    die Z\xFCndschnur um 1.\nLunte gekappt: Ein zerst\xF6rter Schild mit Totenkopf
+    verl\xE4ngert sie um 1.\nSplitterregen: Am Ende gerader Runden verlieren alle
+    2 Leben und erhalten 1 Feuer.\nKettenreaktion: Bei halbem Leben steigen seine
+    Angriffe, und die Z\xFCndschnur f\xE4llt auf 1.\nFeuerschild: 1 Feuer f\xFCr
+    den Angreifer.\nDiese F\xE4higkeiten sind den Regeln des Spiels nachempfunden,
+    nicht vom Original \xFCbernommen."
+  attackSelection: 1
+  attacks:
+  - name: Knallfrosch
+    target: 0
+    minDamage: 4
+    maxDamage: 7
+    statusEffect: 0
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: Brandsatz
+    target: 0
+    minDamage: 4
+    maxDamage: 7
+    statusEffect: 4
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: Pulverfass
+    target: 0
+    minDamage: 5
+    maxDamage: 8
+    statusEffect: 4
+    statusTokens: 2
+    weight: 1
+    fromRound: 3
+    minDifficulty: 0
+    description: 
+  attackPerDifficulty: 1
+  forms: []
+  startForm: 
+  parts: []
+  modularTriggers:
+  - rid: 1000
+  - rid: 1001
+  - rid: 1002
+  - rid: 1003
+  - rid: 1004
+  - rid: 1005
+  - rid: 1006
+  - rid: 1007
+  - rid: 1008
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Tickende Bombe
+        popupText: Bombossa wirft euch grinsend eine Bombe zu.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1009
+        - rid: 1010
+        timing: 3
+        specificRound: 1
+        fromRound: 1
+        phase: 0
+        oneShot: 0
+    - rid: 1001
+      type: {class: BossHitReactionTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Hei\xDFe Ware"
+        popupText: Bei dem Treffer rollt die Bombe zum Angreifer.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1011
+        effects:
+        - rid: 1012
+        hitThreshold: 7
+        damageType: 5
+        oneShot: 0
+    - rid: 1002
+      type: {class: BossCardPlayedTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Funkenflug
+        popupText: "Ein Funke springt auf die Z\xFCndschnur \xFCber."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1013
+        effects:
+        - rid: 1014
+        kind: 5
+        damageType: 5
+        fromCount: 1
+        toCount: 0
+    - rid: 1003
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Lunte gekappt
+        popupText: Hinter dem Schild lag Ersatzlunte. Ihr knotet sie an.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1015
+        mark: 8
+    - rid: 1004
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Die Lunte brennt
+        popupText: "Zisch. Die Z\xFCndschnur wird k\xFCrzer."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1016
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1005
+      type: {class: BossCounterTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Bumm!
+        popupText: "Die Bombe explodiert. Bombossa zieht sofort die n\xE4chste aus
+          der Tasche."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1017
+        - rid: 1018
+        - rid: 1019
+        - rid: 1020
+        counter: "Z\xFCndschnur"
+        direction: 1
+        reaches: 0
+    - rid: 1006
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Splitterregen
+        popupText: "\xDCberall fliegen gl\xFChende Splitter."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1021
+        - rid: 1022
+        timing: 1
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1007
+      type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Kettenreaktion
+        popupText: "Bombossa z\xFCndet einfach alles an, was er noch hat."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1023
+        - rid: 1024
+        hpAtOrBelow: 50
+        unit: 1
+        immediately: 1
+        phase: 4
+    - rid: 1008
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Feuerschild
+        popupText: Der Schild zerplatzt in Flammen.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1025
+        mark: 4
+    - rid: 1009
+      type: {class: BossMarkHeroEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 2
+        filter: 0
+        filterStatus: 1
+        mark: Bombe
+    - rid: 1010
+      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      data:
+        counter: "Z\xFCndschnur"
+        change: 2
+        amount:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1011
+      type: {class: BossActiveHeroMarkedCondition, ns: , asm: BossFighters.Core}
+      data:
+        isNot: 1
+    - rid: 1012
+      type: {class: BossMarkHeroEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        mark: Bombe
+    - rid: 1013
+      type: {class: BossCounterCondition, ns: , asm: BossFighters.Core}
+      data:
+        counter: "Z\xFCndschnur"
+        atLeast: 2
+        atMost: 999
+    - rid: 1014
+      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      data:
+        counter: "Z\xFCndschnur"
+        change: 1
+        amount:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1015
+      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      data:
+        counter: "Z\xFCndschnur"
+        change: 0
+        amount:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1016
+      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      data:
+        counter: "Z\xFCndschnur"
+        change: 1
+        amount:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1017
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 8
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 10
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1018
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 9
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1019
+      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      data:
+        counter: "Z\xFCndschnur"
+        change: 2
+        amount:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1020
+      type: {class: BossMarkHeroEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 2
+        filter: 0
+        filterStatus: 1
+        mark: Bombe
+    - rid: 1021
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1022
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 4
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1023
+      type: {class: BossAttackUpEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        amount:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        duration: 0
+    - rid: 1024
+      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      data:
+        counter: "Z\xFCndschnur"
+        change: 2
+        amount:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1025
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 4
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0

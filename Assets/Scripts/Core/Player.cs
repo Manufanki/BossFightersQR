@@ -53,6 +53,11 @@ public class Player
     // Bonus damage added to this player's next attack effect, then consumed.
     public int PendingAttackBoost { get; private set; }
 
+    // Attacks and supports of this round are weaker by this much.
+    public int AttackPenalty { get; private set; }
+    public void AddAttackPenalty(int amount) => AttackPenalty += Mathf.Max(0, amount);
+    public int WeakenAttack(int amount, bool isAttack = true) => isAttack ? Mathf.Max(0, amount - AttackPenalty) : amount;
+
     // Unity-deserialized instances skip the constructor, so initialize this on first use.
     private List<CardData> PlayedCardsList => _playedCards ??= new List<CardData>();
 
@@ -172,6 +177,7 @@ public class Player
         ActionsRemaining = actionsPerRound;
         PlayedCardsList.Clear();
         PendingAttackBoost = 0;
+        AttackPenalty = 0;
         AttacksThisRound.Clear();
         HasProtectedThisRound = false;
         OnActionsChanged?.Invoke(this);

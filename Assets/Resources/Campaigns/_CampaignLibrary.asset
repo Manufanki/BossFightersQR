@@ -14,3 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: BossFighters.Core::CampaignLibrary
   campaigns:
   - {fileID: 11400000, guid: 1d44656546515e392fe37b73d9dead7f, type: 2}
+  - {fileID: 11400000, guid: f144888bc87051f805ebfeb0ab1c829f, type: 2}

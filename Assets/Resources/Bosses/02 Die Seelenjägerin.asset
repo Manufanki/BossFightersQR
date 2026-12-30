@@ -1,0 +1,291 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
+  m_Name: "02 Die Seelenj\xE4gerin"
+  m_EditorClassIdentifier: BossFighters.Core::BossData
+  bossName: "Die Seelenj\xE4gerin"
+  maxHP: 23
+  healthForHeroes: 2
+  difficultyHealth:
+    beginner: 80
+    advanced: 100
+    professional: 125
+    insane: 150
+  initialShields:
+    melee: 4
+    ranged: 4
+    magic: 4
+  shieldRules:
+    scalesWithHeroes: 1
+    growthPerRound: 0
+    variation: 1
+    markedShields: 1
+    marks: 06000000
+  rank: 2
+  enrageRound: 6
+  enrageAttack: 2
+  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
+  backdrop: {fileID: 2800000, guid: 2375d0f9a9de14c28d81c1ed7cd134d5, type: 3}
+  fightPicture: {fileID: 0}
+  legend: "Sie sammelt Seelen wie andere Leute Briefmarken. Ihre eigene hat sie vorsichtshalber
+    versteckt, darum gen\xFCgt es nicht, sie nur einmal zu besiegen."
+  tips: "Ihr erster Tod ist nur der Anfang. Spart Karten f\xFCr die zweite Gestalt.\nWehrt
+    ihre Angriffe ganz ab, dann kann sie sich nicht an euch heilen."
+  abilities: "Lebensraub: F\xFCr jeden Helden, den ihr Angriff verletzt, heilt sie
+    sich um 3.\nSeelenhieb: Am Ende ungerader Runden verliert der Held mit den meisten
+    Leben 4 bis 5 Leben und erh\xE4lt 1 Fluch.\nAlbtraum: Am Ende gerader Runden
+    verlieren alle Helden Leben und legen 2 Karten vom Nachziehstapel ab.\nAuferstehung:
+    F\xE4llt sie auf 0 Leben, kehrt sie einmal st\xE4rker zur\xFCck. Dabei erhalten
+    alle 1 Fluch.\nFluchschild: Wer einen Schild mit Fluchzeichen zerst\xF6rt, erh\xE4lt
+    1 Fluch."
+  attackSelection: 1
+  attacks:
+  - name: Schattenklinge
+    target: 0
+    minDamage: 3
+    maxDamage: 5
+    statusEffect: 0
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: Fluchpfeil
+    target: 0
+    minDamage: 2
+    maxDamage: 4
+    statusEffect: 6
+    statusTokens: 1
+    weight: 1
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: Giftdolch
+    target: 0
+    minDamage: 2
+    maxDamage: 5
+    statusEffect: 1
+    statusTokens: 1
+    weight: 1
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  attackPerDifficulty: 1
+  forms:
+  - name: Auferstanden
+    maxHP: 32
+    shields:
+      melee: 5
+      ranged: 5
+      magic: 5
+    shieldRules:
+      scalesWithHeroes: 1
+      growthPerRound: 0
+      variation: 1
+      markedShields: 1
+      marks: 06000000
+    attacks: []
+    attackBonus: 1
+    immuneTo: 
+  startForm: 
+  parts: []
+  modularTriggers:
+  - rid: 1000
+  - rid: 1001
+  - rid: 1002
+  - rid: 1003
+  - rid: 1004
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BossHeroHurtTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Lebensraub
+        popupText: Sie saugt die verlorene Kraft in sich auf.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1005
+    - rid: 1001
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Seelenhieb
+        popupText: "Sie greift nach der st\xE4rksten Seele."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1006
+        - rid: 1007
+        timing: 2
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1002
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Albtraum
+        popupText: "Dunkle Tr\xE4ume legen sich \xFCber die Gruppe."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1008
+        - rid: 1009
+        timing: 1
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1003
+      type: {class: BossDefeatedTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Auferstehung
+        popupText: "Ein Schrei zerrei\xDFt die Stille. Die Seelenj\xE4gerin steht
+          wieder auf!"
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1010
+        - rid: 1011
+    - rid: 1004
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Fluchschild
+        popupText: "Aus den Scherben fl\xFCstert es."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1012
+        mark: 6
+    - rid: 1005
+      type: {class: BossHealEffect, ns: , asm: BossFighters.Core}
+      data:
+        amount:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1006
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 3
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 2
+          constant: 0
+          min: 4
+          max: 5
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 0
+    - rid: 1007
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 3
+        filter: 0
+        filterStatus: 1
+        statusEffect: 6
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1008
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        damage:
+          mode: 0
+          constant: 4
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 1
+        per: 0
+    - rid: 1009
+      type: {class: BossCardsEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        action: 0
+        cards:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1010
+      type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
+      data:
+        form: Auferstanden
+    - rid: 1011
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 6
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1012
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 6
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0

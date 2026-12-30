@@ -1,21 +1,23 @@
 using System;
 
-// Gives status effect points to players (all players, the currently active player, or a random player).
+// Gives status effect points to players.
 [Serializable]
-public class BossStatusPlayersEffect : BossEffect
+public class BossStatusPlayersEffect : BossHeroEffect
 {
-    public BossTargetMode targetMode = BossTargetMode.AllPlayers;
     public StatusEffectType statusEffect;
     public BossEffectValue tokens;
 
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
-        Player target = context.ResolveTarget(targetMode);
         int count = context.Evaluate(tokens);
-        return new PreparedBossEffect(
-            $"{GameText.GetTokens(count, statusEffect)} für {targetMode.Describe(target)}.",
-            context.Heroes.IsAutomatic || tokens.IsRandom || targetMode == BossTargetMode.RandomPlayer,
-            () => targetMode.ForEachTarget(context, target, player => context.Heroes.AddTokens(player, statusEffect, count)),
-            targetMode.GetTargets(context, target));
+        return Prepare(context, who => $"{GameText.GetTokens(count, statusEffect)} für {who}.", tokens.IsVariable,
+            player => context.Heroes.AddTokens(player, statusEffect, count));
+    }
+
+    public override void Check(BossNames names)
+    {
+        tokens.Check(names);
+        if (statusEffect == StatusEffectType.None)
+            names.Report(names.Owner, "Ein Statuseffekt ist nicht gewählt.");
     }
 }

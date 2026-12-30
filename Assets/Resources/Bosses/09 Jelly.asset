@@ -1,0 +1,402 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
+  m_Name: 09 Jelly
+  m_EditorClassIdentifier: BossFighters.Core::BossData
+  bossName: Jelly
+  maxHP: 95
+  healthForHeroes: 2
+  difficultyHealth:
+    beginner: 80
+    advanced: 100
+    professional: 125
+    insane: 150
+  initialShields:
+    melee: 6
+    ranged: 6
+    magic: 6
+  shieldRules:
+    scalesWithHeroes: 1
+    growthPerRound: 0
+    variation: 1
+    markedShields: 1
+    marks: 05000000
+  rank: 9
+  enrageRound: 6
+  enrageAttack: 2
+  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
+  backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
+  fightPicture: {fileID: 0}
+  legend: "Jelly war das Ergebnis eines Kochversuchs. Der Koch ist verschwunden,
+    die Sch\xFCssel auch. Jelly dagegen wird jeden Tag ein bisschen mehr."
+  tips: "Bei jedem Teilen entsteht ein Klecks, der eine Angriffsart verschluckt.\nBesiegt
+    die Kleckse schnell, denn jeder verschleimt und st\xE4rkt Jelly am Rundenende.\nSpielt
+    Schleimkarten aus, um verlorene Karten zur\xFCckzuholen."
+  abilities: "Teilen: Bei 75, 50 und 25 Prozent ihrer Leben teilt sich Jelly. Ein
+    Klecks mit eigenen Leben f\xE4ngt dann eine Angriffsart ab.\nVerschlucken: Wer
+    einen Klecks trifft, legt die gespielte Karte auf den Stapel \u201EVerloren\u201C,
+    einmal pro Runde und Held.\nZerplatzen: Wer einen Klecks besiegt, erh\xE4lt 1
+    Schleimkarte.\nZusammenflie\xDFen: Am Rundenende heilt sich Jelly um 3 pro Klecks.\nSchleimregen:
+    Am Ende ungerader Runden erhalten alle Schleimkarten.\nAufl\xF6sen: Am Ende gerader
+    Runden legen alle 2 Karten vom Nachziehstapel auf \u201EVerloren\u201C.\nSchleimschild:
+    1 Schleimkarte f\xFCr den Angreifer.\nDiese F\xE4higkeiten sind den Regeln des
+    Spiels nachempfunden, nicht vom Original \xFCbernommen."
+  attackSelection: 1
+  attacks:
+  - name: Schwabbelschlag
+    target: 0
+    minDamage: 4
+    maxDamage: 7
+    statusEffect: 0
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: Schleimspritzer
+    target: 0
+    minDamage: 4
+    maxDamage: 7
+    statusEffect: 5
+    statusTokens: 1
+    weight: 2
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  - name: "Umschlie\xDFen"
+    target: 0
+    minDamage: 5
+    maxDamage: 8
+    statusEffect: 5
+    statusTokens: 2
+    weight: 1
+    fromRound: 3
+    minDifficulty: 0
+    description: 
+  attackPerDifficulty: 1
+  forms: []
+  startForm: 
+  parts:
+  - name: Roter Klecks
+    health: 10
+    rule: 1
+    weakness: 0
+    source: 0
+    otherDamage: 1
+    damageToBoss: 0
+    form: 
+    startsDefeated: 1
+  - name: "Gr\xFCner Klecks"
+    health: 10
+    rule: 1
+    weakness: 1
+    source: 0
+    otherDamage: 1
+    damageToBoss: 0
+    form: 
+    startsDefeated: 1
+  - name: Blauer Klecks
+    health: 10
+    rule: 1
+    weakness: 2
+    source: 0
+    otherDamage: 1
+    damageToBoss: 0
+    form: 
+    startsDefeated: 1
+  modularTriggers:
+  - rid: 1000
+  - rid: 1001
+  - rid: 1002
+  - rid: 1003
+  - rid: 1004
+  - rid: 1005
+  - rid: 1006
+  - rid: 1007
+  - rid: 1008
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Teilen
+        popupText: Platsch! Jelly teilt sich. Ein roter Klecks stellt sich euch in
+          den Weg.
+        showEffects: 0
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1009
+        hpAtOrBelow: 75
+        unit: 1
+        immediately: 1
+        phase: 4
+    - rid: 1001
+      type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Teilen
+        popupText: "Platsch! Jelly teilt sich. Ein gr\xFCner Klecks stellt sich euch
+          in den Weg."
+        showEffects: 0
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1010
+        hpAtOrBelow: 50
+        unit: 1
+        immediately: 1
+        phase: 4
+    - rid: 1002
+      type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Teilen
+        popupText: Platsch! Jelly teilt sich. Ein blauer Klecks stellt sich euch
+          in den Weg.
+        showEffects: 0
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1011
+        hpAtOrBelow: 25
+        unit: 1
+        immediately: 1
+        phase: 4
+    - rid: 1003
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Verschlucken
+        popupText: Eure Waffe steckt im Klecks fest.
+        showEffects: 1
+        silent: 0
+        limit: 2
+        conditions: []
+        effects:
+        - rid: 1012
+        moment: 0
+        part: 
+    - rid: 1004
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Zerplatzen
+        popupText: Der Klecks zerplatzt mit einem satten Plopp.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1013
+        moment: 1
+        part: 
+    - rid: 1005
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Zusammenflie\xDFen"
+        popupText: "Die Kleckse flie\xDFen zu Jelly zur\xFCck und n\xE4hren sie."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1014
+        effects:
+        - rid: 1015
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1006
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Schleimregen
+        popupText: Es regnet Schleim.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1016
+        timing: 2
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1007
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Aufl\xF6sen"
+        popupText: Der Schleim frisst sich durch eure Kartenstapel.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1017
+        timing: 1
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1008
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Schleimschild
+        popupText: "Der Schild zerl\xE4uft \xFCber eure H\xE4nde."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1018
+        mark: 5
+    - rid: 1009
+      type: {class: BossPartEffect, ns: , asm: BossFighters.Core}
+      data:
+        part: Roter Klecks
+        change: 0
+        amount:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1010
+      type: {class: BossPartEffect, ns: , asm: BossFighters.Core}
+      data:
+        part: "Gr\xFCner Klecks"
+        change: 0
+        amount:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1011
+      type: {class: BossPartEffect, ns: , asm: BossFighters.Core}
+      data:
+        part: Blauer Klecks
+        change: 0
+        amount:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1012
+      type: {class: BossCardsEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        action: 6
+        cards:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1013
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 5
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1014
+      type: {class: BossPartCountCondition, ns: , asm: BossFighters.Core}
+      data:
+        atLeast: 1
+        atMost: 99
+    - rid: 1015
+      type: {class: BossHealEffect, ns: , asm: BossFighters.Core}
+      data:
+        amount:
+          mode: 8
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 3
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1016
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 5
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1017
+      type: {class: BossCardsEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        action: 2
+        cards:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1018
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 5
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0

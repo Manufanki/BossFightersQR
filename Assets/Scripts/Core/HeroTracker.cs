@@ -90,18 +90,25 @@ public sealed class HeroTracker
             player.SetTokens(type, player.GetTokens(type) - 1);
     }
 
-    // A fully blocked attack also loses its status effect.
-    public void ReceiveAttack(PlannedBossAttack attack)
+    // A fully blocked attack also loses its status effect. onHurt runs if the hero loses health;
+    // without automatic tracking the app has to assume that.
+    public void ReceiveAttack(PlannedBossAttack attack, Action onHurt = null)
     {
         if (attack.Damage <= 0)
             return;
+        if (!IsAutomatic)
+        {
+            onHurt?.Invoke();
+            return;
+        }
 
         Player target = attack.Target;
-        AddTokens(target, attack.StatusEffect, 1);
+        AddTokens(target, attack.StatusEffect, attack.StatusTokens);
         Damage(target, attack.Damage, () =>
         {
             foreach (CurseCardData curse in target.Curses.Where(curse => curse.rule == CurseRule.WhenHurtByBossAttack).ToArray())
                 Suffer(target, curse);
+            onHurt?.Invoke();
         });
     }
 

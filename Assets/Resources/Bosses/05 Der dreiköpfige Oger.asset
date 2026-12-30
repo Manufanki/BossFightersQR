@@ -1,0 +1,806 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ea013beb3561b94ca8a49bee3cf229f, type: 3}
+  m_Name: "05 Der dreik\xF6pfige Oger"
+  m_EditorClassIdentifier: BossFighters.Core::BossData
+  bossName: "Der dreik\xF6pfige Oger"
+  maxHP: 115
+  healthForHeroes: 2
+  difficultyHealth:
+    beginner: 80
+    advanced: 100
+    professional: 125
+    insane: 150
+  initialShields:
+    melee: 5
+    ranged: 5
+    magic: 5
+  shieldRules:
+    scalesWithHeroes: 1
+    growthPerRound: 0
+    variation: 1
+    markedShields: 0
+    marks: 
+  rank: 5
+  enrageRound: 6
+  enrageAttack: 2
+  banner: {fileID: 2800000, guid: c2dd6a9bac708db3416745418ca7a2cd, type: 3}
+  backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
+  fightPicture: {fileID: 0}
+  legend: "Sapper ist gemein, H\xF6rnchen beleidigt jeden und Zottel h\xE4lt sich
+    f\xFCr einen Trainer. Leider teilen sich alle drei einen K\xF6rper und werden
+    sich nur beim Pr\xFCgeln einig."
+  tips: "Jede Runde f\xFChrt ein anderer Kopf. Bet\xE4ubt ihn, bevor die Runde endet.\nSapper
+    trefft ihr mit Nahkampf, H\xF6rnchen mit Fernkampf und Zottel mit Magie.\nLasst
+    Zottel nie wach in das Rundenende kommen."
+  abilities: "Drei K\xF6pfe: Sapper, H\xF6rnchen und Zottel f\xFChren abwechselnd.
+    Der f\xFChrende Kopf hat eigene Leben. Bet\xE4ubt ihr ihn, werden Angriffe und
+    F\xE4higkeit schw\xE4cher. In seiner n\xE4chsten Runde ist er wieder wach.\nGiftspucke
+    (Sapper): 1 Gift zu Beginn und 2 Gift am Ende f\xFCr alle.\nFluchtirade (H\xF6rnchen):
+    Am Ende entfernt jeder 2 Karten vom Nachziehstapel aus dem Spiel und erh\xE4lt
+    2 Fl\xFCche, bet\xE4ubt je 1.\nMotivation (Zottel): In seiner Runde sind die
+    Angriffe st\xE4rker.\nEntfesselte Macht (Zottel): Ist er am Ende wach, bleiben
+    die Angriffe f\xFCr den Rest des Kampfes st\xE4rker."
+  attackSelection: 1
+  attacks:
+  - name: Keule
+    target: 0
+    minDamage: 4
+    maxDamage: 7
+    statusEffect: 0
+    statusTokens: 1
+    weight: 1
+    fromRound: 1
+    minDifficulty: 0
+    description: 
+  attackPerDifficulty: 1
+  forms:
+  - name: Sapper
+    maxHP: 0
+    shields:
+      melee: 3
+      ranged: 6
+      magic: 6
+    shieldRules:
+      scalesWithHeroes: 1
+      growthPerRound: 0
+      variation: 1
+      markedShields: 1
+      marks: 01000000
+    attacks:
+    - name: "Giftr\xFClpser"
+      target: 0
+      minDamage: 3
+      maxDamage: 6
+      statusEffect: 1
+      statusTokens: 1
+      weight: 2
+      fromRound: 1
+      minDifficulty: 0
+      description: 
+    - name: Keule
+      target: 0
+      minDamage: 4
+      maxDamage: 7
+      statusEffect: 0
+      statusTokens: 1
+      weight: 1
+      fromRound: 1
+      minDifficulty: 0
+      description: 
+    attackBonus: 0
+    immuneTo: 
+  - name: "H\xF6rnchen"
+    maxHP: 0
+    shields:
+      melee: 6
+      ranged: 3
+      magic: 6
+    shieldRules:
+      scalesWithHeroes: 1
+      growthPerRound: 0
+      variation: 1
+      markedShields: 1
+      marks: 06000000
+    attacks:
+    - name: "Verw\xFCnschung"
+      target: 0
+      minDamage: 3
+      maxDamage: 6
+      statusEffect: 6
+      statusTokens: 1
+      weight: 2
+      fromRound: 1
+      minDifficulty: 0
+      description: 
+    - name: Keule
+      target: 0
+      minDamage: 4
+      maxDamage: 7
+      statusEffect: 0
+      statusTokens: 1
+      weight: 1
+      fromRound: 1
+      minDifficulty: 0
+      description: 
+    attackBonus: 0
+    immuneTo: 
+  - name: Zottel
+    maxHP: 0
+    shields:
+      melee: 6
+      ranged: 6
+      magic: 3
+    shieldRules:
+      scalesWithHeroes: 1
+      growthPerRound: 0
+      variation: 1
+      markedShields: 1
+      marks: 03000000
+    attacks:
+    - name: Kopfnuss
+      target: 0
+      minDamage: 3
+      maxDamage: 6
+      statusEffect: 3
+      statusTokens: 1
+      weight: 2
+      fromRound: 1
+      minDifficulty: 0
+      description: 
+    - name: Keule
+      target: 0
+      minDamage: 4
+      maxDamage: 7
+      statusEffect: 0
+      statusTokens: 1
+      weight: 1
+      fromRound: 1
+      minDifficulty: 0
+      description: 
+    attackBonus: 0
+    immuneTo: 
+  startForm: Sapper
+  parts:
+  - name: Kopf Sapper
+    health: 14
+    rule: 0
+    weakness: 0
+    source: 0
+    otherDamage: 1
+    damageToBoss: 0
+    form: Sapper
+    startsDefeated: 0
+  - name: "Kopf H\xF6rnchen"
+    health: 14
+    rule: 0
+    weakness: 1
+    source: 0
+    otherDamage: 1
+    damageToBoss: 0
+    form: "H\xF6rnchen"
+    startsDefeated: 0
+  - name: Kopf Zottel
+    health: 14
+    rule: 0
+    weakness: 2
+    source: 0
+    otherDamage: 1
+    damageToBoss: 0
+    form: Zottel
+    startsDefeated: 0
+  modularTriggers:
+  - rid: 1000
+  - rid: 1001
+  - rid: 1002
+  - rid: 1003
+  - rid: 1004
+  - rid: 1005
+  - rid: 1006
+  - rid: 1007
+  - rid: 1008
+  - rid: 1009
+  - rid: 1010
+  - rid: 1011
+  - rid: 1012
+  - rid: 1013
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Sapper f\xFChrt"
+        popupText: "Sapper \xFCbernimmt die F\xFChrung und spuckt zur Begr\xFC\xDFung.
+          Jeder Held erh\xE4lt 1 Gift."
+        showEffects: 0
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1014
+        effects:
+        - rid: 1015
+        - rid: 1016
+        - rid: 1017
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 0
+        oneShot: 0
+    - rid: 1001
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "H\xF6rnchen f\xFChrt"
+        popupText: "H\xF6rnchen \xFCbernimmt die F\xFChrung und f\xE4ngt sofort an
+          zu schimpfen."
+        showEffects: 0
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1018
+        effects:
+        - rid: 1019
+        - rid: 1020
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 0
+        oneShot: 0
+    - rid: 1002
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Zottel f\xFChrt"
+        popupText: "Zottel \xFCbernimmt die F\xFChrung und feuert alle an. Die Angriffe
+          sind in dieser Runde um 2 st\xE4rker."
+        showEffects: 0
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1021
+        effects:
+        - rid: 1022
+        - rid: 1023
+        - rid: 1024
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 0
+        oneShot: 0
+    - rid: 1003
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Sapper ist bet\xE4ubt"
+        popupText: Sapper verdreht die Augen. Seine Runde endet harmloser.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1025
+        moment: 1
+        part: Kopf Sapper
+    - rid: 1004
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "H\xF6rnchen ist bet\xE4ubt"
+        popupText: "H\xF6rnchen verdreht die Augen. Seine Runde endet harmloser."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1026
+        moment: 1
+        part: "Kopf H\xF6rnchen"
+    - rid: 1005
+      type: {class: BossPartTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Zottel ist bet\xE4ubt"
+        popupText: Zottel verdreht die Augen. Seine Runde endet harmloser.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1027
+        moment: 1
+        part: Kopf Zottel
+    - rid: 1006
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Giftspucke
+        popupText: "Sapper spuckt noch einmal kr\xE4ftig."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1028
+        - rid: 1029
+        effects:
+        - rid: 1030
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1007
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Schwache Giftspucke
+        popupText: "Dem bet\xE4ubten Sapper l\xE4uft das Gift aus dem Mund."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1031
+        - rid: 1032
+        effects:
+        - rid: 1033
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1008
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Fluchtirade
+        popupText: "H\xF6rnchen flucht, dass sich die Balken biegen."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1034
+        - rid: 1035
+        effects:
+        - rid: 1036
+        - rid: 1037
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1009
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Leises Fluchen
+        popupText: "H\xF6rnchen murmelt benommen vor sich hin."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1038
+        - rid: 1039
+        effects:
+        - rid: 1040
+        - rid: 1041
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1010
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Entfesselte Macht
+        popupText: Zottel hat alle drei in Bestform gebracht.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions:
+        - rid: 1042
+        - rid: 1043
+        effects:
+        - rid: 1044
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1011
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Giftschild
+        popupText: Aus dem Schild spritzt Gift.
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1045
+        mark: 1
+    - rid: 1012
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: Fluchschild
+        popupText: "Der Schild schimpft zur\xFCck."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1046
+        mark: 6
+    - rid: 1013
+      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "L\xE4hmungsschild"
+        popupText: "Der Schild dr\xF6hnt wie eine Glocke."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1047
+        mark: 3
+    - rid: 1014
+      type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
+      data:
+        from: 1
+        to: 0
+        cycle: 3
+        position: 1
+    - rid: 1015
+      type: {class: BossPartEffect, ns: , asm: BossFighters.Core}
+      data:
+        part: Kopf Sapper
+        change: 0
+        amount:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1016
+      type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
+      data:
+        form: Sapper
+    - rid: 1017
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1018
+      type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
+      data:
+        from: 1
+        to: 0
+        cycle: 3
+        position: 2
+    - rid: 1019
+      type: {class: BossPartEffect, ns: , asm: BossFighters.Core}
+      data:
+        part: "Kopf H\xF6rnchen"
+        change: 0
+        amount:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1020
+      type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
+      data:
+        form: "H\xF6rnchen"
+    - rid: 1021
+      type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
+      data:
+        from: 1
+        to: 0
+        cycle: 3
+        position: 3
+    - rid: 1022
+      type: {class: BossPartEffect, ns: , asm: BossFighters.Core}
+      data:
+        part: Kopf Zottel
+        change: 0
+        amount:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1023
+      type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
+      data:
+        form: Zottel
+    - rid: 1024
+      type: {class: BossAttackUpEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        amount:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        duration: 1
+    - rid: 1025
+      type: {class: BossAttackDownEffect, ns: , asm: BossFighters.Core}
+      data:
+        amount:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        duration: 1
+    - rid: 1026
+      type: {class: BossAttackDownEffect, ns: , asm: BossFighters.Core}
+      data:
+        amount:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        duration: 1
+    - rid: 1027
+      type: {class: BossAttackDownEffect, ns: , asm: BossFighters.Core}
+      data:
+        amount:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        duration: 1
+    - rid: 1028
+      type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
+      data:
+        from: 1
+        to: 0
+        cycle: 3
+        position: 1
+    - rid: 1029
+      type: {class: BossPartCondition, ns: , asm: BossFighters.Core}
+      data:
+        part: Kopf Sapper
+        isDefeated: 0
+    - rid: 1030
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1031
+      type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
+      data:
+        from: 1
+        to: 0
+        cycle: 3
+        position: 1
+    - rid: 1032
+      type: {class: BossPartCondition, ns: , asm: BossFighters.Core}
+      data:
+        part: Kopf Sapper
+        isDefeated: 1
+    - rid: 1033
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1034
+      type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
+      data:
+        from: 1
+        to: 0
+        cycle: 3
+        position: 2
+    - rid: 1035
+      type: {class: BossPartCondition, ns: , asm: BossFighters.Core}
+      data:
+        part: "Kopf H\xF6rnchen"
+        isDefeated: 0
+    - rid: 1036
+      type: {class: BossCardsEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        action: 1
+        cards:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1037
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 6
+        tokens:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1038
+      type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
+      data:
+        from: 1
+        to: 0
+        cycle: 3
+        position: 2
+    - rid: 1039
+      type: {class: BossPartCondition, ns: , asm: BossFighters.Core}
+      data:
+        part: "Kopf H\xF6rnchen"
+        isDefeated: 1
+    - rid: 1040
+      type: {class: BossCardsEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        action: 1
+        cards:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1041
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        filter: 0
+        filterStatus: 1
+        statusEffect: 6
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1042
+      type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
+      data:
+        from: 1
+        to: 0
+        cycle: 3
+        position: 3
+    - rid: 1043
+      type: {class: BossPartCondition, ns: , asm: BossFighters.Core}
+      data:
+        part: Kopf Zottel
+        isDefeated: 0
+    - rid: 1044
+      type: {class: BossAttackUpEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
+        amount:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        duration: 0
+    - rid: 1045
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 1
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1046
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 6
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1047
+      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 1
+        filter: 0
+        filterStatus: 1
+        statusEffect: 3
+        tokens:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0

@@ -32,6 +32,61 @@
     -unity-text-align: middle-center;
 }
 
+/* Form, parts and counters of the boss, between the heroes at the sides */
+.boss-body {
+    position: absolute;
+    left: 116px;
+    right: 116px;
+    top: 194px;
+    align-items: center;
+}
+
+.boss-form {
+    margin: 0;
+    padding: 0;
+    font-size: 17px;
+    color: rgb(240, 236, 226);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 1);
+}
+
+.boss-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.boss-chip {
+    flex-direction: row;
+    align-items: center;
+    height: 28px;
+    margin: 2px;
+    padding: 0 7px;
+    background-color: rgba(20, 18, 16, 0.88);
+    border-width: 2px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 8px;
+}
+
+/* The part that defends the boss right now */
+.boss-chip--guard { border-color: rgb(255, 205, 80); }
+.boss-chip--counter { border-color: rgb(96, 160, 200); }
+.boss-chip--defeated { opacity: 0.45; }
+
+.boss-chip-label {
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    color: rgb(226, 222, 214);
+}
+
+.boss-chip-icon {
+    width: 18px;
+    height: 18px;
+    margin-left: 4px;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
 /* Next to the front camera of a phone that lies on the table. */
 .camera-panel {
     position: absolute;
@@ -171,6 +226,17 @@
     height: 34px;
     background-size: contain;
     background-repeat: no-repeat;
+}
+
+/* What a broken shield does, on its upper edge */
+.shield-mark {
+    position: absolute;
+    top: 30px;
+    width: 40px;
+    height: 40px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
 }
 
 /* An attack of this type was played, so Supports of this type work this round. */
@@ -469,6 +535,17 @@
     font-size: 30px;
 }
 
+/* Between the hero at the left and the camera */
+.wide .boss-body {
+    left: 112px;
+    right: auto;
+    width: 286px;
+    top: 74px;
+    align-items: flex-start;
+}
+
+.wide .boss-chips { justify-content: flex-start; }
+
 .wide .boss-poison {
     right: 168px;
     bottom: 24px;
@@ -502,7 +579,32 @@
 
 .phone-landscape .boss-name {
     left: 180px;
+    top: 2px;
+    font-size: 24px;
 }
+
+/* Two rows of chips have to fit above the banner and the camera, so the form stands beside them. */
+.phone-landscape .boss-body {
+    flex-direction: row;
+    left: 180px;
+    top: 38px;
+    width: 600px;
+}
+
+.phone-landscape .boss-form {
+    flex-shrink: 0;
+    margin-right: 6px;
+}
+
+.phone-landscape .boss-chips { flex-shrink: 1; }
+
+.phone-landscape .boss-chip {
+    height: 24px;
+    margin: 1px;
+    padding: 0 5px;
+}
+
+.phone-landscape .boss-chip-label { font-size: 14px; }
 
 .phone-landscape .camera-panel {
     left: 96px;

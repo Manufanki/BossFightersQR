@@ -31,6 +31,8 @@ public sealed class ShieldSet
             this[type] += amount;
     }
 
+    public void Set(ShieldType type, int value) => this[type] = Math.Max(0, value);
+
     // Returns the damage the shield could not absorb; destroyed is true if this hit broke it.
     public int Absorb(ShieldType type, int damage, out bool destroyed)
     {

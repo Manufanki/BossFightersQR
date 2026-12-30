@@ -1,18 +1,22 @@
+using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-// Custom inspector for BossData: default fields plus a managed editor for the modular
-// trigger list. Each trigger type shows only its own fields, mirroring the CardData editor.
+// Custom inspector for BossData: default fields plus a managed editor for the abilities. Each
+// trigger, condition and effect shows only its own fields, also effects inside other effects.
 [CustomEditor(typeof(BossData))]
 public class BossDataEditor : Editor
 {
     private SerializedProperty _modularTriggersProperty;
     private ManagedReferenceMenu _triggerMenu;
+    private ManagedReferenceMenu _conditionMenu;
     private ManagedReferenceMenu _effectMenu;
 
     private void OnEnable()
     {
         _triggerMenu = new ManagedReferenceMenu(typeof(BossTrigger), "Boss", "Trigger", "Add Trigger");
+        _conditionMenu = new ManagedReferenceMenu(typeof(BossCondition), "Boss", "Condition", "Add Condition");
         _effectMenu = new ManagedReferenceMenu(typeof(BossEffect), "Boss", "Effect", "Add Effect");
         _modularTriggersProperty = serializedObject.FindProperty("modularTriggers");
     }
@@ -20,63 +24,127 @@ public class BossDataEditor : Editor
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
+        List<string> problems = ((BossData)target).FindProblems();
+        if (problems.Count > 0)
+            EditorGUILayout.HelpBox(string.Join("\n", problems), MessageType.Warning);
         DrawPropertiesExcluding(serializedObject, "m_Script", "modularTriggers");
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("Modular Triggers", EditorStyles.boldLabel);
-
-        for (int i = 0; i < _modularTriggersProperty.arraySize; i++)
-        {
-            SerializedProperty triggerProperty = _modularTriggersProperty.GetArrayElementAtIndex(i);
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-
-            EditorGUILayout.BeginHorizontal();
-            object trigger = triggerProperty.managedReferenceValue;
-            string typeName = trigger == null ? "Missing Trigger" : trigger.GetType().Name;
-            string triggerName = trigger == null ? "?" : triggerProperty.FindPropertyRelative("triggerName").stringValue;
-            EditorGUILayout.LabelField($"{i + 1}. {triggerName} ({typeName})", EditorStyles.boldLabel);
-            if (GUILayout.Button("Remove", GUILayout.Width(70)))
-            {
-                _modularTriggersProperty.DeleteArrayElementAtIndex(i);
-                EditorGUILayout.EndHorizontal();
-                EditorGUILayout.EndVertical();
-                break;
-            }
-            EditorGUILayout.EndHorizontal();
-
-            if (trigger != null)
-            {
-                DrawTriggerFields(triggerProperty, trigger);
-                DrawEffectsList(triggerProperty.FindPropertyRelative("effects"));
-            }
-            EditorGUILayout.EndVertical();
-        }
-
-        _triggerMenu.Draw(_modularTriggersProperty);
+        DrawList(_modularTriggersProperty, _triggerMenu, "Trigger", DrawTrigger);
 
         serializedObject.ApplyModifiedProperties();
     }
 
-    // Draws every field of the concrete trigger type; effects get their own list below.
-    private static void DrawTriggerFields(SerializedProperty triggerProperty, object trigger)
+    // Draws a [SerializeReference] list: every entry in a box, with buttons to move and remove it.
+    private static void DrawList(SerializedProperty list, ManagedReferenceMenu menu, string kind, Action<SerializedProperty> drawEntry)
     {
-        SerializedProperty field = triggerProperty.Copy();
-        SerializedProperty end = triggerProperty.GetEndProperty();
+        for (int i = 0; i < list.arraySize; i++)
+        {
+            SerializedProperty entry = list.GetArrayElementAtIndex(i);
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField($"{i + 1}. {GetTitle(entry, kind)}", EditorStyles.boldLabel);
+            bool isUp = i > 0 && GUILayout.Button("▲", GUILayout.Width(24));
+            bool isRemoved = GUILayout.Button("Remove", GUILayout.Width(70));
+            EditorGUILayout.EndHorizontal();
+
+            if (isUp)
+                list.MoveArrayElement(i, i - 1);
+            else if (isRemoved)
+                list.DeleteArrayElementAtIndex(i);
+            else if (entry.managedReferenceValue != null)
+                drawEntry(entry);
+            EditorGUILayout.EndVertical();
+            // The list is not what it was, so the rest follows with the next drawing.
+            if (isUp || isRemoved)
+                break;
+        }
+
+        menu.Draw(list);
+    }
+
+    private static string GetTitle(SerializedProperty entry, string kind)
+    {
+        object value = entry.managedReferenceValue;
+        if (value == null)
+            return $"Missing {kind}";
+
+        string type = ManagedReferenceMenu.DisplayName(value.GetType().Name, "Boss", kind);
+        return value is BossTrigger trigger ? $"{trigger.triggerName} ({type})" : type;
+    }
+
+    private void DrawTrigger(SerializedProperty property)
+    {
+        object trigger = property.managedReferenceValue;
+        DrawFields(property, field => field.name == "effects" || field.name == "conditions"
+            || field.name == "specificRound" && trigger is BossRoundTrigger round && round.timing != BossTriggerTiming.SpecificRound);
+        string help = GetHelp(trigger);
+        if (help != null)
+            EditorGUILayout.HelpBox(help, MessageType.None);
+
+        EditorGUILayout.LabelField("Conditions", EditorStyles.miniBoldLabel);
+        DrawList(property.FindPropertyRelative("conditions"), _conditionMenu, "Condition", entry => DrawFields(entry, field => false));
+        EditorGUILayout.LabelField("Effects", EditorStyles.miniBoldLabel);
+        DrawEffects(property.FindPropertyRelative("effects"));
+    }
+
+    private void DrawEffects(SerializedProperty effects) => DrawList(effects, _effectMenu, "Effect", DrawEffect);
+
+    private void DrawEffect(SerializedProperty property)
+    {
+        DrawFields(property, field => field.name == "options" || field.name == "outcomes");
+        SerializedProperty branches = property.FindPropertyRelative("options") ?? property.FindPropertyRelative("outcomes");
+        if (branches != null)
+            DrawBranches(branches);
+    }
+
+    // The answers of a choice, or the outcomes of a random effect. Each has its own effects.
+    private void DrawBranches(SerializedProperty branches)
+    {
+        for (int i = 0; i < branches.arraySize; i++)
+        {
+            SerializedProperty branch = branches.GetArrayElementAtIndex(i);
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField($"{branches.displayName} {i + 1}", EditorStyles.miniBoldLabel);
+            bool isRemoved = GUILayout.Button("Remove", GUILayout.Width(70));
+            EditorGUILayout.EndHorizontal();
+            if (isRemoved)
+            {
+                branches.DeleteArrayElementAtIndex(i);
+            }
+            else
+            {
+                DrawFields(branch, field => field.name == "effects");
+                DrawEffects(branch.FindPropertyRelative("effects"));
+            }
+            EditorGUILayout.EndVertical();
+            if (isRemoved)
+                break;
+        }
+
+        if (GUILayout.Button($"Add to {branches.displayName}"))
+        {
+            branches.arraySize++;
+            // A new entry starts as a copy of the last one, but must not share its effects.
+            branches.GetArrayElementAtIndex(branches.arraySize - 1).FindPropertyRelative("effects").ClearArray();
+        }
+    }
+
+    // Every field of the concrete type except the ones with their own drawing.
+    private static void DrawFields(SerializedProperty property, Func<SerializedProperty, bool> isSkipped)
+    {
+        SerializedProperty field = property.Copy();
+        SerializedProperty end = property.GetEndProperty();
         bool enterChildren = true;
         while (field.NextVisible(enterChildren) && !SerializedProperty.EqualContents(field, end))
         {
             enterChildren = false;
-            if (field.name == "effects")
-                continue;
-            if (field.name == "specificRound" && trigger is BossRoundTrigger round && round.timing != BossTriggerTiming.SpecificRound)
-                continue;
-
-            EditorGUILayout.PropertyField(field, true);
+            if (!isSkipped(field))
+                EditorGUILayout.PropertyField(field, true);
         }
-
-        string help = GetHelp(trigger);
-        if (help != null)
-            EditorGUILayout.HelpBox(help, MessageType.None);
     }
 
     private static string GetHelp(object trigger)
@@ -85,39 +153,12 @@ public class BossDataEditor : Editor
         {
             case BossHealthTrigger _: return "Fires once when boss HP reaches the threshold.";
             case BossShieldBrokenTrigger _: return "Fires the moment this shield is destroyed (once per refill). A suppressed Shield Strike does not fire it.";
+            case BossMarkedShieldTrigger _: return "Fires when a shield with this mark is destroyed. The shield rules decide which shields carry marks.";
             case BossHitReactionTrigger _: return "Fires immediately after a single hit that meets the threshold.";
+            case BossDefeatedTrigger _: return "Fires once at 0 HP. The fight goes on if an effect gives the boss new health.";
+            case BossHeroHurtTrigger _: return "Fires for every hero who is hurt by a planned attack. The hero is the Active Player of the effects.";
+            case BossCounterTrigger _: return "Fires when the counter rises from below to at least this value.";
             default: return null;
         }
-    }
-
-    private void DrawEffectsList(SerializedProperty effectsProperty)
-    {
-        EditorGUILayout.LabelField("Effects", EditorStyles.miniBoldLabel);
-
-        for (int i = 0; i < effectsProperty.arraySize; i++)
-        {
-            SerializedProperty effectProperty = effectsProperty.GetArrayElementAtIndex(i);
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.BeginHorizontal();
-
-            string effectName = effectProperty.managedReferenceValue == null
-                ? "Missing Effect"
-                : effectProperty.managedReferenceValue.GetType().Name;
-            EditorGUILayout.LabelField($"{i + 1}. {effectName}", EditorStyles.miniBoldLabel);
-
-            if (GUILayout.Button("Remove", GUILayout.Width(70)))
-            {
-                effectsProperty.DeleteArrayElementAtIndex(i);
-                EditorGUILayout.EndHorizontal();
-                EditorGUILayout.EndVertical();
-                break;
-            }
-
-            EditorGUILayout.EndHorizontal();
-            EditorGUILayout.PropertyField(effectProperty, GUIContent.none, true);
-            EditorGUILayout.EndVertical();
-        }
-
-        _effectMenu.Draw(effectsProperty);
     }
 }

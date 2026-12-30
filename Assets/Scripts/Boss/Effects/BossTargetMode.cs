@@ -2,36 +2,92 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// How a boss effect targets players.
+// How a boss effect targets players. Assets store the numbers, so new modes go to the end.
 public enum BossTargetMode
 {
     AllPlayers,
+
+    // The hero who caused the ability, or whose turn it is.
     ActivePlayer,
-    RandomPlayer
+    RandomPlayer,
+    MostHealth,
+    LeastHealth,
+    TwoRandomPlayers,
+    OtherPlayers,
+    MostTokens,
+
+    // The hero with the mark of the boss, see BossMarkHeroEffect.
+    MarkedPlayer,
+    // Everybody except the marked hero.
+    UnmarkedPlayers
+}
+
+// The heroes an ability hits, already rolled.
+public sealed class BossTargets
+{
+    public IReadOnlyList<Player> Players { get; }
+    public string Description { get; }
+
+    // The players cannot know them from a fixed text.
+    public bool IsRolled { get; }
+
+    // False if only the players know who is meant, because the app does not track the heroes.
+    public bool IsKnown { get; }
+
+    public BossTargets(IEnumerable<Player> players, string description = null, bool isRolled = false, bool isKnown = true)
+    {
+        Players = players.ToArray();
+        Description = description ?? string.Join(" und ", Players.Select(player => player.DisplayName));
+        IsRolled = isRolled;
+        IsKnown = isKnown;
+    }
 }
 
 public static class BossTargetModeExtensions
 {
-    public static IEnumerable<Player> GetTargets(this BossTargetMode mode, IBossEffectContext context, Player target)
+    // Of several heroes who fit, one is drawn.
+    public static BossTargets Resolve(this BossTargetMode mode, HeroTracker heroes, Player active, IRandom random, Player marked = null)
     {
-        if (mode == BossTargetMode.AllPlayers)
-            return context.Heroes.Players;
-
-        return target != null ? new[] { target } : Array.Empty<Player>();
+        IReadOnlyList<Player> all = heroes.Players;
+        switch (mode)
+        {
+            case BossTargetMode.ActivePlayer:
+                return active != null ? new BossTargets(new[] { active }) : new BossTargets(Array.Empty<Player>(), "den aktiven Helden");
+            case BossTargetMode.RandomPlayer:
+                return new BossTargets(all.Count > 0 ? new[] { Draw(all, random) } : Array.Empty<Player>(), isRolled: true);
+            case BossTargetMode.TwoRandomPlayers:
+                if (all.Count <= 2)
+                    return new BossTargets(all, "alle Helden");
+                Player first = Draw(all, random);
+                return new BossTargets(new[] { first, Draw(all.Where(player => player != first).ToArray(), random) }, isRolled: true);
+            case BossTargetMode.OtherPlayers:
+                return new BossTargets(all.Where(player => player != active),
+                    active != null ? $"alle Helden außer {active.DisplayName}" : "alle anderen Helden");
+            case BossTargetMode.MarkedPlayer:
+                return marked != null ? new BossTargets(new[] { marked }, isRolled: true) : new BossTargets(Array.Empty<Player>(), "niemanden");
+            case BossTargetMode.UnmarkedPlayers:
+                return new BossTargets(all.Where(player => player != marked), "alle anderen Helden");
+            case BossTargetMode.MostHealth:
+                return FindExtreme(heroes, player => player.Health, "den Helden mit den meisten Leben", random);
+            case BossTargetMode.LeastHealth:
+                return FindExtreme(heroes, player => -player.Health, "den Helden mit den wenigsten Leben", random);
+            case BossTargetMode.MostTokens:
+                return FindExtreme(heroes, player => Player.TokenTypes.Sum(player.GetTokens), "den Helden mit den meisten Markern", random);
+            default:
+                return new BossTargets(all, "alle Helden");
+        }
     }
 
-    // Runs the action for every affected hero who is not protected.
-    public static void ForEachTarget(this BossTargetMode mode, IBossEffectContext context, Player target, Action<Player> apply)
+    private static BossTargets FindExtreme(HeroTracker heroes, Func<Player, int> value, string description, IRandom random)
     {
-        foreach (Player player in mode.GetTargets(context, target).Where(player => !context.IsProtected(player)))
-            apply(player);
+        if (!heroes.IsAutomatic || heroes.Players.Count == 0)
+            return new BossTargets(Array.Empty<Player>(), description, isKnown: false);
+
+        int highest = heroes.Players.Max(value);
+        Player found = Draw(heroes.Players.Where(player => value(player) == highest).ToArray(), random);
+        return new BossTargets(new[] { found }, $"{description} ({found.DisplayName})", isRolled: true);
     }
 
-    public static string Describe(this BossTargetMode mode, Player target)
-    {
-        if (mode == BossTargetMode.AllPlayers)
-            return "alle Helden";
-
-        return target != null ? $"{target.DisplayName}" : "den aktiven Helden";
-    }
+    private static Player Draw(IReadOnlyList<Player> players, IRandom random) =>
+        players.Count == 1 ? players[0] : players[random.Range(0, players.Count)];
 }

@@ -20,3 +20,5 @@ MonoBehaviour:
   bosses:
   - boss: {fileID: 11400000, guid: e38c4c6526ee38a40ab03b86530fb13b, type: 2}
     requiredStars: 0
+  - boss: {fileID: 11400000, guid: 6c543f83830c6cf12268209de6315184, type: 2}
+    requiredStars: 0

@@ -1,28 +1,44 @@
 using System;
+using UnityEngine;
 
-// Increases the boss's bonus attack damage, added to every attack it plans.
+public enum BossDuration
+{
+    // For everybody it stays until the end of the fight; for single heroes it changes one attack.
+    Lasting,
+    ThisRound
+}
+
+// Increases the attacks of the boss.
 [Serializable]
 public class BossAttackUpEffect : BossEffect
 {
     public BossTargetMode targetMode = BossTargetMode.AllPlayers;
     public BossEffectValue amount;
+    [Tooltip("Lasting only makes a difference for All Players.")]
+    public BossDuration duration;
 
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int bonus = context.Evaluate(amount);
-        Player target = context.ResolveTarget(targetMode);
+        BossTargets targets = context.GetTargets(targetMode);
+        bool isForEverybody = targetMode == BossTargetMode.AllPlayers;
+        string text = $"Der Angriff steigt um {bonus} für {targets.Description}.";
 
-        return new PreparedBossEffect(
-            $"Der Angriff steigt um {bonus} für {targetMode.Describe(target)}.",
-            amount.IsRandom || targetMode == BossTargetMode.RandomPlayer,
+        return new PreparedBossEffect(text, amount.IsVariable || targets.IsRolled,
             () =>
             {
-                if (targetMode == BossTargetMode.AllPlayers)
+                if (isForEverybody && duration == BossDuration.Lasting)
                     context.Boss.AddAttackBonus(bonus);
+                else if (!targets.IsKnown)
+                    context.ChooseHero($"Wählt {targets.Description}. {text}", player => context.Boss.AddAttackBonusForPlayer(player, bonus));
                 else
-                    targetMode.ForEachTarget(context, target, player => context.Boss.AddAttackBonusForPlayer(player, bonus));
+                    foreach (Player player in targets.Players)
+                        if (!context.IsProtected(player))
+                            context.Boss.AddAttackBonusForPlayer(player, bonus);
             },
             // A bonus for everybody strengthens the boss, it does not target a hero.
-            targetMode == BossTargetMode.AllPlayers ? null : targetMode.GetTargets(context, target));
+            isForEverybody ? null : targets.Players);
     }
+
+    public override void Check(BossNames names) => amount.Check(names);
 }
