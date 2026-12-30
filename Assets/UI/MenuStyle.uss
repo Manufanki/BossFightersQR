@@ -762,6 +762,7 @@
 
 .analysis-rank {
     width: 74px;
+    -unity-text-align: middle-left;
 }
 
 .analysis-track {
@@ -786,6 +787,7 @@
 .analysis-verdict {
     width: 128px;
     padding-left: 10px;
+    -unity-text-align: middle-left;
 }
 
 .info-footer {
