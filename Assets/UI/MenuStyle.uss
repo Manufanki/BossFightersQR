@@ -73,9 +73,13 @@
     flex-shrink: 0;
 }
 
+/* Dark behind the text, because the backdrop of a campaign may be bright. */
 .header-lines {
     flex-shrink: 1;
     align-items: center;
+    padding: 0 14px 4px 14px;
+    background-color: rgba(10, 16, 14, 0.72);
+    border-radius: 8px;
 }
 
 .header-group {
@@ -819,6 +823,11 @@
     height: 90px;
     background-size: cover;
     background-position: center;
+}
+
+/* An icon, not a portrait: nothing of it may be cut off. */
+.popup-option-art.art-trash {
+    background-size: contain;
 }
 
 .popup-option-label {
