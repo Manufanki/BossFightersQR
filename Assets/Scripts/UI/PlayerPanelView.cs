@@ -55,16 +55,16 @@ public class PlayerPanelView
         Root.Add(name);
     }
 
-    // Null hides the attack. Only its visibility changes, so nothing moves when it appears.
+    // Null hides the attack, and so does one without any damage left. Both fade, so nothing moves.
     // With hidesEffect, the players see that every attack may bring something, but not what.
     public void ShowAttack(PlannedBossAttack attack, bool hidesEffect = false)
     {
-        _attack.EnableInClassList("hero-value--hidden", attack == null);
+        _attack.EnableInClassList("hero-value--hidden", attack == null || attack.Damage <= 0);
         _attackValue.text = attack?.Damage.ToString() ?? string.Empty;
 
         bool hasStatus = attack != null && attack.StatusEffect != StatusEffectType.None;
         bool showsStatus = hasStatus && !hidesEffect;
-        _status.EnableInClassList("hero-value--hidden", attack == null || !hasStatus && !hidesEffect);
+        _status.EnableInClassList("hero-value--hidden", attack == null || attack.Damage <= 0 || !hasStatus && !hidesEffect);
         _statusValue.text = hidesEffect ? "?" : attack?.StatusTokens.ToString() ?? string.Empty;
         if (_statusArt != null)
             _statusIcon.RemoveFromClassList(_statusArt);

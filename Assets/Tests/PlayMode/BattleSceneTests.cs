@@ -78,6 +78,8 @@ public class BattleSceneTests
         }
 
         Assert.That(_session.Outcome, Is.EqualTo(GameOutcome.Victory));
+        // The number changes when the last blow lands.
+        yield return new WaitForSecondsRealtime(1);
         Assert.That(_root.Q<Label>("hp-label").text, Is.EqualTo("0"));
         Assert.That(IsVisible("message-popup"), Is.True);
         Assert.That(IsVisible("turn-banner"), Is.False);
@@ -119,6 +121,84 @@ public class BattleSceneTests
         Assert.That(value.text, Is.EqualTo(start.ToString()));
         Assert.That(shield.ClassListContains(ShieldBanner.CrackedClass), Is.False);
         Assert.That(shield.ClassListContains(ShieldBanner.BrokenClass), Is.EqualTo(start <= 0));
+    }
+
+    // White covers the lost health first, then the bar shrinks.
+    [UnityTest]
+    public IEnumerator TheHealthBarShowsTheLossBeforeItShrinks()
+    {
+        VisualElement bar = _root.Q("boss-health-bar"), fill = _root.Q("boss-health-fill"), loss = _root.Q("boss-health-loss");
+        BossController boss = _session.Boss;
+        for (int i = 0; i < 5; i++)
+            yield return null;
+        float full = bar.contentRect.width;
+        Assert.That(fill.layout.width, Is.EqualTo(full).Within(1));
+
+        boss.LoseHP(boss.MaxHP / 2);
+        float share = (float)boss.CurrentHP / boss.MaxHP;
+        for (float end = Time.realtimeSinceStartup + 3; loss.layout.width < full * (1 - share) - 1 && Time.realtimeSinceStartup < end;)
+        {
+            Assert.That(fill.layout.width, Is.EqualTo(full).Within(1), "The bar shrank before the loss was shown.");
+            yield return null;
+        }
+        Assert.That(loss.layout.width, Is.EqualTo(full * (1 - share)).Within(2));
+
+        yield return new WaitForSecondsRealtime(2);
+        Assert.That(fill.layout.width, Is.EqualTo(full * share).Within(1));
+        Assert.That(loss.layout.width, Is.EqualTo(0).Within(1));
+
+        boss.Heal(boss.MaxHP);
+        yield return new WaitForSecondsRealtime(0.5f);
+        Assert.That(fill.layout.width, Is.EqualTo(full).Within(1));
+    }
+
+    [UnityTest]
+    public IEnumerator EveryAttackHasItsAnimation([Values(DamageType.Melee, DamageType.Ranged, DamageType.Magic)] DamageType type,
+        [Values] DamageSource source)
+    {
+        string picture = type == DamageType.Melee ? "attack-sword" : type == DamageType.Ranged ? "attack-arrow" : "attack-missile";
+        VisualElement layer = _root.Q("attack-layer");
+        for (int i = 0; i < 5; i++)
+            yield return null;
+
+        _session.Boss.TakeDamage(1, type, source: source);
+        Assert.That(layer.Q(className: picture), Is.Not.Null);
+        Assert.That(layer.Query(className: "attack-plus").ToList().Count > 0, Is.EqualTo(source == DamageSource.Support));
+
+        yield return new WaitForSecondsRealtime(3);
+        Assert.That(layer.childCount, Is.EqualTo(1), "Something of the animation is left.");
+    }
+
+    [UnityTest]
+    public IEnumerator PoisonHasNoAttackAnimation()
+    {
+        yield return null;
+        _session.Boss.TakeDamage(1, DamageType.Poison);
+        Assert.That(_root.Q("attack-layer").childCount, Is.EqualTo(1));
+    }
+
+    [UnityTest]
+    public IEnumerator ABlockedAttackDisappears()
+    {
+        for (int i = 0; i < 300 && !_session.IsPlanVisible; i++)
+        {
+            if (IsVisible("phase-popup"))
+                Click(_root.Q<Button>("close-phase-popup-button"));
+            yield return null;
+        }
+        BossController boss = _session.Boss;
+        boss.PlannedAttacks.Clear();
+        boss.Threaten(_session.Players[0], 0);
+        boss.AddAttackBonusForPlayer(_session.Players[0], 5);
+        VisualElement attack = _root.Q("player-row")[0].Q(className: "hero-attack");
+        PlannedBossAttack planned = boss.GetPlannedAttack(_session.Players[0]);
+        Assert.That(attack.ClassListContains("hero-value--hidden"), Is.False);
+
+        boss.ReducePlayerAttackDamage(planned.Target, planned.Damage - 1);
+        Assert.That(attack.ClassListContains("hero-value--hidden"), Is.False);
+        boss.ReducePlayerAttackDamage(planned.Target, 1);
+        Assert.That(attack.ClassListContains("hero-value--hidden"), Is.True);
+        Assert.That(_root.Q("player-row")[0].Q(className: "hero-status").ClassListContains("hero-value--hidden"), Is.True);
     }
 
     [UnityTest]
@@ -207,7 +287,7 @@ public class BattleSceneTests
             yield return null;
 
         Rect screen = _root.worldBound;
-        string[] names = { "camera-panel", "melee-shield-icon", "magic-shield-icon", "hero", "round-panel", "report-defeat-button", "boss-health", "settings-button" };
+        string[] names = { "boss-health-bar", "camera-panel", "melee-shield-icon", "magic-shield-icon", "hero", "round-panel", "report-defeat-button", "boss-health", "settings-button" };
         foreach (string name in names)
         {
             Rect area = _root.Q(name).worldBound;

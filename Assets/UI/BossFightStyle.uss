@@ -11,7 +11,12 @@
 .fight-picture {
     background-size: cover;
     background-position: center;
+    transition-property: scale;
+    transition-duration: 0.1s;
 }
+
+/* The boss flinches when an attack hits. */
+.fight-picture--struck { scale: 1.03; }
 
 /* Wide screens would cut off most of the upright picture. */
 .fight-picture--wide { display: none; }
@@ -19,9 +24,10 @@
 
 .boss-name {
     position: absolute;
-    left: 150px;
-    right: 150px;
-    top: 160px;
+    left: 94px;
+    right: 98px;
+    top: 0;
+    height: 36px;
     margin: 0;
     padding: 0;
     font-size: 24px;
@@ -31,6 +37,140 @@
     -unity-text-outline-color: rgb(14, 20, 18);
     -unity-text-align: middle-center;
 }
+
+/* The health of the boss, between the skull and the settings. */
+.health-bar {
+    position: absolute;
+    left: 94px;
+    right: 98px;
+    top: 36px;
+    height: 28px;
+    background-color: rgb(22, 21, 14);
+    border-width: 4px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.health-bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(206, 32, 66);
+    border-top-width: 5px;
+    border-top-color: rgb(238, 92, 116);
+}
+
+/* What the last hit took away. BossHealthBar moves the left edge first, then the right one. */
+.health-bar-loss {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(255, 255, 255);
+    transition-property: left, right;
+    transition-duration: 0.9s, 0.5s;
+    transition-timing-function: linear, ease-in-out;
+}
+
+/* Some bosses hide their health. */
+.health-bar-question {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    display: none;
+    font-size: 16px;
+    color: rgb(226, 222, 214);
+    -unity-text-align: middle-center;
+}
+
+.health-bar--secret .health-bar-question { display: flex; }
+.health-bar--secret .health-bar-fill, .health-bar--secret .health-bar-loss { display: none; }
+
+/* Attacks of the heroes. AttackView moves these pictures; their origin is the point that is moved. */
+.attack-target {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: 0;
+    height: 0;
+}
+
+.wide .attack-target { top: 48%; }
+
+.attack-sprite {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-size: 100% 100%;
+}
+
+.attack-arrow {
+    width: 100px;
+    height: 30px;
+    margin-left: -50px;
+    margin-top: -15px;
+    background-image: url("Art/attack-arrow.png");
+}
+
+.attack-missile {
+    width: 84px;
+    height: 42px;
+    margin-left: -62px;
+    margin-top: -21px;
+    transform-origin: 74% 50%;
+    background-image: url("Art/attack-missile.png");
+}
+
+.attack-sword {
+    width: 90px;
+    height: 216px;
+    margin-left: -45px;
+    margin-top: -184px;
+    transform-origin: 50% 85%;
+    background-image: url("Art/attack-sword.png");
+}
+
+.attack-slash {
+    width: 374px;
+    height: 204px;
+    margin-left: -187px;
+    margin-top: -196px;
+    background-image: url("Art/attack-slash.png");
+}
+
+.attack-burst {
+    width: 110px;
+    height: 110px;
+    margin-left: -55px;
+    margin-top: -55px;
+    background-image: url("Art/attack-burst.png");
+}
+
+.attack-burst--melee { -unity-background-image-tint-color: rgb(255, 214, 190); }
+.attack-burst--ranged { -unity-background-image-tint-color: rgb(255, 190, 84); }
+.attack-burst--magic { -unity-background-image-tint-color: rgb(120, 196, 255); }
+
+/* Around the attack of a Support */
+.attack-plus {
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
+    margin-top: -20px;
+}
+
+.attack-plus-bar {
+    position: absolute;
+    background-color: rgb(120, 230, 96);
+    border-radius: 3px;
+}
+
+.attack-plus-bar--flat { left: 2px; right: 2px; top: 14px; bottom: 14px; }
+.attack-plus-bar--upright { left: 14px; right: 14px; top: 2px; bottom: 2px; }
 
 /* Form, parts and counters of the boss, between the heroes at the sides */
 .boss-body {
@@ -91,9 +231,9 @@
 .camera-panel {
     position: absolute;
     left: 50%;
-    top: 8px;
+    top: 70px;
     width: 220px;
-    height: 150px;
+    height: 120px;
     margin-left: -110px;
     align-items: center;
     justify-content: center;
@@ -442,10 +582,13 @@
     height: 80px;
     align-items: center;
     justify-content: flex-end;
+    transition-property: opacity, scale;
+    transition-duration: 0.35s;
 }
 
 .hero-value--hidden {
-    visibility: hidden;
+    opacity: 0;
+    scale: 0.4;
 }
 
 .hero-attack { left: 0; }
@@ -629,14 +772,6 @@
     height: 24px;
 }
 
-/* Beside the skull, so that the face of the boss stays free. */
-.wide .boss-name {
-    left: 100px;
-    right: auto;
-    top: 28px;
-    font-size: 30px;
-}
-
 /* Between the hero at the left and the camera */
 .wide .boss-body {
     left: 112px;
@@ -679,10 +814,19 @@
 .phone-landscape .boss-health { right: 100px; }
 .phone-landscape .boss-poison { right: 250px; bottom: 24px; }
 
+/* Little height, so the name stands on the bar. */
+.phone-landscape .health-bar {
+    left: 178px;
+    right: 182px;
+    top: 6px;
+}
+
 .phone-landscape .boss-name {
-    left: 180px;
-    top: 2px;
-    font-size: 24px;
+    left: 178px;
+    right: 182px;
+    top: 6px;
+    height: 28px;
+    font-size: 18px;
 }
 
 /* Two rows of chips have to fit above the banner and the camera, so the form stands beside them. */

@@ -47,6 +47,8 @@ public partial class BossController
     public event Action<Player, int> OnPlayerAttackDamageChanged;
     // Fired for every hit taken, with the damage dealt (drives modular hit-threshold triggers).
     public event Action<int, DamageType> OnHitTaken;
+    // Fired before a hit changes anything, also if the boss is immune (drives the attack animations).
+    public event Action<DamageType, DamageSource> OnHitIncoming;
     // Fired if the boss is immune to an attack in its current form.
     public event Action<DamageType> OnHitIgnored;
 
@@ -434,6 +436,8 @@ public partial class BossController
     {
         if (amount <= 0)
             return 0;
+
+        OnHitIncoming?.Invoke(type, source);
         if (IsImmuneTo(type))
         {
             OnHitIgnored?.Invoke(type);

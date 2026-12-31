@@ -9,13 +9,15 @@ public sealed class ShieldView : HudView
     // If one attack hits several shields, they react one after another.
     private const float SecondsBetweenHits = 0.45f;
 
+    private readonly HitClock _hits;
     private float _nextHit;
     private readonly Dictionary<ShieldType, VisualElement> _icons = new Dictionary<ShieldType, VisualElement>();
     private readonly Dictionary<ShieldType, ShieldBanner> _banners = new Dictionary<ShieldType, ShieldBanner>();
     private readonly Dictionary<ShieldType, VisualElement> _marks = new Dictionary<ShieldType, VisualElement>();
 
-    public ShieldView(VisualElement root, GameSession session) : base(session)
+    public ShieldView(VisualElement root, GameSession session, HitClock hits) : base(session)
     {
+        _hits = hits;
         foreach (ShieldType type in ShieldSet.AllTypes)
         {
             string prefix = type.ToString().ToLowerInvariant();
@@ -50,7 +52,7 @@ public sealed class ShieldView : HudView
 
     private void ShowValue(ShieldType type, int value)
     {
-        float delay = Mathf.Max(0, _nextHit - Time.realtimeSinceStartup);
+        float delay = Mathf.Max(_hits.Delay / 1000f, _nextHit - Time.realtimeSinceStartup);
         if (_banners[type].Change(value, Mathf.RoundToInt(delay * 1000)))
             _nextHit = Time.realtimeSinceStartup + delay + SecondsBetweenHits;
     }

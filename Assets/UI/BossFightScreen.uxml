@@ -34,6 +34,11 @@
             <ui:Button name="camera-start-button" text="Kamera starten" class="camera-start-button"/>
             <ui:Button name="camera-switch-button" text="Wechseln" class="camera-switch-button"/>
         </ui:VisualElement>
+        <ui:VisualElement name="boss-health-bar" picking-mode="Ignore" class="health-bar">
+            <ui:VisualElement name="boss-health-fill" picking-mode="Ignore" class="health-bar-fill"/>
+            <ui:VisualElement name="boss-health-loss" picking-mode="Ignore" class="health-bar-loss"/>
+            <ui:Label text="?" picking-mode="Ignore" class="health-bar-question"/>
+        </ui:VisualElement>
         <ui:Label name="boss-name" text="Boss" picking-mode="Ignore" class="boss-name"/>
         <ui:VisualElement name="shield-row" picking-mode="Ignore" class="shield-row">
             <ui:VisualElement name="melee-shield-icon" class="shield shield--melee">
@@ -65,6 +70,9 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="player-row" picking-mode="Ignore" class="player-row"/>
+        <ui:VisualElement name="attack-layer" picking-mode="Ignore" class="overlay">
+            <ui:VisualElement name="attack-target" picking-mode="Ignore" class="attack-target"/>
+        </ui:VisualElement>
         <ui:VisualElement name="round-panel" class="counter round-panel">
             <ui:VisualElement class="counter-icon round-icon art-hourglass"/>
             <ui:Label name="round-label" text="1" class="counter-label"/>
