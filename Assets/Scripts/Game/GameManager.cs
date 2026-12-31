@@ -106,6 +106,7 @@ public class GameManager : MonoBehaviour
         }
 
         qrCodeReader.OnQRCodeScanned += HandleQRCodeScanned;
+        qrCodeReader.OnCodeSeenWhilePaused += HandleCodeSeenWhilePaused;
         Session.OnScanWindowUpdated += qrCodeReader.SetScanningEnabled;
     }
 
@@ -117,12 +118,15 @@ public class GameManager : MonoBehaviour
             return;
 
         qrCodeReader.OnQRCodeScanned -= HandleQRCodeScanned;
+        qrCodeReader.OnCodeSeenWhilePaused -= HandleCodeSeenWhilePaused;
         Session.OnScanWindowUpdated -= qrCodeReader.SetScanningEnabled;
     }
 
     private void Start() => Session.Start();
 
     private void Update() => Session.Tick();
+
+    private void HandleCodeSeenWhilePaused(string qrId) => _scannedCodes.KeepIfStillThere(qrId, Time.realtimeSinceStartup);
 
     // Without popups the next action starts while the played card is still in front of the camera.
     private void HandleQRCodeScanned(string qrId)

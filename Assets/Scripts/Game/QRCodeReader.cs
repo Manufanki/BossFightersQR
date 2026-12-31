@@ -11,6 +11,9 @@ public class QRCodeReader : MonoBehaviour
     private const int ImageSize = 640;
     private const float CentreSection = 0.6f;
 
+    // While paused, only which card is still there matters.
+    private const float PausedDecodeInterval = 0.4f;
+
     private const int PreviewSize = 256;
     private const float PreviewInterval = 1f / 15f;
 
@@ -36,6 +39,8 @@ public class QRCodeReader : MonoBehaviour
     private bool _waitingForScan = true;
 
     public event Action<string> OnQRCodeScanned;
+    // A code seen while scanning is paused.
+    public event Action<string> OnCodeSeenWhilePaused;
     public event Action OnCameraChanged;
 
     public bool IsScanningEnabled { get; private set; } = true;
@@ -95,14 +100,12 @@ public class QRCodeReader : MonoBehaviour
         if (_camera.State != _reportedState)
             ReportCameraChange();
 
-        if (!IsScanningEnabled || !_waitingForScan)
-            return;
-
-        if (IsPreviewEnabled && Time.unscaledTime - _lastPreviewTime >= PreviewInterval)
+        bool isPaused = !IsScanningEnabled || !_waitingForScan;
+        if (!isPaused && IsPreviewEnabled && Time.unscaledTime - _lastPreviewTime >= PreviewInterval)
             UpdatePreview();
 
         // Realtime, so that slow phones still get time to draw between two attempts.
-        if (Time.realtimeSinceStartup - _lastDecodeTime < decodeInterval)
+        if (Time.realtimeSinceStartup - _lastDecodeTime < (isPaused ? PausedDecodeInterval : decodeInterval))
             return;
 
         _useCentre = !_useCentre;
@@ -114,8 +117,14 @@ public class QRCodeReader : MonoBehaviour
         if (text == null)
             return;
 
-        Report(text);
+        if (isPaused)
+            ReportWhilePaused(text);
+        else
+            Report(text);
     }
+
+    // Lets tests hold a card in front of the paused reader.
+    public void ReportWhilePaused(string text) => OnCodeSeenWhilePaused?.Invoke(text);
 
     // Reports the code once, then waits until the next scan window opens. Also lets tests scan.
     public void Report(string text)

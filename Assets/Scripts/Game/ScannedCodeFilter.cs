@@ -16,4 +16,12 @@ public sealed class ScannedCodeFilter
         _lastTime = now;
         return !isStillThere;
     }
+
+    // Call for codes seen while no card can be played, or a card that stays in front of the
+    // camera during a message would count again afterwards.
+    public void KeepIfStillThere(string code, float now)
+    {
+        if (code == _lastCode)
+            _lastTime = now;
+    }
 }

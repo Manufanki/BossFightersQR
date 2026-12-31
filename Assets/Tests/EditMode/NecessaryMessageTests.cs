@@ -82,4 +82,16 @@ public class NecessaryMessageTests
         Assert.That(filter.IsNew("b", 13.1f), Is.True);
         Assert.That(filter.IsNew("b", 16), Is.True, "It was put away and came back.");
     }
+
+    [Test]
+    public void ACardLyingThereDuringAMessageDoesNotCountAgain()
+    {
+        var filter = new ScannedCodeFilter();
+        filter.IsNew("a", 10);
+        for (float time = 10.5f; time < 20; time += 0.5f)
+            filter.KeepIfStillThere("a", time);
+        Assert.That(filter.IsNew("a", 20), Is.False);
+        filter.KeepIfStillThere("b", 21);
+        Assert.That(filter.IsNew("a", 23), Is.True, "Another card took its place for long enough.");
+    }
 }

@@ -76,7 +76,10 @@ public sealed class TableScreen : MenuScreen
         Bind(() => party.OnChanged += Refresh, () => party.OnChanged -= Refresh);
         Bind(() => popup.OnVisibilityChanged += UpdateScanning, () => popup.OnVisibilityChanged -= UpdateScanning);
         if (reader != null)
+        {
             Bind(() => reader.OnQRCodeScanned += HandleCode, () => reader.OnQRCodeScanned -= HandleCode);
+            Bind(() => reader.OnCodeSeenWhilePaused += HandleCodeSeenWhilePaused, () => reader.OnCodeSeenWhilePaused -= HandleCodeSeenWhilePaused);
+        }
         Refresh();
     }
 
@@ -100,6 +103,8 @@ public sealed class TableScreen : MenuScreen
         if (_party.Members.Count > count)
             _seatedByNameTime = Time.realtimeSinceStartup;
     }
+
+    private void HandleCodeSeenWhilePaused(string code) => _scannedCodes.KeepIfStillThere(code, Time.realtimeSinceStartup);
 
     private void HandleCode(string code)
     {
