@@ -6,7 +6,7 @@ using UnityEngine;
 public class VirtualFightTests
 {
     [Test]
-    public void NoCardIsLostAndNoFightGetsStuck([Range(0, 10)] int rank)
+    public void NoCardIsLostAndNoFightGetsStuck([NUnit.Framework.Range(0, 10)] int rank)
     {
         CardData[] cards = Resources.LoadAll<CardData>("Cards");
         var heroCards = new HeroCardRegistry(Resources.LoadAll<HeroCardData>("HeroCards"));

@@ -431,7 +431,7 @@ public class VirtualCardTests
         Assert.That(HeroDeck.IsBigEnough(HeroDeck.Build(elf, all, 1)), Is.False);
         Assert.That(HeroDeck.Toggle(elf, one, all, party), Is.True);
         Assert.That(HeroDeck.IsBigEnough(HeroDeck.Build(elf, all, 1)), Is.True);
-        Assert.That(HeroDeck.Build(elf, all, 0), Does.Not.Contain(one), "The rank was lowered.");
+        Assert.That(HeroDeck.Build(elf, all, 0), Has.No.Member(one), "The rank was lowered.");
 
         // One card of every star, and only one hero can have it.
         Assert.That(HeroDeck.Toggle(dwarf, one, all, party), Is.False);
@@ -440,7 +440,7 @@ public class VirtualCardTests
         Assert.That(HeroDeck.Build(elf, all, 2).Where(card => card.lootStars > 0), Is.EqualTo(new[] { first, two }));
         Assert.That(HeroDeck.Toggle(dwarf, one, all, party), Is.True);
         HeroDeck.Toggle(elf, two, all, party);
-        Assert.That(HeroDeck.Build(elf, all, 2), Does.Not.Contain(two));
+        Assert.That(HeroDeck.Build(elf, all, 2), Has.No.Member(two));
 
         PartyMember copy = JsonUtility.FromJson<PartyMember>(JsonUtility.ToJson(elf));
         Assert.That(HeroDeck.Build(copy, all, 2), Is.EqualTo(HeroDeck.Build(elf, all, 2)));
