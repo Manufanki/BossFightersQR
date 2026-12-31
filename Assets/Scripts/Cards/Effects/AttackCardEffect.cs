@@ -19,7 +19,7 @@ public class AttackCardEffect : CardEffect
             ? $"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden (davon {boost} durch Verstärkung)."
             : $"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden.";
 
-        context.Report(message, () =>
+        context.Announce(message, () =>
         {
             int healthLost = context.Boss.TakeDamage(amount, damageType, ignoreShield);
             context.RegisterAttack(damageType, amount);

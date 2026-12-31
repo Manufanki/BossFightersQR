@@ -5,13 +5,17 @@ using UnityEngine.UIElements;
 public sealed class CameraView : UiView
 {
     private readonly QRCodeReader _reader;
+    private readonly GameSettings _settings;
+    private readonly VisualElement _panel;
     private readonly Image _preview;
     private readonly Label _status;
     private readonly Button _startButton;
     private readonly Button _switchButton;
 
-    public CameraView(VisualElement root, QRCodeReader reader)
+    public CameraView(VisualElement root, QRCodeReader reader, GameSettings settings)
     {
+        _settings = settings;
+        _panel = root.Q("camera-panel");
         _reader = reader;
         _preview = root.Q<Image>("camera-preview");
         _status = root.Q<Label>("camera-status");
@@ -20,7 +24,7 @@ public sealed class CameraView : UiView
 
         if (reader == null)
         {
-            root.Q("camera-panel").style.display = DisplayStyle.None;
+            SetVisible(_panel, false);
             return;
         }
 
@@ -28,6 +32,7 @@ public sealed class CameraView : UiView
         Bind(() => _startButton.clicked += reader.OpenCamera, () => _startButton.clicked -= reader.OpenCamera);
         Bind(() => _switchButton.clicked += reader.SwitchCamera, () => _switchButton.clicked -= reader.SwitchCamera);
         Bind(() => reader.OnCameraChanged += Refresh, () => reader.OnCameraChanged -= Refresh);
+        Bind(() => settings.OnChanged += Refresh, () => settings.OnChanged -= Refresh);
         Refresh();
     }
 
@@ -35,6 +40,10 @@ public sealed class CameraView : UiView
     {
         CameraState state = _reader.CameraState;
         bool isRunning = state == CameraState.Running;
+
+        // Even without the picture, the players have to start the camera and to see its errors.
+        SetVisible(_panel, _settings.ShowCameraPicture || !isRunning);
+        _reader.IsPreviewEnabled = _settings.ShowCameraPicture;
 
         // The picture is only refreshed while a card may be scanned.
         _preview.image = isRunning ? _reader.Preview : null;

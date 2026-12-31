@@ -16,6 +16,8 @@ public class BattleSceneTests
     // The scene uses the real settings of this computer, so they are restored after each test.
     private bool _savedTracking;
     private int _savedHealth;
+    private bool _savedPicture;
+    private bool _savedMessages;
 
     [UnitySetUp]
     public IEnumerator LoadScene()
@@ -23,6 +25,10 @@ public class BattleSceneTests
         var settings = new GameSettings();
         _savedTracking = settings.TrackHeroes;
         _savedHealth = settings.GetStartHealth(1);
+        _savedPicture = settings.ShowCameraPicture;
+        _savedMessages = settings.OnlyNecessaryMessages;
+        settings.ShowCameraPicture = true;
+        settings.OnlyNecessaryMessages = false;
         settings.TrackHeroes = false;
         settings.SetStartHealth(1, Player.DefaultMaxHealth);
 
@@ -44,6 +50,8 @@ public class BattleSceneTests
         var settings = new GameSettings();
         settings.TrackHeroes = _savedTracking;
         settings.SetStartHealth(1, _savedHealth);
+        settings.ShowCameraPicture = _savedPicture;
+        settings.OnlyNecessaryMessages = _savedMessages;
     }
 
     // Runs before Start, so the tests never switch on the webcam.
@@ -300,6 +308,48 @@ public class BattleSceneTests
         Click(_root.Q<Button>("track-manual-button"));
         yield return null;
         Assert.That(IsVisible("hero-vitals"), Is.False);
+    }
+
+    [UnityTest]
+    public IEnumerator MessagesAndCameraPictureCanBeReduced()
+    {
+        Click(_root.Q<Button>("settings-button"));
+        Click(_root.Q<Button>("messages-necessary-button"));
+        Click(_root.Q<Button>("camera-hide-button"));
+        Click(_root.Q<Button>("close-settings-button"));
+        yield return null;
+        Assert.That(_session.OnlyNecessaryMessages, Is.True);
+        Assert.That(new GameSettings().ShowCameraPicture, Is.False);
+        Assert.That(IsVisible("camera-panel"), Is.True, "The camera is off, so the players must be able to start it.");
+
+        Click(_root.Q<Button>("close-phase-popup-button"));
+        for (int i = 0; i < 2000 && _session.CurrentPhase != GamePhase.Action; i++)
+        {
+            if (IsVisible("message-popup"))
+                Click(_root.Q<Button>("close-message-popup-button"));
+            Assert.That(_session.Dialogs.HasActivePhasePopup && _session.CurrentPhase != GamePhase.Action, Is.False);
+            yield return null;
+        }
+        Click(_root.Q("player-row")[0]);
+        yield return null;
+
+        // The card stays in front of the camera and must count only once.
+        string card = Resources.LoadAll<CardData>("Cards").First(candidate => candidate.effects.Count == 1
+            && candidate.effects[0] is AttackCardEffect attack && attack.damageType == DamageType.Melee).qrId;
+        var reader = Object.FindAnyObjectByType<QRCodeReader>();
+        int actions = _session.Players[0].ActionsRemaining;
+        for (int i = 0; i < 5; i++)
+        {
+            reader.Report(card);
+            for (int k = 0; k < 20 && IsVisible("message-popup"); k++)
+            {
+                Click(_root.Q<Button>("close-message-popup-button"));
+                yield return null;
+            }
+            yield return null;
+        }
+        Assert.That(_session.Players[0].ActionsRemaining, Is.EqualTo(actions - 1));
+        Assert.That(GameObject.Find("ScanSound").GetComponent<AudioSource>().clip.length, Is.GreaterThan(0.1f));
     }
 
     // Common and small phones and a tablet, in both orientations.

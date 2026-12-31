@@ -8,11 +8,11 @@ public sealed class StatusPhase : PopupPhase
     {
         int poison = session.Boss.PoisonDamage;
         if (poison > 0)
-            session.Enqueue(new MessagePopupStep("Gift", $"Der Boss erleidet {poison} Schaden durch Gift.", session.Boss.TickPoison));
+            session.Enqueue(new MessagePopupStep("Gift", $"Der Boss erleidet {poison} Schaden durch Gift.", session.Boss.TickPoison) { IsOptional = () => true });
 
         HeroTracker heroes = session.Heroes;
         if (heroes.IsAutomatic && heroes.HasPoisonedHeroes)
-            session.Enqueue(new MessagePopupStep("Gift", heroes.DescribePoison, heroes.TickPoison));
+            session.Enqueue(new MessagePopupStep("Gift", heroes.DescribePoison, heroes.TickPoison) { IsOptional = () => true });
 
         if (heroes.IsAutomatic)
             foreach (Player player in heroes.Players)

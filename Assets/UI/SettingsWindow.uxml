@@ -16,6 +16,22 @@
                     <ui:Label text="Startleben (Heldenkarte + Klassenkarte)" class="settings-section-title"/>
                     <ui:VisualElement name="start-health-rows"/>
                 </ui:VisualElement>
+                <ui:VisualElement class="settings-section">
+                    <ui:Label text="Hinweise im Kampf" class="settings-section-title"/>
+                    <ui:VisualElement class="settings-options">
+                        <ui:Button name="messages-all-button" text="Alle" class="settings-option"/>
+                        <ui:Button name="messages-necessary-button" text="Nur nötige" class="settings-option"/>
+                    </ui:VisualElement>
+                    <ui:Label name="messages-hint" text="" class="settings-hint"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-section">
+                    <ui:Label text="Kamerabild" class="settings-section-title"/>
+                    <ui:VisualElement class="settings-options">
+                        <ui:Button name="camera-show-button" text="Anzeigen" class="settings-option"/>
+                        <ui:Button name="camera-hide-button" text="Ausblenden" class="settings-option"/>
+                    </ui:VisualElement>
+                    <ui:Label name="camera-hint" text="" class="settings-hint"/>
+                </ui:VisualElement>
             </ui:ScrollView>
             <ui:Button name="close-settings-button" text="Schließen" class="close-settings-button"/>
         </ui:VisualElement>

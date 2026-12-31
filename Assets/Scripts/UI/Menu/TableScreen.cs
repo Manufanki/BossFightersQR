@@ -8,10 +8,6 @@ using UnityEngine.UIElements;
 // name and take a seat. The rules of the table live in Party.
 public sealed class TableScreen : MenuScreen
 {
-    // A card counts as put away when it was not seen for this long. Otherwise the card of the
-    // last hero, still in front of the camera, would be entered for the next one.
-    private const float CardGoneSeconds = 2f;
-
     // Longest time between touching and releasing a seat in one tap.
     private const float TapSeconds = 0.5f;
 
@@ -33,8 +29,8 @@ public sealed class TableScreen : MenuScreen
     private readonly TextField _name;
     private readonly Button _clearButton;
 
-    private string _lastCode;
-    private float _lastCodeTime;
+    // Otherwise the card of the last hero, still in front of the camera, would be entered for the next one.
+    private readonly ScannedCodeFilter _scannedCodes = new ScannedCodeFilter();
     private float _seatedByNameTime = float.NegativeInfinity;
     private string _shownHeroClass;
     private string _shownClassClass;
@@ -107,12 +103,11 @@ public sealed class TableScreen : MenuScreen
 
     private void HandleCode(string code)
     {
-        float now = Time.realtimeSinceStartup;
-        bool isStillThere = code == _lastCode && now - _lastCodeTime < CardGoneSeconds;
-        _lastCode = code;
-        _lastCodeTime = now;
-        if (!isStillThere)
+        if (_scannedCodes.IsNew(code, Time.realtimeSinceStartup))
+        {
+            ScanSound.Play();
             EnterCard(code);
+        }
 
         // The reader stops after every code.
         UpdateScanning();

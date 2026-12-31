@@ -36,6 +36,7 @@ public sealed class TurnBannerView : HudView
         GameDialogs dialogs = Session.Dialogs;
         string text = dialogs.HasActivePhasePopup || dialogs.HasActiveMessagePopup ? string.Empty : Describe();
         _title.text = text;
+        _title.EnableInClassList("banner-title--long", dialogs.SelectionPrompt != null && (dialogs.IsSelectingPlayer || dialogs.IsSelectingShield));
         SetVisible(_banner, text.Length > 0);
         SetVisible(_menuButton, Session.IsGameOver);
     }
@@ -45,9 +46,9 @@ public sealed class TurnBannerView : HudView
         if (Session.IsGameOver)
             return Session.Outcome == GameOutcome.Victory ? $"Sieg in Runde {Session.Round}!" : $"Niederlage in Runde {Session.Round}";
         if (Session.Dialogs.IsSelectingPlayer)
-            return "Tippt auf einen Helden.";
+            return Session.Dialogs.SelectionPrompt ?? "Tippt auf einen Helden.";
         if (Session.Dialogs.IsSelectingShield)
-            return "Tippt auf einen Schild.";
+            return Session.Dialogs.SelectionPrompt ?? "Tippt auf einen Schild.";
         return Session.CurrentPhase == GamePhase.Action && Session.CurrentPlayer != null
             ? $"{Session.CurrentPlayer.DisplayName}, führe 1 Aktion durch."
             : string.Empty;

@@ -262,6 +262,9 @@
     -unity-text-align: middle-center;
 }
 
+/* A whole sentence instead of a title */
+.banner-title--long { font-size: 23px; }
+
 .banner-text {
     align-self: stretch;
     flex-shrink: 0;
@@ -860,6 +863,7 @@
 }
 
 .phone-landscape .banner-title { font-size: 22px; }
+.phone-landscape .banner-title--long { font-size: 17px; }
 .phone-landscape .banner-text { font-size: 16px; }
 .phone-landscape .message-options { margin-top: 2px; }
 .phone-landscape .message-option {
