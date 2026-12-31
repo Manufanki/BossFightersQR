@@ -6,6 +6,7 @@ using System;
 public class BossDefeatedTrigger : BossTrigger
 {
     public override TriggerRepeat Repeat => TriggerRepeat.OncePerFight;
+    public override BossSymbol Symbol => BossSymbol.Health;
 
     public override bool Matches(BattleEvent battleEvent, BattleState state) => battleEvent is BossDefeatedEvent;
 }

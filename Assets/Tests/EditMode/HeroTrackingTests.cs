@@ -191,12 +191,18 @@ public class HeroTrackingTests
             int changes = 0;
             settings.OnChanged += () => changes++;
             Assert.That(settings.TrackHeroes, Is.False, "Counters are the default, as in the rulebook.");
+            Assert.That(settings.ShowCameraPicture, Is.True);
+            Assert.That(settings.OnlyNecessaryMessages, Is.False);
+            settings.ShowCameraPicture = false;
+            settings.OnlyNecessaryMessages = true;
             settings.TrackHeroes = true;
             settings.SetStartHealth(2, 31);
             settings.SetStartHealth(3, -5);
 
             var reloaded = new GameSettings(prefix);
-            Assert.That(changes, Is.EqualTo(3));
+            Assert.That(changes, Is.EqualTo(5));
+            Assert.That(reloaded.ShowCameraPicture, Is.False);
+            Assert.That(reloaded.OnlyNecessaryMessages, Is.True);
             Assert.That(reloaded.TrackHeroes, Is.True);
             Assert.That(reloaded.GetStartHealth(1), Is.EqualTo(Full));
             Assert.That(reloaded.GetStartHealth(2), Is.EqualTo(31));
@@ -204,7 +210,7 @@ public class HeroTrackingTests
         }
         finally
         {
-            foreach (string key in new[] { "TrackHeroes", "StartHealth.2", "StartHealth.3" })
+            foreach (string key in new[] { "TrackHeroes", "ShowCameraPicture", "OnlyNecessaryMessages", "StartHealth.2", "StartHealth.3" })
                 UnityEngine.PlayerPrefs.DeleteKey(prefix + key);
         }
     }

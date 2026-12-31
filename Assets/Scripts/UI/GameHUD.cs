@@ -71,7 +71,7 @@ public class GameHUD : MonoBehaviour
         _views.Add(new FightStatusView(_root, session));
         _views.Add(new TurnBannerView(_root, session));
         _views.Add(new CardInputView(_root, session));
-        _views.Add(new CameraView(_root, gameManager.QrCodeReader));
+        _views.Add(new CameraView(_root, gameManager.QrCodeReader, gameManager.Settings));
         _views.Add(new DialogView(_root, session));
         _views.Add(new SettingsView(_root, gameManager.Settings, () => session.Players));
     }

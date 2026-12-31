@@ -10,9 +10,10 @@ public sealed class SettingsView : UiView
     private readonly GameSettings _settings;
     private readonly Func<IReadOnlyList<Player>> _getPlayers;
     private readonly VisualElement _popup;
-    private readonly Button _manualButton;
-    private readonly Button _automaticButton;
     private readonly Label _trackingHint;
+    private readonly Label _messagesHint;
+    private readonly Label _cameraHint;
+    private readonly List<Action> _choiceRefreshers = new List<Action>();
     private readonly VisualElement _startHealthSection;
     private readonly VisualElement _rows;
     private readonly Dictionary<int, StepperRow> _startHealthRows = new Dictionary<int, StepperRow>();
@@ -23,16 +24,17 @@ public sealed class SettingsView : UiView
         _settings = settings;
         _getPlayers = getPlayers;
         _popup = root.Q("settings-popup");
-        _manualButton = root.Q<Button>("track-manual-button");
-        _automaticButton = root.Q<Button>("track-automatic-button");
         _trackingHint = root.Q<Label>("tracking-hint");
+        _messagesHint = root.Q<Label>("messages-hint");
+        _cameraHint = root.Q<Label>("camera-hint");
         _startHealthSection = root.Q("start-health-section");
         _rows = root.Q("start-health-rows");
 
         BindClick(root.Q<Button>("settings-button"), Open);
         BindClick(root.Q<Button>("close-settings-button"), Close);
-        BindClick(_manualButton, ChooseManual);
-        BindClick(_automaticButton, ChooseAutomatic);
+        BindChoice(root, "track-manual-button", "track-automatic-button", () => settings.TrackHeroes, value => settings.TrackHeroes = value);
+        BindChoice(root, "messages-all-button", "messages-necessary-button", () => settings.OnlyNecessaryMessages, value => settings.OnlyNecessaryMessages = value);
+        BindChoice(root, "camera-hide-button", "camera-show-button", () => settings.ShowCameraPicture, value => settings.ShowCameraPicture = value);
         Bind(() => settings.OnChanged += Refresh, () => settings.OnChanged -= Refresh);
         Close();
         Refresh();
@@ -46,8 +48,19 @@ public sealed class SettingsView : UiView
     }
 
     private void Close() => SetVisible(_popup, false);
-    private void ChooseManual() => _settings.TrackHeroes = false;
-    private void ChooseAutomatic() => _settings.TrackHeroes = true;
+
+    // Two buttons for a setting that is either off or on.
+    private void BindChoice(VisualElement root, string offName, string onName, Func<bool> read, Action<bool> write)
+    {
+        Button off = root.Q<Button>(offName), on = root.Q<Button>(onName);
+        BindClick(off, () => write(false));
+        BindClick(on, () => write(true));
+        _choiceRefreshers.Add(() =>
+        {
+            off.EnableInClassList("settings-option--selected", !read());
+            on.EnableInClassList("settings-option--selected", read());
+        });
+    }
 
     private void BuildStartHealthRows()
     {
@@ -65,11 +78,18 @@ public sealed class SettingsView : UiView
     private void Refresh()
     {
         bool isAutomatic = _settings.TrackHeroes;
-        _manualButton.EnableInClassList("settings-option--selected", !isAutomatic);
-        _automaticButton.EnableInClassList("settings-option--selected", isAutomatic);
+        foreach (Action refresh in _choiceRefreshers)
+            refresh();
         _trackingHint.text = isAutomatic
             ? "Das Spiel verrechnet Schaden, Heilung und Gift eurer Helden. Tippt im Kampf auf die Lebenspunkte eines Helden, um sie zu korrigieren, zum Beispiel nach einem Gegenstand."
             : "Ihr verfolgt Lebenspunkte und Statusmarken mit euren Zählern. Das Spiel sagt euch, was sich ändert.";
+
+        _messagesHint.text = _settings.OnlyNecessaryMessages
+            ? "Ihr seht nur, was ihr am Tisch tun müsst, sowie Fähigkeiten und Treffer des Bosses. Was der Bildschirm ohnehin zeigt, läuft ohne Bestätigung ab."
+            : "Jede Phase und jede Wirkung einer Karte wird erklärt. Einfache Hinweise zu Karten bestätigt ihr auch, indem ihr die nächste Karte zeigt.";
+        _cameraHint.text = _settings.ShowCameraPicture
+            ? "Das Bild hilft beim Zielen."
+            : "Karten werden trotzdem gescannt, ein Ton bestätigt jede erkannte Karte. Das Kamerafeld erscheint nur, wenn ihr die Kamera starten müsst.";
 
         SetVisible(_startHealthSection, isAutomatic && _startHealthRows.Count > 0);
         foreach (KeyValuePair<int, StepperRow> entry in _startHealthRows)

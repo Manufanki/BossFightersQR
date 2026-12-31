@@ -25,6 +25,20 @@ public sealed class GameSettings
         set => Write("TrackHeroes", value ? 1 : 0);
     }
 
+    // False: the picture of the camera is hidden while it runs. Cards are scanned anyway.
+    public bool ShowCameraPicture
+    {
+        get => Read("ShowCameraPicture", 1) != 0;
+        set => Write("ShowCameraPicture", value ? 1 : 0);
+    }
+
+    // True: the fight leaves out messages whose content the screen shows anyway.
+    public bool OnlyNecessaryMessages
+    {
+        get => Read("OnlyNecessaryMessages", 0) != 0;
+        set => Write("OnlyNecessaryMessages", value ? 1 : 0);
+    }
+
     // Only for players whose hero and class cards are not known, see Player.HasKnownCards.
     public int GetStartHealth(int playerNumber) => Read(StartHealthKey(playerNumber), Player.DefaultMaxHealth);
 

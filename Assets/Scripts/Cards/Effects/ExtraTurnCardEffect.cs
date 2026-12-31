@@ -11,14 +11,14 @@ public class ExtraTurnCardEffect : CardEffect
     {
         if (targetMode == TargetMode.ActivePlayer)
         {
-            context.Report($"{context.Player.DisplayName} führt sofort 1 weitere Aktion durch.",
+            context.Announce($"{context.Player.DisplayName} führt sofort 1 weitere Aktion durch.",
                 () => context.GrantExtraActions(1));
             return;
         }
 
         if (targetMode.TryReusePrevious(context, out Player previous))
         {
-            context.Report($"{previous.DisplayName} ist sofort an der Reihe.", () => context.GrantExtraTurn(previous));
+            context.Announce($"{previous.DisplayName} ist sofort an der Reihe.", () => context.GrantExtraTurn(previous));
             return;
         }
 

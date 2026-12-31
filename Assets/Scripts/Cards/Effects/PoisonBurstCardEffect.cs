@@ -13,7 +13,7 @@ public class PoisonBurstCardEffect : CardEffect
     {
         int damage = context.Boss.PoisonDamage * times;
         string text = $"Der Boss verliert {damage} Leben durch Gift.";
-        context.Report(removesTokens ? text + " Danach verliert er alle Giftmarker." : text, () =>
+        context.Announce(removesTokens ? text + " Danach verliert er alle Giftmarker." : text, () =>
         {
             context.Boss.LoseHP(damage);
             if (removesTokens)

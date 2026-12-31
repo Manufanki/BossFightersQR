@@ -241,13 +241,43 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 282px;
+    bottom: 290px;
     min-height: 130px;
     max-height: 51%;
     padding: 8px 108px;
     align-items: center;
     justify-content: center;
     background-color: rgba(14, 20, 18, 0.8);
+}
+
+/* Tokens stand between a hero and the text. */
+.tokens-shown .banner { padding: 8px 146px; }
+
+/* The symbol of the rule card, half above the upper edge */
+.banner-symbol {
+    width: 76px;
+    height: 80px;
+    margin-top: -48px;
+    flex-shrink: 0;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.symbol-attack { background-image: url("Art/claw.png"); }
+.symbol-health { background-image: url("Art/symbol-health.png"); }
+.symbol-reaction { background-image: url("Art/symbol-reaction.png"); }
+.symbol-time { background-image: url("Art/symbol-time.png"); }
+.symbol-shield { background-image: url("Art/symbol-shield.png"); }
+
+.next-card-hint {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    color: rgb(190, 186, 176);
+    white-space: normal;
+    -unity-text-align: middle-center;
 }
 
 .banner-title {
@@ -261,6 +291,9 @@
     white-space: normal;
     -unity-text-align: middle-center;
 }
+
+/* A whole sentence instead of a title */
+.banner-title--long { font-size: 23px; }
 
 .banner-text {
     align-self: stretch;
@@ -321,24 +354,32 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 116px;
+    bottom: 124px;
     flex-direction: row;
     justify-content: center;
-}
-
-.shield-row--hidden {
-    visibility: hidden;
 }
 
 .shield {
     width: 86px;
     height: 155px;
-    margin: 0 3px;
+    margin: 0;
     padding-top: 80px;
     align-items: center;
     border-radius: 12px;
     transition-property: scale, translate, rotate;
     transition-duration: 0.15s, 0.08s, 0.08s;
+}
+
+/* New shields grow into place one after another. */
+.shield--arriving {
+    transition-property: scale, opacity;
+    transition-duration: 0.5s, 0.3s;
+    transition-timing-function: ease-out-back, ease-out;
+}
+
+.shield--absent {
+    opacity: 0;
+    scale: 0.2;
 }
 
 .shield-column {
@@ -574,17 +615,60 @@
     height: 80px;
     align-items: center;
     justify-content: flex-end;
+    /* The attack follows the shields. */
     transition-property: opacity, scale;
-    transition-duration: 0.35s;
-}
-
-.hero-value--hidden {
-    opacity: 0;
-    scale: 0.4;
+    transition-duration: 0.3s, 0.6s;
+    transition-timing-function: ease-out, ease-out-back;
+    transition-delay: 0.6s;
 }
 
 .hero-attack { left: 0; }
-.hero-status { right: 0; }
+.hero-status { right: 0; transition-delay: 0.8s; }
+
+.hero-value--hidden {
+    opacity: 0;
+    scale: 0.2;
+    transition-duration: 0.35s;
+    transition-timing-function: ease-in;
+    transition-delay: 0s;
+}
+
+/* Status tokens above the portrait and its gems */
+.hero-tokens {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -28px;
+    height: 30px;
+    flex-direction: row;
+    justify-content: center;
+    transition-property: top;
+    transition-duration: 0.2s;
+}
+
+/* The portrait of the active hero is larger. */
+.hero--active .hero-tokens { top: -42px; }
+
+.hero-token {
+    width: 30px;
+    height: 30px;
+    margin: 0 4px;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+.hero-token-number {
+    position: absolute;
+    right: -7px;
+    bottom: -6px;
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    color: rgb(255, 255, 255);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 1);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(14, 20, 18);
+}
 
 .hero-value-number {
     margin: 0;
@@ -859,7 +943,15 @@
     padding: 0 376px 0 286px;
 }
 
+.phone-landscape .banner-symbol {
+    width: 48px;
+    height: 50px;
+    margin-top: -20px;
+}
+
+.phone-landscape .next-card-hint { font-size: 12px; }
 .phone-landscape .banner-title { font-size: 22px; }
+.phone-landscape .banner-title--long { font-size: 17px; }
 .phone-landscape .banner-text { font-size: 16px; }
 .phone-landscape .message-options { margin-top: 2px; }
 .phone-landscape .message-option {

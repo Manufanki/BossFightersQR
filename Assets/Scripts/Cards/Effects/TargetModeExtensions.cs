@@ -17,17 +17,17 @@ public static class TargetModeExtensions
     {
         if (mode.TryReusePrevious(context, out Player previous))
         {
-            context.Report($"{previous.DisplayName}: {consequence}.", () => apply(previous));
+            context.Announce($"{previous.DisplayName}: {consequence}.", () => apply(previous));
             return;
         }
 
         switch (mode)
         {
             case TargetMode.ActivePlayer:
-                context.Report($"{context.Player.DisplayName}: {consequence}.", () => apply(context.Player));
+                context.Announce($"{context.Player.DisplayName}: {consequence}.", () => apply(context.Player));
                 break;
             case TargetMode.AllPlayers:
-                context.Report($"Alle Helden: {consequence}.", () =>
+                context.Announce($"Alle Helden: {consequence}.", () =>
                 {
                     foreach (Player player in context.Heroes.Players)
                         apply(player);

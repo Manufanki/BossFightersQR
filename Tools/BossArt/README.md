@@ -5,6 +5,7 @@ Alle Bilder sind selbst gezeichnet (Python erzeugt SVG, Chromium macht daraus PN
 - `python3 build.py` baut alle Bosse, `python3 build.py dragon` nur einen.
 - `python3 shield.py` baut die Teile des Schilds (Kopf, Riss, Scherben, Leuchten).
 - `python3 attack.py` baut Pfeil, Schwert, Hiebspur, Magiegeschoss, Plus und Einschlag.
+- `python3 symbols.py` baut die fünf Boss-Symbole der Regelkarte (Angriff, Lebensschwelle, Reaktion, Zeit, Schild).
 - Figuren stehen in `bosses.py`, Landschaften in `scenes.py`, Pinsel in `shapes.py`.
 - Die SVG-Dateien liegen in `svg/`, die PNG-Dateien landen in `Assets/UI/Art`.
 

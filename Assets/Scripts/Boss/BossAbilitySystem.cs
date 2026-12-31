@@ -58,7 +58,7 @@ public class BossAbilitySystem
         int due = 0;
         battleEvent.Hero ??= _getCurrentPlayer();
         var state = new BattleState(_getRound(), _boss.CurrentHP, _boss.MaxHP);
-        var context = new EffectContext(this, battleEvent.Hero, string.Empty);
+        var context = new EffectContext(this, battleEvent.Hero, string.Empty, BossSymbol.None);
 
         // Abilities see the fight as it was when the event happened, whatever the others change.
         BossTrigger[] matching = _boss.Data.modularTriggers.Where(trigger => trigger != null && MayFire(trigger, battleEvent.Hero)
@@ -105,7 +105,7 @@ public class BossAbilitySystem
     // applied effects always agree.
     public PreparedBossTrigger Prepare(BossTrigger trigger, BattleEvent battleEvent)
     {
-        var context = new EffectContext(this, battleEvent.Hero, trigger.triggerName);
+        var context = new EffectContext(this, battleEvent.Hero, trigger.triggerName, trigger.Symbol);
         List<PreparedBossEffect> effects = (trigger.effects ?? new List<BossEffect>())
             .Select(effect => effect?.Prepare(context) ?? new PreparedBossEffect("Diese Fähigkeit enthält einen leeren Effekt."))
             .ToList();
@@ -117,6 +117,7 @@ public class BossAbilitySystem
         private readonly BossAbilitySystem _system;
         private readonly Player _hero;
         private readonly string _title;
+        private readonly BossSymbol _symbol;
         private readonly HashSet<Player> _protected;
         private readonly Dictionary<BossTargetMode, BossTargets> _targets = new Dictionary<BossTargetMode, BossTargets>();
 
@@ -128,17 +129,18 @@ public class BossAbilitySystem
         // Phases have no hero of their own, so the active one counts when the effect is prepared.
         public Player ActiveHero => _hero ?? _system._getCurrentPlayer();
 
-        public EffectContext(BossAbilitySystem system, Player hero, string title, HashSet<Player> isProtected = null)
+        public EffectContext(BossAbilitySystem system, Player hero, string title, BossSymbol symbol, HashSet<Player> isProtected = null)
         {
             _system = system;
             _hero = hero;
             _title = title;
+            _symbol = symbol;
             _protected = isProtected ?? new HashSet<Player>();
         }
 
         public void Protect(Player player) => _protected.Add(player);
         public bool IsProtected(Player player) => _protected.Contains(player);
-        public IBossEffectContext ForHero(Player hero) => new EffectContext(_system, hero, _title, _protected);
+        public IBossEffectContext ForHero(Player hero) => new EffectContext(_system, hero, _title, _symbol, _protected);
 
         public int Evaluate(BossEffectValue value) => value.Evaluate(this);
 
@@ -149,9 +151,9 @@ public class BossAbilitySystem
             return targets;
         }
 
-        public void Tell(string message, Action onDismissed) => _system._interaction.Tell(_title, message, onDismissed);
-        public void Ask(string question, IReadOnlyList<ChoiceOption> options) => _system._interaction.Ask(_title, question, options);
-        public void ChooseHero(string prompt, Action<Player> onChosen) => _system._interaction.ChooseHero(_title, prompt, onChosen);
+        public void Tell(string message, Action onDismissed) => _system._interaction.Tell(_symbol, _title, message, onDismissed);
+        public void Ask(string question, IReadOnlyList<ChoiceOption> options) => _system._interaction.Ask(_symbol, _title, question, options);
+        public void ChooseHero(string prompt, Action<Player> onChosen) => _system._interaction.ChooseHero(_symbol, _title, prompt, onChosen);
         public void ExecutePlannedAttacks(bool planNewAttacks) => _system._interaction.ExecutePlannedAttacks(planNewAttacks);
     }
 }

@@ -7,6 +7,15 @@ public class MessagePopupStep : IGameStep
     private readonly Func<string> _createMessage;
     private readonly Action _onDismissed;
 
+    // Whether players who want only necessary messages can do without this one, because the screen
+    // shows the same. Asked when it is the turn of the step.
+    public Func<bool> IsOptional { get; set; }
+
+    // Whether showing the next card also confirms this message. Not for important ones.
+    public bool CanContinueWithCard { get; set; }
+
+    public BossSymbol Symbol { get; set; }
+
     public MessagePopupStep(string title, string message, Action onDismissed = null)
         : this(title, () => message, onDismissed) { }
 
@@ -20,7 +29,15 @@ public class MessagePopupStep : IGameStep
 
     public void Execute(GameSession session)
     {
-        session.Dialogs.RequestMessage(Title, _createMessage());
+        if (session.OnlyNecessaryMessages && IsOptional != null && IsOptional())
+        {
+            session.Log(_createMessage());
+            OnDismissed();
+            session.CompleteCurrentStep();
+            return;
+        }
+
+        session.Dialogs.RequestMessage(Title, _createMessage(), Symbol, CanContinueWithCard);
     }
 
     public void OnDismissed()

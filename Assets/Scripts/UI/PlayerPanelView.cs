@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine.UIElements;
 
 // One hero at the edge of the screen: portrait with a gem per remaining action, on one side the
@@ -15,10 +14,14 @@ public class PlayerPanelView
     private readonly VisualElement _statusIcon;
     private readonly VisualElement _gemRow;
     private readonly Button _vitals;
+    private readonly VisualElement _tokens;
     private readonly List<VisualElement> _gems = new List<VisualElement>();
     private string _statusArt;
 
     public Player Player { get; }
+
+    // Seats 2 and 5 are in the middle of the left and the right side.
+    public bool IsAtBanner { get; }
     public VisualElement Root { get; }
     public event Action<Player> OnClicked;
     public event Action<Player> OnVitalsClicked;
@@ -26,6 +29,7 @@ public class PlayerPanelView
     public PlayerPanelView(Player player, int seat)
     {
         Player = player;
+        IsAtBanner = seat == 2 || seat == 5;
 
         Root = new VisualElement { name = "hero" };
         Root.AddToClassList("hero");
@@ -48,6 +52,10 @@ public class PlayerPanelView
         _vitals.RegisterCallback<ClickEvent>(click => click.StopPropagation());
         portrait.Add(_vitals);
 
+        _tokens = Add(Root, "hero-tokens");
+        _tokens.name = "hero-tokens";
+        _tokens.pickingMode = PickingMode.Ignore;
+
         _status = AddValue("hero-status", out _statusValue, out _statusIcon);
 
         var name = new Label(player.DisplayName);
@@ -60,7 +68,9 @@ public class PlayerPanelView
     public void ShowAttack(PlannedBossAttack attack, bool hidesEffect = false)
     {
         _attack.EnableInClassList("hero-value--hidden", attack == null || attack.Damage <= 0);
-        _attackValue.text = attack?.Damage.ToString() ?? string.Empty;
+        // A number that fades out stays readable.
+        if (attack != null)
+            _attackValue.text = attack.Damage.ToString();
 
         bool hasStatus = attack != null && attack.StatusEffect != StatusEffectType.None;
         bool showsStatus = hasStatus && !hidesEffect;
@@ -75,16 +85,32 @@ public class PlayerPanelView
 
     public void ShowVitals(Player player)
     {
-        IEnumerable<string> tokens = Player.TokenTypes.Where(type => player.GetTokens(type) > 0)
-            .Select(type => $"{GameText.GetName(type)} {player.GetTokens(type)}");
-        int curses = player.HiddenCurses + player.Curses.Count;
-        if (curses > 0)
-            tokens = tokens.Append(GameText.GetTokens(curses, StatusEffectType.Curse));
-        _vitals.text = string.Join("\n", tokens.Prepend($"{player.Health} / {player.MaxHealth}"));
+        _vitals.text = $"{player.Health} / {player.MaxHealth}";
+
+        _tokens.Clear();
+        foreach (StatusEffectType type in Player.TokenTypes)
+            AddToken(type, player.GetTokens(type));
+        AddToken(StatusEffectType.Curse, player.HiddenCurses + player.Curses.Count);
     }
 
+    // The picture of a status token above the portrait, with the number of tokens on it.
+    private void AddToken(StatusEffectType type, int count)
+    {
+        if (count <= 0)
+            return;
+
+        VisualElement token = Add(_tokens, "hero-token");
+        token.pickingMode = PickingMode.Ignore;
+        token.AddToClassList(HeroCatalog.GetArtClass(type));
+        var number = new Label(count.ToString()) { pickingMode = PickingMode.Ignore };
+        number.AddToClassList("hero-token-number");
+        token.Add(number);
+    }
+
+    public bool HasTokens => _tokens.childCount > 0 && _tokens.style.display != DisplayStyle.None;
+
     public void SetVitalsVisible(bool visible) =>
-        _vitals.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+        _vitals.style.display = _tokens.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
     // Extra actions can exceed the regular budget, so gems are added as needed.
     public void ShowActions(Player player)

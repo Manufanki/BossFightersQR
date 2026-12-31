@@ -14,6 +14,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     private readonly BossAbilitySystem _bossAbilitySystem;
     private readonly GameStepQueue _stepQueue;
     private bool _isBossReturning;
+    private bool _isPhasePopupSkipped;
 
     public GameDialogs Dialogs { get; } = new GameDialogs();
 
@@ -34,6 +35,8 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     public BossController Boss { get; }
     public HeroTracker Heroes { get; }
     public GameOutcome Outcome { get; private set; }
+    // Can be changed in the middle of a fight. An open message stays.
+    public bool OnlyNecessaryMessages { get; set; }
     public bool IsGameOver => Outcome != GameOutcome.None;
 
     // True from the moment the boss has planned its round until its attacks are over. Only then
@@ -53,6 +56,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     public GameSession(GameSetup setup)
     {
         _players = setup.Players;
+        OnlyNecessaryMessages = setup.OnlyNecessaryMessages;
         _stepQueue = new GameStepQueue(this);
         _stepQueue.OnStepCompleted += UpdateScanWindow;
         _stepQueue.OnQueueEmptied += UpdateScanWindow;
@@ -100,7 +104,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             new AttackPhase(setup.PhaseInstructions.attack),
             new StatusPhase(setup.PhaseInstructions.status),
             new DropCardsPhase(setup.PhaseInstructions.dropCards),
-            new DrawCardsPhase(setup.PhaseInstructions.drawCards)
+            new DrawCardsPhase(setup.PhaseInstructions.drawCards, setup.PhaseInstructions.status, setup.PhaseInstructions.dropCards)
         };
 
         _phaseStateMachine = new PhaseStateMachine(phases);
@@ -172,12 +176,16 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             return;
 
         if (Round == data.enrageRound)
-            Enqueue(new MessagePopupStep("Wut", $"{Boss.BossName} wird wütend! Ab jetzt steigen alle Angriffe jede Runde um {data.enrageAttack}."));
+            Enqueue(new MessagePopupStep("Wut", $"{Boss.BossName} wird wütend! Ab jetzt steigen alle Angriffe jede Runde um {data.enrageAttack}.") { Symbol = BossSymbol.Time });
         Boss.AddAttackBonus(data.enrageAttack);
     }
 
     internal IGameStep CreateAttackStep(PlannedBossAttack attack) => new MessagePopupStep(attack.Name, attack.Describe,
-        () => Heroes.ReceiveAttack(attack, () => _bossAbilitySystem.Raise(new HeroHurtEvent { Hero = attack.Target })));
+        () => Heroes.ReceiveAttack(attack, () => _bossAbilitySystem.Raise(new HeroHurtEvent { Hero = attack.Target })))
+    {
+        IsOptional = () => attack.Damage <= 0,
+        Symbol = BossSymbol.Attack
+    };
 
     private void HandleBossTriggerDue(BossTrigger trigger, BattleEvent battleEvent)
     {
@@ -200,14 +208,14 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             {
                 Log(prepared.Summary);
                 ApplyAbility(trigger, prepared);
-            }));
+            }) { Symbol = trigger.Symbol });
         UpdateScanWindow();
     }
 
     private void HandleBossTriggerPrevented(BossTrigger trigger)
     {
         Log($"Boss trigger prevented: {trigger.triggerName}");
-        Enqueue(new MessagePopupStep("Verhindert!", "Der Boss wollte eine Zeit-Fähigkeit einsetzen. Eure Karte hat sie verhindert."));
+        Enqueue(new MessagePopupStep("Verhindert!", "Der Boss wollte eine Zeit-Fähigkeit einsetzen. Eure Karte hat sie verhindert.") { Symbol = BossSymbol.Time });
     }
 
     // Heroes with a matching card may first prevent the ability for themselves.
@@ -233,7 +241,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
                         prepared.Protect(holder);
                     }),
                     new ChoiceOption("Nein")
-                }));
+                }) { Symbol = trigger.Symbol });
         _stepQueue.EnqueueNext(new ActionStep(prepared.Apply));
     }
 
@@ -263,7 +271,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         if (CurrentPhase == GamePhase.Action && CurrentPlayer != null && CurrentPlayer.Has(HeroType.Halfing))
             _stepQueue.EnqueueNext(new MessagePopupStep(CurrentPlayer.DisplayName,
                 $"Du hast einen Schild zerstört. Der Boss verliert {HeroAbilities.HalflingShieldDamage} Leben.",
-                () => Boss.LoseHP(HeroAbilities.HalflingShieldDamage)));
+                () => Boss.LoseHP(HeroAbilities.HalflingShieldDamage)) { IsOptional = () => true, CanContinueWithCard = true });
     }
 
     // The curses received since the last Action phase are turned over one by one.
@@ -308,12 +316,28 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     // Call regularly (every frame); advances to the next phase once nothing is pending.
     public void Tick()
     {
-        if (!IsGameOver && !Dialogs.HasActiveMessagePopup && !_stepQueue.IsBusy)
-            _phaseStateMachine.Tick(this);
+        if (IsGameOver || Dialogs.HasActiveMessagePopup || _stepQueue.IsBusy)
+            return;
+
+        if (_isPhasePopupSkipped)
+        {
+            _isPhasePopupSkipped = false;
+            ExecuteCurrentPhase();
+            return;
+        }
+
+        _phaseStateMachine.Tick(this);
     }
 
-    public void ShowPhasePopup(GamePhase phase, string instructionText)
+    // Without the popup, the phase starts with the next tick, when everyone knows of it.
+    public void ShowPhasePopup(GamePhase phase, string instructionText, bool isNecessary = true)
     {
+        if (OnlyNecessaryMessages && !isNecessary)
+        {
+            _isPhasePopupSkipped = true;
+            return;
+        }
+
         Dialogs.RequestPhasePopup(phase, instructionText);
     }
 
@@ -353,10 +377,9 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         _stepQueue.CompleteCurrentStep();
     }
 
-    public void ShowMessagePopup(string title, string message)
-    {
-        Enqueue(new MessagePopupStep(title, message));
-    }
+    // Why a card was refused. The players answer by showing another one.
+    private void ShowRefusal(string title, string message) =>
+        Enqueue(new MessagePopupStep(title, message) { CanContinueWithCard = true });
 
     // Called by the HUD when an answer of a question is tapped.
     public void ChooseOption(int index)
@@ -391,24 +414,28 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
 
     private void CheckAutoAdvancePhase()
     {
-        if (!IsGameOver && !_stepQueue.IsBusy && !Dialogs.HasActivePhasePopup && !Dialogs.HasActiveMessagePopup)
+        if (!IsGameOver && !_isPhasePopupSkipped && !_stepQueue.IsBusy && !Dialogs.HasActivePhasePopup && !Dialogs.HasActiveMessagePopup)
             _phaseStateMachine.CurrentPhase.OnIdle();
     }
 
     // ICardInteraction implementation
     int ICardInteraction.CurrentRound => Round;
 
-    void ICardInteraction.ShowMessage(string title, string message, Action onDismissed) =>
-        Enqueue(new MessagePopupStep(title, message, onDismissed));
+    void ICardInteraction.ShowMessage(string title, string message, CardMessage kind, Action onDismissed) =>
+        Enqueue(new MessagePopupStep(title, message, onDismissed)
+        {
+            IsOptional = () => kind != CardMessage.Report,
+            CanContinueWithCard = kind != CardMessage.Prompt
+        });
 
     void ICardInteraction.ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options) =>
         Enqueue(new ChoiceStep(title, () => message, options));
 
-    void ICardInteraction.SelectPlayer(Action<Player> onSelected, Func<Player, bool> canSelect) =>
-        Enqueue(new PlayerSelectionStep(onSelected, canSelect));
+    void ICardInteraction.SelectPlayer(string prompt, Action<Player> onSelected, Func<Player, bool> canSelect) =>
+        Enqueue(new PlayerSelectionStep(onSelected, canSelect, prompt));
 
-    void ICardInteraction.SelectShield(Action<ShieldType> onSelected) =>
-        Enqueue(new ShieldSelectionStep(onSelected));
+    void ICardInteraction.SelectShield(string prompt, Action<ShieldType> onSelected) =>
+        Enqueue(new ShieldSelectionStep(onSelected, prompt));
 
     void ICardInteraction.GrantExtraActions(Player player, int count)
     {
@@ -429,15 +456,15 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     void ICardInteraction.PreventNextRecurringAbility() => _bossAbilitySystem.PreventNextRecurring();
 
     // IBossInteraction implementation
-    void IBossInteraction.Tell(string title, string message, Action onDismissed) =>
-        _stepQueue.EnqueueNext(new MessagePopupStep(title, message, onDismissed));
+    void IBossInteraction.Tell(BossSymbol symbol, string title, string message, Action onDismissed) =>
+        _stepQueue.EnqueueNext(new MessagePopupStep(title, message, onDismissed) { Symbol = symbol });
 
-    void IBossInteraction.Ask(string title, string question, IReadOnlyList<ChoiceOption> options) =>
-        _stepQueue.EnqueueNext(new ChoiceStep(title, () => question, options));
+    void IBossInteraction.Ask(BossSymbol symbol, string title, string question, IReadOnlyList<ChoiceOption> options) =>
+        _stepQueue.EnqueueNext(new ChoiceStep(title, () => question, options) { Symbol = symbol });
 
-    void IBossInteraction.ChooseHero(string title, string prompt, Action<Player> onChosen)
+    void IBossInteraction.ChooseHero(BossSymbol symbol, string title, string prompt, Action<Player> onChosen)
     {
-        _stepQueue.EnqueueNext(new MessagePopupStep(title, prompt));
+        _stepQueue.EnqueueNext(new MessagePopupStep(title, prompt) { Symbol = symbol });
         _stepQueue.EnqueueNext(new PlayerSelectionStep(onChosen, null));
     }
 
@@ -542,6 +569,12 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             return false;
         }
 
+        if (_phaseStateMachine.CurrentPhase.IsComplete)
+        {
+            Log($"Card '{qrId}' ignored: all actions are used.");
+            return false;
+        }
+
         if (_stepQueue.IsBusy)
         {
             Log($"Card '{qrId}' ignored: an interaction is still resolving.");
@@ -558,7 +591,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         if (!_cardRegistry.TryGetCard(qrId, out CardData card))
         {
             Log($"No card registered for QR ID '{qrId}'.");
-            ShowMessagePopup("Unbekannte Karte", $"Zu diesem QR-Code gibt es keine Karte: {qrId}");
+            ShowRefusal("Unbekannte Karte", $"Zu diesem QR-Code gibt es keine Karte: {qrId}");
             return false;
         }
 
@@ -567,7 +600,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             string message = $"Die Karte ist nur für {GameText.GetName(card.heroType, card.classType)}, " +
                 $"nicht für {CurrentPlayer.DisplayName}.";
             Log($"Card '{card.cardName}' cannot be played: {message}");
-            ShowMessagePopup("Karte passt nicht", message);
+            ShowRefusal("Karte passt nicht", message);
             return false;
         }
 
@@ -591,7 +624,25 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
 
     private void UpdateScanWindow()
     {
-        OnScanWindowUpdated?.Invoke(CanScanCard);
+        OnScanWindowUpdated?.Invoke(IsWaitingForCard);
+    }
+
+    // True if a card shown now is played, or at least confirms the open message.
+    public bool IsWaitingForCard => CanScanCard || CanContinueWithCard;
+
+    private bool CanContinueWithCard => !IsGameOver
+        && Dialogs.HasActiveMessagePopup
+        && Dialogs.CanContinueWithCard
+        && CurrentPhase == GamePhase.Action
+        && CurrentPlayer != null;
+
+    // The players show the next card instead of confirming what they have read. Returns whether
+    // the card can be played now; an important message or a choice still has to be answered first.
+    public bool ContinueToNextCard()
+    {
+        while (CanContinueWithCard)
+            DismissMessagePopup();
+        return CanScanCard;
     }
 
     public bool CanScanCard => !IsGameOver
@@ -599,6 +650,8 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         && !Dialogs.HasActivePhasePopup
         && !Dialogs.HasActiveMessagePopup
         && CurrentPhase == GamePhase.Action
+        // The last action is used, and the next phase starts with the next tick.
+        && !_phaseStateMachine.CurrentPhase.IsComplete
         && CurrentPlayer != null;
 
     private bool CanCurrentPlayerUseCard(CardData card)

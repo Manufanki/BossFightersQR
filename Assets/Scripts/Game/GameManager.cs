@@ -20,6 +20,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private QRCodeReader qrCodeReader;
     [SerializeField] private PhaseInstructions phaseInstructions = new PhaseInstructions();
 
+    private readonly ScannedCodeFilter _scannedCodes = new ScannedCodeFilter();
     private GameSession _session;
 
     public GameSettings Settings { get; } = new GameSettings();
@@ -58,6 +59,7 @@ public class GameManager : MonoBehaviour
             Curses = referenceCards != null ? referenceCards.Curses : new List<CurseCardData>(),
             ActionsPerPlayer = actionsPerPlayer,
             TrackHeroes = Settings.TrackHeroes,
+            OnlyNecessaryMessages = Settings.OnlyNecessaryMessages,
             PhaseInstructions = phaseInstructions
         });
         session.OnActionLog += message => Debug.Log($"[GameManager] {message}");
@@ -84,6 +86,7 @@ public class GameManager : MonoBehaviour
     private void ApplySettings()
     {
         Session.Heroes.SetAutomatic(Settings.TrackHeroes);
+        Session.OnlyNecessaryMessages = Settings.OnlyNecessaryMessages;
         foreach (Player player in players.Where(player => !player.HasKnownCards))
         {
             int startHealth = Settings.GetStartHealth(player.PlayerNumber);
@@ -103,6 +106,7 @@ public class GameManager : MonoBehaviour
         }
 
         qrCodeReader.OnQRCodeScanned += HandleQRCodeScanned;
+        qrCodeReader.OnCodeSeenWhilePaused += HandleCodeSeenWhilePaused;
         Session.OnScanWindowUpdated += qrCodeReader.SetScanningEnabled;
     }
 
@@ -114,6 +118,7 @@ public class GameManager : MonoBehaviour
             return;
 
         qrCodeReader.OnQRCodeScanned -= HandleQRCodeScanned;
+        qrCodeReader.OnCodeSeenWhilePaused -= HandleCodeSeenWhilePaused;
         Session.OnScanWindowUpdated -= qrCodeReader.SetScanningEnabled;
     }
 
@@ -121,5 +126,23 @@ public class GameManager : MonoBehaviour
 
     private void Update() => Session.Tick();
 
-    private void HandleQRCodeScanned(string qrId) => Session.UseCardByQrId(qrId);
+    private void HandleCodeSeenWhilePaused(string qrId) => _scannedCodes.KeepIfStillThere(qrId, Time.realtimeSinceStartup);
+
+    // Without popups the next action starts while the played card is still in front of the camera.
+    private void HandleQRCodeScanned(string qrId)
+    {
+        if (_scannedCodes.IsNew(qrId, Time.realtimeSinceStartup))
+        {
+            if (Session.ContinueToNextCard())
+            {
+                ScanSound.Play();
+                Session.UseCardByQrId(qrId);
+            }
+            else
+                _scannedCodes.Forget();
+        }
+
+        // The reader stops after every code.
+        qrCodeReader.SetScanningEnabled(Session.IsWaitingForCard);
+    }
 }

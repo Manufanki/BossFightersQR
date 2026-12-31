@@ -15,15 +15,22 @@ public class GameDialogs
 
     // The answers to choose from. Empty for a message that is only acknowledged.
     public IReadOnlyList<string> ActiveOptions { get; private set; } = Array.Empty<string>();
+    public BossSymbol ActiveSymbol { get; private set; }
+
+    // True if the players may simply show the next card instead of confirming the message.
+    public bool CanContinueWithCard { get; private set; }
     public bool IsChoosing => HasActiveMessagePopup && ActiveOptions.Count > 0;
 
     public bool IsSelectingPlayer { get; private set; }
     public bool IsSelectingShield { get; private set; }
+    // What the open selection is for, or null if a message has already told.
+    public string SelectionPrompt { get; private set; }
     public bool IsStartPlayerSelectionActive { get; set; }
 
     public event Action<GamePhase, string> OnPhasePopupRequested;
     public event Action OnPhasePopupDismissed;
     public event Action<string, string> OnMessagePopupRequested;
+    public event Action OnMessageDismissed;
     public event Action<bool> OnPlayerSelectionChanged;
     public event Action<bool> OnShieldSelectionChanged;
 
@@ -41,10 +48,16 @@ public class GameDialogs
         OnPhasePopupDismissed?.Invoke();
     }
 
-    public void RequestMessage(string title, string message) => RequestChoice(title, message, Array.Empty<string>());
+    public void RequestMessage(string title, string message, BossSymbol symbol = BossSymbol.None, bool canContinueWithCard = false) =>
+        Request(title, message, Array.Empty<string>(), symbol, canContinueWithCard);
 
-    public void RequestChoice(string title, string message, IReadOnlyList<string> options)
+    public void RequestChoice(string title, string message, IReadOnlyList<string> options, BossSymbol symbol = BossSymbol.None) =>
+        Request(title, message, options, symbol, false);
+
+    private void Request(string title, string message, IReadOnlyList<string> options, BossSymbol symbol, bool canContinueWithCard)
     {
+        ActiveSymbol = symbol;
+        CanContinueWithCard = canContinueWithCard;
         ActiveOptions = options;
         HasActiveMessagePopup = true;
         ActiveMessageTitle = title;
@@ -55,6 +68,7 @@ public class GameDialogs
     public void DismissMessage()
     {
         HasActiveMessagePopup = false;
+        OnMessageDismissed?.Invoke();
     }
 
     // Withdraws every open dialog and selection (used when the fight ends).
@@ -70,8 +84,9 @@ public class GameDialogs
             EndShieldSelection();
     }
 
-    public void BeginPlayerSelection()
+    public void BeginPlayerSelection(string prompt = null)
     {
+        SelectionPrompt = prompt;
         IsSelectingPlayer = true;
         OnPlayerSelectionChanged?.Invoke(true);
     }
@@ -82,8 +97,9 @@ public class GameDialogs
         OnPlayerSelectionChanged?.Invoke(false);
     }
 
-    public void BeginShieldSelection()
+    public void BeginShieldSelection(string prompt = null)
     {
+        SelectionPrompt = prompt;
         IsSelectingShield = true;
         OnShieldSelectionChanged?.Invoke(true);
     }

@@ -11,6 +11,7 @@ public class BossCounterTrigger : BossTrigger
     public int reaches = 3;
 
     public override TriggerRepeat Repeat => TriggerRepeat.Always;
+    public override BossSymbol Symbol => BossSymbol.Time;
 
     public override bool Matches(BattleEvent battleEvent, BattleState state) =>
         battleEvent is CounterChangedEvent changed && changed.Counter == counter && HasReached(changed);

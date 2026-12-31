@@ -1,13 +1,33 @@
+using System.Collections.Generic;
 using System.Linq;
 
 // Phase 7: players draw back up to their hand limit.
 public sealed class DrawCardsPhase : PopupPhase
 {
     public override GamePhase PhaseId => GamePhase.DrawCards;
-    public DrawCardsPhase(string instructionText) : base(instructionText) { }
+    private readonly string _statusInstruction;
+    private readonly string _dropInstruction;
+
+    public DrawCardsPhase(string instructionText, string statusInstruction, string dropInstruction) : base(instructionText)
+    {
+        _statusInstruction = statusInstruction;
+        _dropInstruction = dropInstruction;
+    }
+
+    // The only pause at the end of a round, so it also reminds of phases 5 and 6 if they were left out.
+    protected override bool IsPopupNecessary(GameSession session) => true;
 
     protected override string Describe(GameSession session, string instructionText) =>
-        GameText.AddHandLimits(instructionText, session.Heroes.Players);
+        GameText.AddHandLimits(session.OnlyNecessaryMessages ? DescribeEndOfRound(session, instructionText) : instructionText, session.Heroes.Players);
+
+    private string DescribeEndOfRound(GameSession session, string instructionText)
+    {
+        var steps = new List<string> { _dropInstruction, instructionText };
+        // The players take the damage of their own poison unless the app does it.
+        if (!session.Heroes.IsAutomatic)
+            steps.Insert(0, _statusInstruction);
+        return string.Join(" ", steps);
+    }
 
     public override void Execute(GameSession session)
     {

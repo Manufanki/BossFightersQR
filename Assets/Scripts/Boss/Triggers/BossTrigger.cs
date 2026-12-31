@@ -37,6 +37,9 @@ public abstract class BossTrigger
     // Recurring abilities (hourglass) can be prevented by cards.
     public virtual bool IsRecurring => false;
 
+    // What the rule card calls this kind of ability.
+    public virtual BossSymbol Symbol => BossSymbol.None;
+
     // True if the event fulfils this trigger's condition. Repeats are handled by the caller.
     public abstract bool Matches(BattleEvent battleEvent, BattleState state);
 

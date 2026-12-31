@@ -8,6 +8,8 @@ public sealed class PlanningPhase : PopupPhase
     protected override string Describe(GameSession session, string instructionText) =>
         session.Round == 1 ? GameText.AddHandLimits(instructionText, session.Heroes.Players) : instructionText;
 
+    protected override bool IsPopupNecessary(GameSession session) => session.Round == 1;
+
     public override void Execute(GameSession session)
     {
         // Before the triggers, which may strengthen the new shields.

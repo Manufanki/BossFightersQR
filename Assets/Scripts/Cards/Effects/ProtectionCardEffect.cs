@@ -15,7 +15,7 @@ public class ProtectionCardEffect : CardEffect
 
         if (targetMode.TryReusePrevious(context, out Player previous))
         {
-            context.Report($"Schutz: Der Angriff auf {previous.DisplayName} sinkt um {amount}.",
+            context.Announce($"Schutz: Der Angriff auf {previous.DisplayName} sinkt um {amount}.",
                 () => Protect(previous));
             return;
         }

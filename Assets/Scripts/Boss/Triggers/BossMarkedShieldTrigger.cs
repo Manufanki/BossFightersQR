@@ -8,6 +8,7 @@ public class BossMarkedShieldTrigger : BossTrigger
     public ShieldMark mark = ShieldMark.Poison;
 
     public override TriggerRepeat Repeat => TriggerRepeat.Always;
+    public override BossSymbol Symbol => BossSymbol.Shield;
 
     public override bool Matches(BattleEvent battleEvent, BattleState state) =>
         battleEvent is ShieldBrokenEvent broken && broken.Mark == mark && mark != ShieldMark.None;

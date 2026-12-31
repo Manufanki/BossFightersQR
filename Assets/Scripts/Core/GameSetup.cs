@@ -14,6 +14,9 @@ public class GameSetup
     // True if the app tracks hero health and tokens instead of the players.
     public bool TrackHeroes;
 
+    // True if messages are left out whose content the screen shows anyway.
+    public bool OnlyNecessaryMessages;
+
     // Null if real players move their cards.
     public ICardTable CardTable;
 

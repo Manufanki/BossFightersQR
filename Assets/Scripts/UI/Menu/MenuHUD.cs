@@ -100,7 +100,8 @@ public class MenuHUD : MonoBehaviour
         if (_root == null)
             return;
 
-        var settings = new SettingsView(_root, new GameSettings(), CreatePlayers);
+        var gameSettings = new GameSettings();
+        var settings = new SettingsView(_root, gameSettings, CreatePlayers);
         _popup = new MenuPopup(_root);
         IEnumerable<CardData> cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
         _overview = new OverviewScreen(_root, library, _groups, () => ShowGroups(ShowOverview), ShowBossList);
@@ -114,7 +115,7 @@ public class MenuHUD : MonoBehaviour
         _bossInfo = new BossInfoScreen(_root, _groups, analysis, ShowBossList, StartFight);
         if (analysis != null)
             _views.Add(analysis);
-        _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader), _overview, _groupList, _group, _table, _bossList, _bossInfo });
+        _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader, gameSettings), _overview, _groupList, _group, _table, _bossList, _bossInfo });
         _showCurrent();
 
         if (_rankNews != null)
