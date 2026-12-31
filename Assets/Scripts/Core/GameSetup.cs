@@ -17,7 +17,7 @@ public class GameSetup
     // True if messages are left out whose content the screen shows anyway.
     public bool OnlyNecessaryMessages;
 
-    // Null if real players move their cards.
+    // A VirtualTable for virtual cards. Null if the players move real cards.
     public ICardTable CardTable;
 
     public PhaseInstructions PhaseInstructions = new PhaseInstructions();

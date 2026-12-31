@@ -24,7 +24,7 @@ public static class HeroAbilities
             return;
 
         context.Report($"{player.DisplayName}: Spiele die oberste Karte deines Nachziehstapels oder nutze Opas Glasauge.",
-            () => context.GrantExtraTurn(player, CardPlay.FromPile()));
+            () => context.GrantExtraTurn(player, CardPlay.FromPile(canSortPile: true)));
     }
 
     // Druid: the first protection of the round has an additional lightning.
@@ -40,7 +40,7 @@ public static class HeroAbilities
 
         if (wasFullyBlocked && player.Has(HeroType.Dwarf))
             context.Choose($"{player.DisplayName}: Die Attacke ist ganz abgewehrt. Möchtest du eine Handkarte mit einem Angriff spielen oder den Trinkschlauch nutzen?",
-                new ChoiceOption("Ja", () => context.GrantExtraTurn(player)),
+                new ChoiceOption("Ja", () => context.GrantExtraTurn(player, CardPlay.WithAttack())),
                 new ChoiceOption("Nein"));
     }
 }

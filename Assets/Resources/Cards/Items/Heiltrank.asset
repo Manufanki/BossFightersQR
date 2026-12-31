@@ -18,6 +18,8 @@ MonoBehaviour:
   heroType: 0
   classType: 0
   isItem: 1
+  usesPerHero: 1
+  picture: {fileID: 2800000, guid: 7738ec7a5cc652eca0bf7a6fdb87e809, type: 3}
   effects:
   - rid: 1420733465505785061
   references:

@@ -49,8 +49,10 @@ public sealed class TurnBannerView : HudView
             return Session.Dialogs.SelectionPrompt ?? "Tippt auf einen Helden.";
         if (Session.Dialogs.IsSelectingShield)
             return Session.Dialogs.SelectionPrompt ?? "Tippt auf einen Schild.";
-        return Session.CurrentPhase == GamePhase.Action && Session.CurrentPlayer != null
-            ? $"{Session.CurrentPlayer.DisplayName}, führe 1 Aktion durch."
-            : string.Empty;
+        if (Session.CurrentPhase != GamePhase.Action || Session.CurrentPlayer == null)
+            return string.Empty;
+        return Session.Table is { MustPlayFromPile: true }
+            ? $"{Session.CurrentPlayer.DisplayName}, spiele vom Nachziehstapel."
+            : $"{Session.CurrentPlayer.DisplayName}, führe 1 Aktion durch.";
     }
 }

@@ -25,6 +25,14 @@ public sealed class GameSettings
         set => Write("TrackHeroes", value ? 1 : 0);
     }
 
+    // True: the heroes build decks before a fight and play their cards on the screen instead of
+    // showing printed ones to the camera. A running fight keeps the cards it started with.
+    public bool VirtualCards
+    {
+        get => Read("VirtualCards", 0) != 0;
+        set => Write("VirtualCards", value ? 1 : 0);
+    }
+
     // False: the picture of the camera is hidden while it runs. Cards are scanned anyway.
     public bool ShowCameraPicture
     {

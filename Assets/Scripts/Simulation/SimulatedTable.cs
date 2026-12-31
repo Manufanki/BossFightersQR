@@ -2,32 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// The cards of one hero: everything the players hold in their hands instead of the app.
-public sealed class SimulatedSeat
+// The cards of one hero and what the hero thinks of them.
+public sealed class SimulatedSeat : CardPiles
 {
-    public Player Player;
     public int BaseHandLimit;
-    public readonly List<CardData> Hand = new List<CardData>();
-
-    // The last card is on top.
-    public readonly List<CardData> DrawPile = new List<CardData>();
-    public readonly List<CardData> DiscardPile = new List<CardData>();
-    public readonly List<CardData> PlayArea = new List<CardData>();
-    public readonly List<CardData> Lost = new List<CardData>();
-    public readonly List<CardData> Removed = new List<CardData>();
-    public readonly List<(Ward Ward, CardData Card)> Wards = new List<(Ward, CardData)>();
     public CardData[] Loot = Array.Empty<CardData>();
     public CardData[] Deck;
     public float KeepValue;
 
     public int HandLimit => Math.Max(0, BaseHandLimit - Player.HandLimitReduction);
-
-    public IEnumerable<CardData> AllCards => Hand.Concat(DrawPile).Concat(DiscardPile).Concat(PlayArea).Concat(Lost)
-        .Concat(Removed).Concat(Wards.Select(ward => ward.Card));
 }
-
-// How the next card from the pile is chosen.
-public enum PileMode { Top, BestOfThree, FromDiscardPile }
 
 // The physical table of one fight.
 public sealed class SimulatedTable : ICardTable
@@ -42,7 +26,7 @@ public sealed class SimulatedTable : ICardTable
     public HeroBrain Brain { get; set; }
     public int SlimePile { get; private set; } = SlimeCards;
     public int Potions { get; set; }
-    public PileMode NextPileMode { get; set; }
+    public SpecialRule NextPileMode { get; set; }
     public Player LastDrawTarget { get; private set; }
     public SimulatedSeat this[Player player] => _byPlayer[player];
 
@@ -55,37 +39,11 @@ public sealed class SimulatedTable : ICardTable
         Potions = seats.Count;
     }
 
-    public void Shuffle(List<CardData> cards)
-    {
-        for (int i = cards.Count - 1; i > 0; i--)
-        {
-            int j = _random.Range(0, i + 1);
-            (cards[i], cards[j]) = (cards[j], cards[i]);
-        }
-    }
+    public bool LetsPlayersChoose => false;
 
-    // Null if both piles are empty.
-    public CardData TakeTop(SimulatedSeat seat)
-    {
-        if (seat.DrawPile.Count == 0)
-        {
-            seat.DrawPile.AddRange(seat.DiscardPile);
-            seat.DiscardPile.Clear();
-            Shuffle(seat.DrawPile);
-        }
-        if (seat.DrawPile.Count == 0)
-            return null;
-
-        CardData card = seat.DrawPile[^1];
-        seat.DrawPile.RemoveAt(seat.DrawPile.Count - 1);
-        return card;
-    }
-
-    public void Draw(SimulatedSeat seat, int count)
-    {
-        for (int i = 0; i < count && TakeTop(seat) is CardData card; i++)
-            seat.Hand.Add(card);
-    }
+    public void Shuffle(List<CardData> cards) => CardPiles.Shuffle(cards, _random);
+    public CardData TakeTop(SimulatedSeat seat) => seat.TakeTop(_random);
+    public void Draw(SimulatedSeat seat, int count) => seat.Draw(count, _random);
 
     public void DrawByCard(Player player, Player previousTarget, TargetMode mode, int count)
     {
@@ -108,12 +66,11 @@ public sealed class SimulatedTable : ICardTable
         }
     }
 
-    public void PrepareSpecial(string description)
+    // Slime recovers its lost cards when it is put down, and nobody uses Opas Glasauge.
+    public void PrepareSpecial(Player player, SpecialRule rule)
     {
-        if (description.StartsWith("Schau dir die obersten 3 Karten", StringComparison.Ordinal))
-            NextPileMode = PileMode.BestOfThree;
-        else if (description.StartsWith("Spiele 1 Karte aus deinem Ablagestapel", StringComparison.Ordinal))
-            NextPileMode = PileMode.FromDiscardPile;
+        if (rule == SpecialRule.PlayBestOfThree || rule == SpecialRule.PlayFromDiscardPile)
+            NextPileMode = rule;
     }
 
     public void MoveByBoss(Player player, BossCardAction action, int count)
@@ -129,22 +86,12 @@ public sealed class SimulatedTable : ICardTable
                 case BossCardAction.LoseFromDrawPile: MoveTop(seat, seat.Lost); break;
                 case BossCardAction.DiscardFromHand: MoveWorst(seat, seat.DiscardPile); break;
                 case BossCardAction.LoseFromHand: MoveWorst(seat, seat.Lost); break;
-                case BossCardAction.LosePlayedCard:
-                    if (seat.PlayArea.Count > 0)
-                    {
-                        seat.Lost.Add(seat.PlayArea[^1]);
-                        seat.PlayArea.RemoveAt(seat.PlayArea.Count - 1);
-                    }
-                    break;
+                case BossCardAction.LosePlayedCard: seat.LoseLastPlayedCard(); break;
             }
         }
     }
 
-    public void MoveTop(SimulatedSeat seat, List<CardData> target)
-    {
-        if (TakeTop(seat) is CardData card)
-            target.Add(card);
-    }
+    public void MoveTop(SimulatedSeat seat, List<CardData> target) => seat.MoveTop(target, _random);
 
     private void MoveWorst(SimulatedSeat seat, List<CardData> target)
     {
@@ -181,24 +128,17 @@ public sealed class SimulatedTable : ICardTable
             seat.PlayArea.Add(card);
     }
 
-    // Wards the app took away go to the discard pile.
     public void DiscardUsedWards()
     {
         foreach (SimulatedSeat seat in Seats)
-            for (int i = seat.Wards.Count - 1; i >= 0; i--)
-                if (!seat.Player.HasWard(seat.Wards[i].Ward))
-                {
-                    seat.DiscardPile.Add(seat.Wards[i].Card);
-                    seat.Wards.RemoveAt(i);
-                }
+            seat.DiscardUsedWards();
     }
 
     public void DropCards()
     {
         foreach (SimulatedSeat seat in Seats)
         {
-            seat.DiscardPile.AddRange(seat.PlayArea);
-            seat.PlayArea.Clear();
+            seat.DiscardPlayedCards();
             foreach (CardData card in Brain.ChooseDiscards(seat))
             {
                 seat.Hand.Remove(card);

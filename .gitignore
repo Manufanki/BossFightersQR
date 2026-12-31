@@ -107,3 +107,6 @@ InitTestScene*.unity*
 
 # Local build report of the Unity CLI
 unity-build.provenance.json
+
+# Python
+__pycache__/

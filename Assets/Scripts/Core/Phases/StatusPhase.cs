@@ -17,21 +17,29 @@ public sealed class StatusPhase : PopupPhase
         if (heroes.IsAutomatic)
             foreach (Player player in heroes.Players)
                 for (int i = 1; i <= player.GetTokens(StatusEffectType.Fire); i++)
-                    session.Enqueue(CreateFireChoice(heroes, player, i));
+                    session.Enqueue(CreateFireChoice(session, player, i));
 
         session.RaisePhaseTriggers(PhaseId);
     }
 
     // Every fire token costs a card or health in each Status phase; tokens stay with the hero.
-    private static IGameStep CreateFireChoice(HeroTracker heroes, Player player, int number)
+    private static IGameStep CreateFireChoice(GameSession session, Player player, int number)
     {
         string count = player.GetTokens(StatusEffectType.Fire) > 1 ? $" (Feuermarker {number} von {player.GetTokens(StatusEffectType.Fire)})" : string.Empty;
         return new ChoiceStep("Feuer",
-            () => $"{player.DisplayName}: Decke die oberste Karte deines Nachziehstapels auf{count}.\nEntferne sie für den restlichen Bosskampf aus dem Spiel, oder lege sie ab und verliere 2 Leben.",
+            () => $"{Reveal(session, player)}{count}.\nEntferne sie für den restlichen Bosskampf aus dem Spiel, oder lege sie ab und verliere 2 Leben.",
             new[]
             {
-                new ChoiceOption("Karte entfernen"),
-                new ChoiceOption("2 Leben verlieren", () => heroes.Damage(player, 2))
+                new ChoiceOption("Karte entfernen", () => session.Table?.BurnTop(player, true)),
+                new ChoiceOption("2 Leben verlieren", () =>
+                {
+                    session.Table?.BurnTop(player, false);
+                    session.Heroes.Damage(player, 2);
+                })
             });
     }
+
+    private static string Reveal(GameSession session, Player player) => session.Table == null
+        ? $"{player.DisplayName}: Decke die oberste Karte deines Nachziehstapels auf"
+        : $"{player.DisplayName}: Die oberste Karte deines Nachziehstapels ist „{session.Table.RevealTop(player)?.cardName ?? "keine"}“";
 }

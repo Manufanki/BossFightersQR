@@ -5,11 +5,21 @@ public readonly struct CardPlay
     public readonly bool IsFromPile;
     public readonly bool IgnoresLightning;
 
-    public static CardPlay FromPile(bool ignoresLightning = false) => new CardPlay(true, ignoresLightning);
+    // Only checked with virtual cards: a hand card with an attack or the waterskin (dwarf).
+    public readonly bool MustAttack;
 
-    private CardPlay(bool isFromPile, bool ignoresLightning)
+    // Instead of playing the card, the pile may be sorted with Opas Glasauge (troll).
+    public readonly bool CanSortPile;
+
+    public static CardPlay FromPile(bool ignoresLightning = false, bool canSortPile = false) =>
+        new CardPlay(true, ignoresLightning, false, canSortPile);
+    public static CardPlay WithAttack() => new CardPlay(false, false, true, false);
+
+    private CardPlay(bool isFromPile, bool ignoresLightning, bool mustAttack, bool canSortPile)
     {
         IsFromPile = isFromPile;
         IgnoresLightning = ignoresLightning;
+        MustAttack = mustAttack;
+        CanSortPile = canSortPile;
     }
 }

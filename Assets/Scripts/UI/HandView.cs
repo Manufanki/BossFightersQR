@@ -1,0 +1,213 @@
+using System;
+using UnityEngine.UIElements;
+
+// The virtual cards of one hero: hand, draw pile and the items of the group. It opens with a tap on
+// a hero, follows the hero whose turn it is and stays open until it is minimized.
+public sealed class HandView : HudView
+{
+    private const string OpenClass = "hand-open";
+
+    private readonly VisualElement _root;
+    private readonly VisualElement _panel;
+    private readonly Label _title;
+    private readonly Button _drawPile;
+    private readonly Label _drawCount;
+    private readonly Label _discardCount;
+    private readonly ScrollView _hand;
+    private readonly ScrollView _actions;
+    private readonly VisualElement _popup;
+    private readonly VisualElement _popupCard;
+    private readonly Label _obstacle;
+    private readonly Button _playButton;
+
+    // The hero whose tile was tapped, until the next turn. Null: the hero whose turn it is.
+    private Player _viewed;
+    private bool _isOpen;
+
+    // The card shown large, and what its button does.
+    private CardData _shownCard;
+    private bool _isItemShown;
+
+    public HandView(VisualElement root, GameSession session) : base(session)
+    {
+        _root = root;
+        _panel = root.Q("hand-panel");
+        _title = root.Q<Label>("hand-title");
+        _drawPile = root.Q<Button>("draw-pile");
+        _drawCount = root.Q<Label>("draw-pile-count");
+        _discardCount = root.Q<Label>("discard-count");
+        _hand = root.Q<ScrollView>("hand-cards");
+        _actions = root.Q<ScrollView>("hand-actions");
+        _popup = root.Q("card-popup");
+        _popupCard = root.Q("card-popup-card");
+        _obstacle = root.Q<Label>("card-popup-obstacle");
+        _playButton = root.Q<Button>("card-popup-play");
+
+        Bind(() => { }, () => root.RemoveFromClassList(OpenClass));
+        SetVisible(_popup, false);
+        if (session.Table == null)
+        {
+            SetVisible(_panel, false);
+            return;
+        }
+
+        BindClick(root.Q<Button>("hand-minimize-button"), Minimize);
+        BindClick(root.Q<Button>("card-popup-close"), HideCard);
+        BindClick(_playButton, PlayShownCard);
+        BindClick(_drawPile, () => session.Table.PlayFromPile());
+
+        Action<Player> followPlayer = _ => Follow();
+        Action<GamePhase> followPhase = _ => Follow();
+        Action<bool> refresh = _ => Refresh();
+        Action<string, string> refreshMessage = (title, message) => Refresh();
+        Action<GamePhase, string> refreshPhase = (phase, text) => Refresh();
+        GameDialogs dialogs = session.Dialogs;
+        Bind(() => session.OnCurrentPlayerChanged += followPlayer, () => session.OnCurrentPlayerChanged -= followPlayer);
+        Bind(() => session.OnPhaseChanged += followPhase, () => session.OnPhaseChanged -= followPhase);
+        Bind(() => session.OnScanWindowUpdated += refresh, () => session.OnScanWindowUpdated -= refresh);
+        Bind(() => session.Table.OnChanged += Refresh, () => session.Table.OnChanged -= Refresh);
+        Bind(() => dialogs.OnPlayerSelectionChanged += refresh, () => dialogs.OnPlayerSelectionChanged -= refresh);
+        Bind(() => dialogs.OnShieldSelectionChanged += refresh, () => dialogs.OnShieldSelectionChanged -= refresh);
+        Bind(() => dialogs.OnMessagePopupRequested += refreshMessage, () => dialogs.OnMessagePopupRequested -= refreshMessage);
+        Bind(() => dialogs.OnMessageDismissed += Refresh, () => dialogs.OnMessageDismissed -= Refresh);
+        Bind(() => dialogs.OnPhasePopupRequested += refreshPhase, () => dialogs.OnPhasePopupRequested -= refreshPhase);
+        Bind(() => dialogs.OnPhasePopupDismissed += Refresh, () => dialogs.OnPhasePopupDismissed -= Refresh);
+        EventCallback<GeometryChangedEvent> resize = _ => Refresh();
+        Bind(() => root.RegisterCallback(resize), () => root.UnregisterCallback(resize));
+        Refresh();
+    }
+
+    private VirtualTable Table => Session.Table;
+
+    public void Open(Player player)
+    {
+        if (Table == null)
+            return;
+
+        _isOpen = true;
+        _viewed = player;
+        Refresh();
+    }
+
+    private void Minimize()
+    {
+        _isOpen = false;
+        _viewed = null;
+        Refresh();
+    }
+
+    private void Follow()
+    {
+        _viewed = null;
+        HideCard();
+        Refresh();
+    }
+
+    private Player ShownPlayer => _viewed ?? (Session.CurrentPhase == GamePhase.Action ? Session.CurrentPlayer : null);
+
+    private bool IsTurnShown => Session.CurrentPhase == GamePhase.Action && ShownPlayer == Session.CurrentPlayer && Session.IsWaitingForCard;
+
+    // Phones held sideways are too low for the hand and the banner.
+    private bool IsBannerNeeded => _root.ClassListContains("phone-landscape") && !(Session.CurrentPhase == GamePhase.Action && Session.CanScanCard)
+        && (Session.Dialogs.HasActivePhasePopup || Session.Dialogs.HasActiveMessagePopup || Session.Dialogs.IsSelectingPlayer || Session.Dialogs.IsSelectingShield);
+
+    private void Refresh()
+    {
+        Player player = ShownPlayer;
+        bool isVisible = _isOpen && player != null && !Session.IsGameOver && !IsBannerNeeded;
+        SetVisible(_panel, isVisible);
+        _root.EnableInClassList(OpenClass, isVisible);
+        if (_shownCard != null)
+            ShowObstacle();
+        if (!isVisible)
+            return;
+
+        CardPiles piles = Table[player];
+        bool isFromPile = IsTurnShown && Table.MustPlayFromPile;
+        _title.text = isFromPile
+            ? $"{player.DisplayName}: Tippe auf den Nachziehstapel"
+            : $"{player.DisplayName}: {piles.Hand.Count} von {VirtualTable.GetHandLimit(player)} Handkarten";
+        _drawCount.text = piles.DrawPile.Count.ToString();
+        _drawPile.EnableInClassList("draw-pile--ready", isFromPile);
+        _discardCount.text = $"Ablage: {piles.DiscardPile.Count}" + (piles.Lost.Count > 0 ? $"\nVerloren: {piles.Lost.Count}" : string.Empty);
+        _discardCount.EnableInClassList("discard-count--long", piles.Lost.Count > 0);
+        ShowHand(piles);
+        ShowActions(player);
+    }
+
+    private void ShowHand(CardPiles piles)
+    {
+        _hand.Clear();
+        foreach (CardData card in piles.Hand)
+        {
+            var view = new CardView(card, () => ShowCard(card, false), "card--hand");
+            view.EnableInClassList("card--out", IsTurnShown && Table.FindObstacle(card) != null);
+            _hand.Add(view);
+        }
+    }
+
+    // Only for the hero whose turn it is.
+    private void ShowActions(Player player)
+    {
+        _actions.Clear();
+        if (!IsTurnShown)
+            return;
+
+        if (Table.MustPlayRandomCard(player) && !Session.IsNextCardFromPile)
+            AddAction("random-card-button", "Zufällige Karte spielen", () => Table.PlayRandomCard()).AddToClassList("hand-action--important");
+        foreach (CardData item in Table.GetItems(player))
+        {
+            int? left = Table.GetUsesLeft(item);
+            if (left != 0)
+                AddAction("item-button", item.cardName + (left.HasValue ? $" ({left}×)" : string.Empty), () => ShowCard(item, true))
+                    .EnableInClassList("card--out", Table.FindItemObstacle(item) != null);
+        }
+        AddAction("skip-action-button", "Aktion auslassen", () => Table.SkipAction());
+    }
+
+    private Button AddAction(string name, string text, Action onTap)
+    {
+        var button = new Button(onTap) { name = name, text = text };
+        button.AddToClassList("hand-action");
+        _actions.Add(button);
+        return button;
+    }
+
+    // Large enough to read, with the button that plays it.
+    private void ShowCard(CardData card, bool isItem)
+    {
+        _shownCard = card;
+        _isItemShown = isItem;
+        _popupCard.Clear();
+        _popupCard.Add(new CardView(card, null, "card--large"));
+        _playButton.text = isItem ? "Benutzen" : "Spielen";
+        ShowObstacle();
+        SetVisible(_popup, true);
+    }
+
+    private void ShowObstacle()
+    {
+        string obstacle = !IsTurnShown ? "Dieser Held ist gerade nicht an der Reihe."
+            : _isItemShown ? Table.FindItemObstacle(_shownCard)
+            : Table.FindObstacle(_shownCard);
+        _obstacle.text = obstacle;
+        SetVisible(_obstacle, obstacle != null);
+        SetVisible(_playButton, obstacle == null);
+    }
+
+    private void HideCard()
+    {
+        _shownCard = null;
+        SetVisible(_popup, false);
+    }
+
+    private void PlayShownCard()
+    {
+        CardData card = _shownCard;
+        HideCard();
+        if (_isItemShown)
+            Table.UseItem(card);
+        else
+            Table.PlayFromHand(card);
+    }
+}

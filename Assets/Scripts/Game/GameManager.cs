@@ -25,8 +25,10 @@ public class GameManager : MonoBehaviour
 
     public GameSettings Settings { get; } = new GameSettings();
 
-    // Null if the scene has no camera; cards are then entered by hand.
-    public QRCodeReader QrCodeReader => qrCodeReader;
+    // Null if the heroes need no camera, because the scene has none or their cards are virtual.
+    public QRCodeReader QrCodeReader => UsesVirtualCards ? null : qrCodeReader;
+
+    private static bool UsesVirtualCards => FightRequest.Current?.Decks != null;
 
     // Created on first access, so views may subscribe in their own Awake/OnEnable regardless of
     // script execution order. The fight itself begins in Start.
@@ -50,15 +52,19 @@ public class GameManager : MonoBehaviour
         foreach (Player player in players.Where(player => !player.HasKnownCards))
             player.SetMaxHealth(Settings.GetStartHealth(player.PlayerNumber));
 
+        IReadOnlyList<CardData> cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
+        var random = new SystemRandom();
         var session = new GameSession(new GameSetup
         {
             Boss = bossData,
             Difficulty = request?.Difficulty ?? Difficulty.Advanced,
             Players = players,
-            Cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>(),
+            Cards = cards,
             Curses = referenceCards != null ? referenceCards.Curses : new List<CurseCardData>(),
             ActionsPerPlayer = actionsPerPlayer,
-            TrackHeroes = Settings.TrackHeroes,
+            TrackHeroes = TracksHeroes,
+            CardTable = UsesVirtualCards ? new VirtualTable(players, request.Decks, cards, request.Rank, random) : null,
+            Random = random,
             OnlyNecessaryMessages = Settings.OnlyNecessaryMessages,
             PhaseInstructions = phaseInstructions
         });
@@ -70,6 +76,9 @@ public class GameManager : MonoBehaviour
         };
         return session;
     }
+
+    // Virtual cards depend on tokens and health, so the app has to know them.
+    private bool TracksHeroes => Settings.TrackHeroes || UsesVirtualCards;
 
     private static void RecordVictory(FightRequest request)
     {
@@ -85,7 +94,7 @@ public class GameManager : MonoBehaviour
     // Settings apply immediately, also in the middle of a fight.
     private void ApplySettings()
     {
-        Session.Heroes.SetAutomatic(Settings.TrackHeroes);
+        Session.Heroes.SetAutomatic(TracksHeroes);
         Session.OnlyNecessaryMessages = Settings.OnlyNecessaryMessages;
         foreach (Player player in players.Where(player => !player.HasKnownCards))
         {
@@ -102,6 +111,13 @@ public class GameManager : MonoBehaviour
         if (qrCodeReader == null)
         {
             Debug.LogWarning("[GameManager] No QRCodeReader assigned; cards can only be played through test controls.");
+            return;
+        }
+
+        if (UsesVirtualCards)
+        {
+            // Before its Start, so nobody is asked for the camera.
+            qrCodeReader.enabled = false;
             return;
         }
 

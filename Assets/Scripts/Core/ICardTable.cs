@@ -1,12 +1,16 @@
-// Whoever moves the physical cards when an effect says so. In the app the players do it
-// themselves, so there is none; the simulation plays the table as well.
+// Whoever moves the cards when an effect says so. With real cards the players do it themselves, so
+// there is none. VirtualTable is used for virtual cards; the simulation plays its own table.
 public interface ICardTable
 {
+    // True if the players choose on the screen who draws. Then the effect asks them and only names
+    // the chosen player, otherwise the table chooses.
+    bool LetsPlayersChoose { get; }
+
     // Negative: cards go back from the hand to the draw pile.
     void DrawByCard(Player player, Player previousTarget, TargetMode mode, int count);
 
-    // A special rule that only the text of the card explains.
-    void PrepareSpecial(string description);
+    // What a special rule does with the cards of the player.
+    void PrepareSpecial(Player player, SpecialRule rule);
 
     void MoveByBoss(Player player, BossCardAction action, int count);
     void GiveSlime(Player player, int count);

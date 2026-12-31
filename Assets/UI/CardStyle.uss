@@ -1,0 +1,421 @@
+/* The virtual cards, the decks before a fight and the hands during the fight. */
+.card {
+    width: 162px;
+    height: 238px;
+    margin: 4px;
+    padding: 0;
+    flex-shrink: 0;
+    overflow: hidden;
+    background-color: rgb(238, 226, 200);
+    border-width: 4px;
+    border-color: rgb(24, 18, 16);
+    border-radius: 10px;
+    transition-property: scale;
+    transition-duration: 0.1s;
+}
+
+.card:active { scale: 0.96; }
+
+.card-name {
+    height: 38px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0 6px;
+    font-size: 15px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(64, 52, 72);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.card--melee .card-name { background-color: rgb(158, 30, 44); }
+.card--ranged .card-name { background-color: rgb(196, 106, 18); }
+.card--magic .card-name { background-color: rgb(26, 90, 170); }
+.card--protection .card-name { background-color: rgb(88, 100, 116); }
+.card--heal .card-name { background-color: rgb(40, 124, 62); }
+
+.card-picture {
+    height: 115px;
+    flex-shrink: 0;
+    background-size: cover;
+    background-position: center;
+}
+
+/* On the left side of the picture, which is drawn for it */
+.card-symbols {
+    position: absolute;
+    left: 3px;
+    top: 41px;
+}
+
+.card-symbol {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 2px;
+    flex-shrink: 0;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.card-symbol-value {
+    position: absolute;
+    left: 17px;
+    bottom: -7px;
+    margin: 0;
+    padding: 0;
+    font-size: 21px;
+    color: rgb(255, 255, 255);
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 1);
+    -unity-text-outline-width: 1.5px;
+    -unity-text-outline-color: rgb(20, 14, 12);
+}
+
+/* Supports: the picture of the attack with a plus */
+.card-symbol-plus {
+    position: absolute;
+    right: -5px;
+    top: -3px;
+    width: 18px;
+    height: 18px;
+    background-image: url("Art/attack-plus.png");
+    background-size: contain;
+}
+
+.card-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+    padding: 2px 6px;
+    font-size: 11px;
+    color: rgb(40, 28, 22);
+    white-space: normal;
+    overflow: hidden;
+    -unity-text-align: middle-center;
+}
+
+.star.card-star {
+    position: absolute;
+    right: 2px;
+    top: 40px;
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
+}
+
+.card-badge {
+    position: absolute;
+    right: 4px;
+    top: 120px;
+    min-width: 30px;
+    max-width: 120px;
+    height: 30px;
+    margin: 0;
+    padding: 0 6px;
+    font-size: 18px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(44, 140, 66);
+    border-width: 2px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 15px;
+    -unity-text-align: middle-center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card--selected { border-color: rgb(94, 208, 112); }
+.card--out { opacity: 0.45; }
+.card--taken .card-badge { background-color: rgb(120, 40, 34); font-size: 13px; }
+
+.card-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* In the hand the symbols say enough; a tap shows the whole card. */
+.card--hand {
+    width: 112px;
+    height: 160px;
+    margin: 0 3px;
+    border-width: 3px;
+}
+
+.card--hand .card-name { height: 32px; padding: 0 2px; font-size: 12px; }
+.card--hand .card-picture { height: 80px; }
+.card--hand .card-text { display: none; }
+.card--hand .card-symbols { position: relative; left: 0; top: 0; flex-grow: 1; flex-direction: row; align-items: center; justify-content: center; }
+.card--hand .card-symbol { width: 30px; height: 30px; margin: 0 5px 4px 0; }
+.card--hand .card-symbol-value { left: 14px; font-size: 19px; }
+.card--hand .star.card-star { top: 33px; width: 30px; height: 30px; font-size: 13px; }
+
+.card--large {
+    width: 320px;
+    height: 460px;
+    margin: 0;
+    border-width: 6px;
+    border-radius: 16px;
+}
+
+.card--large:active { scale: 1; }
+.card--large .card-name { height: 56px; font-size: 25px; }
+.card--large .card-picture { height: 231px; }
+.card--large .card-symbols { left: 8px; top: 62px; }
+.card--large .card-symbol { width: 58px; height: 58px; margin-bottom: 6px; }
+.card--large .card-symbol-value { left: 32px; bottom: -9px; font-size: 34px; }
+.card--large .card-symbol-plus { width: 28px; height: 28px; }
+.card--large .card-text { padding: 4px 12px; font-size: 16px; }
+.card--large .star.card-star { top: 60px; width: 60px; height: 60px; font-size: 24px; }
+
+/* Decks before the fight */
+.deck-heroes {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0 8px;
+}
+
+.deck-hero {
+    flex-direction: row;
+    align-items: center;
+    height: 48px;
+    max-width: 172px;
+    margin: 3px;
+    padding: 0 8px 0 3px;
+    background-color: rgba(26, 24, 23, 0.86);
+    border-width: 3px;
+    border-color: rgb(84, 84, 98);
+    border-radius: 10px;
+}
+
+.deck-hero--open { border-color: rgb(255, 205, 80); }
+
+.deck-hero-picture {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    background-size: cover;
+    border-radius: 6px;
+}
+
+.deck-hero-name {
+    flex-shrink: 1;
+    margin: 0 6px;
+    padding: 0;
+    font-size: 16px;
+    color: rgb(222, 218, 210);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.deck-hero-count,
+.deck-count {
+    margin: 0;
+    padding: 0;
+    font-size: 22px;
+    color: rgb(130, 226, 144);
+}
+
+.deck-count--small { color: rgb(255, 122, 110); }
+
+.deck-hint {
+    flex-shrink: 0;
+    margin: 4px 20px;
+    font-size: 15px;
+    color: rgb(222, 218, 210);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.deck-section-title {
+    margin: 8px 12px 2px 12px;
+    font-size: 21px;
+    color: rgb(222, 184, 40);
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.9);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.deck-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    padding: 8px 8px 10px 20px;
+    background-color: rgba(10, 16, 14, 0.82);
+}
+
+.deck-summary { flex-shrink: 1; }
+
+.deck-missing {
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    color: rgb(222, 218, 210);
+    white-space: normal;
+}
+
+.phone-landscape #deck-screen .screen-header { position: absolute; left: 0; right: 0; top: 0; padding: 4px 8px; }
+.phone-landscape #deck-screen .screen-header-title { visibility: hidden; }
+.phone-landscape .deck-heroes { min-height: 84px; padding: 4px 90px 0 90px; align-items: center; }
+.phone-landscape .deck-hint { margin: 0 90px; font-size: 13px; }
+.phone-landscape .deck-footer { padding: 0 8px 0 20px; }
+
+/* The hand during the fight. Everything else moves up to make room for it. */
+.hand-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 256px;
+    padding: 4px 6px;
+    background-color: rgba(30, 22, 20, 0.97);
+    border-top-width: 4px;
+    border-top-color: rgb(158, 150, 142);
+}
+
+.hand-open .fight-area { bottom: 256px; }
+.hand-open .hero { scale: 0.9; }
+
+.hand-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 38px;
+    flex-shrink: 0;
+}
+
+.hand-title {
+    flex-shrink: 1;
+    margin: 0 8px;
+    padding: 0;
+    font-size: 19px;
+    color: rgb(222, 184, 40);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hand-minimize-button {
+    flex-shrink: 0;
+    height: 34px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 16px;
+}
+
+.hand-body {
+    flex-direction: row;
+    height: 164px;
+    flex-shrink: 0;
+}
+
+.hand-piles {
+    width: 88px;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.draw-pile {
+    width: 80px;
+    height: 112px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0);
+    background-size: 100% 100%;
+    border-width: 3px;
+    border-color: rgb(24, 18, 16);
+    border-radius: 8px;
+    transition-property: scale;
+    transition-duration: 0.1s;
+}
+
+.draw-pile--ready { border-color: rgb(255, 226, 120); scale: 1.06; }
+
+.draw-pile-count {
+    margin: 0;
+    padding: 0;
+    font-size: 36px;
+    color: rgb(255, 255, 255);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(20, 14, 12);
+}
+
+.discard-count {
+    margin: 4px 0 0 0;
+    padding: 0;
+    font-size: 15px;
+    color: rgb(222, 218, 210);
+    white-space: nowrap;
+    -unity-text-align: middle-center;
+}
+
+.discard-count--long { font-size: 13px; }
+
+.hand-cards { flex-grow: 1; flex-shrink: 1; }
+
+.hand-actions {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.hand-action {
+    height: 38px;
+    flex-shrink: 0;
+    margin: 0 3px;
+    padding: 0 12px;
+    font-size: 15px;
+}
+
+.hand-action--important { background-color: rgb(158, 30, 44); border-color: rgb(110, 18, 30); }
+
+.card-popup-content { align-items: center; }
+.card-popup-side { align-items: center; margin-top: 12px; }
+
+.card-popup-obstacle {
+    max-width: 320px;
+    margin: 0 0 6px 0;
+    padding: 0;
+    font-size: 18px;
+    color: rgb(255, 205, 80);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.card-popup-button {
+    width: 240px;
+    height: 58px;
+    margin: 4px;
+    font-size: 24px;
+}
+
+.card-popup-play { background-color: rgb(44, 140, 66); border-color: rgb(28, 94, 44); }
+
+.card-choice-content { width: 540px; padding: 14px 8px; }
+.card-choice-content .popup-text { margin-bottom: 8px; font-size: 18px; color: rgb(222, 218, 210); white-space: normal; }
+
+/* Phones held sideways: the hand stands between the heroes at the left and the shields. */
+.phone-landscape.hand-open .fight-area { bottom: 0; }
+.phone-landscape.hand-open #turn-banner { visibility: hidden; }
+.phone-landscape.hand-open .hero { scale: 0.74; }
+
+.phone-landscape .hand-panel {
+    left: 94px;
+    right: 354px;
+    bottom: 92px;
+    border-width: 3px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 10px;
+}
+
+.phone-landscape .card-popup-content { flex-direction: row; }
+.phone-landscape .card-popup-side { margin: 0 0 0 20px; }
+.phone-landscape .card--large { width: 290px; height: 420px; }
+.phone-landscape .card--large .card-picture { height: 208px; }
+.phone-landscape .card-choice-content { width: 880px; }

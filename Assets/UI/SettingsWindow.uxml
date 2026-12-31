@@ -5,6 +5,14 @@
             <ui:Label text="Einstellungen" class="settings-title"/>
             <ui:ScrollView name="settings-sections" class="settings-sections">
                 <ui:VisualElement class="settings-section">
+                    <ui:Label text="Karten" class="settings-section-title"/>
+                    <ui:VisualElement class="settings-options">
+                        <ui:Button name="cards-printed-button" text="Echte Karten" class="settings-option"/>
+                        <ui:Button name="cards-virtual-button" text="Virtuelle Karten" class="settings-option"/>
+                    </ui:VisualElement>
+                    <ui:Label name="cards-hint" text="" class="settings-hint"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-section">
                     <ui:Label text="Lebenspunkte und Marken der Helden" class="settings-section-title"/>
                     <ui:VisualElement class="settings-options">
                         <ui:Button name="track-manual-button" text="Wir zählen selbst" class="settings-option"/>

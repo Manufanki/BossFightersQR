@@ -17,6 +17,7 @@ MonoBehaviour:
   qrId: VQAAAA==
   heroType: 0
   classType: 4
+  picture: {fileID: 2800000, guid: 66697396576552a7a9dbe4fa4331bea9, type: 3}
   effects:
   - rid: 2008866766072311204
   - rid: 2008866766072319123
@@ -27,6 +28,7 @@ MonoBehaviour:
       type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
       data:
         description: "Schau dir die obersten 3 Karten deines Nachziehstapels an und spiele 1 davon aus. Lege die anderen 2 Karten in beliebiger Reihenfolge zur\xFCck auf oder unter deinen Nachziehstapel."
+        rule: 1
     - rid: 2008866766072319123
       type: {class: PlayFromPileCardEffect, ns: , asm: BossFighters.Core}
       data:

@@ -18,6 +18,8 @@ MonoBehaviour:
   heroType: 3
   classType: 0
   isItem: 1
+  fromRank: 3
+  picture: {fileID: 2800000, guid: d9749b55f7515c6f982bebabbece702a, type: 3}
   effects:
   - rid: 1921188956475509786
   references:
@@ -27,3 +29,4 @@ MonoBehaviour:
       type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
       data:
         description: "Scanne Opas Glasauge, um die obersten 3 Karten deines Nachziehstapels zu ziehen. Lege sie in einer Reihenfolge deiner Wahl zur\xFCck auf deinen Nachziehstapel.\nNur der Troll darf diesen Gegenstand benutzen."
+        rule: 3

@@ -14,6 +14,8 @@ public sealed class DrawCardsPhase : PopupPhase
         _dropInstruction = dropInstruction;
     }
 
+    protected override bool NeedsPlayers(GameSession session) => session.Table == null;
+
     // The only pause at the end of a round, so it also reminds of phases 5 and 6 if they were left out.
     protected override bool IsPopupNecessary(GameSession session) => true;
 
@@ -37,6 +39,7 @@ public sealed class DrawCardsPhase : PopupPhase
             session.Enqueue(new MessagePopupStep("Handkartenlimit", string.Join("\n", limited.Select(player =>
                 $"{player.DisplayName}: Dein Handkartenlimit ist um {player.HandLimitReduction} kleiner."))));
 
+        session.Table?.DrawUp();
         base.Execute(session);
     }
 }

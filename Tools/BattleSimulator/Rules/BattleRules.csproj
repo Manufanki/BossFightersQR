@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The real rules of the game with a few stand-ins for Unity. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/Scripts/Core/**/*.cs" />
+    <Compile Include="../../../Assets/Scripts/Cards/**/*.cs" />
+    <Compile Include="../../../Assets/Scripts/Boss/**/*.cs" />
+    <Compile Include="../../../Assets/Scripts/Campaign/**/*.cs" />
+    <Compile Include="../../../Assets/Scripts/Simulation/**/*.cs" />
+  </ItemGroup>
+</Project>

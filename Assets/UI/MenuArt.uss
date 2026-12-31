@@ -42,3 +42,14 @@
 .art-type-melee { background-image: url("Art/type-melee.png"); }
 .art-type-ranged { background-image: url("Art/type-ranged.png"); }
 .art-type-magic { background-image: url("Art/type-magic.png"); }
+.art-effect-protection { background-image: url("Art/effect-protection.png"); }
+.art-effect-draw { background-image: url("Art/effect-draw.png"); }
+.art-effect-lightning { background-image: url("Art/effect-lightning.png"); }
+.art-effect-special { background-image: url("Art/effect-special.png"); }
+.art-effect-cleanse { background-image: url("Art/effect-cleanse.png"); }
+.art-effect-turn { background-image: url("Art/effect-turn.png"); }
+.art-effect-pile { background-image: url("Art/effect-pile.png"); }
+.art-effect-repeat { background-image: url("Art/effect-repeat.png"); }
+.art-effect-next { background-image: url("Art/effect-next.png"); }
+.art-shield-cracked { background-image: url("Art/shield-cracked.png"); }
+.art-card-back { background-image: url("Art/card-back.png"); }

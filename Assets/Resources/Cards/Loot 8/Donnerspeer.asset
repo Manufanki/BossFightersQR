@@ -17,6 +17,8 @@ MonoBehaviour:
   qrId: MgEAAA==
   heroType: 0
   classType: 0
+  leavesFight: 1
+  picture: {fileID: 2800000, guid: 35894dc3a20454a599572aefa147a8a1, type: 3}
   lootStars: 8
   effects:
   - rid: 1177293486971059267

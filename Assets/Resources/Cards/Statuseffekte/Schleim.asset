@@ -17,6 +17,7 @@ MonoBehaviour:
   qrId: AwEAAA==
   heroType: 0
   classType: 0
+  picture: {fileID: 2800000, guid: c92b3651859b5fad955f78515a52b621, type: 3}
   effects:
   - rid: 2032367585733304775
   references:
@@ -26,3 +27,4 @@ MonoBehaviour:
       type: {class: SpecialCardEffect, ns: , asm: BossFighters.Core}
       data:
         description: "Lege diese Karte zur\xFCck auf den Schleimstapel und 2 deiner verlorenen Karten auf deinen Ablagestapel. Du darfst diese Karte in Phase 6: Abwurfphase NICHT abwerfen."
+        rule: 4

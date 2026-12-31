@@ -6,6 +6,8 @@ Alle Bilder sind selbst gezeichnet (Python erzeugt SVG, Chromium macht daraus PN
 - `python3 shield.py` baut die Teile des Schilds (Kopf, Riss, Scherben, Leuchten).
 - `python3 attack.py` baut Pfeil, Schwert, Hiebspur, Magiegeschoss, Plus und Einschlag.
 - `python3 symbols.py` baut die fünf Boss-Symbole der Regelkarte (Angriff, Lebensschwelle, Reaktion, Zeit, Schild).
+- `python3 cards.py` baut die Bilder aller Karten nach `Assets/UI/Cards`, `python3 cards.py loot-` nur die Beute. Die Motive stehen in `card_figures.py`, ihre Pinsel in `card_shapes.py`. Rahmen, Name, Symbole und Text setzt die App selbst (`CardView`).
+- `python3 effects.py` baut die Symbole der Kartenwirkungen und die Kartenrückseite.
 - Figuren stehen in `bosses.py`, Landschaften in `scenes.py`, Pinsel in `shapes.py`.
 - Die SVG-Dateien liegen in `svg/`, die PNG-Dateien landen in `Assets/UI/Art`.
 
