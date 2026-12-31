@@ -97,7 +97,8 @@ public sealed class AttackView : HudView
         for (int i = 0; i < ArrowCount; i++)
         {
             Vector2 end = target + Scatter(i, ArrowCount, 58);
-            Vector2 bend = new Vector2((from.x + end.x) / 2, Mathf.Min(from.y, end.y) - 30);
+            // A flat curve, so that the tip still points to the boss at the end.
+            Vector2 bend = (from + end) / 2 + new Vector2(0, -30);
             Add("attack-arrow", i * 85, ArrowFlight + 650, (arrow, time) =>
             {
                 float t = Mathf.Min(1, time / ArrowFlight);

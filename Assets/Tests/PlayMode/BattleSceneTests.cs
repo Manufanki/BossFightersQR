@@ -169,6 +169,22 @@ public class BattleSceneTests
         Assert.That(layer.childCount, Is.EqualTo(1), "Something of the animation is left.");
     }
 
+    // The heroes stand below the boss, so an arrow that points down has turned around.
+    [UnityTest]
+    public IEnumerator ArrowsStickInTheBossWithTheirTip()
+    {
+        VisualElement layer = _root.Q("attack-layer");
+        for (int i = 0; i < 5; i++)
+            yield return null;
+
+        _session.Boss.TakeDamage(1, DamageType.Ranged);
+        VisualElement[] arrows = layer.Query(className: "attack-arrow").ToList().ToArray();
+        yield return new WaitForSecondsRealtime((AttackView.ArrowFlight + 320) / 1000f);
+        Assert.That(arrows, Is.Not.Empty);
+        foreach (VisualElement arrow in arrows)
+            Assert.That(Mathf.Sin(arrow.resolvedStyle.rotate.angle.ToRadians()), Is.LessThan(0), "An arrow points away from the boss.");
+    }
+
     [UnityTest]
     public IEnumerator PoisonHasNoAttackAnimation()
     {
