@@ -5,7 +5,7 @@ using System.Collections.Generic;
 // about specific effects. Implemented by GameSession.
 public interface ICardInteraction
 {
-    void ShowMessage(string title, string message, Action onDismissed = null, bool isOptional = false);
+    void ShowMessage(string title, string message, CardMessage kind, Action onDismissed = null);
     void ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options);
     void SelectPlayer(string prompt, Action<Player> onSelected, Func<Player, bool> canSelect = null);
     void SelectShield(string prompt, Action<ShieldType> onSelected);

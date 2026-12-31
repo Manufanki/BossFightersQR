@@ -303,11 +303,73 @@ public class BattleSceneTests
         yield return null;
         Assert.That(IsVisible("hero-editor-popup"), Is.False);
         Assert.That(player.Health, Is.EqualTo(24));
-        Assert.That(vitals.text, Is.EqualTo("24 / 25\nGift 1"));
+        Assert.That(vitals.text, Is.EqualTo("24 / 25"));
+        VisualElement tokens = _root.Q("hero-tokens");
+        Assert.That(tokens.childCount, Is.EqualTo(1));
+        Assert.That(tokens[0].ClassListContains("art-status-poison"), Is.True);
+        Assert.That(tokens[0].Q<Label>().text, Is.EqualTo("1"));
+        Assert.That(tokens.worldBound.Overlaps(vitals.worldBound), Is.False);
 
         Click(_root.Q<Button>("track-manual-button"));
         yield return null;
         Assert.That(IsVisible("hero-vitals"), Is.False);
+        Assert.That(IsVisible("hero-tokens"), Is.False);
+    }
+
+    [UnityTest]
+    public IEnumerator ShieldsAndAttacksArriveAnimated()
+    {
+        VisualElement shield = _root.Q("melee-shield-icon"), last = _root.Q("magic-shield-icon");
+        Assert.That(shield.resolvedStyle.opacity, Is.Zero);
+        for (int i = 0; i < 300 && !_session.IsPlanVisible; i++)
+        {
+            if (IsVisible("phase-popup"))
+                Click(_root.Q<Button>("close-phase-popup-button"));
+            yield return null;
+        }
+        Assert.That(last.ClassListContains(ShieldView.AbsentClass), Is.True, "The shields arrive one after another.");
+        yield return new WaitForSecondsRealtime(2);
+        Assert.That(new[] { shield, last }.All(icon => icon.resolvedStyle.opacity == 1 && !icon.ClassListContains(ShieldView.AbsentClass)), Is.True);
+        VisualElement attack = _root.Q("player-row")[0].Q(className: "hero-attack");
+        if (!attack.ClassListContains("hero-value--hidden"))
+            Assert.That(attack.resolvedStyle.opacity, Is.EqualTo(1));
+    }
+
+    [UnityTest]
+    public IEnumerator TheNextCardConfirmsAMessageAndSymbolsAreShown()
+    {
+        for (int i = 0; i < 2000 && _session.CurrentPhase != GamePhase.Action; i++)
+        {
+            if (_session.CurrentPhase == GamePhase.Shield && IsVisible("phase-popup"))
+                Assert.That(IsVisible("phase-popup-symbol") && _root.Q("phase-popup-symbol").ClassListContains("symbol-shield"), Is.True);
+            if (IsVisible("message-popup"))
+                Click(_root.Q<Button>("close-message-popup-button"));
+            else if (IsVisible("phase-popup"))
+                Click(_root.Q<Button>("close-phase-popup-button"));
+            yield return null;
+        }
+        Click(_root.Q("player-row")[0]);
+        yield return null;
+
+        var reader = Object.FindAnyObjectByType<QRCodeReader>();
+        reader.Report("no-such-card");
+        yield return null;
+        Assert.That(IsVisible("message-popup") && IsVisible("next-card-hint"), Is.True);
+        Assert.That(IsVisible("message-popup-symbol"), Is.False);
+        Assert.That(reader.IsScanningEnabled, Is.True);
+
+        string support = Resources.LoadAll<CardData>("Cards").First(card => card.effects.Count == 1
+            && card.effects[0] is SupportCardEffect).qrId;
+        reader.Report(support);
+        yield return null;
+        Assert.That(IsVisible("message-popup"), Is.True);
+        Assert.That(_root.Q<Label>("message-popup-text").text, Does.StartWith("Wirkt nur"));
+
+        _session.Dialogs.RequestMessage("Gegenschlag", "Peter schlägt zurück.", BossSymbol.Reaction);
+        yield return null;
+        Assert.That(IsVisible("message-popup-symbol"), Is.True);
+        Assert.That(IsVisible("next-card-hint"), Is.False);
+        Assert.That(_root.Q("message-popup-symbol").resolvedStyle.backgroundImage.texture, Is.Not.Null);
     }
 
     [UnityTest]

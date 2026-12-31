@@ -13,6 +13,7 @@ public class BossHitReactionTrigger : BossTrigger
     public bool oneShot;
 
     public override TriggerRepeat Repeat => oneShot ? TriggerRepeat.OncePerFight : TriggerRepeat.Always;
+    public override BossSymbol Symbol => BossSymbol.Reaction;
 
     public override bool Matches(BattleEvent battleEvent, BattleState state) =>
         battleEvent is BossHitEvent hit && hit.Damage >= hitThreshold && (damageType == DamageType.None || hit.Type == damageType);

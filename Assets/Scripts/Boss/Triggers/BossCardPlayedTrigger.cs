@@ -15,6 +15,7 @@ public class BossCardPlayedTrigger : BossTrigger
     [Min(0)] public int toCount;
 
     public override TriggerRepeat Repeat => TriggerRepeat.Always;
+    public override BossSymbol Symbol => BossSymbol.Reaction;
 
     public override bool Matches(BattleEvent battleEvent, BattleState state)
     {

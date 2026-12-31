@@ -5,8 +5,8 @@ using System.Collections.Generic;
 // before everything that is already waiting.
 public interface IBossInteraction
 {
-    void Tell(string title, string message, Action onDismissed = null);
-    void Ask(string title, string question, IReadOnlyList<ChoiceOption> options);
-    void ChooseHero(string title, string prompt, Action<Player> onChosen);
+    void Tell(BossSymbol symbol, string title, string message, Action onDismissed = null);
+    void Ask(BossSymbol symbol, string title, string question, IReadOnlyList<ChoiceOption> options);
+    void ChooseHero(BossSymbol symbol, string title, string prompt, Action<Player> onChosen);
     void ExecutePlannedAttacks(bool planNewAttacks);
 }

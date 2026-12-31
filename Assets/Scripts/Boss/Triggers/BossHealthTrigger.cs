@@ -16,6 +16,7 @@ public class BossHealthTrigger : BossTrigger
     public GamePhase phase = GamePhase.Status;
 
     public override TriggerRepeat Repeat => TriggerRepeat.OncePerFight;
+    public override BossSymbol Symbol => BossSymbol.Health;
 
     public override bool Matches(BattleEvent battleEvent, BattleState state) => IsRightMoment(battleEvent, state) && IsLowEnough(state);
 

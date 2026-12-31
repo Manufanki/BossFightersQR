@@ -16,17 +16,20 @@
             <ui:Button name="back-to-menu-button" text="Zum Menü" class="back-to-menu-button"/>
         </ui:VisualElement>
         <ui:VisualElement name="phase-popup" class="banner">
+            <ui:VisualElement name="phase-popup-symbol" picking-mode="Ignore" class="banner-symbol"/>
             <ui:Label name="phase-popup-title" class="banner-title"/>
             <ui:Label name="phase-popup-message" class="banner-text"/>
             <ui:Button name="close-phase-popup-button" class="icon-button confirm-button art-button-confirm"/>
         </ui:VisualElement>
         <ui:VisualElement name="message-popup" class="banner">
+            <ui:VisualElement name="message-popup-symbol" picking-mode="Ignore" class="banner-symbol"/>
             <ui:Label name="message-popup-title" class="banner-title"/>
             <ui:Label name="message-popup-text" class="banner-text"/>
             <ui:ScrollView name="message-popup-scroll" horizontal-scroller-visibility="Hidden" class="message-scroll">
                 <ui:VisualElement name="message-popup-options" class="message-options"/>
             </ui:ScrollView>
             <ui:Button name="close-message-popup-button" class="icon-button confirm-button art-button-confirm"/>
+            <ui:Label name="next-card-hint" text="oder zeigt die nächste Karte" picking-mode="Ignore" class="next-card-hint"/>
         </ui:VisualElement>
         <ui:VisualElement name="camera-panel" class="camera-panel">
             <ui:Image name="camera-preview" class="camera-preview"/>

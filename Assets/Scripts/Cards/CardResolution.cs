@@ -152,18 +152,18 @@ public sealed class CardResolution : IEffectContext
 
     public void Log(string message) => _resolver.Log(message);
 
-    public void Report(string message, Action onAcknowledged = null) => Show(message, onAcknowledged, false);
-    public void Announce(string message, Action onAcknowledged = null) => Show(message, onAcknowledged, true);
+    public void Report(string message, Action onAcknowledged = null) => Show(message, onAcknowledged, CardMessage.Report);
+    public void Announce(string message, Action onAcknowledged = null) => Show(message, onAcknowledged, CardMessage.Announcement);
 
-    private void Show(string message, Action onAcknowledged, bool isOptional)
+    private void Show(string message, Action onAcknowledged, CardMessage kind)
     {
         Log(message);
         _pending++;
-        _interaction.ShowMessage(PopupTitle, message, () =>
+        _interaction.ShowMessage(PopupTitle, message, kind, () =>
         {
             onAcknowledged?.Invoke();
             Complete();
-        }, isOptional);
+        });
     }
 
     public void Choose(string question, params ChoiceOption[] options)
@@ -181,7 +181,7 @@ public sealed class CardResolution : IEffectContext
     {
         Log(prompt);
         _pending++;
-        _interaction.ShowMessage(PopupTitle, prompt, isOptional: true);
+        _interaction.ShowMessage(PopupTitle, prompt, CardMessage.Prompt);
         _interaction.SelectPlayer(prompt, target =>
         {
             PreviousTarget = target;
@@ -194,7 +194,7 @@ public sealed class CardResolution : IEffectContext
     {
         Log(prompt);
         _pending++;
-        _interaction.ShowMessage(PopupTitle, prompt, isOptional: true);
+        _interaction.ShowMessage(PopupTitle, prompt, CardMessage.Prompt);
         _interaction.SelectShield(prompt, type =>
         {
             onChosen(type);

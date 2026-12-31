@@ -24,4 +24,7 @@ public sealed class ScannedCodeFilter
         if (code == _lastCode)
             _lastTime = now;
     }
+
+    // The card could not be played yet, so it counts again as soon as it can.
+    public void Forget() => _lastCode = null;
 }

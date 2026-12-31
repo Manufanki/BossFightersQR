@@ -6,12 +6,14 @@ using UnityEngine.UIElements;
 // actions, active player, and the player selection.
 public sealed class PlayerRowView : HudView
 {
+    private readonly VisualElement _screen;
     private readonly List<PlayerPanelView> _panels = new List<PlayerPanelView>();
 
     public PlayerRowView(VisualElement root, GameSession session, Action<Player> editHero) : base(session)
     {
         VisualElement row = root.Q<VisualElement>("player-row");
         row.Clear();
+        _screen = row.parent;
         foreach (Player player in session.Players)
         {
             var panel = new PlayerPanelView(player, player.Seat ?? row.childCount);
@@ -21,6 +23,8 @@ public sealed class PlayerRowView : HudView
             panel.OnVitalsClicked += editHero;
             Bind(() => player.OnVitalsChanged += panel.ShowVitals, () => player.OnVitalsChanged -= panel.ShowVitals);
             panel.ShowVitals(player);
+            Action<Player> makeRoom = _ => MakeRoomForTokens();
+            Bind(() => player.OnVitalsChanged += makeRoom, () => player.OnVitalsChanged -= makeRoom);
             _panels.Add(panel);
             row.Add(panel.Root);
         }
@@ -52,7 +56,12 @@ public sealed class PlayerRowView : HudView
     {
         foreach (PlayerPanelView panel in _panels)
             panel.SetVitalsVisible(Session.Heroes.IsAutomatic);
+        MakeRoomForTokens();
     }
+
+    // Tokens of the heroes at the sides reach into the banners, whose text gives way.
+    private void MakeRoomForTokens() =>
+        _screen.EnableInClassList("tokens-shown", _panels.Exists(panel => panel.HasTokens));
 
     private void HandlePhaseChanged(GamePhase phase) => ShowActivePlayer(Session.CurrentPlayer);
 

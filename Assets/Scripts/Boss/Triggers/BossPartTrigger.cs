@@ -12,6 +12,7 @@ public class BossPartTrigger : BossTrigger
     public string part;
 
     public override TriggerRepeat Repeat => TriggerRepeat.Always;
+    public override BossSymbol Symbol => BossSymbol.Reaction;
 
     public override bool Matches(BattleEvent battleEvent, BattleState state) => moment == BossPartMoment.Hit
         ? battleEvent is PartHitEvent hit && Fits(hit.Part)

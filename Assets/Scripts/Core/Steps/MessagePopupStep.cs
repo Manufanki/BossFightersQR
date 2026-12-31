@@ -11,6 +11,11 @@ public class MessagePopupStep : IGameStep
     // shows the same. Asked when it is the turn of the step.
     public Func<bool> IsOptional { get; set; }
 
+    // Whether showing the next card also confirms this message. Not for important ones.
+    public bool CanContinueWithCard { get; set; }
+
+    public BossSymbol Symbol { get; set; }
+
     public MessagePopupStep(string title, string message, Action onDismissed = null)
         : this(title, () => message, onDismissed) { }
 
@@ -32,7 +37,7 @@ public class MessagePopupStep : IGameStep
             return;
         }
 
-        session.Dialogs.RequestMessage(Title, _createMessage());
+        session.Dialogs.RequestMessage(Title, _createMessage(), Symbol, CanContinueWithCard);
     }
 
     public void OnDismissed()

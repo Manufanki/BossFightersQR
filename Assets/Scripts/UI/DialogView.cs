@@ -14,6 +14,9 @@ public sealed class DialogView : HudView
     private readonly Label _messageText;
     private readonly VisualElement _messageOptions;
     private readonly Button _closeMessageButton;
+    private readonly VisualElement _phaseSymbol;
+    private readonly VisualElement _messageSymbol;
+    private readonly Label _nextCardHint;
 
     public DialogView(VisualElement root, GameSession session) : base(session)
     {
@@ -27,12 +30,18 @@ public sealed class DialogView : HudView
         _messageOptions = root.Q("message-popup-options");
         _closeMessageButton = root.Q<Button>("close-message-popup-button");
 
+        _phaseSymbol = root.Q("phase-popup-symbol");
+        _messageSymbol = root.Q("message-popup-symbol");
+        _nextCardHint = root.Q<Label>("next-card-hint");
+
         GameDialogs dialogs = session.Dialogs;
         Bind(() => _closePhaseButton.clicked += session.DismissPhasePopup, () => _closePhaseButton.clicked -= session.DismissPhasePopup);
-        Bind(() => _closeMessageButton.clicked += CloseMessage, () => _closeMessageButton.clicked -= CloseMessage);
+        Bind(() => _closeMessageButton.clicked += session.DismissMessagePopup, () => _closeMessageButton.clicked -= session.DismissMessagePopup);
         Bind(() => dialogs.OnPhasePopupRequested += ShowPhase, () => dialogs.OnPhasePopupRequested -= ShowPhase);
         Bind(() => dialogs.OnPhasePopupDismissed += HidePhase, () => dialogs.OnPhasePopupDismissed -= HidePhase);
         Bind(() => dialogs.OnMessagePopupRequested += ShowMessage, () => dialogs.OnMessagePopupRequested -= ShowMessage);
+        // Also when the next card confirms the message.
+        Bind(() => dialogs.OnMessageDismissed += HideMessage, () => dialogs.OnMessageDismissed -= HideMessage);
 
         Wiggle(_closePhaseButton);
         Wiggle(_closeMessageButton);
@@ -45,17 +54,37 @@ public sealed class DialogView : HudView
         if (dialogs.HasActiveMessagePopup)
             ShowMessage(dialogs.ActiveMessageTitle, dialogs.ActiveMessageText);
         else
-            SetVisible(_messagePopup, false);
+            HideMessage();
     }
 
     private void ShowPhase(GamePhase phase, string instructionText)
     {
         _phaseTitle.text = GameText.GetTitle(phase);
         _phaseMessage.text = instructionText;
+        ShowSymbol(_phaseSymbol, GetSymbol(phase));
         SetVisible(_phasePopup, true);
 
         // The start player is chosen by a tap on a hero, not by the check mark.
         SetVisible(_closePhaseButton, !Session.Dialogs.IsStartPlayerSelectionActive);
+    }
+
+    private static BossSymbol GetSymbol(GamePhase phase)
+    {
+        switch (phase)
+        {
+            case GamePhase.Shield: return BossSymbol.Shield;
+            case GamePhase.Attack: return BossSymbol.Attack;
+            default: return BossSymbol.None;
+        }
+    }
+
+    // The pictures are the symbol-... classes in BossFightStyle.uss.
+    private static void ShowSymbol(VisualElement element, BossSymbol symbol)
+    {
+        SetVisible(element, symbol != BossSymbol.None);
+        element.ClearClassList();
+        element.AddToClassList("banner-symbol");
+        element.AddToClassList($"symbol-{symbol.ToString().ToLowerInvariant()}");
     }
 
     // Draws attention to the check mark. USS animates each step.
@@ -72,6 +101,8 @@ public sealed class DialogView : HudView
     {
         _messageTitle.text = title;
         _messageText.text = message;
+        ShowSymbol(_messageSymbol, Session.Dialogs.ActiveSymbol);
+        SetVisible(_nextCardHint, Session.Dialogs.CanContinueWithCard);
         ShowOptions(Session.Dialogs.ActiveOptions);
         SetVisible(_messagePopup, true);
     }
@@ -85,20 +116,11 @@ public sealed class DialogView : HudView
         for (int i = 0; i < options.Count; i++)
         {
             int index = i;
-            var button = new Button(() =>
-            {
-                SetVisible(_messagePopup, false);
-                Session.ChooseOption(index);
-            }) { name = "message-popup-option", text = options[i] };
+            var button = new Button(() => Session.ChooseOption(index)) { name = "message-popup-option", text = options[i] };
             button.AddToClassList("message-option");
             _messageOptions.Add(button);
         }
     }
 
-    private void CloseMessage()
-    {
-        // Hide first: dismissing may immediately open the next message.
-        SetVisible(_messagePopup, false);
-        Session.DismissMessagePopup();
-    }
+    private void HideMessage() => SetVisible(_messagePopup, false);
 }

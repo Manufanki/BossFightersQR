@@ -9,8 +9,16 @@ public sealed class ShieldView : HudView
     // If one attack hits several shields, they react one after another.
     private const float SecondsBetweenHits = 0.45f;
 
+    // New shields arrive one after another. The movement itself is written in BossFightStyle.uss.
+    public const string AbsentClass = "shield--absent";
+    private const string ArrivingClass = "shield--arriving";
+    private const int ArrivalInterval = 150;
+    private const int ArrivalDuration = 600;
+
     private readonly HitClock _hits;
     private float _nextHit;
+    private readonly List<IVisualElementScheduledItem> _arrivals = new List<IVisualElementScheduledItem>();
+    private bool _areShown;
     private readonly Dictionary<ShieldType, VisualElement> _icons = new Dictionary<ShieldType, VisualElement>();
     private readonly Dictionary<ShieldType, ShieldBanner> _banners = new Dictionary<ShieldType, ShieldBanner>();
     private readonly Dictionary<ShieldType, VisualElement> _marks = new Dictionary<ShieldType, VisualElement>();
@@ -42,12 +50,51 @@ public sealed class ShieldView : HudView
         Bind(() => session.OnAttackEffectExecuted += HandleAttack, () => session.OnAttackEffectExecuted -= HandleAttack);
         Bind(() => session.OnPhaseChanged += HandlePhaseChanged, () => session.OnPhaseChanged -= HandlePhaseChanged);
         Bind(() => session.Dialogs.OnShieldSelectionChanged += SetSelectable, () => session.Dialogs.OnShieldSelectionChanged -= SetSelectable);
-        VisualElement row = root.Q("shield-row");
-        void ShowPlan() => row.EnableInClassList("shield-row--hidden", !session.IsPlanVisible);
         Bind(() => session.OnPlanVisibilityChanged += ShowPlan, () => session.OnPlanVisibilityChanged -= ShowPlan);
-        ShowPlan();
+        Bind(() => { }, StopArrival);
+        _areShown = session.IsPlanVisible;
+        FinishArrival();
         ShowPlayedAttacks();
         SetSelectable(session.Dialogs.IsSelectingShield);
+    }
+
+    // The shields come and go with the plan of the boss.
+    private void ShowPlan()
+    {
+        if (_areShown == Session.IsPlanVisible)
+            return;
+
+        _areShown = Session.IsPlanVisible;
+        StopArrival();
+        int delay = 0;
+        foreach (VisualElement icon in _icons.Values)
+        {
+            icon.AddToClassList(ArrivingClass);
+            if (!_areShown)
+            {
+                icon.AddToClassList(AbsentClass);
+                continue;
+            }
+            _arrivals.Add(icon.schedule.Execute(() => icon.RemoveFromClassList(AbsentClass)).StartingIn(delay));
+            delay += ArrivalInterval;
+        }
+        _arrivals.Add(_icons[ShieldType.Melee].schedule.Execute(FinishArrival).StartingIn(delay + ArrivalDuration));
+    }
+
+    private void FinishArrival()
+    {
+        foreach (VisualElement icon in _icons.Values)
+        {
+            icon.RemoveFromClassList(ArrivingClass);
+            icon.EnableInClassList(AbsentClass, !_areShown);
+        }
+    }
+
+    private void StopArrival()
+    {
+        foreach (IVisualElementScheduledItem arrival in _arrivals)
+            arrival.Pause();
+        _arrivals.Clear();
     }
 
     private void ShowValue(ShieldType type, int value)

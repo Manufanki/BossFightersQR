@@ -8,6 +8,7 @@ public class BossShieldBrokenTrigger : BossTrigger
     public ShieldType shieldType = ShieldType.Melee;
 
     public override TriggerRepeat Repeat => TriggerRepeat.OncePerShieldRefill;
+    public override BossSymbol Symbol => BossSymbol.Shield;
 
     public override bool Matches(BattleEvent battleEvent, BattleState state) =>
         battleEvent is ShieldBrokenEvent broken && broken.Shield == shieldType;

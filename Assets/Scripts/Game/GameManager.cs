@@ -133,11 +133,16 @@ public class GameManager : MonoBehaviour
     {
         if (_scannedCodes.IsNew(qrId, Time.realtimeSinceStartup))
         {
-            ScanSound.Play();
-            Session.UseCardByQrId(qrId);
+            if (Session.ContinueToNextCard())
+            {
+                ScanSound.Play();
+                Session.UseCardByQrId(qrId);
+            }
+            else
+                _scannedCodes.Forget();
         }
 
         // The reader stops after every code.
-        qrCodeReader.SetScanningEnabled(Session.CanScanCard);
+        qrCodeReader.SetScanningEnabled(Session.IsWaitingForCard);
     }
 }

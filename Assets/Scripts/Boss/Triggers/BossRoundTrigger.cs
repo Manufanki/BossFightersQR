@@ -17,6 +17,7 @@ public class BossRoundTrigger : BossTrigger
     public bool oneShot;
 
     public override TriggerRepeat Repeat => oneShot ? TriggerRepeat.OncePerFight : TriggerRepeat.Always;
+    public override BossSymbol Symbol => BossSymbol.Time;
 
     public override bool IsRecurring => true;
 
