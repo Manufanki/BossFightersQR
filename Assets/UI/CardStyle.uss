@@ -144,7 +144,7 @@
     justify-content: center;
 }
 
-.card--wordy .card-picture { height: 92px; }
+.card--wordy .card-picture { height: 102px; }
 .card--wordy .card-text { font-size: 10px; }
 
 /* In the hand the symbols say enough; a tap shows the whole card. */
