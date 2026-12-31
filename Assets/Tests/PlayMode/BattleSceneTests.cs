@@ -169,6 +169,22 @@ public class BattleSceneTests
         Assert.That(layer.childCount, Is.EqualTo(1), "Something of the animation is left.");
     }
 
+    [UnityTest]
+    public IEnumerator PlusSignsMoveWithTheAttack([Values(DamageType.Melee, DamageType.Ranged, DamageType.Magic)] DamageType type)
+    {
+        VisualElement layer = _root.Q("attack-layer");
+        for (int i = 0; i < 5; i++)
+            yield return null;
+
+        _session.Boss.TakeDamage(1, type, source: DamageSource.Support);
+        VisualElement plus = layer.Q(className: "attack-plus");
+        yield return new WaitForSecondsRealtime(0.12f);
+        Vector2 start = plus.worldBound.center;
+        yield return new WaitForSecondsRealtime(0.3f);
+        Assert.That(plus.panel, Is.Not.Null, "The plus sign is already gone.");
+        Assert.That(Vector2.Distance(start, plus.worldBound.center), Is.GreaterThan(60));
+    }
+
     // The heroes stand below the boss, so an arrow that points down has turned around.
     [UnityTest]
     public IEnumerator ArrowsStickInTheBossWithTheirTip()
