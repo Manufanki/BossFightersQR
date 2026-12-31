@@ -17,6 +17,7 @@ MonoBehaviour:
   qrId: DQEAAA==
   heroType: 0
   classType: 0
+  picture: {fileID: 2800000, guid: 5a27d1ff3ba453fc9306a50a2e268829, type: 3}
   lootStars: 2
   effects:
   - rid: 8571227120829202514

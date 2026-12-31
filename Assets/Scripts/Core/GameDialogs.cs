@@ -27,6 +27,10 @@ public class GameDialogs
     public string SelectionPrompt { get; private set; }
     public bool IsStartPlayerSelectionActive { get; set; }
 
+    // The cards a hero has to choose from, or null.
+    public CardSelection ActiveCardSelection { get; private set; }
+
+    public event Action OnCardSelectionChanged;
     public event Action<GamePhase, string> OnPhasePopupRequested;
     public event Action OnPhasePopupDismissed;
     public event Action<string, string> OnMessagePopupRequested;
@@ -82,6 +86,20 @@ public class GameDialogs
             EndPlayerSelection();
         if (IsSelectingShield)
             EndShieldSelection();
+        if (ActiveCardSelection != null)
+            EndCardSelection();
+    }
+
+    public void BeginCardSelection(CardSelection selection)
+    {
+        ActiveCardSelection = selection;
+        OnCardSelectionChanged?.Invoke();
+    }
+
+    public void EndCardSelection()
+    {
+        ActiveCardSelection = null;
+        OnCardSelectionChanged?.Invoke();
     }
 
     public void BeginPlayerSelection(string prompt = null)

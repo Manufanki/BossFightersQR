@@ -1,10 +1,46 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 // Plays fights and compares the table with the rules after every single card.
 public static class Checks
 {
+    // Random taps with virtual cards against every boss at every rank: no fight may get stuck and no
+    // card may get lost.
+    public static int RunVirtual(ProjectFiles project, int fights, int seed)
+    {
+        CardData[] cards = project.Cards.All.Where(card => card != project.Cards.Pass).ToArray();
+        var parties = Program.AllParties();
+        var problems = new ConcurrentBag<string>();
+        var played = new ConcurrentBag<CardData>();
+        Parallel.ForEach(project.Bosses.SelectMany(boss => Enumerable.Range(0, fights).Select(number => (boss, number))), fight =>
+        {
+            int fightSeed = seed * 1000 + fight.number + fight.boss.rank * 100000;
+            (HeroType hero, ClassType heroClass)[] party = parties[fightSeed * 7 % parties.Count];
+            try
+            {
+                var bot = new VirtualFightBot(fight.boss, party.Select(member => new PartyMember { hero = member.hero, heroClass = member.heroClass }).ToList(),
+                    cards, project.Cards.HeroCards, project.Cards.Curses, fight.number % 11, fightSeed, fight.number % 2 == 0);
+                bot.Play();
+                foreach (CardData card in bot.PlayedCards)
+                    played.Add(card);
+                foreach (string problem in bot.Problems)
+                    problems.Add($"{fight.boss.bossName}, seed {fight.number}: {problem}");
+            }
+            catch (Exception exception)
+            {
+                problems.Add($"{fight.boss.bossName}, seed {fight.number}: {exception}");
+            }
+        });
+        foreach (string problem in problems.Distinct().Take(20))
+            Console.WriteLine(problem);
+        CardData[] never = cards.Where(card => !card.isItem).Except(played).ToArray();
+        Console.WriteLine($"{project.Bosses.Count * fights} fights, {problems.Count} problems, never seen in play: {string.Join(", ", never.Select(card => card.cardName))}");
+        return problems.IsEmpty ? 0 : 1;
+    }
+
     public static int Run(ProjectFiles project, List<(HeroType, ClassType)[]> parties)
     {
         SimulationCards library = project.Cards;

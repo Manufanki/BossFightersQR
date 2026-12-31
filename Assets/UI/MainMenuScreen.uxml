@@ -3,6 +3,7 @@
     <Style src="MenuArt.uss"/>
     <Style src="SettingsStyle.uss"/>
     <Style src="MenuStyle.uss"/>
+    <Style src="CardStyle.uss"/>
     <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
     <ui:VisualElement name="menu-root" class="menu-root art-wood">
         <ui:VisualElement name="table-screen" class="screen" style="display: none;">
@@ -156,6 +157,27 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Button name="start-fight-button" class="icon-button art-button-next"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="deck-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="deck-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label text="Decks" class="screen-title"/>
+                </ui:VisualElement>
+                <ui:Button name="deck-settings-button" class="icon-button art-button-settings"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="deck-heroes" class="deck-heroes"/>
+            <ui:Label name="deck-hint" class="deck-hint"/>
+            <ui:ScrollView name="deck-scroll" horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="deck-sections" class="deck-sections"/>
+            </ui:ScrollView>
+            <ui:VisualElement class="deck-footer">
+                <ui:VisualElement class="deck-summary">
+                    <ui:Label name="deck-count" class="deck-count"/>
+                    <ui:Label name="deck-missing" class="deck-missing"/>
+                </ui:VisualElement>
+                <ui:Button name="deck-start-button" class="icon-button art-button-next"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="menu-popup" class="settings-popup" style="display: none;">

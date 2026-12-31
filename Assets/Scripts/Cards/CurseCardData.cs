@@ -34,6 +34,10 @@ public class CurseCardData : ScriptableObject
     public StatusEffectType token;
     [Min(0)] public int amount;
 
+    // Two curses change how the hero plays cards from their hand. Only their text says so.
+    public bool ForcesRandomCard => rule == CurseRule.TextOnly && description.Contains("zufällige");
+    public bool ForcesDiscard => rule == CurseRule.TextOnly && description.Contains("abwerfen");
+
     // The first line without the reminder when to discard the card.
     public string EffectText => description.Split('\n')[0];
 }

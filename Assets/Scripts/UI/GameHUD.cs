@@ -67,7 +67,10 @@ public class GameHUD : MonoBehaviour
         _views.Add(new ShieldView(_root, session, hits));
         var heroEditor = new HeroEditorView(_root, session);
         _views.Add(heroEditor);
-        _views.Add(new PlayerRowView(_root, session, heroEditor.Open));
+        var hand = new HandView(_root, session);
+        _views.Add(hand);
+        _views.Add(new CardChoiceView(_root, session));
+        _views.Add(new PlayerRowView(_root, session, heroEditor.Open, hand.Open));
         _views.Add(new FightStatusView(_root, session));
         _views.Add(new TurnBannerView(_root, session));
         _views.Add(new CardInputView(_root, session));

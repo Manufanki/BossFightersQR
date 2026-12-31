@@ -5,11 +5,11 @@ using System.Linq;
 // The cards in the box, sorted the way the simulation needs them. Can be shared by many fights.
 public sealed class SimulationCards
 {
-    private readonly HeroCardRegistry _heroCards;
     private readonly Dictionary<string, CardData> _items;
     private readonly CardData _potion;
 
     public IReadOnlyList<CardData> All { get; }
+    public HeroCardRegistry HeroCards { get; }
     public IReadOnlyList<CurseCardData> Curses { get; }
 
     // Loot[n] are the cards with n stars.
@@ -31,7 +31,7 @@ public sealed class SimulationCards
         List<CardData> all = cards.Where(card => card != null).Append(pass).ToList();
         All = all;
         Curses = curses.ToList();
-        _heroCards = new HeroCardRegistry(heroCards);
+        HeroCards = new HeroCardRegistry(heroCards);
         Slime = all.First(card => card.name == "Schleim");
         _items = all.Where(card => card.isItem).ToDictionary(card => card.name);
         _potion = Item("Heiltrank");
@@ -43,6 +43,6 @@ public sealed class SimulationCards
     public bool IsPotion(CardData card) => ReferenceEquals(card, _potion);
 
     public CardData Item(string name) => _items[name];
-    public HeroCardData GetCard(HeroType hero, int groupRank) => _heroCards.GetCard(hero, groupRank);
-    public HeroCardData GetCard(ClassType heroClass, int groupRank) => _heroCards.GetCard(heroClass, groupRank);
+    public HeroCardData GetCard(HeroType hero, int groupRank) => HeroCards.GetCard(hero, groupRank);
+    public HeroCardData GetCard(ClassType heroClass, int groupRank) => HeroCards.GetCard(heroClass, groupRank);
 }

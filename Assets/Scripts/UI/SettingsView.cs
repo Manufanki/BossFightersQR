@@ -10,6 +10,8 @@ public sealed class SettingsView : UiView
     private readonly GameSettings _settings;
     private readonly Func<IReadOnlyList<Player>> _getPlayers;
     private readonly VisualElement _popup;
+    private readonly Label _cardsHint;
+    private readonly Button _trackManually;
     private readonly Label _trackingHint;
     private readonly Label _messagesHint;
     private readonly Label _cameraHint;
@@ -24,6 +26,8 @@ public sealed class SettingsView : UiView
         _settings = settings;
         _getPlayers = getPlayers;
         _popup = root.Q("settings-popup");
+        _cardsHint = root.Q<Label>("cards-hint");
+        _trackManually = root.Q<Button>("track-manual-button");
         _trackingHint = root.Q<Label>("tracking-hint");
         _messagesHint = root.Q<Label>("messages-hint");
         _cameraHint = root.Q<Label>("camera-hint");
@@ -32,7 +36,8 @@ public sealed class SettingsView : UiView
 
         BindClick(root.Q<Button>("settings-button"), Open);
         BindClick(root.Q<Button>("close-settings-button"), Close);
-        BindChoice(root, "track-manual-button", "track-automatic-button", () => settings.TrackHeroes, value => settings.TrackHeroes = value);
+        BindChoice(root, "cards-printed-button", "cards-virtual-button", () => settings.VirtualCards, value => settings.VirtualCards = value);
+        BindChoice(root, "track-manual-button", "track-automatic-button", () => settings.TrackHeroes || settings.VirtualCards, value => settings.TrackHeroes = value);
         BindChoice(root, "messages-all-button", "messages-necessary-button", () => settings.OnlyNecessaryMessages, value => settings.OnlyNecessaryMessages = value);
         BindChoice(root, "camera-hide-button", "camera-show-button", () => settings.ShowCameraPicture, value => settings.ShowCameraPicture = value);
         Bind(() => settings.OnChanged += Refresh, () => settings.OnChanged -= Refresh);
@@ -77,10 +82,16 @@ public sealed class SettingsView : UiView
 
     private void Refresh()
     {
-        bool isAutomatic = _settings.TrackHeroes;
+        bool isVirtual = _settings.VirtualCards, isAutomatic = _settings.TrackHeroes || isVirtual;
         foreach (Action refresh in _choiceRefreshers)
             refresh();
-        _trackingHint.text = isAutomatic
+        _cardsHint.text = isVirtual
+            ? "Vor jedem Kampf stellt ihr eure Decks zusammen. Im Kampf spielt ihr die Karten auf dem Bildschirm. Gilt ab dem nächsten Kampf."
+            : "Ihr spielt mit euren gedruckten Karten und zeigt sie der Kamera. Gilt ab dem nächsten Kampf.";
+        _trackManually.SetEnabled(!isVirtual);
+        _trackingHint.text = isVirtual
+            ? "Mit virtuellen Karten zählt immer das Spiel. Tippt im Kampf auf die Lebenspunkte eines Helden, um sie zu korrigieren."
+            : isAutomatic
             ? "Das Spiel verrechnet Schaden, Heilung und Gift eurer Helden. Tippt im Kampf auf die Lebenspunkte eines Helden, um sie zu korrigieren, zum Beispiel nach einem Gegenstand."
             : "Ihr verfolgt Lebenspunkte und Statusmarken mit euren Zählern. Das Spiel sagt euch, was sich ändert.";
 

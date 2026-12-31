@@ -17,6 +17,7 @@ MonoBehaviour:
   qrId: LwAAAA==
   heroType: 4
   classType: 0
+  picture: {fileID: 2800000, guid: 5e7ec5af23005c4e9e4111ea8055909f, type: 3}
   effects:
   - rid: 8571227120829202586
   references:

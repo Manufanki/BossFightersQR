@@ -6,18 +6,20 @@ using UnityEngine.UIElements;
 // actions, active player, and the player selection.
 public sealed class PlayerRowView : HudView
 {
+    private readonly Action<Player> _openHand;
     private readonly VisualElement _screen;
     private readonly List<PlayerPanelView> _panels = new List<PlayerPanelView>();
 
-    public PlayerRowView(VisualElement root, GameSession session, Action<Player> editHero) : base(session)
+    public PlayerRowView(VisualElement root, GameSession session, Action<Player> editHero, Action<Player> openHand) : base(session)
     {
+        _openHand = openHand;
         VisualElement row = root.Q<VisualElement>("player-row");
         row.Clear();
         _screen = row.parent;
         foreach (Player player in session.Players)
         {
             var panel = new PlayerPanelView(player, player.Seat ?? row.childCount);
-            panel.OnClicked += session.HandlePlayerPanelClicked;
+            panel.OnClicked += HandleClick;
             Bind(() => player.OnActionsChanged += panel.ShowActions, () => player.OnActionsChanged -= panel.ShowActions);
             panel.ShowActions(player);
             panel.OnVitalsClicked += editHero;
@@ -40,6 +42,15 @@ public sealed class PlayerRowView : HudView
         ShowAttacks();
         ShowActivePlayer(session.CurrentPlayer);
         SetSelectable(session.Dialogs.IsSelectingPlayer);
+    }
+
+    // While nobody has to be chosen, a tap shows the cards of the hero.
+    private void HandleClick(Player player)
+    {
+        if (Session.Dialogs.IsSelectingPlayer || Session.Dialogs.IsStartPlayerSelectionActive)
+            Session.HandlePlayerPanelClicked(player);
+        else
+            _openHand(player);
     }
 
     private void HandleAttackChanged(Player player, int damage) => ShowAttacks();

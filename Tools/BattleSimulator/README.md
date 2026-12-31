@@ -18,6 +18,7 @@ dotnet run -c Release -- sweep --boss 4 --fights 20     # ein Boss, 20 Kämpfe j
 dotnet run -c Release -- sweep --fights 100             # alles, rund 2,5 Millionen Kämpfe
 dotnet run -c Release -- fight --boss 4 --players 3 --tactic defensiv --seed 7   # ein Kampf zum Mitlesen
 dotnet run -c Release -- check                          # prüft den Simulator selbst
+dotnet run -c Release -- virtual                        # spielt zufällige Kämpfe mit virtuellen Karten und prüft, dass keine Karte verloren geht
 dotnet run -c Release -- random                         # 2.000 zufällige Bosse: Kommt jeder Kampf zu einem Ende?
 ```
 

@@ -12,7 +12,7 @@ public sealed class HeroTracker
     public IReadOnlyList<Player> Players { get; }
     public bool IsAutomatic { get; private set; }
 
-    // Null if real players move their cards.
+    // Null if the players move real cards.
     public ICardTable CardTable { get; set; }
 
     public event Action OnModeChanged;

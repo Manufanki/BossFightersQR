@@ -34,6 +34,9 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     public Player CurrentPlayer { get; private set; }
     public BossController Boss { get; }
     public HeroTracker Heroes { get; }
+
+    // The virtual cards of the heroes, or null if they play with real ones.
+    public VirtualTable Table { get; }
     public GameOutcome Outcome { get; private set; }
     // Can be changed in the middle of a fight. An open message stays.
     public bool OnlyNecessaryMessages { get; set; }
@@ -48,7 +51,8 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     public bool HasPendingSteps => _stepQueue.IsBusy;
 
     // True if the next card does not come from the hand.
-    public bool IsNextCardFromPile => _phaseStateMachine.CurrentPhase is ActionPhase actionPhase && actionPhase.NextPlay.IsFromPile;
+    public bool IsNextCardFromPile => NextPlay.IsFromPile;
+    internal CardPlay NextPlay => _phaseStateMachine.CurrentPhase is ActionPhase actionPhase ? actionPhase.NextPlay : default;
 
     public bool WasAttackTypePlayedThisRound(DamageType type) =>
         _cardEffectResolver.WasAttackTypePlayedThisRound(type);
@@ -74,6 +78,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         {
             CardTable = setup.CardTable
         };
+        Table = setup.CardTable as VirtualTable;
         Heroes.OnHeroDefeated += _ => EndGame(GameOutcome.Defeat);
         Heroes.OnPreventableDamage = AskToPreventDamage;
         Heroes.OnHealthLost += HandleHealthLost;
@@ -140,6 +145,13 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     internal void Enqueue(IGameStep step)
     {
         _stepQueue.Enqueue(step);
+        UpdateScanWindow();
+    }
+
+    // Before everything that already waits.
+    internal void EnqueueNext(IGameStep step)
+    {
+        _stepQueue.EnqueueNext(step);
         UpdateScanWindow();
     }
 
@@ -238,6 +250,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
                     new ChoiceOption("Ja", () =>
                     {
                         holder.RemoveWard(Ward.RecurringAbility);
+                        Table?.DiscardUsedWards();
                         prepared.Protect(holder);
                     }),
                     new ChoiceOption("Nein")
@@ -252,7 +265,11 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             () => $"{victim.DisplayName} verliert {amount} Leben. Möchte {FindHolder().DisplayName} die Träne des Mitleids ablegen, um das zu verhindern?",
             new[]
             {
-                new ChoiceOption("Ja", () => FindHolder().RemoveWard(Ward.HealthLoss)),
+                new ChoiceOption("Ja", () =>
+                {
+                    FindHolder().RemoveWard(Ward.HealthLoss);
+                    Table?.DiscardUsedWards();
+                }),
                 new ChoiceOption("Nein", lose)
             },
             () => FindHolder() != null, lose));
@@ -261,8 +278,11 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     // Ability of the mage.
     private void HandleHealthLost(Player player, int amount)
     {
-        if (player.Has(ClassType.Mage))
-            _stepQueue.EnqueueNext(new MessagePopupStep(player.DisplayName, "Du hast Leben verloren und darfst 1 Karte ziehen."));
+        if (!player.Has(ClassType.Mage))
+            return;
+        _stepQueue.EnqueueNext(Table == null
+            ? new MessagePopupStep(player.DisplayName, "Du hast Leben verloren und darfst 1 Karte ziehen.")
+            : new MessagePopupStep(player.DisplayName, "Du hast Leben verloren und ziehst 1 Karte.", () => Table.Draw(player, 1)) { IsOptional = () => true });
     }
 
     // Ability of the halfling. Only cards of the current player break shields.
@@ -287,7 +307,9 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         string names = string.Join(", ", _players.Where(player => player.GetTokens(StatusEffectType.Panic) > 0).Select(player => player.DisplayName));
         if (Heroes.IsAutomatic && names.Length > 0)
             _stepQueue.EnqueueNext(new MessagePopupStep("Panik",
-                $"{names}: Mischt eure Handkarten und spielt eine zufällige, solange ihr Panik habt. Jede gespielte Handkarte entfernt 1 Panikmarker."));
+                Table == null
+                    ? $"{names}: Mischt eure Handkarten und spielt eine zufällige, solange ihr Panik habt. Jede gespielte Handkarte entfernt 1 Panikmarker."
+                    : $"{names}: Solange ihr Panik habt, entscheidet der Zufall, welche Handkarte ihr spielt. Jede gespielte Handkarte entfernt 1 Panikmarker."));
     }));
 
     // Panic and curses react to every card from the hand once it is resolved.
@@ -310,6 +332,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
 
     public void Start()
     {
+        Table?.Begin(this);
         _phaseStateMachine.Start(this);
     }
 
@@ -333,13 +356,12 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     public void ShowPhasePopup(GamePhase phase, string instructionText, bool isNecessary = true)
     {
         if (OnlyNecessaryMessages && !isNecessary)
-        {
-            _isPhasePopupSkipped = true;
-            return;
-        }
-
-        Dialogs.RequestPhasePopup(phase, instructionText);
+            SkipPhasePopup();
+        else
+            Dialogs.RequestPhasePopup(phase, instructionText);
     }
+
+    internal void SkipPhasePopup() => _isPhasePopupSkipped = true;
 
     // Without automatic tracking only the players know when a hero is defeated. With it, this
     // still ends a fight the players give up.
@@ -392,6 +414,20 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         _stepQueue.CompleteCurrentStep();
         CheckAutoAdvancePhase();
         UpdateScanWindow();
+    }
+
+    // Called by the HUD when a hero has chosen cards, by their positions in the selection.
+    public bool ChooseCards(IReadOnlyList<int> chosen)
+    {
+        if (!(_stepQueue.CurrentStep is CardSelectionStep selection) || !Dialogs.ActiveCardSelection.Accepts(chosen))
+            return false;
+
+        Dialogs.EndCardSelection();
+        selection.TryChoose(chosen);
+        _stepQueue.CompleteCurrentStep();
+        CheckAutoAdvancePhase();
+        UpdateScanWindow();
+        return true;
     }
 
     public void DismissMessagePopup()
@@ -605,11 +641,26 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         }
 
         UpdateScanWindow();
+        PlayCard(card);
+        return true;
+    }
 
+    // The current player gives up one action.
+    internal void SkipAction()
+    {
+        TakeNextPlay();
+        Enqueue(new ActionStep(PerformPlayerAction));
+    }
+
+    private CardPlay TakeNextPlay() => _phaseStateMachine.CurrentPhase is ActionPhase actionPhase ? actionPhase.TakeNextPlay() : default;
+
+    // The card has already been checked. Other steps may be running.
+    internal void PlayCard(CardData card)
+    {
         // The action is consumed only after all card popups, hit reactions, and shield breaks
         // in the queue are acknowledged.
         Player player = CurrentPlayer;
-        CardPlay play = _phaseStateMachine.CurrentPhase is ActionPhase actionPhase ? actionPhase.TakeNextPlay() : default;
+        CardPlay play = TakeNextPlay();
         bool isHandCard = !card.isItem && !play.IsFromPile;
         bool isPanicking = player.GetTokens(StatusEffectType.Panic) > 0;
         _cardEffectResolver.Resolve(player, card, play, () =>
@@ -619,7 +670,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             _bossAbilitySystem.Raise(new CardPlayedEvent(card) { Hero = player });
             _stepQueue.Enqueue(new ActionStep(PerformPlayerAction));
         });
-        return true;
+        UpdateScanWindow();
     }
 
     private void UpdateScanWindow()

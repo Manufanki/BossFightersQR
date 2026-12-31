@@ -11,6 +11,11 @@ public class PartyMember
     public HeroType hero;
     public ClassType heroClass;
 
+    // The deck for virtual cards by asset names, see HeroDeck: what stays at home of the action
+    // cards, and the loot that comes along. A new hero has all action cards and no loot.
+    public List<string> leftOutCards = new List<string>();
+    public List<string> loot = new List<string>();
+
     // All means that this card has not been scanned yet.
     public bool HasCards => hero != HeroType.All && heroClass != ClassType.All;
     public bool IsEmpty => hero == HeroType.All && heroClass == ClassType.All && string.IsNullOrWhiteSpace(name);

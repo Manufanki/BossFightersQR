@@ -33,6 +33,8 @@ public sealed class DialogView : HudView
         _phaseSymbol = root.Q("phase-popup-symbol");
         _messageSymbol = root.Q("message-popup-symbol");
         _nextCardHint = root.Q<Label>("next-card-hint");
+        if (session.Table != null)
+            _nextCardHint.text = "oder spielt die nächste Karte";
 
         GameDialogs dialogs = session.Dialogs;
         Bind(() => _closePhaseButton.clicked += session.DismissPhasePopup, () => _closePhaseButton.clicked -= session.DismissPhasePopup);

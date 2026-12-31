@@ -3,90 +3,94 @@
     <Style src="MenuArt.uss"/>
     <Style src="SettingsStyle.uss"/>
     <Style src="BossFightStyle.uss"/>
+    <Style src="CardStyle.uss"/>
     <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
     <ui:VisualElement name="root" class="screen-root" style="flex-grow: 1;">
         <ui:VisualElement name="fight-picture" class="overlay fight-picture"/>
         <ui:VisualElement name="fight-picture-wide" class="overlay fight-picture fight-picture--wide"/>
-        <ui:VisualElement name="boss-body" picking-mode="Ignore" class="boss-body">
-            <ui:Label name="boss-form" picking-mode="Ignore" class="boss-form"/>
-            <ui:VisualElement name="boss-chips" picking-mode="Ignore" class="boss-chips"/>
-        </ui:VisualElement>
-        <ui:VisualElement name="turn-banner" class="banner">
-            <ui:Label name="turn-title" class="banner-title"/>
-            <ui:Button name="back-to-menu-button" text="Zum Menü" class="back-to-menu-button"/>
-        </ui:VisualElement>
-        <ui:VisualElement name="phase-popup" class="banner">
-            <ui:VisualElement name="phase-popup-symbol" picking-mode="Ignore" class="banner-symbol"/>
-            <ui:Label name="phase-popup-title" class="banner-title"/>
-            <ui:Label name="phase-popup-message" class="banner-text"/>
-            <ui:Button name="close-phase-popup-button" class="icon-button confirm-button art-button-confirm"/>
-        </ui:VisualElement>
-        <ui:VisualElement name="message-popup" class="banner">
-            <ui:VisualElement name="message-popup-symbol" picking-mode="Ignore" class="banner-symbol"/>
-            <ui:Label name="message-popup-title" class="banner-title"/>
-            <ui:Label name="message-popup-text" class="banner-text"/>
-            <ui:ScrollView name="message-popup-scroll" horizontal-scroller-visibility="Hidden" class="message-scroll">
-                <ui:VisualElement name="message-popup-options" class="message-options"/>
-            </ui:ScrollView>
-            <ui:Button name="close-message-popup-button" class="icon-button confirm-button art-button-confirm"/>
-            <ui:Label name="next-card-hint" text="oder zeigt die nächste Karte" picking-mode="Ignore" class="next-card-hint"/>
-        </ui:VisualElement>
-        <ui:VisualElement name="camera-panel" class="camera-panel">
-            <ui:Image name="camera-preview" class="camera-preview"/>
-            <ui:Label name="camera-status" text="" class="camera-status"/>
-            <ui:Button name="camera-start-button" text="Kamera starten" class="camera-start-button"/>
-            <ui:Button name="camera-switch-button" text="Wechseln" class="camera-switch-button"/>
-        </ui:VisualElement>
-        <ui:VisualElement name="boss-health-bar" picking-mode="Ignore" class="health-bar">
-            <ui:VisualElement name="boss-health-fill" picking-mode="Ignore" class="health-bar-fill"/>
-            <ui:VisualElement name="boss-health-loss" picking-mode="Ignore" class="health-bar-loss"/>
-            <ui:Label text="?" picking-mode="Ignore" class="health-bar-question"/>
-        </ui:VisualElement>
-        <ui:Label name="boss-name" text="Boss" picking-mode="Ignore" class="boss-name"/>
-        <ui:VisualElement name="shield-row" picking-mode="Ignore" class="shield-row">
-            <ui:VisualElement name="melee-shield-icon" class="shield shield--melee">
-                <ui:VisualElement picking-mode="Ignore" class="shield-column">
-                    <ui:VisualElement picking-mode="Ignore" class="shield-glow art-shield-glow"/>
-                </ui:VisualElement>
-                <ui:VisualElement picking-mode="Ignore" class="shield-head art-shield-head"/>
-                <ui:Label name="melee-shield-label" text="0" class="shield-label"/>
-                <ui:VisualElement class="shield-type art-type-melee"/>
-                <ui:Label name="shield-hit" picking-mode="Ignore" class="shield-hit"/>
+        <ui:VisualElement name="fight-area" picking-mode="Ignore" class="overlay fight-area">
+            <ui:VisualElement name="boss-body" picking-mode="Ignore" class="boss-body">
+                <ui:Label name="boss-form" picking-mode="Ignore" class="boss-form"/>
+                <ui:VisualElement name="boss-chips" picking-mode="Ignore" class="boss-chips"/>
             </ui:VisualElement>
-            <ui:VisualElement name="ranged-shield-icon" class="shield shield--ranged">
-                <ui:VisualElement picking-mode="Ignore" class="shield-column">
-                    <ui:VisualElement picking-mode="Ignore" class="shield-glow art-shield-glow"/>
-                </ui:VisualElement>
-                <ui:VisualElement picking-mode="Ignore" class="shield-head art-shield-head"/>
-                <ui:Label name="ranged-shield-label" text="0" class="shield-label"/>
-                <ui:VisualElement class="shield-type art-type-ranged"/>
-                <ui:Label name="shield-hit" picking-mode="Ignore" class="shield-hit"/>
+            <ui:VisualElement name="turn-banner" class="banner">
+                <ui:Label name="turn-title" class="banner-title"/>
+                <ui:Label name="turn-hint" text="Tippt auf euren Helden, um seine Karten zu sehen." picking-mode="Ignore" class="next-card-hint turn-hint"/>
+                <ui:Button name="back-to-menu-button" text="Zum Menü" class="back-to-menu-button"/>
             </ui:VisualElement>
-            <ui:VisualElement name="magic-shield-icon" class="shield shield--magic">
-                <ui:VisualElement picking-mode="Ignore" class="shield-column">
-                    <ui:VisualElement picking-mode="Ignore" class="shield-glow art-shield-glow"/>
-                </ui:VisualElement>
-                <ui:VisualElement picking-mode="Ignore" class="shield-head art-shield-head"/>
-                <ui:Label name="magic-shield-label" text="0" class="shield-label"/>
-                <ui:VisualElement class="shield-type art-type-magic"/>
-                <ui:Label name="shield-hit" picking-mode="Ignore" class="shield-hit"/>
+            <ui:VisualElement name="phase-popup" class="banner">
+                <ui:VisualElement name="phase-popup-symbol" picking-mode="Ignore" class="banner-symbol"/>
+                <ui:Label name="phase-popup-title" class="banner-title"/>
+                <ui:Label name="phase-popup-message" class="banner-text"/>
+                <ui:Button name="close-phase-popup-button" class="icon-button confirm-button art-button-confirm"/>
             </ui:VisualElement>
-        </ui:VisualElement>
-        <ui:VisualElement name="player-row" picking-mode="Ignore" class="player-row"/>
-        <ui:VisualElement name="attack-layer" picking-mode="Ignore" class="overlay">
-            <ui:VisualElement name="attack-target" picking-mode="Ignore" class="attack-target"/>
-        </ui:VisualElement>
-        <ui:VisualElement name="round-panel" class="counter round-panel">
-            <ui:VisualElement class="counter-icon round-icon art-hourglass"/>
-            <ui:Label name="round-label" text="1" class="counter-label"/>
-        </ui:VisualElement>
-        <ui:VisualElement name="boss-poison" class="counter boss-poison" style="display: none;">
-            <ui:Label name="poison-label" text="0" class="counter-label"/>
-            <ui:VisualElement class="counter-icon poison-icon art-status-poison"/>
-        </ui:VisualElement>
-        <ui:VisualElement name="boss-health" class="counter boss-health">
-            <ui:Label name="hp-label" text="0" class="counter-label"/>
-            <ui:VisualElement class="counter-icon health-icon art-heart"/>
+            <ui:VisualElement name="message-popup" class="banner">
+                <ui:VisualElement name="message-popup-symbol" picking-mode="Ignore" class="banner-symbol"/>
+                <ui:Label name="message-popup-title" class="banner-title"/>
+                <ui:Label name="message-popup-text" class="banner-text"/>
+                <ui:ScrollView name="message-popup-scroll" horizontal-scroller-visibility="Hidden" class="message-scroll">
+                    <ui:VisualElement name="message-popup-options" class="message-options"/>
+                </ui:ScrollView>
+                <ui:Button name="close-message-popup-button" class="icon-button confirm-button art-button-confirm"/>
+                <ui:Label name="next-card-hint" text="oder zeigt die nächste Karte" picking-mode="Ignore" class="next-card-hint"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="camera-panel" class="camera-panel">
+                <ui:Image name="camera-preview" class="camera-preview"/>
+                <ui:Label name="camera-status" text="" class="camera-status"/>
+                <ui:Button name="camera-start-button" text="Kamera starten" class="camera-start-button"/>
+                <ui:Button name="camera-switch-button" text="Wechseln" class="camera-switch-button"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="boss-health-bar" picking-mode="Ignore" class="health-bar">
+                <ui:VisualElement name="boss-health-fill" picking-mode="Ignore" class="health-bar-fill"/>
+                <ui:VisualElement name="boss-health-loss" picking-mode="Ignore" class="health-bar-loss"/>
+                <ui:Label text="?" picking-mode="Ignore" class="health-bar-question"/>
+            </ui:VisualElement>
+            <ui:Label name="boss-name" text="Boss" picking-mode="Ignore" class="boss-name"/>
+            <ui:VisualElement name="shield-row" picking-mode="Ignore" class="shield-row">
+                <ui:VisualElement name="melee-shield-icon" class="shield shield--melee">
+                    <ui:VisualElement picking-mode="Ignore" class="shield-column">
+                        <ui:VisualElement picking-mode="Ignore" class="shield-glow art-shield-glow"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement picking-mode="Ignore" class="shield-head art-shield-head"/>
+                    <ui:Label name="melee-shield-label" text="0" class="shield-label"/>
+                    <ui:VisualElement class="shield-type art-type-melee"/>
+                    <ui:Label name="shield-hit" picking-mode="Ignore" class="shield-hit"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="ranged-shield-icon" class="shield shield--ranged">
+                    <ui:VisualElement picking-mode="Ignore" class="shield-column">
+                        <ui:VisualElement picking-mode="Ignore" class="shield-glow art-shield-glow"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement picking-mode="Ignore" class="shield-head art-shield-head"/>
+                    <ui:Label name="ranged-shield-label" text="0" class="shield-label"/>
+                    <ui:VisualElement class="shield-type art-type-ranged"/>
+                    <ui:Label name="shield-hit" picking-mode="Ignore" class="shield-hit"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="magic-shield-icon" class="shield shield--magic">
+                    <ui:VisualElement picking-mode="Ignore" class="shield-column">
+                        <ui:VisualElement picking-mode="Ignore" class="shield-glow art-shield-glow"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement picking-mode="Ignore" class="shield-head art-shield-head"/>
+                    <ui:Label name="magic-shield-label" text="0" class="shield-label"/>
+                    <ui:VisualElement class="shield-type art-type-magic"/>
+                    <ui:Label name="shield-hit" picking-mode="Ignore" class="shield-hit"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="player-row" picking-mode="Ignore" class="player-row"/>
+            <ui:VisualElement name="attack-layer" picking-mode="Ignore" class="overlay">
+                <ui:VisualElement name="attack-target" picking-mode="Ignore" class="attack-target"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="round-panel" class="counter round-panel">
+                <ui:VisualElement class="counter-icon round-icon art-hourglass"/>
+                <ui:Label name="round-label" text="1" class="counter-label"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="boss-poison" class="counter boss-poison" style="display: none;">
+                <ui:Label name="poison-label" text="0" class="counter-label"/>
+                <ui:VisualElement class="counter-icon poison-icon art-status-poison"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="boss-health" class="counter boss-health">
+                <ui:Label name="hp-label" text="0" class="counter-label"/>
+                <ui:VisualElement class="counter-icon health-icon art-heart"/>
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:Button name="report-defeat-button" class="icon-button defeat-button art-give-up"/>
         <ui:Label name="defeat-question" text="Kampf wirklich aufgeben? Tippt noch einmal auf den Schädel." picking-mode="Ignore" class="defeat-question" style="display: none;"/>
@@ -94,6 +98,42 @@
         <ui:VisualElement name="card-test-row" class="card-test-row" style="display: none;">
             <ui:TextField name="card-id-input" label="Card ID" class="card-id-input"/>
             <ui:Button name="play-card-button" text="Play" class="play-card-button"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="hand-panel" class="hand-panel" style="display: none;">
+            <ui:VisualElement class="hand-header">
+                <ui:Label name="hand-title" class="hand-title"/>
+                <ui:Button name="hand-minimize-button" text="Minimieren" class="hand-minimize-button"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="hand-body">
+                <ui:VisualElement class="hand-piles">
+                    <ui:Button name="draw-pile" class="draw-pile art-card-back">
+                        <ui:Label name="draw-pile-count" text="0" picking-mode="Ignore" class="draw-pile-count"/>
+                    </ui:Button>
+                    <ui:Label name="discard-count" picking-mode="Ignore" class="discard-count"/>
+                </ui:VisualElement>
+                <ui:ScrollView name="hand-cards" mode="Horizontal" vertical-scroller-visibility="Hidden" class="hand-cards"/>
+            </ui:VisualElement>
+            <ui:ScrollView name="hand-actions" mode="Horizontal" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="hand-actions"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="card-popup" class="settings-popup">
+            <ui:VisualElement name="card-popup-content" class="card-popup-content">
+                <ui:VisualElement name="card-popup-card"/>
+                <ui:VisualElement class="card-popup-side">
+                    <ui:Label name="card-popup-obstacle" class="card-popup-obstacle"/>
+                    <ui:Button name="card-popup-play" text="Spielen" class="card-popup-button card-popup-play"/>
+                    <ui:Button name="card-popup-close" text="Zurück" class="card-popup-button"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="card-choice" class="settings-popup">
+            <ui:VisualElement class="settings-popup-content card-choice-content">
+                <ui:Label name="card-choice-title" class="settings-title"/>
+                <ui:Label name="card-choice-text" class="popup-text"/>
+                <ui:ScrollView horizontal-scroller-visibility="Hidden" class="settings-sections">
+                    <ui:VisualElement name="card-choice-cards" class="card-grid"/>
+                </ui:ScrollView>
+                <ui:Button name="card-choice-confirm" class="close-settings-button"/>
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="hero-editor-popup" class="settings-popup">
             <ui:VisualElement class="settings-popup-content">

@@ -14,6 +14,7 @@
   <ItemGroup>
     <Compile Remove="Rules/**" />
     <ProjectReference Include="Rules/BattleRules.csproj" />
+    <Compile Include="../../Assets/Tests/EditMode/VirtualFightBot.cs" />
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>

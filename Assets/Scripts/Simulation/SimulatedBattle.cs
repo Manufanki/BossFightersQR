@@ -36,7 +36,7 @@ public sealed class SimulatedBattle
 {
     private const int LongestFight = 40;
     private const int MostSteps = 50000;
-    private const int SmallestDeck = 20;
+    private const int SmallestDeck = HeroDeck.SmallestDeck;
 
     private readonly SimulationCards _library;
     private readonly SimulationSetup _setup;
@@ -249,16 +249,16 @@ public sealed class SimulatedBattle
 
     private void PlayFromPile(SimulatedSeat seat)
     {
-        PileMode mode = _table.NextPileMode;
-        _table.NextPileMode = PileMode.Top;
+        SpecialRule mode = _table.NextPileMode;
+        _table.NextPileMode = SpecialRule.None;
         CardData card = null;
 
-        if (mode == PileMode.FromDiscardPile && seat.DiscardPile.Count > 0)
+        if (mode == SpecialRule.PlayFromDiscardPile && seat.DiscardPile.Count > 0)
         {
             card = _brain.ChooseBest(seat, seat.DiscardPile, out _);
             seat.DiscardPile.Remove(card);
         }
-        else if (mode == PileMode.BestOfThree)
+        else if (mode == SpecialRule.PlayBestOfThree)
         {
             var seen = new List<CardData>();
             for (int i = 0; i < 3 && _table.TakeTop(seat) is CardData top; i++)
@@ -274,7 +274,7 @@ public sealed class SimulatedBattle
         if (card == null)
             Scan(seat, _library.Pass);
         else
-            Scan(seat, card, isRemoved: mode == PileMode.FromDiscardPile);
+            Scan(seat, card, isRemoved: mode == SpecialRule.PlayFromDiscardPile);
     }
 
     private void PlayFreely(SimulatedSeat seat)
@@ -282,9 +282,9 @@ public sealed class SimulatedBattle
         Player player = seat.Player;
         CardData item = _brain.ChooseBest(seat, GetItems(), out float itemScore);
 
-        bool mustDiscard = player.Curses.Any(curse => curse.rule == CurseRule.TextOnly && curse.description.Contains("abwerfen"));
+        bool mustDiscard = player.Curses.Any(curse => curse.ForcesDiscard);
         bool isRandom = player.GetTokens(StatusEffectType.Panic) > 0
-            || player.Curses.Any(curse => curse.rule == CurseRule.TextOnly && curse.description.Contains("zufällige"));
+            || player.Curses.Any(curse => curse.ForcesRandomCard);
         if (seat.Hand.Count < (mustDiscard ? 2 : 1))
         {
             Scan(seat, item);
@@ -345,7 +345,7 @@ public sealed class SimulatedBattle
         if (_library.IsPotion(card))
             _table.Potions--;
         if (!card.isItem)
-            _table.PutDown(seat, card, isRemoved || card.description.Contains("für den restlichen Bosskampf aus dem Spiel") && !card.effects.Exists(effect => effect is PlayFromPileCardEffect { targetMode: TargetMode.ActivePlayer }));
+            _table.PutDown(seat, card, isRemoved || card.leavesFight);
         if (!_game.UseCardByQrId(card.qrId))
             throw new InvalidOperationException($"The game refused {card.cardName} of {seat.Player.DisplayName}.");
         OnCardPlayed?.Invoke(this, seat, card);

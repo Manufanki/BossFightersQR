@@ -21,6 +21,7 @@ public class MenuHUD : MonoBehaviour
     [SerializeField] private Vector2Int phoneLandscapeResolution = new Vector2Int(960, 440);
 
     private readonly List<UiView> _views = new List<UiView>();
+    private readonly GameSettings _settings = new GameSettings();
     private GroupStore _groups;
     private HeroCardRegistry _heroCards;
     private SimulationCards _simulationCards;
@@ -35,6 +36,7 @@ public class MenuHUD : MonoBehaviour
     private TableScreen _table;
     private BossListScreen _bossList;
     private BossInfoScreen _bossInfo;
+    private DeckScreen _decks;
     private MenuPopup _popup;
 
     // Shows the current screen again after a UI reload.
@@ -100,10 +102,9 @@ public class MenuHUD : MonoBehaviour
         if (_root == null)
             return;
 
-        var gameSettings = new GameSettings();
-        var settings = new SettingsView(_root, gameSettings, CreatePlayers);
+        var settings = new SettingsView(_root, _settings, CreatePlayers);
         _popup = new MenuPopup(_root);
-        IEnumerable<CardData> cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
+        IReadOnlyList<CardData> cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
         _overview = new OverviewScreen(_root, library, _groups, () => ShowGroups(ShowOverview), ShowBossList);
         _groupList = new GroupListScreen(_root, _groups, () => _afterGroup(), ChooseGroup, EditGroup);
         _group = new GroupScreen(_root, _groups, _heroCards, CreatePlayers, _popup, LeaveGroup, () => ShowTable(ShowGroup), () => _afterGroup());
@@ -113,9 +114,10 @@ public class MenuHUD : MonoBehaviour
         bool canAnalyze = cardDatabase != null && heroCardDatabase != null && referenceCards != null;
         BossAnalysisView analysis = canAnalyze ? new BossAnalysisView(_root, GetSimulationCards, () => Party.Members, () => _groups.Active?.rank) : null;
         _bossInfo = new BossInfoScreen(_root, _groups, analysis, ShowBossList, StartFight);
+        _decks = new DeckScreen(_root, cards, SaveParty, settings.Open);
         if (analysis != null)
             _views.Add(analysis);
-        _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader, gameSettings), _overview, _groupList, _group, _table, _bossList, _bossInfo });
+        _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader, _settings), _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks });
         _showCurrent();
 
         if (_rankNews != null)
@@ -217,7 +219,7 @@ public class MenuHUD : MonoBehaviour
 
     private void ShowOnly(MenuScreen visible)
     {
-        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo })
+        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks })
             screen.SetActive(screen == visible);
     }
 
@@ -232,12 +234,29 @@ public class MenuHUD : MonoBehaviour
             return;
         }
 
+        if (_settings.VirtualCards)
+            ShowDecks(campaign, boss, difficulty);
+        else
+            OpenFight(campaign, boss, difficulty, null);
+    }
+
+    // The heroes may change their decks before every fight.
+    private void ShowDecks(CampaignData campaign, BossData boss, Difficulty difficulty)
+    {
+        _showCurrent = () => ShowDecks(campaign, boss, difficulty);
+        _decks.Refresh(Party.Members, Rank, () => ShowBossInfo(campaign, boss), decks => OpenFight(campaign, boss, difficulty, decks));
+        ShowOnly(_decks);
+    }
+
+    private void OpenFight(CampaignData campaign, BossData boss, Difficulty difficulty, IReadOnlyList<IReadOnlyList<CardData>> decks)
+    {
         GameScenes.OpenFight(new FightRequest
         {
             Party = Party,
             GroupId = _groups.Active?.id,
             Rank = Rank,
             HeroCards = _heroCards,
+            Decks = decks,
             Campaign = campaign,
             Boss = boss,
             Difficulty = difficulty

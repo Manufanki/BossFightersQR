@@ -13,6 +13,14 @@ public class CardData : ScriptableObject
     public ClassType classType;
     [Tooltip("Items lie beside the device. They are used instead of played, so rules about cards ignore them.")]
     public bool isItem;
+    [Tooltip("Items: the rank a group needs to own it.")]
+    [Min(0)] public int fromRank;
+    [Tooltip("Items: how often it can be used in a fight for every hero. 0 = without limit.")]
+    [Min(0)] public int usesPerHero;
+    [Tooltip("The played card is out of the game for the rest of the fight.")]
+    public bool leavesFight;
+    [Tooltip("Own drawing, shown while the heroes play with virtual cards.")]
+    public Texture2D picture;
     [Tooltip("Loot: the number in the star. 0 for all other cards.")]
     [Min(0)] public int lootStars;
     [Tooltip("Effects resolve from top to bottom when this card is played.")]

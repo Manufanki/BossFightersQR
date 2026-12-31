@@ -16,8 +16,16 @@ public abstract class PopupPhase : IGamePhase
     {
         IsComplete = false;
         session.Log($"Entering phase: {PhaseId}");
+        if (!NeedsPlayers(session))
+        {
+            session.SkipPhasePopup();
+            return;
+        }
         session.ShowPhasePopup(PhaseId, Describe(session, _instructionText), IsPopupNecessary(session));
     }
+
+    // False if the app does everything the instruction asks for.
+    protected virtual bool NeedsPlayers(GameSession session) => true;
 
     // Whether even players who want few messages have to read the instruction.
     protected virtual bool IsPopupNecessary(GameSession session) => false;

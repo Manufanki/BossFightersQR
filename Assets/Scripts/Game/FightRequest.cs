@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // What the menu asks the fight scene to play. It stays set after the fight, so the menu can
@@ -15,6 +16,9 @@ public sealed class FightRequest
     // The rank of the group before the fight and the cards it chooses from.
     public int Rank;
     public HeroCardRegistry HeroCards;
+
+    // The virtual deck of every member of the party, or null if the heroes play with printed cards.
+    public IReadOnlyList<IReadOnlyList<CardData>> Decks;
 
     public CampaignData Campaign;
     public BossData Boss;
