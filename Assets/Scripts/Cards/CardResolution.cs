@@ -68,7 +68,7 @@ public sealed class CardResolution : IEffectContext
         if (modifier.lightning > 0)
             _followUps.Enqueue(() => GrantLightning(modifier.lightning));
         if (modifier.repeats)
-            _followUps.Enqueue(() => Report($"{_card.cardName} wird wiederholt.", () =>
+            _followUps.Enqueue(() => Announce($"{_card.cardName} wird wiederholt.", () =>
             {
                 _pending++;
                 _resolver.Repeat(Player, _card, Complete);
@@ -137,7 +137,7 @@ public sealed class CardResolution : IEffectContext
         if (_play.IgnoresLightning)
             Report("Der Blitz auf dieser Karte wird ignoriert.");
         else
-            Report($"{Player.DisplayName}: {GameText.GetActions(count)} mehr.", () => GrantExtraActions(count));
+            Announce($"{Player.DisplayName}: {GameText.GetActions(count)} mehr.", () => GrantExtraActions(count));
     }
 
     public bool RepeatLastAttackCard()
@@ -152,7 +152,10 @@ public sealed class CardResolution : IEffectContext
 
     public void Log(string message) => _resolver.Log(message);
 
-    public void Report(string message, Action onAcknowledged = null)
+    public void Report(string message, Action onAcknowledged = null) => Show(message, onAcknowledged, false);
+    public void Announce(string message, Action onAcknowledged = null) => Show(message, onAcknowledged, true);
+
+    private void Show(string message, Action onAcknowledged, bool isOptional)
     {
         Log(message);
         _pending++;
@@ -160,7 +163,7 @@ public sealed class CardResolution : IEffectContext
         {
             onAcknowledged?.Invoke();
             Complete();
-        });
+        }, isOptional);
     }
 
     public void Choose(string question, params ChoiceOption[] options)
@@ -178,8 +181,8 @@ public sealed class CardResolution : IEffectContext
     {
         Log(prompt);
         _pending++;
-        _interaction.ShowMessage(PopupTitle, prompt);
-        _interaction.SelectPlayer(target =>
+        _interaction.ShowMessage(PopupTitle, prompt, isOptional: true);
+        _interaction.SelectPlayer(prompt, target =>
         {
             PreviousTarget = target;
             onChosen(target);
@@ -191,8 +194,8 @@ public sealed class CardResolution : IEffectContext
     {
         Log(prompt);
         _pending++;
-        _interaction.ShowMessage(PopupTitle, prompt);
-        _interaction.SelectShield(type =>
+        _interaction.ShowMessage(PopupTitle, prompt, isOptional: true);
+        _interaction.SelectShield(prompt, type =>
         {
             onChosen(type);
             Complete();

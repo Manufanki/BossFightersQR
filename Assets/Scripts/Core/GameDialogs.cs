@@ -19,6 +19,8 @@ public class GameDialogs
 
     public bool IsSelectingPlayer { get; private set; }
     public bool IsSelectingShield { get; private set; }
+    // What the open selection is for, or null if a message has already told.
+    public string SelectionPrompt { get; private set; }
     public bool IsStartPlayerSelectionActive { get; set; }
 
     public event Action<GamePhase, string> OnPhasePopupRequested;
@@ -70,8 +72,9 @@ public class GameDialogs
             EndShieldSelection();
     }
 
-    public void BeginPlayerSelection()
+    public void BeginPlayerSelection(string prompt = null)
     {
+        SelectionPrompt = prompt;
         IsSelectingPlayer = true;
         OnPlayerSelectionChanged?.Invoke(true);
     }
@@ -82,8 +85,9 @@ public class GameDialogs
         OnPlayerSelectionChanged?.Invoke(false);
     }
 
-    public void BeginShieldSelection()
+    public void BeginShieldSelection(string prompt = null)
     {
+        SelectionPrompt = prompt;
         IsSelectingShield = true;
         OnShieldSelectionChanged?.Invoke(true);
     }

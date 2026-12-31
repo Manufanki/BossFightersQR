@@ -43,6 +43,9 @@ public class QRCodeReader : MonoBehaviour
     public bool CanSwitchCamera => _camera != null && _camera.CanSwitch;
     public bool IsRearCamera => _camera != null && _camera.IsRearCamera;
 
+    // False saves the work for a picture nobody sees. Scanning goes on.
+    public bool IsPreviewEnabled { get; set; } = true;
+
     // The picture the camera sees, not mirrored. Rows run from top to bottom, so it has to be drawn flipped.
     public Texture2D Preview => _preview;
 
@@ -95,7 +98,7 @@ public class QRCodeReader : MonoBehaviour
         if (!IsScanningEnabled || !_waitingForScan)
             return;
 
-        if (Time.unscaledTime - _lastPreviewTime >= PreviewInterval)
+        if (IsPreviewEnabled && Time.unscaledTime - _lastPreviewTime >= PreviewInterval)
             UpdatePreview();
 
         // Realtime, so that slow phones still get time to draw between two attempts.

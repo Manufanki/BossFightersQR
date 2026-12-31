@@ -6,17 +6,20 @@ public class PlayerSelectionStep : IGameStep
     private readonly Action<Player> _onPlayerSelected;
 
     private readonly Func<Player, bool> _canSelect;
+    private readonly string _prompt;
 
-    // Without canSelect every player may be chosen.
-    public PlayerSelectionStep(Action<Player> onPlayerSelected, Func<Player, bool> canSelect = null)
+    // Without canSelect every player may be chosen. The prompt is shown during the selection if
+    // no message announced it.
+    public PlayerSelectionStep(Action<Player> onPlayerSelected, Func<Player, bool> canSelect = null, string prompt = null)
     {
+        _prompt = prompt;
         _canSelect = canSelect;
         _onPlayerSelected = onPlayerSelected;
     }
 
     public void Execute(GameSession session)
     {
-        session.Dialogs.BeginPlayerSelection();
+        session.Dialogs.BeginPlayerSelection(session.OnlyNecessaryMessages ? _prompt : null);
     }
 
     public bool CanSelect(Player player) => _canSelect == null || _canSelect(player);

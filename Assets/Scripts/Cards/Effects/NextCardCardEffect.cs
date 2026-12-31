@@ -19,7 +19,7 @@ public class NextCardCardEffect : CardEffect
     {
         string type = damageType == DamageType.None ? string.Empty : $"{GameText.GetPrefix(damageType)}-";
         string condition = kind == CardKind.Protection ? "einen Schutz" : $"einen {type}Angriff";
-        context.Report($"Hat die nächste gespielte Karte {condition}, {DescribeChange()}.", () => context.ModifyNextCard(this));
+        context.Announce($"Hat die nächste gespielte Karte {condition}, {DescribeChange()}.", () => context.ModifyNextCard(this));
     }
 
     private string DescribeChange()

@@ -10,7 +10,7 @@ public class CleanseAttackCardEffect : CardEffect
     {
         if (targetMode.TryReusePrevious(context, out Player previous))
         {
-            context.Report($"Der Angriff auf {previous.DisplayName} verliert seinen Zusatzeffekt.",
+            context.Announce($"Der Angriff auf {previous.DisplayName} verliert seinen Zusatzeffekt.",
                 () => context.Boss.RemovePlayerAttackStatusEffect(previous));
             return;
         }

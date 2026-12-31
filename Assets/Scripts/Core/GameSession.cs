@@ -14,6 +14,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     private readonly BossAbilitySystem _bossAbilitySystem;
     private readonly GameStepQueue _stepQueue;
     private bool _isBossReturning;
+    private bool _isPhasePopupSkipped;
 
     public GameDialogs Dialogs { get; } = new GameDialogs();
 
@@ -34,6 +35,8 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     public BossController Boss { get; }
     public HeroTracker Heroes { get; }
     public GameOutcome Outcome { get; private set; }
+    // Can be changed in the middle of a fight. An open message stays.
+    public bool OnlyNecessaryMessages { get; set; }
     public bool IsGameOver => Outcome != GameOutcome.None;
 
     // True from the moment the boss has planned its round until its attacks are over. Only then
@@ -53,6 +56,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     public GameSession(GameSetup setup)
     {
         _players = setup.Players;
+        OnlyNecessaryMessages = setup.OnlyNecessaryMessages;
         _stepQueue = new GameStepQueue(this);
         _stepQueue.OnStepCompleted += UpdateScanWindow;
         _stepQueue.OnQueueEmptied += UpdateScanWindow;
@@ -100,7 +104,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             new AttackPhase(setup.PhaseInstructions.attack),
             new StatusPhase(setup.PhaseInstructions.status),
             new DropCardsPhase(setup.PhaseInstructions.dropCards),
-            new DrawCardsPhase(setup.PhaseInstructions.drawCards)
+            new DrawCardsPhase(setup.PhaseInstructions.drawCards, setup.PhaseInstructions.status, setup.PhaseInstructions.dropCards)
         };
 
         _phaseStateMachine = new PhaseStateMachine(phases);
@@ -177,7 +181,10 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     }
 
     internal IGameStep CreateAttackStep(PlannedBossAttack attack) => new MessagePopupStep(attack.Name, attack.Describe,
-        () => Heroes.ReceiveAttack(attack, () => _bossAbilitySystem.Raise(new HeroHurtEvent { Hero = attack.Target })));
+        () => Heroes.ReceiveAttack(attack, () => _bossAbilitySystem.Raise(new HeroHurtEvent { Hero = attack.Target })))
+    {
+        IsOptional = () => attack.Damage <= 0
+    };
 
     private void HandleBossTriggerDue(BossTrigger trigger, BattleEvent battleEvent)
     {
@@ -263,7 +270,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         if (CurrentPhase == GamePhase.Action && CurrentPlayer != null && CurrentPlayer.Has(HeroType.Halfing))
             _stepQueue.EnqueueNext(new MessagePopupStep(CurrentPlayer.DisplayName,
                 $"Du hast einen Schild zerstört. Der Boss verliert {HeroAbilities.HalflingShieldDamage} Leben.",
-                () => Boss.LoseHP(HeroAbilities.HalflingShieldDamage)));
+                () => Boss.LoseHP(HeroAbilities.HalflingShieldDamage)) { IsOptional = () => true });
     }
 
     // The curses received since the last Action phase are turned over one by one.
@@ -308,12 +315,28 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     // Call regularly (every frame); advances to the next phase once nothing is pending.
     public void Tick()
     {
-        if (!IsGameOver && !Dialogs.HasActiveMessagePopup && !_stepQueue.IsBusy)
-            _phaseStateMachine.Tick(this);
+        if (IsGameOver || Dialogs.HasActiveMessagePopup || _stepQueue.IsBusy)
+            return;
+
+        if (_isPhasePopupSkipped)
+        {
+            _isPhasePopupSkipped = false;
+            ExecuteCurrentPhase();
+            return;
+        }
+
+        _phaseStateMachine.Tick(this);
     }
 
-    public void ShowPhasePopup(GamePhase phase, string instructionText)
+    // Without the popup, the phase starts with the next tick, when everyone knows of it.
+    public void ShowPhasePopup(GamePhase phase, string instructionText, bool isNecessary = true)
     {
+        if (OnlyNecessaryMessages && !isNecessary)
+        {
+            _isPhasePopupSkipped = true;
+            return;
+        }
+
         Dialogs.RequestPhasePopup(phase, instructionText);
     }
 
@@ -391,24 +414,24 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
 
     private void CheckAutoAdvancePhase()
     {
-        if (!IsGameOver && !_stepQueue.IsBusy && !Dialogs.HasActivePhasePopup && !Dialogs.HasActiveMessagePopup)
+        if (!IsGameOver && !_isPhasePopupSkipped && !_stepQueue.IsBusy && !Dialogs.HasActivePhasePopup && !Dialogs.HasActiveMessagePopup)
             _phaseStateMachine.CurrentPhase.OnIdle();
     }
 
     // ICardInteraction implementation
     int ICardInteraction.CurrentRound => Round;
 
-    void ICardInteraction.ShowMessage(string title, string message, Action onDismissed) =>
-        Enqueue(new MessagePopupStep(title, message, onDismissed));
+    void ICardInteraction.ShowMessage(string title, string message, Action onDismissed, bool isOptional) =>
+        Enqueue(new MessagePopupStep(title, message, onDismissed) { IsOptional = () => isOptional });
 
     void ICardInteraction.ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options) =>
         Enqueue(new ChoiceStep(title, () => message, options));
 
-    void ICardInteraction.SelectPlayer(Action<Player> onSelected, Func<Player, bool> canSelect) =>
-        Enqueue(new PlayerSelectionStep(onSelected, canSelect));
+    void ICardInteraction.SelectPlayer(string prompt, Action<Player> onSelected, Func<Player, bool> canSelect) =>
+        Enqueue(new PlayerSelectionStep(onSelected, canSelect, prompt));
 
-    void ICardInteraction.SelectShield(Action<ShieldType> onSelected) =>
-        Enqueue(new ShieldSelectionStep(onSelected));
+    void ICardInteraction.SelectShield(string prompt, Action<ShieldType> onSelected) =>
+        Enqueue(new ShieldSelectionStep(onSelected, prompt));
 
     void ICardInteraction.GrantExtraActions(Player player, int count)
     {

@@ -5,10 +5,10 @@ using System.Collections.Generic;
 // about specific effects. Implemented by GameSession.
 public interface ICardInteraction
 {
-    void ShowMessage(string title, string message, Action onDismissed = null);
+    void ShowMessage(string title, string message, Action onDismissed = null, bool isOptional = false);
     void ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options);
-    void SelectPlayer(Action<Player> onSelected, Func<Player, bool> canSelect = null);
-    void SelectShield(Action<ShieldType> onSelected);
+    void SelectPlayer(string prompt, Action<Player> onSelected, Func<Player, bool> canSelect = null);
+    void SelectShield(string prompt, Action<ShieldType> onSelected);
 
     void GrantExtraActions(Player player, int count);
     void BeginExtraTurn(Player target, Action onFinished, CardPlay play);

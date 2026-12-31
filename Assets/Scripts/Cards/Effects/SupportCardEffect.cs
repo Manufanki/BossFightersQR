@@ -16,7 +16,7 @@ public class SupportCardEffect : CardEffect
         }
 
         int amount = context.Player.WeakenAttack(context.Evaluate(damage) + HeroAbilities.GetSupportBonus(context.Player, damageType));
-        context.Report($"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden als Unterstützung.",
+        context.Announce($"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden als Unterstützung.",
             () => context.Boss.TakeDamage(amount, damageType, source: DamageSource.Support));
     }
 }

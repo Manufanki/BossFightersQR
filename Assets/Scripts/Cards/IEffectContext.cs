@@ -27,6 +27,9 @@ public interface IEffectContext
     // Shows a popup; onAcknowledged runs when the players close it.
     void Report(string message, Action onAcknowledged = null);
 
+    // Like Report, but for something the screen shows anyway. Players can switch these popups off.
+    void Announce(string message, Action onAcknowledged = null);
+
     // Asks a question the players answer by tapping one of the options.
     void Choose(string question, params ChoiceOption[] options);
 
