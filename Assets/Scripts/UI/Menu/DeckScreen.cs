@@ -123,7 +123,7 @@ public sealed class DeckScreen : MenuScreen
         {
             PartyMember owner = HeroDeck.FindOwner(tile.Card, _member, _party);
             bool isIn = HeroDeck.Contains(_member, tile.Card);
-            tile.SetSelected(isIn, isIn ? "✓" : owner != null ? GetShortName(owner) : null);
+            tile.SetSelected(isIn, !isIn && owner != null ? GetShortName(owner) : null);
             tile.EnableInClassList("card--out", !isIn);
             tile.EnableInClassList("card--taken", !isIn && owner != null);
         }
@@ -141,7 +141,7 @@ public sealed class DeckScreen : MenuScreen
         _count.text = $"{GameText.GetCards(size)} im Deck";
         _count.EnableInClassList("deck-count--small", !isBigEnough);
         List<PartyMember> unready = GetUnready();
-        _missing.text = !isBigEnough ? $"Mindestens {HeroDeck.SmallestDeck} Karten, es fehlen {HeroDeck.SmallestDeck - size}."
+        _missing.text = !isBigEnough ? $"Mindestens {HeroDeck.SmallestDeck} Karten, es {(size == HeroDeck.SmallestDeck - 1 ? "fehlt" : "fehlen")} {HeroDeck.SmallestDeck - size}."
             : unready.Count > 0 ? $"Zu kleine Decks: {string.Join(", ", unready.Select(GetShortName))}"
             : "Alle Decks sind bereit.";
         _startButton.EnableInClassList("icon-button--inactive", unready.Count > 0);

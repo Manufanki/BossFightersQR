@@ -74,6 +74,10 @@ def upcoming(c):
     c.add(path("M128 84H156V56H184V84H196V112H184V140H156V112H128Z", c.vertical(*GREEN), 8), line("M62 88L98 82M66 112L102 106", "#a08c6c", 7))
 
 
+def check(c):
+    c.add(oval(100, 100, 88, 88, c.vertical(*GREEN), 9, ink="#ffffff"), line("M56 104L88 136L146 66", "#ffffff", 26))
+
+
 def card_back(c):
     c.add(path("M0 0H200V280H0Z", c.vertical((0, "#5a2420"), (1, "#2c1110")), 0), path("M12 12H188V268H12Z", "#7d3a2c", 6), path("M22 22H178V258H22Z", c.vertical((0, "#4a1a1c"), (1, "#2a0e12")), 5))
     for x, y in ((40, 40), (160, 40), (40, 240), (160, 240)):
@@ -86,7 +90,7 @@ def card_back(c):
 
 
 PICTURES = {"effect-protection": protection, "effect-draw": draw, "effect-lightning": lightning, "effect-special": special, "effect-cleanse": cleanse,
-            "effect-turn": turn, "effect-pile": pile, "effect-repeat": repeat, "effect-next": upcoming}
+            "effect-turn": turn, "effect-pile": pile, "effect-repeat": repeat, "effect-next": upcoming, "card-check": check}
 
 
 def job(name, figure, box, width, height):

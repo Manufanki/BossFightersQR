@@ -7,12 +7,14 @@ public sealed class TurnBannerView : HudView
 {
     private readonly VisualElement _banner;
     private readonly Label _title;
+    private readonly Label _handHint;
     private readonly Button _menuButton;
 
     public TurnBannerView(VisualElement root, GameSession session) : base(session)
     {
         _banner = root.Q("turn-banner");
         _title = root.Q<Label>("turn-title");
+        _handHint = root.Q<Label>("turn-hint");
         _menuButton = root.Q<Button>("back-to-menu-button");
         BindClick(_menuButton, GameScenes.OpenMenu);
 
@@ -39,6 +41,8 @@ public sealed class TurnBannerView : HudView
         _title.EnableInClassList("banner-title--long", dialogs.SelectionPrompt != null && (dialogs.IsSelectingPlayer || dialogs.IsSelectingShield));
         SetVisible(_banner, text.Length > 0);
         SetVisible(_menuButton, Session.IsGameOver);
+        // Only useful while the hand is closed, see CardStyle.uss.
+        _handHint.EnableInClassList("turn-hint--needed", Session.Table != null && Session.CanScanCard);
     }
 
     private string Describe()

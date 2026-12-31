@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine.UIElements;
 
 // The virtual cards of one hero: hand, draw pile and the items of the group. It opens with a tap on
@@ -155,6 +156,10 @@ public sealed class HandView : HudView
 
         if (Table.MustPlayRandomCard(player) && !Session.IsNextCardFromPile)
             AddAction("random-card-button", "Zufällige Karte spielen", () => Table.PlayRandomCard()).AddToClassList("hand-action--important");
+        // The way out comes first once no card can be played.
+        bool isStuck = !Session.IsNextCardFromPile && Table[player].Hand.All(card => Table.FindObstacle(card) != null) && !Table.MustPlayRandomCard(player);
+        if (isStuck)
+            AddSkipButton();
         foreach (CardData item in Table.GetItems(player))
         {
             int? left = Table.GetUsesLeft(item);
@@ -162,8 +167,11 @@ public sealed class HandView : HudView
                 AddAction("item-button", item.cardName + (left.HasValue ? $" ({left}×)" : string.Empty), () => ShowCard(item, true))
                     .EnableInClassList("card--out", Table.FindItemObstacle(item) != null);
         }
-        AddAction("skip-action-button", "Aktion auslassen", () => Table.SkipAction());
+        if (!isStuck)
+            AddSkipButton();
     }
+
+    private void AddSkipButton() => AddAction("skip-action-button", "Aktion auslassen", () => Table.SkipAction());
 
     private Button AddAction(string name, string text, Action onTap)
     {

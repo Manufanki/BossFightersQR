@@ -15,6 +15,7 @@
             </ui:VisualElement>
             <ui:VisualElement name="turn-banner" class="banner">
                 <ui:Label name="turn-title" class="banner-title"/>
+                <ui:Label name="turn-hint" text="Tippt auf euren Helden, um seine Karten zu sehen." picking-mode="Ignore" class="next-card-hint turn-hint"/>
                 <ui:Button name="back-to-menu-button" text="Zum Menü" class="back-to-menu-button"/>
             </ui:VisualElement>
             <ui:VisualElement name="phase-popup" class="banner">

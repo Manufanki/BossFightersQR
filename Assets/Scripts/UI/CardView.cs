@@ -7,6 +7,10 @@ using UnityEngine.UIElements;
 public sealed class CardView : Button
 {
     private const string SelectedClass = "card--selected";
+    private const string CheckClass = "card-badge--check";
+
+    // The font has tall lines, but the names and texts have to fit.
+    private const string TightLines = "<line-height=78%>";
 
     private readonly Label _badge;
 
@@ -19,10 +23,12 @@ public sealed class CardView : Button
         RemoveFromClassList("unity-button");
         AddToClassList("card");
         AddToClassList($"card--{GetColor(card)}");
+        // Long texts get some of the space of the picture.
+        EnableInClassList("card--wordy", card.description != null && card.description.Length > 85);
         if (sizeClass != null)
             AddToClassList(sizeClass);
 
-        var title = new Label(card.cardName) { name = "card-name", pickingMode = PickingMode.Ignore };
+        var title = new Label(TightLines + card.cardName) { name = "card-name", pickingMode = PickingMode.Ignore };
         title.AddToClassList("card-name");
         Add(title);
 
@@ -42,7 +48,7 @@ public sealed class CardView : Button
             element.Add(value);
         }
 
-        var text = new Label(card.description) { pickingMode = PickingMode.Ignore };
+        var text = new Label(TightLines + card.description) { pickingMode = PickingMode.Ignore };
         text.AddToClassList("card-text");
         Add(text);
 
@@ -55,12 +61,13 @@ public sealed class CardView : Button
         Add(_badge);
     }
 
-    // The badge says what the choice means, e.g. its position. Empty or null hides it.
+    // The badge says what the choice means, e.g. its position. A selected card without one gets a check mark.
     public void SetSelected(bool isSelected, string badge = null)
     {
         EnableInClassList(SelectedClass, isSelected);
-        _badge.text = badge;
-        _badge.style.display = string.IsNullOrEmpty(badge) ? DisplayStyle.None : DisplayStyle.Flex;
+        _badge.text = badge ?? string.Empty;
+        _badge.EnableInClassList(CheckClass, isSelected && badge == null);
+        _badge.style.display = isSelected || badge != null ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
     public bool IsSelected => ClassListContains(SelectedClass);

@@ -65,7 +65,7 @@ public sealed class CardChoiceView : HudView
         for (int i = 0; i < _tiles.Count; i++)
         {
             int position = _chosen.IndexOf(i);
-            _tiles[i].SetSelected(position >= 0, position < 0 ? null : _selection.IsOrdered ? (position + 1).ToString() : "✓");
+            _tiles[i].SetSelected(position >= 0, position >= 0 && _selection.IsOrdered ? (position + 1).ToString() : null);
         }
 
         _confirmButton.SetEnabled(_selection.Accepts(_chosen));

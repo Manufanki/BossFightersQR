@@ -343,7 +343,7 @@ public class MenuSceneTests
 
         yield return Click(action);
         Assert.That(action.IsSelected, Is.False);
-        Assert.That(_root.Q<Label>("deck-missing").text, Does.Contain("es fehlen 1"));
+        Assert.That(_root.Q<Label>("deck-missing").text, Does.Contain("es fehlt 1"));
         yield return Click("deck-start-button");
         Assert.That(IsVisible("deck-screen"), Is.True, "The deck is too small.");
 
