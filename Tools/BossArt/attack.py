@@ -1,4 +1,4 @@
-"""What flies at the boss: arrow, sword, trail of the sword, magic missile, burst: python3 attack.py"""
+"""What flies at the boss: arrow, sword, trail of the sword, magic missile, plus sign, burst: python3 attack.py"""
 import json
 import subprocess
 
@@ -39,6 +39,10 @@ def missile(c):
     c.add(c.glow(118, 40, 40, "#8fd0ff", 0.9), oval(118, 40, 14, 14, "#f2fbff", 0))
 
 
+def plus(c):
+    c.add(path("M30 8H50V30H72V50H50V72H30V50H8V30H30Z", c.vertical((0, "#d3d6da"), (1, "#989da4")), 7))
+
+
 def burst(c):
     """White; the style sheet gives it the colour of the damage type."""
     c.add(c.glow(80, 80, 78, "#ffffff", 0.7))
@@ -47,7 +51,7 @@ def burst(c):
 
 
 PICTURES = {"attack-arrow": (arrow, 200, 60), "attack-sword": (sword, 160, 384), "attack-slash": (slash, 440, 240),
-            "attack-missile": (missile, 160, 80), "attack-burst": (burst, 160, 160)}
+            "attack-missile": (missile, 160, 80), "attack-plus": (plus, 80, 80), "attack-burst": (burst, 160, 160)}
 
 
 def main():
