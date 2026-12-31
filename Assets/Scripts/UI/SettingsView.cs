@@ -86,7 +86,7 @@ public sealed class SettingsView : UiView
 
         _messagesHint.text = _settings.OnlyNecessaryMessages
             ? "Ihr seht nur, was ihr am Tisch tun müsst, sowie Fähigkeiten und Treffer des Bosses. Was der Bildschirm ohnehin zeigt, läuft ohne Bestätigung ab."
-            : "Jede Phase und jede Wirkung einer Karte wird erklärt und mit dem Haken bestätigt.";
+            : "Jede Phase und jede Wirkung einer Karte wird erklärt. Einfache Hinweise zu Karten bestätigt ihr auch, indem ihr die nächste Karte zeigt.";
         _cameraHint.text = _settings.ShowCameraPicture
             ? "Das Bild hilft beim Zielen."
             : "Karten werden trotzdem gescannt, ein Ton bestätigt jede erkannte Karte. Das Kamerafeld erscheint nur, wenn ihr die Kamera starten müsst.";

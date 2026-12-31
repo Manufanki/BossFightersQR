@@ -19,6 +19,9 @@ public class PlayerPanelView
     private string _statusArt;
 
     public Player Player { get; }
+
+    // Seats 2 and 5 are in the middle of the left and the right side.
+    public bool IsAtBanner { get; }
     public VisualElement Root { get; }
     public event Action<Player> OnClicked;
     public event Action<Player> OnVitalsClicked;
@@ -26,6 +29,7 @@ public class PlayerPanelView
     public PlayerPanelView(Player player, int seat)
     {
         Player = player;
+        IsAtBanner = seat == 2 || seat == 5;
 
         Root = new VisualElement { name = "hero" };
         Root.AddToClassList("hero");

@@ -59,9 +59,9 @@ public sealed class PlayerRowView : HudView
         MakeRoomForTokens();
     }
 
-    // Tokens of the heroes at the sides reach into the banners, whose text gives way.
+    // Tokens of the heroes in the middle of the sides reach into the banners, whose text gives way.
     private void MakeRoomForTokens() =>
-        _screen.EnableInClassList("tokens-shown", _panels.Exists(panel => panel.HasTokens));
+        _screen.EnableInClassList("tokens-shown", _panels.Exists(panel => panel.IsAtBanner && panel.HasTokens));
 
     private void HandlePhaseChanged(GamePhase phase) => ShowActivePlayer(Session.CurrentPlayer);
 

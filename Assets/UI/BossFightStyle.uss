@@ -638,8 +638,8 @@
     position: absolute;
     left: 0;
     right: 0;
-    top: -24px;
-    height: 28px;
+    top: -28px;
+    height: 30px;
     flex-direction: row;
     justify-content: center;
     transition-property: top;
@@ -647,11 +647,11 @@
 }
 
 /* The portrait of the active hero is larger. */
-.hero--active .hero-tokens { top: -40px; }
+.hero--active .hero-tokens { top: -42px; }
 
 .hero-token {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     margin: 0 4px;
     background-size: contain;
     background-repeat: no-repeat;
