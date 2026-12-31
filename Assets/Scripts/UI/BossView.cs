@@ -4,14 +4,21 @@ using UnityEngine.UIElements;
 // The boss behind everything else, with its name, health and poison tokens.
 public sealed class BossView : HudView
 {
+    private readonly HitClock _hits;
+    private readonly BossHealthBar _bar;
+    private readonly VisualElement _barElement;
     private readonly Label _hpLabel;
+    private int _shownHP;
     private readonly VisualElement _poison;
     private readonly Label _poisonLabel;
 
-    public BossView(VisualElement root, GameSession session) : base(session)
+    public BossView(VisualElement root, GameSession session, HitClock hits) : base(session)
     {
+        _hits = hits;
         BossController boss = session.Boss;
         _hpLabel = root.Q<Label>("hp-label");
+        _barElement = root.Q("boss-health-bar");
+        _bar = new BossHealthBar(_barElement);
         _poison = root.Q("boss-poison");
         _poisonLabel = root.Q<Label>("poison-label");
 
@@ -26,6 +33,8 @@ public sealed class BossView : HudView
         Bind(() => boss.OnHPChanged += HandleHPChanged, () => boss.OnHPChanged -= HandleHPChanged);
         Bind(() => boss.OnPoisonTokensChanged += ShowPoison, () => boss.OnPoisonTokensChanged -= ShowPoison);
         Bind(() => boss.OnSecretsChanged += ShowHP, () => boss.OnSecretsChanged -= ShowHP);
+        Bind(() => _bar.Reset(GetShare(boss.CurrentHP, boss.MaxHP)), _bar.Dispose);
+        _shownHP = boss.CurrentHP;
         ShowHP();
         ShowPoison(boss.PoisonTokens);
     }
@@ -36,10 +45,21 @@ public sealed class BossView : HudView
             element.style.backgroundImage = new StyleBackground(picture);
     }
 
-    private void HandleHPChanged(int hp, int maxHP) => ShowHP();
+    // Number and bar change when the attack hits.
+    private void HandleHPChanged(int hp, int maxHP) => _bar.Change(GetShare(hp, maxHP), _hits.Delay, () =>
+    {
+        _shownHP = hp;
+        ShowHP();
+    });
 
-    private void ShowHP() =>
-        _hpLabel.text = Session.Boss.Hides(BossSecret.Health) ? "?" : Session.Boss.CurrentHP.ToString();
+    private static float GetShare(int hp, int maxHP) => maxHP > 0 ? Mathf.Clamp01((float)hp / maxHP) : 0;
+
+    private void ShowHP()
+    {
+        bool isHidden = Session.Boss.Hides(BossSecret.Health);
+        _hpLabel.text = isHidden ? "?" : _shownHP.ToString();
+        _barElement.EnableInClassList("health-bar--secret", isHidden);
+    }
 
     private void ShowPoison(int tokens)
     {
