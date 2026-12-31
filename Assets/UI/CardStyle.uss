@@ -424,6 +424,8 @@
 .card-popup-play { background-color: rgb(44, 140, 66); border-color: rgb(28, 94, 44); }
 
 .card-choice-content { width: 540px; padding: 14px 8px; }
+/* Three in a row on upright phones */
+.card-choice-content .card { width: 152px; }
 .card-choice-content .popup-text { margin-bottom: 8px; font-size: 18px; color: rgb(222, 218, 210); white-space: normal; }
 
 /* Phones held sideways: the hand stands between the heroes at the left and the shields. */

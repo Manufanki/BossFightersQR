@@ -44,7 +44,7 @@ public readonly struct CardSymbol
             case RepeatLastAttackCardEffect _: return new CardSymbol("art-effect-repeat");
             case PoisonBurstCardEffect _:
             case PoisonBoostCardEffect _: return new CardSymbol("art-status-poison");
-            case WeakenNextAttacksCardEffect weaken: return new CardSymbol("art-claw", $"−{weaken.amount}");
+            case WeakenNextAttacksCardEffect weaken: return new CardSymbol("art-claw", $"-{weaken.amount}");
             case RedirectAttackCardEffect _: return new CardSymbol("art-claw");
             default: return new CardSymbol("art-effect-special");
         }
@@ -58,9 +58,9 @@ public readonly struct CardSymbol
         switch (value.mode)
         {
             case EffectValue.Mode.CurrentRound: return "R";
-            case EffectValue.Mode.RandomRange: return $"{value.min}–{value.max}";
+            case EffectValue.Mode.RandomRange: return $"{value.min}-{value.max}";
             case EffectValue.Mode.BossAttackAgainstPlayer: return "?";
-            default: return value.constant.ToString().Replace('-', '−');
+            default: return value.constant.ToString();
         }
     }
 }
