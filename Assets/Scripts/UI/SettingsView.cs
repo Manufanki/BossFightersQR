@@ -22,7 +22,7 @@ public sealed class SettingsView : UiView
     private readonly Dictionary<int, StepperRow> _startHealthRows = new Dictionary<int, StepperRow>();
 
     // The players at the table may change between two visits of the window.
-    public SettingsView(VisualElement root, GameSettings settings, Func<IReadOnlyList<Player>> getPlayers, bool isOnlineFight = false)
+    public SettingsView(VisualElement root, GameSettings settings, Func<IReadOnlyList<Player>> getPlayers, bool isOnlineFight = false, Action<Language> onLanguage = null)
     {
         _settings = settings;
         _getPlayers = getPlayers;
@@ -46,6 +46,10 @@ public sealed class SettingsView : UiView
         BindChoice(root, "track-manual-button", "track-automatic-button", () => settings.TrackHeroes || settings.VirtualCards, value => settings.TrackHeroes = value);
         BindChoice(root, "messages-all-button", "messages-necessary-button", () => settings.OnlyNecessaryMessages, value => settings.OnlyNecessaryMessages = value);
         BindChoice(root, "camera-hide-button", "camera-show-button", () => settings.ShowCameraPicture, value => settings.ShowCameraPicture = value);
+        // The texts of a running fight are already written, so only the menu offers it.
+        SetVisible(root.Q("language-section"), onLanguage != null);
+        BindChoice(root, "language-german-button", "language-english-button", () => Texts.Language == Language.English,
+            isEnglish => onLanguage?.Invoke(isEnglish ? Language.English : Language.German));
         Bind(() => settings.OnChanged += Refresh, () => settings.OnChanged -= Refresh);
         Close();
         Refresh();
@@ -92,21 +96,21 @@ public sealed class SettingsView : UiView
         foreach (Action refresh in _choiceRefreshers)
             refresh();
         _cardsHint.text = isVirtual
-            ? "Vor jedem Kampf stellt ihr eure Decks zusammen. Im Kampf spielt ihr die Karten auf dem Bildschirm. Gilt ab dem nächsten Kampf."
-            : "Ihr spielt mit euren gedruckten Karten und zeigt sie der Kamera. Gilt ab dem nächsten Kampf.";
+            ? Texts.Get("Vor jedem Kampf stellt ihr eure Decks zusammen. Im Kampf spielt ihr die Karten auf dem Bildschirm. Gilt ab dem nächsten Kampf.")
+            : Texts.Get("Ihr spielt mit euren gedruckten Karten und zeigt sie der Kamera. Gilt ab dem nächsten Kampf.");
         _trackManually.SetEnabled(!isVirtual);
         _trackingHint.text = isVirtual
-            ? "Mit virtuellen Karten zählt immer das Spiel. Tippt im Kampf auf die Lebenspunkte eines Helden, um sie zu korrigieren."
+            ? Texts.Get("Mit virtuellen Karten zählt immer das Spiel. Tippt im Kampf auf die Lebenspunkte eines Helden, um sie zu korrigieren.")
             : isAutomatic
-            ? "Das Spiel verrechnet Schaden, Heilung und Gift eurer Helden. Tippt im Kampf auf die Lebenspunkte eines Helden, um sie zu korrigieren, zum Beispiel nach einem Gegenstand."
-            : "Ihr verfolgt Lebenspunkte und Statusmarken mit euren Zählern. Das Spiel sagt euch, was sich ändert.";
+            ? Texts.Get("Das Spiel verrechnet Schaden, Heilung und Gift eurer Helden. Tippt im Kampf auf die Lebenspunkte eines Helden, um sie zu korrigieren, zum Beispiel nach einem Gegenstand.")
+            : Texts.Get("Ihr verfolgt Lebenspunkte und Statusmarken mit euren Zählern. Das Spiel sagt euch, was sich ändert.");
 
         _messagesHint.text = _settings.OnlyNecessaryMessages
-            ? "Ihr seht nur, was ihr am Tisch tun müsst, sowie Fähigkeiten und Treffer des Bosses. Was der Bildschirm ohnehin zeigt, läuft ohne Bestätigung ab."
-            : "Jede Phase und jede Wirkung einer Karte wird erklärt. Einfache Hinweise zu Karten bestätigt ihr auch, indem ihr die nächste Karte zeigt.";
+            ? Texts.Get("Ihr seht nur, was ihr am Tisch tun müsst, sowie Fähigkeiten und Treffer des Bosses. Was der Bildschirm ohnehin zeigt, läuft ohne Bestätigung ab.")
+            : Texts.Get("Jede Phase und jede Wirkung einer Karte wird erklärt. Einfache Hinweise zu Karten bestätigt ihr auch, indem ihr die nächste Karte zeigt.");
         _cameraHint.text = _settings.ShowCameraPicture
-            ? "Das Bild hilft beim Zielen."
-            : "Karten werden trotzdem gescannt, ein Ton bestätigt jede erkannte Karte. Das Kamerafeld erscheint nur, wenn ihr die Kamera starten müsst.";
+            ? Texts.Get("Das Bild hilft beim Zielen.")
+            : Texts.Get("Karten werden trotzdem gescannt, ein Ton bestätigt jede erkannte Karte. Das Kamerafeld erscheint nur, wenn ihr die Kamera starten müsst.");
 
         SetVisible(_startHealthSection, !_isOnlineFight && isAutomatic && _startHealthRows.Count > 0);
         foreach (KeyValuePair<int, StepperRow> entry in _startHealthRows)

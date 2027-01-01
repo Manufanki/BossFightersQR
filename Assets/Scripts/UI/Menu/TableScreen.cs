@@ -54,7 +54,7 @@ public sealed class TableScreen : MenuScreen
         _heroArt = root.Q("hero-card-art");
         _classArt = root.Q("class-card-art");
         _name = root.Q<TextField>("player-name-input");
-        _name.textEdition.placeholder = "Dein Name?";
+        _name.textEdition.placeholder = Texts.Get("Dein Name?");
         _clearButton = root.Q<Button>("clear-hero-button");
 
         VisualElement seats = root.Q("seats");
@@ -131,13 +131,13 @@ public sealed class TableScreen : MenuScreen
         }
         else if (_actionCards.TryGetCard(code, out CardData card))
         {
-            _popup.ShowMessage("Falsche Karte", $"„{card.cardName}“ ist eine Spielkarte. Scannt hier eure Helden- und Klassenkarte.");
+            _popup.ShowMessage(Texts.Get("Falsche Karte"), Texts.Format($"„{card.Title}“ ist eine Spielkarte. Scannt hier eure Helden- und Klassenkarte."));
         }
         else
         {
             IEnumerable<MenuPopup.Option> heroes = HeroCatalog.Heroes.Select(type => HeroOption(type, () => _learnedCards.Learn(code, type)));
             IEnumerable<MenuPopup.Option> classes = HeroCatalog.Classes.Select(type => ClassOption(type, () => _learnedCards.Learn(code, type)));
-            _popup.Show("Welche Karte ist das?", $"Diese Karte kenne ich noch nicht. Ich merke sie mir für das nächste Mal. (Code {code})",
+            _popup.Show(Texts.Get("Welche Karte ist das?"), Texts.Format($"Diese Karte kenne ich noch nicht. Ich merke sie mir für das nächste Mal. (Code {code})"),
                 heroes.Concat(classes));
         }
     }
@@ -146,12 +146,12 @@ public sealed class TableScreen : MenuScreen
     private void WarnAboutRank(HeroCardData card)
     {
         if (card != null && card.stars > _getRank())
-            _popup.ShowMessage("Rang zu niedrig", $"„{card.cardName}“ gibt es ab Rang {card.stars}, eure Gruppe hat Rang {_getRank()}. " +
-                "Bis dahin zählen die Werte der Grundkarte. Den Rang könnt ihr bei der Gruppe ändern.");
+            _popup.ShowMessage(Texts.Get("Rang zu niedrig"), Texts.Format($"„{card.Title}“ gibt es ab Rang {card.stars}, eure Gruppe hat Rang {_getRank()}. ") +
+                Texts.Get("Bis dahin zählen die Werte der Grundkarte. Den Rang könnt ihr bei der Gruppe ändern."));
     }
 
-    private void ChooseHero() => _popup.Show("Wähle deinen Helden", null, HeroCatalog.Heroes.Select(type => HeroOption(type)));
-    private void ChooseClass() => _popup.Show("Wähle deine Klasse", null, HeroCatalog.Classes.Select(type => ClassOption(type)));
+    private void ChooseHero() => _popup.Show(Texts.Get("Wähle deinen Helden"), null, HeroCatalog.Heroes.Select(type => HeroOption(type)));
+    private void ChooseClass() => _popup.Show(Texts.Get("Wähle deine Klasse"), null, HeroCatalog.Classes.Select(type => ClassOption(type)));
 
     private MenuPopup.Option HeroOption(HeroType type, Action beforehand = null) =>
         new MenuPopup.Option(HeroCatalog.GetName(type), HeroCatalog.GetArtClass(type), () =>
@@ -176,9 +176,9 @@ public sealed class TableScreen : MenuScreen
 
         CommitName();
         if (_party.GetMember(seat) != null && !_party.Draft.IsEmpty)
-            _popup.ShowMessage("Platz besetzt", "Gebt dem neuen Helden zuerst einen freien Platz oder verwerft ihn mit dem Papierkorb.");
+            _popup.ShowMessage(Texts.Get("Platz besetzt"), Texts.Get("Gebt dem neuen Helden zuerst einen freien Platz oder verwerft ihn mit dem Papierkorb."));
         else if (_party.GetMember(seat) is PartyMember member && _party.CanPickUp != null && !_party.CanPickUp(member))
-            _popup.ShowMessage("Platz besetzt", "Diesen Helden spielt jemand anderes. In der Lobby könnt ihr ihn übernehmen.");
+            _popup.ShowMessage(Texts.Get("Platz besetzt"), Texts.Get("Diesen Helden spielt jemand anderes. In der Lobby könnt ihr ihn übernehmen."));
         else
             _party.TapSeat(seat);
     }
@@ -188,7 +188,7 @@ public sealed class TableScreen : MenuScreen
         CommitName();
         if (!_party.Draft.IsEmpty)
         {
-            _popup.ShowMessage("Noch nicht fertig", "Gebt dem neuen Helden einen freien Platz oder verwerft ihn mit dem Papierkorb.");
+            _popup.ShowMessage(Texts.Get("Noch nicht fertig"), Texts.Get("Gebt dem neuen Helden einen freien Platz oder verwerft ihn mit dem Papierkorb."));
             return;
         }
 
@@ -219,12 +219,12 @@ public sealed class TableScreen : MenuScreen
     {
         PartyMember draft = _party.Draft;
         if (draft.hero == HeroType.All && draft.heroClass == ClassType.All)
-            return "1. Scannt eure Helden- und Klassenkarte ein.\n2. Gebt einen Namen ein.\n3. Wählt einen Sitzplatz.";
+            return Texts.Get("1. Scannt eure Helden- und Klassenkarte ein.\n2. Gebt einen Namen ein.\n3. Wählt einen Sitzplatz.");
         if (draft.hero == HeroType.All)
-            return "Jetzt fehlt noch die Heldenkarte.";
+            return Texts.Get("Jetzt fehlt noch die Heldenkarte.");
         if (draft.heroClass == ClassType.All)
-            return "Jetzt fehlt noch die Klassenkarte.";
-        return draft.name.Length == 0 ? "Gebt einen Namen ein und wählt einen Sitzplatz." : "Wählt einen Sitzplatz.";
+            return Texts.Get("Jetzt fehlt noch die Klassenkarte.");
+        return draft.name.Length == 0 ? Texts.Get("Gebt einen Namen ein und wählt einen Sitzplatz.") : Texts.Get("Wählt einen Sitzplatz.");
     }
 
     private static void ShowCard(VisualElement element, ref string shownClass, string artClass)

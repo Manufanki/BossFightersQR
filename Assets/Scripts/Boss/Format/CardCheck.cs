@@ -8,15 +8,15 @@ public static class CardCheck
     {
         var problems = new List<string>();
         if (string.IsNullOrWhiteSpace(card.cardName))
-            problems.Add("Die Karte braucht einen Namen.");
+            problems.Add(Texts.Get("Die Karte braucht einen Namen."));
         if (card.effects.Count == 0)
-            problems.Add("Die Karte braucht mindestens eine Wirkung.");
+            problems.Add(Texts.Get("Die Karte braucht mindestens eine Wirkung."));
         if (card.effects.Any(effect => effect is SpecialCardEffect special && string.IsNullOrWhiteSpace(special.description)))
-            problems.Add("Eine Anweisung hat noch keinen Text.");
+            problems.Add(Texts.Get("Eine Anweisung hat noch keinen Text."));
         if (card.effects.Any(effect => effect is NextCardCardEffect next && !next.repeats && !next.healsByAttack && next.bonus <= 0 && next.lightning <= 0))
-            problems.Add("Die nächste Karte wird noch nicht verändert.");
+            problems.Add(Texts.Get("Die nächste Karte wird noch nicht verändert."));
         if (card.effects.LastOrDefault() is ConditionCardEffect)
-            problems.Add("Unter der Bedingung fehlt eine Wirkung.");
+            problems.Add(Texts.Get("Unter der Bedingung fehlt eine Wirkung."));
         return problems;
     }
 }

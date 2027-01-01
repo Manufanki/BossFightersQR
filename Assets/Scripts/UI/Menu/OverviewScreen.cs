@@ -36,7 +36,7 @@ public sealed class OverviewScreen : MenuScreen
     {
         _list.Clear();
         HeroGroup group = _groups.Active;
-        _groupName.text = group?.name ?? "Gruppe anlegen";
+        _groupName.text = group?.name ?? Texts.Get("Gruppe anlegen");
         _groupStar.text = (group?.rank ?? 0).ToString();
         SetVisible(_groupStar, group != null);
 
@@ -47,17 +47,17 @@ public sealed class OverviewScreen : MenuScreen
                 AddSection(GetTitle(category), campaigns.Select(campaign => CreateCard(campaign, group)));
         }
 
-        var community = new BannerCard("Alle Bosse", null, _onCommunity) { name = "community-entry-card" };
+        var community = new BannerCard(Texts.Get("Alle Bosse"), null, _onCommunity) { name = "community-entry-card" };
         community.Picture.AddToClassList("art-community");
-        AddSection("Von Spielern gebaut", new[] { community });
+        AddSection(Texts.Get("Von Spielern gebaut"), new[] { community });
 
-        var bossEditor = new BannerCard("Monster-Editor", null, _onBossEditor) { name = "boss-editor-card" };
+        var bossEditor = new BannerCard(Texts.Get("Monster-Editor"), null, _onBossEditor) { name = "boss-editor-card" };
         bossEditor.Picture.AddToClassList("art-boss-editor");
-        var cardEditor = new BannerCard("Karten-Editor", null, _onCardEditor) { name = "card-editor-card" };
+        var cardEditor = new BannerCard(Texts.Get("Karten-Editor"), null, _onCardEditor) { name = "card-editor-card" };
         cardEditor.Picture.AddToClassList("art-card-editor");
-        var campaignEditor = new BannerCard("Kampagnen-Editor", null, null) { name = "campaign-editor-card" };
+        var campaignEditor = new BannerCard(Texts.Get("Kampagnen-Editor"), null, null) { name = "campaign-editor-card" };
         campaignEditor.Picture.AddToClassList("art-campaign-editor");
-        AddSection("Werkstatt", new[] { bossEditor, cardEditor, campaignEditor.ComingSoon() });
+        AddSection(Texts.Get("Werkstatt"), new[] { bossEditor, cardEditor, campaignEditor.ComingSoon() });
     }
 
     private BannerCard CreateCard(CampaignData campaign, HeroGroup group)
@@ -85,9 +85,9 @@ public sealed class OverviewScreen : MenuScreen
     {
         switch (category)
         {
-            case CampaignCategory.Event: return "Event";
-            case CampaignCategory.Challenge: return "Herausforderungen";
-            default: return "Kampagne";
+            case CampaignCategory.Event: return Texts.Get("Event");
+            case CampaignCategory.Challenge: return Texts.Get("Herausforderungen");
+            default: return Texts.Get("Kampagne");
         }
     }
 }

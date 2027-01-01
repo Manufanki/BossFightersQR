@@ -32,6 +32,7 @@ public sealed class CustomCard
         Data = data;
         data.name = NamePrefix + id;
         data.qrId = Code;
+        data.IsMadeByPlayers = true;
         // The fight is another scene.
         data.hideFlags = HideFlags.DontUnloadUnusedAsset;
     }

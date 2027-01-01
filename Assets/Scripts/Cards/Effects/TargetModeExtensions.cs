@@ -13,7 +13,7 @@ public static class TargetModeExtensions
 
     // Lets the players choose the targets if necessary and runs the action for each of them.
     // consequence says what happens to each of them, e.g. "3 Leben zurück".
-    public static void Affect(this TargetMode mode, IEffectContext context, string consequence, Action<Player> apply)
+    public static void Affect(this TargetMode mode, IEffectContext context, string consequence, Question about, Action<Player> apply)
     {
         if (mode.TryReusePrevious(context, out Player previous))
         {
@@ -27,7 +27,7 @@ public static class TargetModeExtensions
                 context.Announce($"{context.Player.DisplayName}: {consequence}.", () => apply(context.Player));
                 break;
             case TargetMode.AllPlayers:
-                context.Announce($"Alle Helden: {consequence}.", () =>
+                context.Announce(Texts.Format($"Alle Helden: {consequence}."), () =>
                 {
                     foreach (Player player in context.Heroes.Players)
                         apply(player);
@@ -35,13 +35,14 @@ public static class TargetModeExtensions
                 break;
             default:
                 Player first = null;
-                context.ChoosePlayer($"Wählt einen Helden: {consequence}.", target =>
+                context.ChoosePlayer(Texts.Format($"Wählt einen Helden: {consequence}."), about, target =>
                 {
                     first = target;
                     apply(target);
                 });
                 if (mode == TargetMode.TwoPlayers && context.Heroes.Players.Count > 1)
-                    context.ChoosePlayer($"Wählt einen weiteren Helden: {consequence}.", apply, target => target != first);
+                    context.ChoosePlayer(Texts.Format($"Wählt einen weiteren Helden: {consequence}."),
+                        about.Kind == QuestionKind.Heal ? new Question(QuestionKind.HealAnother, about.Amount) : about, apply, target => target != first);
                 break;
         }
     }
@@ -51,11 +52,11 @@ public static class TargetModeExtensions
     {
         switch (mode)
         {
-            case TargetMode.AllPlayers: return "Alle Helden";
-            case TargetMode.TwoPlayers: return "Zwei Helden eurer Wahl";
-            case TargetMode.OnePlayer: return "Ein Held eurer Wahl";
+            case TargetMode.AllPlayers: return Texts.Get("Alle Helden");
+            case TargetMode.TwoPlayers: return Texts.Get("Zwei Helden eurer Wahl");
+            case TargetMode.OnePlayer: return Texts.Get("Ein Held eurer Wahl");
             case TargetMode.PreviousTarget:
-                return context.PreviousTarget != null ? $"{context.PreviousTarget.DisplayName}" : "Der zuvor gewählte Held";
+                return context.PreviousTarget != null ? $"{context.PreviousTarget.DisplayName}" : Texts.Get("Der zuvor gewählte Held");
             default: return $"{context.Player.DisplayName}";
         }
     }

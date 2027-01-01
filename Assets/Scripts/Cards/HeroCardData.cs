@@ -17,5 +17,8 @@ public class HeroCardData : ScriptableObject
     [Min(0)] public int health;
     [Min(0)] public int handCards;
 
+    // In the language of the players.
+    public string Title => Texts.Get(cardName);
+
     public bool IsUpgrade => stars > 0;
 }

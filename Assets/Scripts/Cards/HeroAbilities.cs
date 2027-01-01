@@ -23,7 +23,7 @@ public static class HeroAbilities
         if (!type.IsAttack() || healthLost <= 0 || !player.Has(HeroType.Troll) || !context.TryClaimFirstWound())
             return;
 
-        context.Report($"{player.DisplayName}: Spiele die oberste Karte deines Nachziehstapels oder nutze Opas Glasauge.",
+        context.Report(Texts.Format($"{player.DisplayName}: Spiele die oberste Karte deines Nachziehstapels oder nutze Opas Glasauge."),
             () => context.GrantExtraTurn(player, CardPlay.FromPile(canSortPile: true)));
     }
 
@@ -39,8 +39,9 @@ public static class HeroAbilities
             context.GrantLightning(1);
 
         if (wasFullyBlocked && player.Has(HeroType.Dwarf))
-            context.Choose($"{player.DisplayName}: Die Attacke ist ganz abgewehrt. Möchtest du eine Handkarte mit einem Angriff spielen oder den Trinkschlauch nutzen?",
-                new ChoiceOption("Ja", () => context.GrantExtraTurn(player, CardPlay.WithAttack())),
-                new ChoiceOption("Nein"));
+            context.Choose(Texts.Format($"{player.DisplayName}: Die Attacke ist ganz abgewehrt. Möchtest du eine Handkarte mit einem Angriff spielen oder den Trinkschlauch nutzen?"),
+                new Question(QuestionKind.DwarfAttack, hero: player),
+                new ChoiceOption(Texts.Get("Ja"), () => context.GrantExtraTurn(player, CardPlay.WithAttack())),
+                new ChoiceOption(Texts.Get("Nein")));
     }
 }

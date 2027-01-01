@@ -14,16 +14,16 @@ public class DrawCardEffect : CardEffect
         if (context.Heroes.CardTable is { LetsPlayersChoose: true } table)
         {
             targetMode.Affect(context, count < 0
-                    ? $"{GameText.GetCards(-count)} aus der Hand auf den Nachziehstapel legen"
-                    : $"{GameText.GetCards(count)} ziehen",
-                player => table.DrawByCard(player, player, TargetMode.PreviousTarget, count));
+                    ? Texts.Format($"{GameText.GetCards(-count)} aus der Hand auf den Nachziehstapel legen")
+                    : Texts.Format($"{GameText.GetCards(count)} ziehen"),
+                Question.None, player => table.DrawByCard(player, player, TargetMode.PreviousTarget, count));
             return;
         }
 
         // Physical draw piles are handled by the players; the app only reports the instruction.
         context.Report(count < 0
-            ? $"{targetMode.Describe(context)}: {GameText.GetCards(-count)} aus der Hand auf den Nachziehstapel legen."
-            : $"{targetMode.Describe(context)}: {GameText.GetCards(count)} ziehen.",
+            ? Texts.Format($"{targetMode.Describe(context)}: {GameText.GetCards(-count)} aus der Hand auf den Nachziehstapel legen.")
+            : Texts.Format($"{targetMode.Describe(context)}: {GameText.GetCards(count)} ziehen."),
             () => context.Heroes.CardTable?.DrawByCard(context.Player, context.PreviousTarget, targetMode, count));
     }
 }

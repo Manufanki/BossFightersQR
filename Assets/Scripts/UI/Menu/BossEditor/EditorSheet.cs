@@ -88,7 +88,7 @@ public sealed class EditorSheet : UiView
             return;
         Page page = _pages[_pages.Count - 1];
         _title.text = page.Title;
-        _close.text = page.IsQuestion ? "Abbrechen" : "Fertig";
+        _close.text = page.IsQuestion ? Texts.Get("Abbrechen") : Texts.Get("Fertig");
         page.Build(_content);
     }
 
@@ -110,7 +110,7 @@ public sealed class EditorSheet : UiView
         if (choices.Count >= SearchFrom)
         {
             TextField search = EditorParts.Input(content, string.Empty, false, text => ShowChoices(list, choices, text));
-            search.textEdition.placeholder = "Suchen";
+            search.textEdition.placeholder = Texts.Get("Suchen");
         }
         content.Add(list);
         ShowChoices(list, choices, string.Empty);

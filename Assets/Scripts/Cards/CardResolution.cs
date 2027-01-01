@@ -7,7 +7,7 @@ using System.Linq;
 // when the same player takes that turn.
 public sealed class CardResolution : IEffectContext
 {
-    private string PopupTitle => _card.cardName;
+    private string PopupTitle => _card.Title;
 
     private readonly CardData _card;
     private readonly CardEffectResolver _resolver;
@@ -55,9 +55,9 @@ public sealed class CardResolution : IEffectContext
     {
         _pending++;
         foreach (string source in _unusedSources)
-            Report($"{source} hat keine Wirkung, weil {_card.cardName} nicht dazu passt.");
+            Report(Texts.Format($"{source} hat keine Wirkung, weil {_card.Title} nicht dazu passt."));
         if (_card.effects == null || _card.effects.Count == 0)
-            Report($"Diese Karte hat noch keinen Effekt.");
+            Report(Texts.Format($"Diese Karte hat noch keinen Effekt."));
         Complete();
     }
 
@@ -68,7 +68,7 @@ public sealed class CardResolution : IEffectContext
         if (modifier.lightning > 0)
             _followUps.Enqueue(() => GrantLightning(modifier.lightning));
         if (modifier.repeats)
-            _followUps.Enqueue(() => Announce($"{_card.cardName} wird wiederholt.", () =>
+            _followUps.Enqueue(() => Announce(Texts.Format($"{_card.Title} wird wiederholt."), () =>
             {
                 _pending++;
                 _resolver.Repeat(Player, _card, Complete);
@@ -99,7 +99,7 @@ public sealed class CardResolution : IEffectContext
         if (effect != null)
             effect.Resolve(this);
         else
-            Report($"Diese Karte enthält einen leeren Effekt.");
+            Report(Texts.Format($"Diese Karte enthält einen leeren Effekt."));
         Complete();
     }
 
@@ -127,7 +127,7 @@ public sealed class CardResolution : IEffectContext
 
     public int TakeBonus(CardKind kind, DamageType type) => _modifiers.Sum(modifier => modifier.TakeBonus(kind, type));
     public void SkipRemainingEffects() => _nextEffect = _card.effects.Count;
-    public void ModifyNextCard(NextCardCardEffect modifier) => _resolver.ModifyNextCard(_card.cardName, modifier);
+    public void ModifyNextCard(NextCardCardEffect modifier) => _resolver.ModifyNextCard(_card.Title, modifier);
     public bool TryClaimFirstWound() => _interaction.TryClaimFirstWound();
     public void PreventNextRecurringAbility() => _interaction.PreventNextRecurringAbility();
     public void GrantExtraActions(int count) => _interaction.GrantExtraActions(Player, count);
@@ -135,9 +135,9 @@ public sealed class CardResolution : IEffectContext
     public void GrantLightning(int count)
     {
         if (_play.IgnoresLightning)
-            Report("Der Blitz auf dieser Karte wird ignoriert.");
+            Report(Texts.Get("Der Blitz auf dieser Karte wird ignoriert."));
         else
-            Announce($"{Player.DisplayName}: {GameText.GetActions(count)} mehr.", () => GrantExtraActions(count));
+            Announce(Texts.Format($"{Player.DisplayName}: {GameText.GetActions(count)} mehr."), () => GrantExtraActions(count));
     }
 
     public bool RepeatLastAttackCard()
@@ -166,7 +166,7 @@ public sealed class CardResolution : IEffectContext
         });
     }
 
-    public void Choose(string question, params ChoiceOption[] options)
+    public void Choose(string question, Question about, params ChoiceOption[] options)
     {
         Log(question);
         _pending++;
@@ -174,15 +174,16 @@ public sealed class CardResolution : IEffectContext
         {
             option.OnChosen?.Invoke();
             Complete();
-        })).ToArray());
+        })).ToArray(), about);
     }
 
-    public void ChoosePlayer(string prompt, Action<Player> onChosen, Func<Player, bool> canChoose = null)
+    public void ChoosePlayer(string prompt, Question about, Action<Player> onChosen, Func<Player, bool> canChoose = null)
     {
         Log(prompt);
         _pending++;
         _interaction.ShowMessage(PopupTitle, prompt, CardMessage.Prompt);
-        _interaction.SelectPlayer(prompt, target =>
+        about.Card = _card;
+        _interaction.SelectPlayer(prompt, about, target =>
         {
             PreviousTarget = target;
             onChosen(target);

@@ -5,5 +5,5 @@ using System;
 public class BossClearPoisonEffect : BossEffect
 {
     public override PreparedBossEffect Prepare(IBossEffectContext context) =>
-        new PreparedBossEffect("Der Boss verliert alle Giftmarker.", false, context.Boss.ClearPoison);
+        new PreparedBossEffect(Texts.Get("Der Boss verliert alle Giftmarker."), false, context.Boss.ClearPoison);
 }

@@ -12,11 +12,11 @@ public class BossMarkHeroEffect : BossHeroEffect
     public BossMarkHeroEffect() => targetMode = BossTargetMode.RandomPlayer;
 
     public override PreparedBossEffect Prepare(IBossEffectContext context) =>
-        Prepare(context, who => $"{mark} liegt jetzt vor: {who}.", false, player => context.Boss.MarkHero(player, mark));
+        Prepare(context, who => Texts.Format($"{mark} liegt jetzt vor: {who}."), false, player => context.Boss.MarkHero(player, mark));
 
     public override void Check(BossNames names)
     {
         if (string.IsNullOrEmpty(mark))
-            names.Report(names.Owner, "Die Marke hat keinen Namen.");
+            names.Report(names.Owner, Texts.Get("Die Marke hat keinen Namen."));
     }
 }

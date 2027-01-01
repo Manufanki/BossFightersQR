@@ -13,12 +13,12 @@ public class RemoveStatusCardEffect : CardEffect
         int amount = context.Evaluate(tokensToRemove);
         if (context.Heroes.IsAutomatic)
         {
-            targetMode.Affect(context, $"bis zu {amount} Marker entfernen",
+            targetMode.Affect(context, Texts.Count(amount, "bis zu {0} Marker entfernen", "bis zu {0} Marker entfernen"), new Question(QuestionKind.RemoveTokens, amount),
                 player => RemoveTokens(context, player, amount));
             return;
         }
 
-        context.Report($"{targetMode.Describe(context)}: bis zu {amount} Marker entfernen.");
+        context.Report(Texts.Count(amount, "{1}: bis zu {0} Marker entfernen.", "{1}: bis zu {0} Marker entfernen.", targetMode.Describe(context)));
     }
 
     // Asks which token goes whenever the hero has different ones and cannot get rid of all.
@@ -33,7 +33,7 @@ public class RemoveStatusCardEffect : CardEffect
             if (types.Length > 1 && types.Sum(player.GetTokens) > amount)
             {
                 int left = amount - 1;
-                context.Choose($"{player.DisplayName}: Welchen Marker entfernst du?", types.Select(type =>
+                context.Choose(Texts.Format($"{player.DisplayName}: Welchen Marker entfernst du?"), new Question(QuestionKind.TokenToRemove, hero: player) { Tokens = types }, types.Select(type =>
                     new ChoiceOption(GameText.GetName(type), () =>
                     {
                         context.Heroes.RemoveToken(player, type);

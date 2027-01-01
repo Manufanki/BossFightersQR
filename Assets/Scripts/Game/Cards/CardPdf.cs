@@ -23,7 +23,7 @@ public static class CardPdf
     private const float Left = (PageWidth - 2 * CardWidth) / 2;
     private const float Bottom = PageHeight - 45 - CardHeight;
 
-    private static readonly string[] Steps =
+    [TextSource] private static readonly string[] Steps =
     {
         "1. In Originalgröße (100 %) drucken, am besten auf festem Papier.",
         "2. Beide Seiten zusammen an den Eckmarken ausschneiden.",
@@ -117,7 +117,7 @@ public static class CardPdf
     {
         page.Append("0.2 g\n");
         for (int i = 0; i < Steps.Length; i++)
-            page.Append($"BT /Text 11 Tf {Points(Left)} {Points(Bottom - 18 - i * 6.5f)} Td ({Steps[i].Replace("(", "\\(").Replace(")", "\\)")}) Tj ET\n");
+            page.Append($"BT /Text 11 Tf {Points(Left)} {Points(Bottom - 18 - i * 6.5f)} Td ({Texts.Get(Steps[i]).Replace("(", "\\(").Replace(")", "\\)")}) Tj ET\n");
     }
 
     private static string Points(float millimetres) => Number(millimetres * PointsPerMillimetre);

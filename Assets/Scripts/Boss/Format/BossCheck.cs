@@ -27,25 +27,25 @@ public static class BossCheck
         var names = new BossNames(boss);
         names.Enter(BossArea.General);
         if (string.IsNullOrWhiteSpace(boss.bossName))
-            names.Report("Name", "Der Boss braucht einen Namen.");
+            names.Report(Texts.Get("Name"), Texts.Get("Der Boss braucht einen Namen."));
 
         names.Enter(BossArea.Fight);
         if (boss.maxHP < 1)
-            names.Report("Leben", "Der Boss braucht mindestens 1 Leben.");
+            names.Report(Texts.Get("Leben"), Texts.Get("Der Boss braucht mindestens 1 Leben."));
         if (boss.attacks.Count == 0)
-            names.Report("Angriffe", "Der Boss braucht mindestens einen Angriff.");
+            names.Report(Texts.Get("Angriffe"), Texts.Get("Der Boss braucht mindestens einen Angriff."));
         foreach (BossAttack attack in boss.attacks.Concat(boss.forms.SelectMany(form => form.attacks)))
         {
             if (string.IsNullOrWhiteSpace(attack.name))
-                names.Report("Angriffe", "Ein Angriff hat keinen Namen.");
+                names.Report(Texts.Get("Angriffe"), Texts.Get("Ein Angriff hat keinen Namen."));
             if (attack.minDamage > attack.maxDamage)
-                names.Report(attack.name, "Der kleinste Schaden ist höher als der größte.");
+                names.Report(attack.name, Texts.Get("Der kleinste Schaden ist höher als der größte."));
         }
         foreach (BossVariableData variable in boss.variables.Where(variable => BossWords.IsUsed(variable, "min") && variable.min > variable.max))
-            names.Report(variable.name, "Der kleinste Wert ist höher als der größte.");
-        CheckNames(names, "Variablen", boss.variables.Select(variable => variable.name));
-        CheckNames(names, "Zustände", boss.forms.Select(form => form.name));
-        CheckNames(names, "Körperteile", boss.parts.Select(part => part.name));
+            names.Report(variable.name, Texts.Get("Der kleinste Wert ist höher als der größte."));
+        CheckNames(names, Texts.Get("Variablen"), boss.variables.Select(variable => variable.name));
+        CheckNames(names, Texts.Get("Zustände"), boss.forms.Select(form => form.name));
+        CheckNames(names, Texts.Get("Körperteile"), boss.parts.Select(part => part.name));
         boss.FindProblems(names);
         return names.Found;
     }
@@ -55,9 +55,9 @@ public static class BossCheck
         foreach (IGrouping<string, string> group in all.GroupBy(name => name ?? string.Empty))
         {
             if (string.IsNullOrWhiteSpace(group.Key))
-                names.Report(owner, "Ein Eintrag hat keinen Namen.");
+                names.Report(owner, Texts.Get("Ein Eintrag hat keinen Namen."));
             else if (group.Count() > 1)
-                names.Report(owner, $"Den Namen „{group.Key}“ gibt es mehrfach.");
+                names.Report(owner, Texts.Format($"Den Namen „{group.Key}“ gibt es mehrfach."));
         }
     }
 }

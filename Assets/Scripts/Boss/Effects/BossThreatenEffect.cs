@@ -14,8 +14,8 @@ public class BossThreatenEffect : BossHeroEffect
         int amount = context.Evaluate(increase);
         IReadOnlyList<Player> targets = context.GetTargets(targetMode).Players;
         bool isPlanned = targets.Count == 1 && context.Boss.GetPlannedAttack(targets[0]) != null;
-        return Prepare(context, who => !isPlanned ? $"Der Boss plant einen Angriff gegen {who}."
-                : amount > 0 ? $"Der geplante Angriff steigt um {amount} für {who}." : $"Der Angriff bleibt geplant für {who}.",
+        return Prepare(context, who => !isPlanned ? Texts.Format($"Der Boss plant einen Angriff gegen {who}.")
+                : amount > 0 ? Texts.Format($"Der geplante Angriff steigt um {amount} für {who}.") : Texts.Format($"Der Angriff bleibt geplant für {who}."),
             true, player => context.Boss.Threaten(player, amount));
     }
 

@@ -38,7 +38,7 @@ public sealed class BossAnalysisView : UiView
         Stop();
         (HeroType, ClassType)[] party = _getMembers().Where(member => member.HasCards).Select(member => (member.hero, member.heroClass)).ToArray();
         bool isKnown = party.Length >= 2 && party.Length <= MostHeroes;
-        _group = isKnown ? "Eure Helden" : "Beliebige Gruppen mit 2 Helden";
+        _group = isKnown ? Texts.Get("Eure Helden") : Texts.Get("Beliebige Gruppen mit 2 Helden");
         _analysis = new BossAnalysis(_getCards(), new AnalysisSetup { Boss = boss, Difficulty = difficulty, Party = isKnown ? party : null });
         ShowResults();
         _work = _table.schedule.Execute(Continue).Every(0);
@@ -68,13 +68,13 @@ public sealed class BossAnalysisView : UiView
     private string Describe(int? ownRank)
     {
         if (_analysis.Ranks.Any(rank => rank.Fights < ChanceTable.FirstFights))
-            return $"{_group} kämpfen zur Probe …";
+            return Texts.Format($"{_group} kämpfen zur Probe …");
 
         string text = _analysis.EasiestStart is int start
-            ? $"{_group} gewinnen ab Rang {start} mindestens jeden zweiten Kampf."
-            : $"{_group} gewinnen auf keinem Rang jeden zweiten Kampf.";
+            ? Texts.Format($"{_group} gewinnen ab Rang {start} mindestens jeden zweiten Kampf.")
+            : Texts.Format($"{_group} gewinnen auf keinem Rang jeden zweiten Kampf.");
         if (ownRank is int own && own < _analysis.Ranks.Count)
-            text += $" Mit eurem Rang {own}: {ChanceTable.GetName(_analysis.Ranks[own].Verdict).ToLowerInvariant()}.";
+            text += Texts.Format($" Mit eurem Rang {own}: {ChanceTable.GetName(_analysis.Ranks[own].Verdict).ToLowerInvariant()}.");
         return text;
     }
 }

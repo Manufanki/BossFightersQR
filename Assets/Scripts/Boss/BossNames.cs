@@ -28,21 +28,21 @@ public sealed class BossNames
     public void CheckPart(string part)
     {
         if (_boss.FindPart(part) == null)
-            Report(Owner, $"Der Körperteil „{part}“ fehlt.");
+            Report(Owner, Texts.Format($"Der Körperteil „{part}“ fehlt."));
     }
 
     // An empty name stands for the boss without a form.
     public void CheckForm(string owner, string form)
     {
         if (!string.IsNullOrEmpty(form) && _boss.FindForm(form) == null)
-            Report(owner, $"Der Zustand „{form}“ fehlt.");
+            Report(owner, Texts.Format($"Der Zustand „{form}“ fehlt."));
     }
 
     public void CheckVariable(string variable)
     {
         if (string.IsNullOrEmpty(variable))
-            Report(Owner, "Es ist keine Variable gewählt.");
+            Report(Owner, Texts.Get("Es ist keine Variable gewählt."));
         else if (_boss.FindVariable(variable) == null)
-            Report(Owner, $"Die Variable „{variable}“ fehlt.");
+            Report(Owner, Texts.Format($"Die Variable „{variable}“ fehlt."));
     }
 }

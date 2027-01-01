@@ -41,10 +41,10 @@ public sealed class PictureEditor
         VisualElement buttons = new PictureEditor(tools.Draft, tools.Sheet, tools.Pictures.GetOriginal, tools.Refresh).Add(parent, new PictureSlot
         {
             Picture = picture,
-            Hint = form.Length > 0 ? "Ohne eigenes Bild bleibt das Bild des Bosses."
-                : monster != null ? "Ein Monster aus dem Baukasten."
-                : picture != null ? "Zeigt das Bild der Vorlage." : "Noch kein Bild. Baut ein Monster oder ladet ein Bild im Hochformat hoch.",
-            Frames = picture == null ? null : new[] { (picture.upright, BossPictures.Upright, "Hochkant"), (picture.wide, BossPictures.Wide, "Breit") },
+            Hint = monster != null ? Texts.Get("Ein Monster aus dem Baukasten.")
+                : form.Length > 0 ? Texts.Get("Ohne eigenes Bild bleibt das Bild des Bosses.")
+                : picture != null ? Texts.Get("Zeigt das Bild der Vorlage.") : Texts.Get("Noch kein Bild. Baut ein Monster oder ladet ein Bild im Hochformat hoch."),
+            Frames = picture == null ? null : new[] { (picture.upright, BossPictures.Upright, Texts.Get("Hochkant")), (picture.wide, BossPictures.Wide, Texts.Get("Breit")) },
             OnUploaded = bytes =>
             {
                 boss.Pictures.RemoveAll(other => other.form == form);
@@ -55,7 +55,7 @@ public sealed class PictureEditor
 
         // A state starts with the monster of the boss.
         MonsterLook start = monster ?? MonsterLook.Read(boss.FindPicture(string.Empty)?.monster);
-        Button build = EditorParts.Button(buttons, monster != null ? "Monster umbauen" : "Monster bauen", "ed-button", () => tools.Builder.Open(start, look =>
+        Button build = EditorParts.Button(buttons, monster != null ? Texts.Get("Monster umbauen") : Texts.Get("Monster bauen"), "ed-button", () => tools.Builder.Open(start, look =>
         {
             boss.Pictures.RemoveAll(other => other.form == form);
             boss.Pictures.Add(new BossPicture { form = form, monster = look.Write() });
@@ -77,7 +77,7 @@ public sealed class PictureEditor
                 VisualElement frames = EditorParts.Box("ed-frames", parent);
                 foreach ((PictureCut cut, Vector2Int size, string caption) in slot.Frames)
                     AddFrame(frames, original, cut, size, caption);
-                EditorParts.Text(parent, "ed-hint", "Zieh das Bild im Rahmen an die richtige Stelle.");
+                EditorParts.Text(parent, "ed-hint", Texts.Get("Zieh das Bild im Rahmen an die richtige Stelle."));
             }
         }
         else
@@ -86,9 +86,9 @@ public sealed class PictureEditor
         }
 
         VisualElement buttons = EditorParts.Box("ed-buttons", parent);
-        EditorParts.Button(buttons, isUploaded ? "Anderes Bild" : "Bild hochladen", "ed-button", () => Upload(buttons, slot), "upload-picture-button");
+        EditorParts.Button(buttons, isUploaded ? Texts.Get("Anderes Bild") : Texts.Get("Bild hochladen"), "ed-button", () => Upload(buttons, slot), "upload-picture-button");
         if (slot.Picture != null)
-            EditorParts.Button(buttons, "Bild entfernen", "ed-button", () =>
+            EditorParts.Button(buttons, Texts.Get("Bild entfernen"), "ed-button", () =>
             {
                 slot.OnRemoved();
                 Finish();
@@ -153,7 +153,7 @@ public sealed class PictureEditor
     {
         if (!ImagePicker.IsAvailable)
         {
-            _sheet.Message("Bild hochladen", "Bilder lassen sich nur in der Web-Version hochladen.");
+            _sheet.Message(Texts.Get("Bild hochladen"), Texts.Get("Bilder lassen sich nur in der Web-Version hochladen."));
             return;
         }
         ImagePicker.Open();
@@ -179,7 +179,7 @@ public sealed class PictureEditor
         Finish();
     }
 
-    private void ShowFailure() => _sheet.Message("Bild hochladen", "Dieses Bild kann das Spiel nicht lesen. Versuch es mit einem JPG oder PNG.");
+    private void ShowFailure() => _sheet.Message(Texts.Get("Bild hochladen"), Texts.Get("Dieses Bild kann das Spiel nicht lesen. Versuch es mit einem JPG oder PNG."));
 
     private void Finish()
     {

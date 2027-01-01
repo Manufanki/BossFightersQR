@@ -9,11 +9,11 @@ public class TakeTokenCardEffect : CardEffect
     {
         if (!context.Heroes.IsAutomatic)
         {
-            context.Report($"{context.Player.DisplayName}: Nimm dir 1 Statusmarke deiner Wahl aus dem Vorrat.");
+            context.Report(Texts.Format($"{context.Player.DisplayName}: Nimm dir 1 Statusmarke deiner Wahl aus dem Vorrat."));
             return;
         }
 
-        context.Choose($"{context.Player.DisplayName}: Welche Statusmarke nimmst du dir?", Player.TokenTypes.Select(type =>
+        context.Choose(Texts.Format($"{context.Player.DisplayName}: Welche Statusmarke nimmst du dir?"), new Question(QuestionKind.TokenToTake, hero: context.Player) { Tokens = Player.TokenTypes }, Player.TokenTypes.Select(type =>
             new ChoiceOption(GameText.GetName(type), () => context.Heroes.AddTokens(context.Player, type, 1))).ToArray());
     }
 }

@@ -54,7 +54,7 @@ public sealed class CameraView : UiView
 
         _status.text = Describe(state, _reader.IsScanningEnabled);
         SetVisible(_status, _status.text.Length > 0);
-        _startButton.text = state == CameraState.Off ? "Kamera starten" : "Erneut versuchen";
+        _startButton.text = state == CameraState.Off ? Texts.Get("Kamera starten") : Texts.Get("Erneut versuchen");
         SetVisible(_startButton, !isRunning && state != CameraState.Starting);
         SetVisible(_switchButton, _reader.CanSwitchCamera);
     }
@@ -63,12 +63,12 @@ public sealed class CameraView : UiView
     {
         switch (state)
         {
-            case CameraState.Off: return "Die Kamera scannt eure Karten.";
-            case CameraState.Starting: return "Kamera startet ...";
-            case CameraState.Running: return canScan ? string.Empty : "Kamera bereit";
-            case CameraState.Denied: return "Der Zugriff auf die Kamera wurde abgelehnt. Erlaubt ihn in den Einstellungen des Browsers oder Geräts.";
-            case CameraState.NoCamera: return "Keine Kamera gefunden.";
-            default: return "Die Kamera wurde beendet oder wird von einer anderen App benutzt.";
+            case CameraState.Off: return Texts.Get("Die Kamera scannt eure Karten.");
+            case CameraState.Starting: return Texts.Get("Kamera startet ...");
+            case CameraState.Running: return canScan ? string.Empty : Texts.Get("Kamera bereit");
+            case CameraState.Denied: return Texts.Get("Der Zugriff auf die Kamera wurde abgelehnt. Erlaubt ihn in den Einstellungen des Browsers oder Geräts.");
+            case CameraState.NoCamera: return Texts.Get("Keine Kamera gefunden.");
+            default: return Texts.Get("Die Kamera wurde beendet oder wird von einer anderen App benutzt.");
         }
     }
 }

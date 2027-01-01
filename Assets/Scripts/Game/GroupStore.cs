@@ -75,8 +75,8 @@ public sealed class GroupStore
     private string FindFreeName()
     {
         int number = 1;
-        while (_list.groups.Exists(group => group.name == $"Gruppe {number}"))
+        while (_list.groups.Exists(group => group.name == Texts.Format($"Gruppe {number}")))
             number++;
-        return $"Gruppe {number}";
+        return Texts.Format($"Gruppe {number}");
     }
 }

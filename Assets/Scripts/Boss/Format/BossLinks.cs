@@ -67,13 +67,13 @@ public static class BossLinks
         }
 
         foreach (BossTrigger trigger in boss.modularTriggers.Where(trigger => trigger != null))
-            Look($"Reaktion „{trigger.triggerName}“", trigger);
+            Look(Texts.Format($"Reaktion „{trigger.triggerName}“"), trigger);
         foreach (BossWidget widget in boss.widgets.Where(widget => widget != null))
-            Look(string.IsNullOrEmpty(widget.title) ? "Eine Anzeige" : $"Anzeige „{widget.title}“", widget);
+            Look(string.IsNullOrEmpty(widget.title) ? Texts.Get("Eine Anzeige") : Texts.Format($"Anzeige „{widget.title}“"), widget);
         foreach (BossPartData part in boss.parts)
-            Look($"Körperteil „{part.name}“", part);
+            Look(Texts.Format($"Körperteil „{part.name}“"), part);
         if (link == BossLink.Form && boss.startForm == name)
-            places.Add("Startzustand");
+            places.Add(Texts.Get("Startzustand"));
         return places;
     }
 

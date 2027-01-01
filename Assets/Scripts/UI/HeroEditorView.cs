@@ -19,7 +19,7 @@ public sealed class HeroEditorView : HudView
 
         VisualElement rows = root.Q("hero-editor-rows");
         rows.Clear();
-        _health = new StepperRow("Lebenspunkte", StepHealth) { name = "health-stepper" };
+        _health = new StepperRow(Texts.Get("Lebenspunkte"), StepHealth) { name = "health-stepper" };
         rows.Add(_health);
         foreach (StatusEffectType type in Player.TokenTypes)
         {

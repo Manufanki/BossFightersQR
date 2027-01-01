@@ -37,7 +37,7 @@ public sealed class LobbyScreen : MenuScreen
 
         VisualElement rankRow = root.Q("lobby-rank-row");
         rankRow.Clear();
-        _rank = new StepperRow("Rang", ChangeRank);
+        _rank = new StepperRow(Texts.Get("Rang"), ChangeRank);
         rankRow.Add(_rank);
 
         BindClick(root.Q<Button>("lobby-leave-button"), onLeave);
@@ -51,7 +51,7 @@ public sealed class LobbyScreen : MenuScreen
         _lobby = lobby;
         LobbyState state = lobby.State;
         bool isFighting = state.Fight != null;
-        _name.text = lobby.IsOpen ? state.Group.name : "Online-Lobby";
+        _name.text = lobby.IsOpen ? state.Group.name : Texts.Get("Online-Lobby");
         _star.text = state.Group.rank.ToString();
         _rank.ShowValue(state.Group.rank.ToString());
         _rank.SetEnabled(!isFighting);
@@ -60,7 +60,7 @@ public sealed class LobbyScreen : MenuScreen
         SetVisible(_star, lobby.IsOpen);
         SetVisible(_content, lobby.IsOpen);
         SetVisible(_nextButton, lobby.IsOpen && state.Group.members.Count > 0);
-        _nextButton.text = isFighting ? "Zum Kampf" : "Boss wählen";
+        _nextButton.text = isFighting ? Texts.Get("Zum Kampf") : Texts.Get("Boss wählen");
         SetVisible(_tableButton, !isFighting);
 
         _heroes.Clear();
@@ -71,18 +71,18 @@ public sealed class LobbyScreen : MenuScreen
     private string Describe()
     {
         if (_lobby.Error == LobbyErrors.UnknownCode)
-            return $"Die Lobby {_lobby.Code} gibt es nicht. Prüft den Code, oder gründet eine neue.";
+            return Texts.Format($"Die Lobby {_lobby.Code} gibt es nicht. Prüft den Code, oder gründet eine neue.");
         if (_lobby.Error.Length > 0)
-            return "Keine Verbindung. Ich versuche es weiter ...";
+            return Texts.Get("Keine Verbindung. Ich versuche es weiter ...");
         if (!_lobby.IsOpen)
-            return "Verbinde ...";
+            return Texts.Get("Verbinde ...");
         if (_lobby.State.Fight != null)
-            return "Der Kampf läuft. Ihr könnt jederzeit wieder einsteigen.";
+            return Texts.Get("Der Kampf läuft. Ihr könnt jederzeit wieder einsteigen.");
         if (_lobby.State.Group.members.Count == 0)
-            return "Ladet die anderen ein und nehmt Platz am Tisch.";
+            return Texts.Get("Ladet die anderen ein und nehmt Platz am Tisch.");
         return _lobby.State.Group.members.Exists(member => _lobby.IsMine(member.seat))
-            ? "Freie Helden spielt, wer den Kampf startet."
-            : "Welcher Held bist du? Wähle einen freien, oder nimm selbst Platz am Tisch.";
+            ? Texts.Get("Freie Helden spielt, wer den Kampf startet.")
+            : Texts.Get("Welcher Held bist du? Wähle einen freien, oder nimm selbst Platz am Tisch.");
     }
 
     private VisualElement CreateRow(PartyMember member, bool isFighting)
@@ -102,8 +102,8 @@ public sealed class LobbyScreen : MenuScreen
         var text = new VisualElement();
         text.AddToClassList("group-text");
         text.Add(CreateLabel(GetName(member), "group-name"));
-        string cards = member.usesPrintedCards ? "echte Karten" : "virtuelle Karten";
-        text.Add(CreateLabel(isMine ? $"Du spielst mit: {cards}" : owner == null ? "Noch frei" : $"Spielt mit: {cards}", "group-members"));
+        string cards = member.usesPrintedCards ? Texts.Get("echte Karten") : Texts.Get("virtuelle Karten");
+        text.Add(CreateLabel(isMine ? Texts.Format($"Du spielst mit: {cards}") : owner == null ? Texts.Get("Noch frei") : Texts.Format($"Spielt mit: {cards}"), "group-members"));
         row.Add(text);
 
         var buttons = new VisualElement();
@@ -111,22 +111,22 @@ public sealed class LobbyScreen : MenuScreen
         row.Add(buttons);
         if (!isMine)
             buttons.Add(owner == null
-                ? CreateButton("lobby-claim-button", "Das bin ich", () => Claim(member))
-                : CreateButton("lobby-claim-button", "Übernehmen", () => AskToClaim(member)));
+                ? CreateButton("lobby-claim-button", Texts.Get("Das bin ich"), () => Claim(member))
+                : CreateButton("lobby-claim-button", Texts.In("Held", "Übernehmen"), () => AskToClaim(member)));
         else if (!isFighting)
         {
-            buttons.Add(CreateButton("lobby-cards-button", member.usesPrintedCards ? "Virtuelle Karten" : "Echte Karten", () => ChangeCards(member)));
+            buttons.Add(CreateButton("lobby-cards-button", member.usesPrintedCards ? Texts.Get("Virtuelle Karten") : Texts.Get("Echte Karten"), () => ChangeCards(member)));
             if (!member.usesPrintedCards)
-                buttons.Add(CreateButton("lobby-deck-button", "Deck", () => _onDeck(member)));
+                buttons.Add(CreateButton("lobby-deck-button", Texts.Get("Deck"), () => _onDeck(member)));
         }
         return row;
     }
 
     private void Claim(PartyMember member) => _lobby.Send(LobbyEntryKind.Claim, new LobbySeat { seat = member.seat });
 
-    private void AskToClaim(PartyMember member) => _popup.Show($"{GetName(member)} übernehmen?",
-        "Ein anderes Gerät spielt diesen Helden. Danach spielst du ihn und siehst seine Karten. Das hilft, wenn jemand das Gerät wechselt oder gehen muss.",
-        new[] { new MenuPopup.Option("Übernehmen", HeroCatalog.GetArtClass(member.hero), () => Claim(member)) });
+    private void AskToClaim(PartyMember member) => _popup.Show(Texts.Format($"{GetName(member)} übernehmen?"),
+        Texts.Get("Ein anderes Gerät spielt diesen Helden. Danach spielst du ihn und siehst seine Karten. Das hilft, wenn jemand das Gerät wechselt oder gehen muss."),
+        new[] { new MenuPopup.Option(Texts.In("Held", "Übernehmen"), HeroCatalog.GetArtClass(member.hero), () => Claim(member)) });
 
     private void ChangeCards(PartyMember member)
     {
@@ -144,7 +144,7 @@ public sealed class LobbyScreen : MenuScreen
     private void Invite()
     {
         if (LobbyLink.Share(_lobby.Code))
-            _popup.ShowMessage("Link kopiert", $"Schickt ihn euren Mitspielern. Wer das Spiel schon offen hat, gibt bei „Gruppen“ den Code {_lobby.Code} ein.");
+            _popup.ShowMessage(Texts.Get("Link kopiert"), Texts.Format($"Schickt ihn euren Mitspielern. Wer das Spiel schon offen hat, gibt bei „Gruppen“ den Code {_lobby.Code} ein."));
     }
 
     private static string GetName(PartyMember member) =>

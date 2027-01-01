@@ -25,8 +25,8 @@ public class BossChoiceEffect : BossHeroEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int count = context.Evaluate(times);
-        string often = count > 1 ? $" {count}-mal" : string.Empty;
-        return Prepare(context, who => $"Entscheidung{often} für {who}: {string.Join(" oder ", options.Select(option => option.text))}.",
+        string often = count > 1 ? Texts.Format($" {count}-mal") : string.Empty;
+        return Prepare(context, who => Texts.Format($"Entscheidung{often} für {who}: {string.Join(Texts.Get(" oder "), options.Select(option => option.text))}."),
             times.IsVariable, player =>
             {
                 if (count > 0 && options.Count > 0)
@@ -38,18 +38,19 @@ public class BossChoiceEffect : BossHeroEffect
     {
         if (count > 1 && options.Count == 2)
         {
-            context.Ask($"{player.DisplayName}: Du entscheidest {count}-mal zwischen „{options[0].text}“ und „{options[1].text}“. Wie oft wählst du „{options[0].text}“?",
+            bool costsHandCards = options[0].effects.Exists(effect => effect is BossCardsEffect cards && cards.action is BossCardAction.DiscardFromHand or BossCardAction.LoseFromHand);
+            context.Ask(Texts.Format($"{player.DisplayName}: Du entscheidest {count}-mal zwischen „{options[0].text}“ und „{options[1].text}“. Wie oft wählst du „{options[0].text}“?"),
                 Enumerable.Range(0, count + 1).Select(first => new ChoiceOption(first.ToString(), () =>
                 {
                     Apply(context, options[0], first);
                     Apply(context, options[1], count - first);
-                })).ToArray());
+                })).ToArray(), new Question(costsHandCards ? QuestionKind.HandCardsOrElse : QuestionKind.Other, count, player));
             return;
         }
 
         for (int i = 0; i < count; i++)
             context.Ask($"{player.DisplayName}: {question}",
-                options.Select(option => new ChoiceOption(option.text, () => Apply(context, option, 1))).ToArray());
+                options.Select(option => new ChoiceOption(option.text, () => Apply(context, option, 1))).ToArray(), Question.None);
     }
 
     private static void Apply(IBossEffectContext context, BossChoiceOption option, int times)
@@ -63,6 +64,6 @@ public class BossChoiceEffect : BossHeroEffect
     {
         times.Check(names);
         if (options.Count < 2)
-            names.Report(names.Owner, "Eine Entscheidung braucht mindestens zwei Antworten.");
+            names.Report(names.Owner, Texts.Get("Eine Entscheidung braucht mindestens zwei Antworten."));
     }
 }

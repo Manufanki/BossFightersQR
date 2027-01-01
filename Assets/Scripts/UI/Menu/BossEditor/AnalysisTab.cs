@@ -8,8 +8,8 @@ using UnityEngine.UIElements;
 public sealed class AnalysisTab : EditorTab
 {
     private const float SecondsPerFrame = 0.015f;
-    private static readonly (string Name, float Goal)[] Goals = { ("Leicht", 0.75f), ("Fordernd", 0.5f), ("Schwer", 0.3f) };
-    private static readonly (string Name, HeroTactic Tactic)[] Tactics = { ("Normal", HeroTactic.Balanced), ("Angriff", HeroTactic.Aggressive), ("Vorsicht", HeroTactic.Defensive) };
+    [TextSource] private static readonly (string Name, float Goal)[] Goals = { ("Leicht", 0.75f), ("Fordernd", 0.5f), ("Schwer", 0.3f) };
+    [TextSource] private static readonly (string Name, HeroTactic Tactic)[] Tactics = { ("Normal", HeroTactic.Balanced), ("Angriff", HeroTactic.Aggressive), ("Vorsicht", HeroTactic.Defensive) };
 
     private readonly Func<SimulationCards> _getCards;
     private readonly Func<IReadOnlyList<PartyMember>> _getMembers;
@@ -33,7 +33,7 @@ public sealed class AnalysisTab : EditorTab
     private int _enrage;
     private BossData _trial;
 
-    public override string Title => "Analyse";
+    public override string Title => Texts.Get("Analyse");
     public override string Name => "analysis";
     public override bool HasList => false;
     public override bool HasPreview => false;
@@ -54,51 +54,51 @@ public sealed class AnalysisTab : EditorTab
         if (_goalRank < 0)
             _goalRank = Mathf.Max(0, Boss.rank - 1);
         List<BossProblem> problems = BossCheck.Run(Boss);
-        VisualElement check = EditorParts.Panel(form, "Prüfung", problems.Count == 0 ? "Alles vollständig. Der Boss ist bereit für den Kampf." : "Das fehlt noch. Ein Tipp führt zur Stelle.");
+        VisualElement check = EditorParts.Panel(form, Texts.Get("Prüfung"), problems.Count == 0 ? Texts.Get("Alles vollständig. Der Boss ist bereit für den Kampf.") : Texts.Get("Das fehlt noch. Ein Tipp führt zur Stelle."));
         check.name = "editor-check";
         foreach (BossProblem problem in problems)
             EditorParts.Button(check, problem.Text, "ed-problem-button", () => _onJump(problem), "editor-problem");
         if (problems.Count > 0)
             return;
 
-        VisualElement who = EditorParts.Panel(form, "Wer kämpft?");
+        VisualElement who = EditorParts.Panel(form, Texts.Get("Wer kämpft?"));
         (HeroType, ClassType)[] own = OwnGroup;
         bool hasOwn = own.Length >= 2 && own.Length <= 4;
         _usesOwnGroup &= hasOwn;
-        string[] groups = { "2 Helden", "3 Helden", "4 Helden", "Eure Gruppe" };
-        EditorParts.Options(who, "Gruppe", groups.Take(hasOwn ? 4 : 3).ToArray(), _usesOwnGroup ? 3 : _setup.Heroes - 2, chosen =>
+        string[] groups = { Texts.Get("2 Helden"), Texts.Get("3 Helden"), Texts.Get("4 Helden"), Texts.Get("Eure Gruppe") };
+        EditorParts.Options(who, Texts.Get("Gruppe"), groups.Take(hasOwn ? 4 : 3).ToArray(), _usesOwnGroup ? 3 : _setup.Heroes - 2, chosen =>
         {
             _usesOwnGroup = chosen == 3;
             _setup.Heroes = _usesOwnGroup ? _setup.Heroes : chosen + 2;
             Restart(false);
         });
-        EditorParts.Options(who, "Schwierigkeitsgrad", new[] { "1", "2", "3", "4" }, (int)_setup.Difficulty, chosen =>
+        EditorParts.Options(who, Texts.Get("Schwierigkeitsgrad"), new[] { "1", "2", "3", "4" }, (int)_setup.Difficulty, chosen =>
         {
             _setup.Difficulty = (Difficulty)chosen;
             Restart(false);
         });
-        EditorParts.Options(who, "Spielweise", Tactics.Select(tactic => tactic.Name).ToArray(), Array.FindIndex(Tactics, tactic => tactic.Tactic == _setup.Tactic), chosen =>
+        EditorParts.Options(who, Texts.Get("Spielweise"), Tactics.Select(tactic => Texts.In("Spielweise", tactic.Name)).ToArray(), Array.FindIndex(Tactics, tactic => tactic.Tactic == _setup.Tactic), chosen =>
         {
             _setup.Tactic = Tactics[chosen].Tactic;
             Restart(false);
         });
 
-        VisualElement chances = EditorParts.Panel(form, "Siegchancen je Rang");
+        VisualElement chances = EditorParts.Panel(form, Texts.Get("Siegchancen je Rang"));
         _summary = EditorParts.Text(chances, "ed-hint", string.Empty);
         chances.Add(_table);
 
-        VisualElement change = EditorParts.Panel(form, "Was wäre, wenn?", "Die Regler ändern den Boss erst mit „Übernehmen“. Der graue Balken zeigt die Chance davor.");
-        EditorParts.Slider(change, "Leben", _health, 0.5f, 2, value => $"{Mathf.Max(1, Mathf.RoundToInt(Boss.maxHP * value))}", value => Change(() => _health = value));
-        EditorParts.Slider(change, "Angriffe", _attacks, -5, 5, Sign, value => Change(() => _attacks = Mathf.RoundToInt(value)));
-        EditorParts.Slider(change, "Schilde", _shields, -5, 5, Sign, value => Change(() => _shields = Mathf.RoundToInt(value)));
+        VisualElement change = EditorParts.Panel(form, Texts.Get("Was wäre, wenn?"), Texts.Get("Die Regler ändern den Boss erst mit „Übernehmen“. Der graue Balken zeigt die Chance davor."));
+        EditorParts.Slider(change, Texts.Get("Leben"), _health, 0.5f, 2, value => $"{Mathf.Max(1, Mathf.RoundToInt(Boss.maxHP * value))}", value => Change(() => _health = value));
+        EditorParts.Slider(change, Texts.Get("Angriffe"), _attacks, -5, 5, Sign, value => Change(() => _attacks = Mathf.RoundToInt(value)));
+        EditorParts.Slider(change, Texts.Get("Schilde"), _shields, -5, 5, Sign, value => Change(() => _shields = Mathf.RoundToInt(value)));
         if (Boss.enrageRound > 0)
-            EditorParts.Slider(change, "Wut", _enrage, -4, 4, value => $"Runde {Mathf.Max(1, Boss.enrageRound + Mathf.RoundToInt(value))}", value => Change(() => _enrage = Mathf.RoundToInt(value)));
-        EditorParts.Button(change, "Übernehmen", "ed-button", TakeOver, "take-over-button");
+            EditorParts.Slider(change, Texts.Get("Wut"), _enrage, -4, 4, value => Texts.Format($"Runde {Mathf.Max(1, Boss.enrageRound + Mathf.RoundToInt(value))}"), value => Change(() => _enrage = Mathf.RoundToInt(value)));
+        EditorParts.Button(change, Texts.Get("Übernehmen"), "ed-button", TakeOver, "take-over-button");
 
-        VisualElement goal = EditorParts.Panel(form, "Auf ein Ziel einstellen", "Das Spiel sucht mit Probekämpfen die passenden Leben.");
-        EditorParts.Options(goal, "Ziel", Goals.Select(entry => $"{entry.Name}\n{entry.Goal * 100:F0} %").ToArray(), _goal, chosen => _goal = chosen);
-        EditorParts.Number(goal, "Für Gruppen mit Rang", _goalRank, 0, HeroGroup.MaxRank, true, rank => _goalRank = (int)rank);
-        EditorParts.Button(goal, "Einstellen", "ed-button", StartBalancing, "balance-button");
+        VisualElement goal = EditorParts.Panel(form, Texts.Get("Auf ein Ziel einstellen"), Texts.Get("Das Spiel sucht mit Probekämpfen die passenden Leben."));
+        EditorParts.Options(goal, Texts.Get("Ziel"), Goals.Select(entry => $"{Texts.Get(entry.Name)}\n{entry.Goal * 100:F0} %").ToArray(), _goal, chosen => _goal = chosen);
+        EditorParts.Number(goal, Texts.Get("Für Gruppen mit Rang"), _goalRank, 0, HeroGroup.MaxRank, true, rank => _goalRank = (int)rank);
+        EditorParts.Button(goal, Texts.Get("Einstellen"), "ed-button", StartBalancing, "balance-button");
         _balance = EditorParts.Text(goal, "ed-hint", string.Empty);
 
         Restart(false);
@@ -186,7 +186,7 @@ public sealed class AnalysisTab : EditorTab
     private void Balance()
     {
         _balancer.Run(SecondsPerFrame);
-        _balance.text = $"Probekämpfe laufen: {_balancer.Progress * 100:F0} %";
+        _balance.text = Texts.Format($"Probekämpfe laufen: {_balancer.Progress * 100:F0} %");
         if (!_balancer.IsComplete)
             return;
 
@@ -196,16 +196,16 @@ public sealed class AnalysisTab : EditorTab
         Draft.Touch();
         Tools.Refresh();
         _balance.text = done.IsReached
-            ? $"Fertig: {done.Health} Leben. Gruppen mit Rang {_goalRank} gewinnen etwa {done.WinRate * 100:F0} % der Kämpfe."
-            : $"Nur über die Leben geht es nicht ganz: Mit {done.Health} Leben gewinnen sie {done.WinRate * 100:F0} %. Ändere auch Angriffe oder Schilde.";
+            ? Texts.Format($"Fertig: {done.Health} Leben. Gruppen mit Rang {_goalRank} gewinnen etwa {done.WinRate * 100:F0} % der Kämpfe.")
+            : Texts.Format($"Nur über die Leben geht es nicht ganz: Mit {done.Health} Leben gewinnen sie {done.WinRate * 100:F0} %. Ändere auch Angriffe oder Schilde.");
     }
 
     private void ShowResults()
     {
         _table.Show(_analysis, _goalRank, _before);
-        _summary.text = _analysis.Ranks.Any(rank => rank.Fights < ChanceTable.FirstFights) ? "Die Helden kämpfen zur Probe …"
-            : _analysis.EasiestStart is int start ? $"Ab Rang {start} gewinnen die Helden mindestens jeden zweiten Kampf."
-            : "Auf keinem Rang gewinnen die Helden jeden zweiten Kampf.";
+        _summary.text = _analysis.Ranks.Any(rank => rank.Fights < ChanceTable.FirstFights) ? Texts.Get("Die Helden kämpfen zur Probe …")
+            : _analysis.EasiestStart is int start ? Texts.Format($"Ab Rang {start} gewinnen die Helden mindestens jeden zweiten Kampf.")
+            : Texts.Get("Auf keinem Rang gewinnen die Helden jeden zweiten Kampf.");
     }
 
     private void Stop()

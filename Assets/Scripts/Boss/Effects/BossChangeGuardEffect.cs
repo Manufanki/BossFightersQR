@@ -5,5 +5,5 @@ using System;
 public class BossChangeGuardEffect : BossEffect
 {
     public override PreparedBossEffect Prepare(IBossEffectContext context) =>
-        new PreparedBossEffect("Ein anderer Körperteil verteidigt den Boss.", false, context.Boss.ChangeGuard);
+        new PreparedBossEffect(Texts.Get("Ein anderer Körperteil verteidigt den Boss."), false, context.Boss.ChangeGuard);
 }

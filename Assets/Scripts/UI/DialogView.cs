@@ -127,9 +127,9 @@ public sealed class DialogView : HudView
     {
         string hint = string.Empty;
         if (Session.Dialogs.IsChoosing && !MayDecide)
-            hint = $"{Session.Dialogs.DecidingHero.DisplayName} entscheidet ...";
+            hint = Texts.Format($"{Session.Dialogs.DecidingHero.DisplayName} entscheidet ...");
         else if (Session.Dialogs.CanContinueWithCard && Control.Controls(Session.CurrentPlayer))
-            hint = Session.UsesVirtualCards(Session.CurrentPlayer) ? "oder spielt die nächste Karte" : "oder zeigt die nächste Karte";
+            hint = Session.UsesVirtualCards(Session.CurrentPlayer) ? Texts.Get("oder spielt die nächste Karte") : Texts.Get("oder zeigt die nächste Karte");
         _nextCardHint.text = hint;
         SetVisible(_nextCardHint, hint.Length > 0);
     }

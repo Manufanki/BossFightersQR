@@ -17,17 +17,17 @@ public class NextCardCardEffect : CardEffect
 
     public override void Resolve(IEffectContext context)
     {
-        string type = damageType == DamageType.None ? string.Empty : $"{GameText.GetPrefix(damageType)}-";
-        string condition = kind == CardKind.Protection ? "einen Schutz" : $"einen {type}Angriff";
-        context.Announce($"Hat die nächste gespielte Karte {condition}, {DescribeChange()}.", () => context.ModifyNextCard(this));
+        string type = damageType == DamageType.None ? string.Empty : Texts.Format($"{GameText.GetPrefix(damageType)}-");
+        string condition = kind == CardKind.Protection ? Texts.Get("einen Schutz") : Texts.Format($"einen {type}Angriff");
+        context.Announce(Texts.Format($"Hat die nächste gespielte Karte {condition}, {DescribeChange()}."), () => context.ModifyNextCard(this));
     }
 
     private string DescribeChange()
     {
         if (repeats)
-            return "wird sie wiederholt";
+            return Texts.Get("wird sie wiederholt");
         if (healsByAttack)
-            return "heilt sie einen Helden um dessen Stärke";
-        return bonus > 0 ? $"wird er um {bonus} erhöht" : $"bringt sie {GameText.GetActions(lightning)} mehr";
+            return Texts.Get("heilt sie einen Helden um dessen Stärke");
+        return bonus > 0 ? Texts.Format($"wird er um {bonus} erhöht") : Texts.Format($"bringt sie {GameText.GetActions(lightning)} mehr");
     }
 }

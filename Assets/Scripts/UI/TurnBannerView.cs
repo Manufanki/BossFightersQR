@@ -50,19 +50,19 @@ public sealed class TurnBannerView : HudView
     private string Describe()
     {
         if (Session.IsGameOver)
-            return Session.Outcome == GameOutcome.Victory ? $"Sieg in Runde {Session.Round}!" : $"Niederlage in Runde {Session.Round}";
+            return Session.Outcome == GameOutcome.Victory ? Texts.Format($"Sieg in Runde {Session.Round}!") : Texts.Format($"Niederlage in Runde {Session.Round}");
         if (!MayDecide && (Session.Dialogs.IsSelectingPlayer || Session.Dialogs.IsSelectingShield || Session.Dialogs.ActiveCardSelection != null))
-            return $"{Session.Dialogs.DecidingHero.DisplayName} wählt aus ...";
+            return Texts.Format($"{Session.Dialogs.DecidingHero.DisplayName} wählt aus ...");
         if (Session.Dialogs.IsSelectingPlayer)
-            return Session.Dialogs.SelectionPrompt ?? "Tippt auf einen Helden.";
+            return Session.Dialogs.SelectionPrompt ?? Texts.Get("Tippt auf einen Helden.");
         if (Session.Dialogs.IsSelectingShield)
-            return Session.Dialogs.SelectionPrompt ?? "Tippt auf einen Schild.";
+            return Session.Dialogs.SelectionPrompt ?? Texts.Get("Tippt auf einen Schild.");
         if (Session.CurrentPhase != GamePhase.Action || Session.CurrentPlayer == null)
             return string.Empty;
         if (!Control.Controls(Session.CurrentPlayer))
-            return $"{Session.CurrentPlayer.DisplayName} ist am Zug.";
+            return Texts.Format($"{Session.CurrentPlayer.DisplayName} ist am Zug.");
         return Session.Table is { MustPlayFromPile: true }
-            ? $"{Session.CurrentPlayer.DisplayName}, spiele vom Nachziehstapel."
-            : $"{Session.CurrentPlayer.DisplayName}, führe 1 Aktion durch.";
+            ? Texts.Format($"{Session.CurrentPlayer.DisplayName}, spiele vom Nachziehstapel.")
+            : Texts.Format($"{Session.CurrentPlayer.DisplayName}, führe 1 Aktion durch.");
     }
 }

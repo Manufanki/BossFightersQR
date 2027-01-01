@@ -24,6 +24,6 @@ public class BossBarWidget : BossValueWidget
     {
         base.Check(names);
         if (max <= 0 && (value.mode != BossEffectValue.Mode.PartHealth || string.IsNullOrEmpty(value.name)))
-            names.Report(names.Owner, "Dem Balken fehlt ein Höchstwert.");
+            names.Report(names.Owner, Texts.Get("Dem Balken fehlt ein Höchstwert."));
     }
 }

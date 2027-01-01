@@ -21,7 +21,7 @@ public abstract class BossHeroEffect : BossEffect
         BossTargets targets = context.GetTargets(targetMode);
         string who = targets.Description;
         if (filter != BossHeroFilter.Everyone)
-            who += $" {(filter == BossHeroFilter.WithStatus ? "mit" : "ohne")} {GameText.GetName(filterStatus)}";
+            who += $" {(filter == BossHeroFilter.WithStatus ? Texts.Get("mit") : Texts.Get("ohne"))} {GameText.GetName(filterStatus)}";
 
         return new PreparedBossEffect(describe(who), isRolled || targets.IsRolled || context.Heroes.IsAutomatic,
             () =>

@@ -59,7 +59,7 @@ public sealed class BossStore
     public CustomBoss Copy(CustomBoss boss)
     {
         BossData data = BossFormat.Read(BossFormat.Write(boss.Data));
-        data.bossName = $"{data.bossName} (Kopie)";
+        data.bossName = Texts.Format($"{data.bossName} (Kopie)");
         CustomBoss copy = Add(data, boss.Pictures.Select(picture => JsonUtility.FromJson<BossPicture>(JsonUtility.ToJson(picture))));
         // Every boss has its own files, so deleting one never takes the picture of the other.
         foreach (BossPicture picture in copy.Pictures.Where(picture => picture.file.Length > 0))

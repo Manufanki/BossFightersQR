@@ -43,6 +43,7 @@ public class GameHUD : MonoBehaviour
         _uiVersion = version;
         _root = root;
         _panel.SetRoot(root);
+        UiTexts.Translate(root);
         if (isActiveAndEnabled)
             BuildViews();
     }

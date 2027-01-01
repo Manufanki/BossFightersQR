@@ -680,70 +680,55 @@ public sealed class HeroBrain
             + (seat.Player.Has(HeroType.Halfing) ? HeroAbilities.HalflingShieldDamage : 0);
     }
 
-    // Answers. The prompts are the texts of the game; for an unknown one, chance decides.
+    // Answers. For an unknown question, chance decides.
 
     public Player ChooseAnyone() => _table.Seats[_random.Range(0, _table.Seats.Count)].Player;
 
-    public Player ChooseTarget(string title, string prompt) => FindTarget(title, prompt) ?? ChooseAnyone();
+    public Player ChooseTarget(Question question) => FindTarget(question) ?? ChooseAnyone();
 
-    private Player FindTarget(string title, string prompt)
+    private Player FindTarget(Question question)
     {
         Look();
         Player active = _game.CurrentPlayer;
+        int amount = question.Amount;
         Player Best(Func<Player, float> value, Func<Player, bool> fits = null) =>
             _table.Seats.Select(seat => seat.Player).Where(player => fits == null || fits(player)).Highest(value);
 
-        if (prompt.StartsWith("Schutz:", StringComparison.Ordinal))
+        switch (question.Kind)
         {
-            int amount = ReadNumber(prompt);
-            return Best(player => GainOfProtection(player, amount, Threat(player)));
+            case QuestionKind.Protect:
+                return Best(player => GainOfProtection(player, amount, Threat(player)));
+            case QuestionKind.Heal:
+            case QuestionKind.HealAnother:
+                // The second target of a card must be another hero.
+                Player taken = question.Kind == QuestionKind.HealAnother ? _firstHealed : null;
+                _firstHealed = Best(player => GainOfHealth(player, amount) + 0.01f * (player.MaxHealth - player.Health), player => player != taken);
+                return _firstHealed;
+            case QuestionKind.RemoveTokens:
+                return Best(player => GainOfRemoving(player, amount));
+            case QuestionKind.ExtraTurn:
+                CardData card = question.Card;
+                // "This hero" is the one who just drew cards.
+                if (card.effects.Exists(effect => effect is ExtraTurnCardEffect turn && turn.targetMode == TargetMode.PreviousTarget) && _table.LastDrawTarget != null)
+                    return _table.LastDrawTarget;
+                bool isForOthers = card.description.Contains("anderer Held");
+                return Best(player => _table[player].Hand.Count == 0 ? -100 : _table[player].Hand.Max(other => Score(_table[player], other)),
+                    player => !isForOthers || player != active);
+            case QuestionKind.PlayFromPile:
+                return Best(player => _table[player].KeepValue);
+            case QuestionKind.CleanseAttack:
+                return Best(GainOfCleansing);
+            case QuestionKind.RedirectAttack:
+                ScoreRedirect(active, out Player from);
+                return from;
+            case QuestionKind.RemoveCurse:
+                return Best(player => player.Curses.Count, player => player.Curses.Count > 0);
+            default:
+                return null;
         }
-        if (prompt.Contains("Leben zurück"))
-        {
-            int amount = ReadNumber(prompt);
-            // The second target of a card must be another hero.
-            Player taken = prompt.Contains("weiteren") ? _firstHealed : null;
-            _firstHealed = Best(player => GainOfHealth(player, amount) + 0.01f * (player.MaxHealth - player.Health), player => player != taken);
-            return _firstHealed;
-        }
-        if (prompt.Contains("Marker entfernen"))
-            return Best(player => GainOfRemoving(player, ReadNumber(prompt)));
-        if (prompt.Contains("sofort an der Reihe"))
-        {
-            CardData card = _game.CurrentPlayer.PlayedCards.LastOrDefault(played => played.cardName == title);
-            // "This hero" is the one who just drew cards.
-            if (card != null && card.effects.Exists(effect => effect is ExtraTurnCardEffect turn && turn.targetMode == TargetMode.PreviousTarget) && _table.LastDrawTarget != null)
-                return _table.LastDrawTarget;
-            bool isForOthers = card != null && card.description.Contains("anderer Held");
-            return Best(player => _table[player].Hand.Count == 0 ? -100 : _table[player].Hand.Max(other => Score(_table[player], other)),
-                player => !isForOthers || player != active);
-        }
-        if (prompt.Contains("obersten"))
-            return Best(player => _table[player].KeepValue);
-        if (prompt.Contains("Zusatzeffekt"))
-            return Best(GainOfCleansing);
-        if (prompt.Contains("Angriff du übernimmst"))
-        {
-            ScoreRedirect(active, out Player from);
-            return from;
-        }
-        if (prompt.Contains("Fluch verliert"))
-            return Best(player => player.Curses.Count, player => player.Curses.Count > 0);
-        return null;
     }
 
     private Player _firstHealed;
-
-    private static int ReadNumber(string text)
-    {
-        int end = text.Length - 1;
-        while (!char.IsDigit(text[end]))
-            end--;
-        int start = end;
-        while (start > 0 && char.IsDigit(text[start - 1]))
-            start--;
-        return int.Parse(text.AsSpan(start, end - start + 1));
-    }
 
     public ShieldType ChooseShield(SimulatedSeat seat, CardData card)
     {
@@ -752,41 +737,36 @@ public sealed class HeroBrain
         return (ShieldType)AttackTypes.Highest(type => ScoreStrike(seat, strike, (ShieldType)type));
     }
 
-    public int ChooseOption(string title, string question, IReadOnlyList<string> options)
+    public int ChooseOption(Question question, int options)
     {
-        SimulatedSeat asked = _table.Seats.FirstOrDefault(seat => question.StartsWith(seat.Player.DisplayName + ":", StringComparison.Ordinal) || question.StartsWith(seat.Player.DisplayName + " ", StringComparison.Ordinal));
-        if (title == "Feuer")
+        SimulatedSeat asked = question.Hero != null ? _table[question.Hero] : null;
+        switch (question.Kind)
         {
-            CardData top = asked.DrawPile.Count > 0 ? asked.DrawPile[^1] : null;
-            // Losing a weak card hurts less than losing health.
-            return asked.Player.Health <= 6 || top == null || GetWorth(top) < asked.KeepValue * 1.3f ? 0 : 1;
+            case QuestionKind.Fire:
+                CardData top = asked.DrawPile.Count > 0 ? asked.DrawPile[^1] : null;
+                // Losing a weak card hurts less than losing health.
+                return asked.Player.Health <= 6 || top == null || GetWorth(top) < asked.KeepValue * 1.3f ? 0 : 1;
+            case QuestionKind.HandCards:
+                return Math.Min(asked.Hand.Count, options - 1);
+            case QuestionKind.DwarfAttack:
+                return DwarfCards(asked).Any() ? 0 : 1;
+            case QuestionKind.PreventAbility:
+            case QuestionKind.CurseToRemove:
+                return 0;
+            case QuestionKind.PreventLoss:
+                return question.Amount >= asked.Player.Health || question.Amount >= (_tactic.ProtectsFirst ? 3 : 4) ? 0 : 1;
+            case QuestionKind.TokenToRemove:
+                return Enumerable.Range(0, options).Highest(i => TokenCost(asked.Player, question.Tokens[i]));
+            case QuestionKind.TokenToTake:
+                return Enumerable.Range(0, options).Highest(i => -TokenCost(asked.Player, question.Tokens[i]));
+            // The first answer costs cards from the hand, the second one health.
+            case QuestionKind.HandCardsOrElse:
+                return Math.Min(asked.Hand.Count(card => !_table.Cards.IsSlime(card)), options - 1);
+            // New bosses may ask something else; nobody knows the best answer.
+            default:
+                return _random.Range(0, options);
         }
-        if (question.Contains("Wie viele Handkarten"))
-            return Math.Min(asked.Hand.Count, options.Count - 1);
-        if (question.Contains("Die Attacke ist ganz abgewehrt"))
-            return DwarfCards(asked).Any() ? 0 : 1;
-        if (question.Contains("Fluch des Raben"))
-            return 0;
-        if (title == "Träne des Mitleids")
-        {
-            int loss = int.Parse(System.Text.RegularExpressions.Regex.Match(question, @"verliert (\d+) Leben").Groups[1].Value);
-            return loss >= asked.Player.Health || loss >= (_tactic.ProtectsFirst ? 3 : 4) ? 0 : 1;
-        }
-        if (question.Contains("Welchen Marker entfernst du"))
-            return IndexOfToken(options, type => TokenCost(asked.Player, type));
-        if (question.Contains("Welche Statusmarke nimmst du"))
-            return IndexOfToken(options, type => -TokenCost(asked.Player, type));
-        if (question.Contains("Welchen Fluch wirst du los"))
-            return 0;
-        // The first answer costs cards from the hand, the second one health.
-        if (question.Contains("Wie oft wählst du") && question.Contains("Handkarte"))
-            return Math.Min(asked.Hand.Count(card => !_table.Cards.IsSlime(card)), options.Count - 1);
-        // New bosses may ask something else; nobody knows the best answer.
-        return _random.Range(0, options.Count);
     }
-
-    private static int IndexOfToken(IReadOnlyList<string> options, Func<StatusEffectType, float> value) =>
-        Enumerable.Range(0, options.Count).Highest(i => value(Player.TokenTypes.First(type => GameText.GetName(type) == options[i])));
 
     // Null as long as the group does not own it.
     public CardData Waterskin { get; set; }

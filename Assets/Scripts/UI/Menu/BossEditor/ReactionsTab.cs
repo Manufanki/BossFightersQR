@@ -9,7 +9,7 @@ public sealed class ReactionsTab : EditorTab
     private readonly IReadOnlyList<BossData> _templates;
     private int _index;
 
-    public override string Title => "Reaktionen";
+    public override string Title => Texts.Get("Reaktionen");
     public override string Name => "reactions";
     public override BossArea? Area => BossArea.Reactions;
 
@@ -21,7 +21,7 @@ public sealed class ReactionsTab : EditorTab
 
     public override void BuildList(VisualElement list)
     {
-        EditorParts.Button(list, "+ Neue Reaktion", "ed-wide-button", OpenNew, "add-reaction");
+        EditorParts.Button(list, Texts.Get("+ Neue Reaktion"), "ed-wide-button", OpenNew, "add-reaction");
         List<BossProblem> problems = BossCheck.Run(Boss);
         for (int i = 0; i < Boss.modularTriggers.Count; i++)
         {
@@ -29,7 +29,7 @@ public sealed class ReactionsTab : EditorTab
             if (trigger == null)
                 continue;
             int index = i;
-            AddItem(list, trigger.triggerName, $"Wenn {BossWords.Describe(trigger, Boss)}", BossBlocks.Of(trigger).Art, i == _index,
+            AddItem(list, trigger.triggerName, Texts.Format($"Wenn {BossWords.Describe(trigger, Boss)}"), BossBlocks.Of(trigger).Art, i == _index,
                 problems.Exists(problem => problem.Area == BossArea.Reactions && problem.Index == index), () => _index = index);
         }
     }
@@ -41,36 +41,36 @@ public sealed class ReactionsTab : EditorTab
         BossTrigger trigger = Current;
         if (trigger == null)
         {
-            EditorParts.Panel(form, "Noch keine Reaktion", "Reaktionen sind die Fähigkeiten des Bosses: Wenn etwas passiert, tut er etwas.");
+            EditorParts.Panel(form, Texts.Get("Noch keine Reaktion"), Texts.Get("Reaktionen sind die Fähigkeiten des Bosses: Wenn etwas passiert, tut er etwas."));
             return;
         }
 
         foreach (BossProblem problem in BossCheck.Run(Boss).Where(problem => problem.Area == BossArea.Reactions && problem.Index == _index))
             EditorParts.Text(form, "ed-problem", problem.Text);
 
-        EditorParts.Input(EditorParts.Row(EditorParts.Panel(form, null), "Name"), trigger.triggerName, false, text =>
+        EditorParts.Input(EditorParts.Row(EditorParts.Panel(form, null), Texts.Get("Name")), trigger.triggerName, false, text =>
         {
             trigger.triggerName = text;
             Draft.Touch();
         }).name = "editor-name-input";
 
-        VisualElement when = EditorParts.Panel(form, "WENN");
+        VisualElement when = EditorParts.Panel(form, Texts.Get("WENN"));
         VisualElement head = Tools.Blocks.AddBlock(when, trigger, Tools.Refresh);
-        EditorParts.Icon(head, "art-icon-down", () => Tools.Blocks.PickKind<BossTrigger>("Wenn", ChangeKind, trigger.GetType()), "change-trigger");
+        EditorParts.Icon(head, "art-icon-down", () => Tools.Blocks.PickKind<BossTrigger>(Texts.Get("Wenn"), ChangeKind, trigger.GetType()), "change-trigger");
 
-        Tools.Blocks.AddList(EditorParts.Panel(form, "NUR WENN"), trigger.conditions, "Bedingung", Tools.Refresh);
-        Tools.Blocks.AddList(EditorParts.Panel(form, "DANN", trigger.effects.Count == 0 ? "Wähle, was der Boss tut." : null), trigger.effects, "Wirkung", Tools.Refresh);
+        Tools.Blocks.AddList(EditorParts.Panel(form, Texts.Get("NUR WENN")), trigger.conditions, Texts.Get("Bedingung"), Tools.Refresh);
+        Tools.Blocks.AddList(EditorParts.Panel(form, Texts.Get("DANN"), trigger.effects.Count == 0 ? Texts.Get("Wähle, was der Boss tut.") : null), trigger.effects, Texts.Get("Wirkung"), Tools.Refresh);
 
-        VisualElement limit = EditorParts.Panel(form, "WIE OFT");
-        EditorParts.Choice(limit, "Höchstens", BossWords.GetName(trigger.limit), () => Tools.Fields.PickEnum("Wie oft", trigger.limit, typeof(TriggerLimit), _ => true, chosen =>
+        VisualElement limit = EditorParts.Panel(form, Texts.Get("WIE OFT"));
+        EditorParts.Choice(limit, Texts.Get("Höchstens"), BossWords.GetName(trigger.limit), () => Tools.Fields.PickEnum(Texts.Get("Wie oft"), trigger.limit, typeof(TriggerLimit), _ => true, chosen =>
         {
             trigger.limit = (TriggerLimit)chosen;
             Draft.Touch();
             Tools.Refresh();
         }));
 
-        VisualElement window = EditorParts.Panel(form, "Fenster im Kampf");
-        EditorParts.Options(window, "Fenster zeigen", new[] { "nein", "ja" }, trigger.silent ? 0 : 1, chosen =>
+        VisualElement window = EditorParts.Panel(form, Texts.Get("Fenster im Kampf"));
+        EditorParts.Options(window, Texts.Get("Fenster zeigen"), new[] { Texts.Get("nein"), Texts.Get("ja") }, trigger.silent ? 0 : 1, chosen =>
         {
             trigger.silent = chosen == 0;
             Draft.Touch();
@@ -78,20 +78,20 @@ public sealed class ReactionsTab : EditorTab
         });
         if (!trigger.silent)
         {
-            VisualElement row = EditorParts.Row(window, "Text im Fenster");
+            VisualElement row = EditorParts.Row(window, Texts.Get("Text im Fenster"));
             row.AddToClassList("ed-row--long");
             EditorParts.Input(row, trigger.popupText, true, text =>
             {
                 trigger.popupText = text;
                 Draft.Touch();
             }).name = "popup-text-input";
-            EditorParts.Options(window, "Wirkung dazuschreiben", new[] { "nein", "ja" }, trigger.showEffects ? 1 : 0, chosen =>
+            EditorParts.Options(window, Texts.Get("Wirkung dazuschreiben"), new[] { Texts.Get("nein"), Texts.Get("ja") }, trigger.showEffects ? 1 : 0, chosen =>
             {
                 trigger.showEffects = chosen == 1;
                 Draft.Touch();
             });
         }
-        EditorParts.Panel(form, "Als Satz", BossWords.DescribeAbility(trigger, Boss)).name = "ability-sentence";
+        EditorParts.Panel(form, Texts.Get("Als Satz"), BossWords.DescribeAbility(trigger, Boss)).name = "ability-sentence";
         AddListButtons(form, Boss.modularTriggers, _index, index => _index = index, BossFormat.Copy, delete => delete());
     }
 
@@ -114,17 +114,17 @@ public sealed class ReactionsTab : EditorTab
         Tools.Refresh();
     }
 
-    private void OpenNew() => Tools.Sheet.Pick("Neue Reaktion", new List<EditorChoice>
+    private void OpenNew() => Tools.Sheet.Pick(Texts.Get("Neue Reaktion"), new List<EditorChoice>
     {
         new EditorChoice
         {
-            Text = "Neu bauen", Detail = "Zuerst wählst du, wann sie eintritt.", Art = "art-effect-special",
-            OnChosen = () => Tools.Blocks.PickKind<BossTrigger>("Wenn", block => Add((BossTrigger)block.Create()))
+            Text = Texts.Get("Neu bauen"), Detail = Texts.Get("Zuerst wählst du, wann sie eintritt."), Art = "art-effect-special",
+            OnChosen = () => Tools.Blocks.PickKind<BossTrigger>(Texts.Get("Wenn"), block => Add((BossTrigger)block.Create()))
         },
         new EditorChoice
         {
-            Text = "Aus einer Vorlage", Detail = "Übernimm eine Fähigkeit eines anderen Bosses und ändere sie.", Art = "art-icon-copy",
-            OnChosen = () => Tools.Sheet.Pick("Vorlage", _templates.SelectMany(boss => boss.modularTriggers.Where(trigger => trigger != null).Select(trigger => new EditorChoice
+            Text = Texts.Get("Aus einer Vorlage"), Detail = Texts.Get("Übernimm eine Fähigkeit eines anderen Bosses und ändere sie."), Art = "art-icon-copy",
+            OnChosen = () => Tools.Sheet.Pick(Texts.Get("Vorlage"), _templates.SelectMany(boss => boss.modularTriggers.Where(trigger => trigger != null).Select(trigger => new EditorChoice
             {
                 Text = trigger.triggerName,
                 Detail = BossWords.DescribeAbility(trigger, boss),

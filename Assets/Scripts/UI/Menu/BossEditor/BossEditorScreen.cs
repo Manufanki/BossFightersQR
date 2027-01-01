@@ -156,8 +156,8 @@ public sealed class BossEditorScreen : MenuScreen
 
     private void ShowState()
     {
-        _name.text = string.IsNullOrWhiteSpace(_draft.Data.bossName) ? "Ohne Namen" : _draft.Data.bossName;
-        _saved.text = _draft.IsSaved ? "Gespeichert" : "Speichert …";
+        _name.text = string.IsNullOrWhiteSpace(_draft.Data.bossName) ? Texts.Get("Ohne Namen") : _draft.Data.bossName;
+        _saved.text = _draft.IsSaved ? Texts.Get("Gespeichert") : Texts.Get("Speichert …");
         _undo.SetEnabled(_draft.CanUndo);
         _redo.SetEnabled(_draft.CanRedo);
     }
@@ -211,13 +211,13 @@ public sealed class BossEditorScreen : MenuScreen
         List<BossProblem> problems = BossCheck.Run(_draft.Data);
         if (problems.Count > 0)
         {
-            _sheet.Pick("Noch nicht bereit", problems.Select(problem => new EditorChoice { Text = problem.Text, Detail = "Zur Stelle springen", OnChosen = () => JumpTo(problem) }).ToList());
+            _sheet.Pick(Texts.Get("Noch nicht bereit"), problems.Select(problem => new EditorChoice { Text = problem.Text, Detail = Texts.Get("Zur Stelle springen"), OnChosen = () => JumpTo(problem) }).ToList());
             return;
         }
-        _sheet.Pick("Probekampf", Enum.GetValues(typeof(Difficulty)).Cast<Difficulty>().Select(difficulty => new EditorChoice
+        _sheet.Pick(Texts.Get("Probekampf"), Enum.GetValues(typeof(Difficulty)).Cast<Difficulty>().Select(difficulty => new EditorChoice
         {
             Text = HeroCatalog.GetName(difficulty),
-            Detail = $"{_draft.Data.GetMaxHP(difficulty)} Leben",
+            Detail = Texts.Format($"{_draft.Data.GetMaxHP(difficulty)} Leben"),
             Art = $"art-difficulty-{(int)difficulty + 1}",
             OnChosen = () =>
             {

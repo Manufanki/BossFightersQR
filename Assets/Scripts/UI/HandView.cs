@@ -157,11 +157,11 @@ public sealed class HandView : HudView
         CardPiles piles = Table[player];
         bool isFromPile = IsTurnShown && Table.MustPlayFromPile;
         _title.text = isFromPile
-            ? $"{player.DisplayName}: Tippe auf den Nachziehstapel"
-            : $"{player.DisplayName}: {piles.Hand.Count} von {VirtualTable.GetHandLimit(player)} Handkarten";
+            ? Texts.Format($"{player.DisplayName}: Tippe auf den Nachziehstapel")
+            : Texts.Format($"{player.DisplayName}: {piles.Hand.Count} von {VirtualTable.GetHandLimit(player)} Handkarten");
         _drawCount.text = piles.DrawPile.Count.ToString();
         _drawPile.EnableInClassList("draw-pile--ready", isFromPile);
-        _discardCount.text = $"Ablage: {piles.DiscardPile.Count}" + (piles.Lost.Count > 0 ? $"\nVerloren: {piles.Lost.Count}" : string.Empty);
+        _discardCount.text = Texts.Format($"Ablage: {piles.DiscardPile.Count}") + (piles.Lost.Count > 0 ? Texts.Format($"\nVerloren: {piles.Lost.Count}") : string.Empty);
         _discardCount.EnableInClassList("discard-count--long", piles.Lost.Count > 0);
         ShowHand(piles);
         ShowActions(player);
@@ -186,7 +186,7 @@ public sealed class HandView : HudView
             return;
 
         if (Table.MustPlayRandomCard(player) && !Session.IsNextCardFromPile)
-            AddAction("random-card-button", "Zufällige Karte spielen", () => Control.Submit(FightMove.Of(FightAction.PlayRandomCard))).AddToClassList("hand-action--important");
+            AddAction("random-card-button", Texts.Get("Zufällige Karte spielen"), () => Control.Submit(FightMove.Of(FightAction.PlayRandomCard))).AddToClassList("hand-action--important");
         // The way out comes first once no card can be played.
         bool isStuck = !Session.IsNextCardFromPile && Table[player].Hand.All(card => Table.FindObstacle(card) != null) && !Table.MustPlayRandomCard(player);
         if (isStuck)
@@ -195,14 +195,14 @@ public sealed class HandView : HudView
         {
             int? left = Table.GetUsesLeft(item);
             if (left != 0)
-                AddAction("item-button", item.cardName + (left.HasValue ? $" ({left}×)" : string.Empty), () => ShowCard(item, true))
+                AddAction("item-button", item.Title + (left.HasValue ? $" ({left}×)" : string.Empty), () => ShowCard(item, true))
                     .EnableInClassList("card--out", Table.FindItemObstacle(item) != null);
         }
         if (!isStuck)
             AddSkipButton();
     }
 
-    private void AddSkipButton() => AddAction("skip-action-button", "Aktion auslassen", () => Control.Submit(FightMove.Of(FightAction.SkipAction)));
+    private void AddSkipButton() => AddAction("skip-action-button", Texts.Get("Aktion auslassen"), () => Control.Submit(FightMove.Of(FightAction.SkipAction)));
 
     private Button AddAction(string name, string text, Action onTap)
     {
@@ -219,14 +219,14 @@ public sealed class HandView : HudView
         _isItemShown = isItem;
         _popupCard.Clear();
         _popupCard.Add(new CardView(card, null, "card--large"));
-        _playButton.text = isItem ? "Benutzen" : "Spielen";
+        _playButton.text = isItem ? Texts.Get("Benutzen") : Texts.Get("Spielen");
         ShowObstacle();
         SetVisible(_popup, true);
     }
 
     private void ShowObstacle()
     {
-        string obstacle = !IsTurnShown ? "Dieser Held ist gerade nicht an der Reihe."
+        string obstacle = !IsTurnShown ? Texts.Get("Dieser Held ist gerade nicht an der Reihe.")
             : _isItemShown ? Table.FindItemObstacle(_shownCard)
             : Table.FindObstacle(_shownCard);
         _obstacle.text = obstacle;

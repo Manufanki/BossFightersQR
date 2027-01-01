@@ -23,7 +23,10 @@ dotnet run -c Release -- check                          # prüft den Simulator s
 dotnet run -c Release -- virtual                        # spielt zufällige Kämpfe mit virtuellen Karten und prüft, dass keine Karte verloren geht
 dotnet run -c Release -- online                         # mehrere Geräte spielen online zusammen und müssen immer denselben Kampf zeigen
 dotnet run -c Release -- random                         # 2.000 zufällige Bosse: Kommt jeder Kampf zu einem Ende?
+dotnet run -c Release -- texts                          # sammelt alle Spieltexte in en.po ein und meldet fehlende Übersetzungen
 ```
+
+`fight` zeigt den Kampf mit `--language en` auf Englisch. Wie Texte übersetzt werden, steht in [Plan/Sprachen.md](../../Plan/Sprachen.md).
 
 `sweep` schreibt zwei Dateien nach `results/`: `combinations.csv` (eine Zeile je Boss, Stufe, Gruppe und Taktik) und `loot.csv` (Siege je Loot-Karte). Mit `--loot results/loot.csv` nehmen die Helden im nächsten Lauf nicht mehr zufällige, sondern die bisher erfolgreichsten Loot-Karten.
 

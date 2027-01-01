@@ -141,8 +141,8 @@ public sealed class VictoryView : HudView
         _root.AddToClassList(FallingClass);
         if (Session.Dialogs.HasActiveMessagePopup)
             Session.DismissMessagePopup();
-        _title.text = "Sieg!";
-        _text.text = $"{Session.Boss.BossName} ist in Runde {Session.Round} besiegt und hinterlässt euch eine Truhe.";
+        _title.text = Texts.Get("Sieg!");
+        _text.text = Texts.Format($"{Session.Boss.BossName} ist in Runde {Session.Round} besiegt und hinterlässt euch eine Truhe.");
         SetVisible(_window, true);
         After(30, () => _window.AddToClassList("loot-window--shown"));
         IVisualElementScheduledItem wobble = _chest.schedule.Execute(() => _chest.ToggleInClassList("loot-chest--tilted")).Every(420);
@@ -166,12 +166,12 @@ public sealed class VictoryView : HudView
     {
         SetVisible(_chest, false);
         SetVisible(_content, true);
-        _title.text = _loot.Cards.Count > 0 ? "Neue Beute!" : "Neue Gegenstände!";
+        _title.text = _loot.Cards.Count > 0 ? Texts.Get("Neue Beute!") : Texts.Get("Neue Gegenstände!");
         bool hasOneStar = _loot.Stars.Count == 1;
-        _text.text = _loot.Cards.Count == 0 ? "Diese Gegenstände gehören ab jetzt eurer Gruppe."
-            : !_loot.CanChoose ? "Diese Karten dürft ihr ab jetzt in eure Decks nehmen."
-            : hasOneStar ? "Jeder Held darf 1 dieser Karten in sein Deck nehmen."
-            : "Jeder Held darf 1 Karte pro Stern in sein Deck nehmen.";
+        _text.text = _loot.Cards.Count == 0 ? Texts.Get("Diese Gegenstände gehören ab jetzt eurer Gruppe.")
+            : !_loot.CanChoose ? Texts.Get("Diese Karten dürft ihr ab jetzt in eure Decks nehmen.")
+            : hasOneStar ? Texts.Get("Jeder Held darf 1 dieser Karten in sein Deck nehmen.")
+            : Texts.Get("Jeder Held darf 1 Karte pro Stern in sein Deck nehmen.");
 
         SetVisible(_heroes, _loot.CanChoose);
         if (_loot.CanChoose)
@@ -186,9 +186,9 @@ public sealed class VictoryView : HudView
         }
 
         foreach (int stars in _loot.Stars)
-            AddCards(hasOneStar ? null : $"Beute mit {(stars == 1 ? "1 Stern" : $"{stars} Sternen")}",
+            AddCards(hasOneStar ? null : Texts.Format($"Beute mit {(stars == 1 ? Texts.Get("1 Stern") : Texts.Format($"{stars} Sternen"))}"),
                 _loot.Cards.Where(card => card.lootStars == stars), _loot.CanChoose);
-        AddCards(_loot.Cards.Count > 0 ? "Neue Gegenstände der Gruppe" : null, _loot.Items, false);
+        AddCards(_loot.Cards.Count > 0 ? Texts.Get("Neue Gegenstände der Gruppe") : null, _loot.Items, false);
         ShowChoice();
     }
 

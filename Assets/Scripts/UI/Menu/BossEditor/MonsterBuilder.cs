@@ -79,21 +79,21 @@ public sealed class MonsterBuilder : UiView
     {
         _tabs.Clear();
         _pages.Clear();
-        AddParts("Kopf", MonsterSlot.Head);
-        AddParts("Augen", MonsterSlot.Eyes);
-        AddParts("Mund", MonsterSlot.Mouth);
-        AddParts("Ohren", MonsterSlot.Ears);
-        AddParts("Kopfschmuck", MonsterSlot.Top);
-        AddParts("Körper", MonsterSlot.Body);
-        AddParts("Muster", MonsterSlot.Pattern);
-        AddParts("Arme", MonsterSlot.Arm);
-        AddParts("Zweiter Arm", MonsterSlot.SecondArm);
-        AddParts("Beine", MonsterSlot.Leg);
-        AddParts("Rücken", MonsterSlot.Back);
-        AddParts("Schwanz", MonsterSlot.Tail);
-        AddPage("Farben", ShowColors);
-        AddPage("Größen", ShowSizes);
-        AddPage("Ort", ShowScenes);
+        AddParts(Texts.Get("Kopf"), MonsterSlot.Head);
+        AddParts(Texts.Get("Augen"), MonsterSlot.Eyes);
+        AddParts(Texts.Get("Mund"), MonsterSlot.Mouth);
+        AddParts(Texts.Get("Ohren"), MonsterSlot.Ears);
+        AddParts(Texts.Get("Kopfschmuck"), MonsterSlot.Top);
+        AddParts(Texts.Get("Körper"), MonsterSlot.Body);
+        AddParts(Texts.Get("Muster"), MonsterSlot.Pattern);
+        AddParts(Texts.Get("Arme"), MonsterSlot.Arm);
+        AddParts(Texts.Get("Zweiter Arm"), MonsterSlot.SecondArm);
+        AddParts(Texts.Get("Beine"), MonsterSlot.Leg);
+        AddParts(Texts.Get("Rücken"), MonsterSlot.Back);
+        AddParts(Texts.Get("Schwanz"), MonsterSlot.Tail);
+        AddPage(Texts.Get("Farben"), ShowColors);
+        AddPage(Texts.Get("Größen"), ShowSizes);
+        AddPage(Texts.Get("Ort"), ShowScenes);
     }
 
     private void AddParts(string title, MonsterSlot slot) => AddPage(title, () => ShowParts(slot));
@@ -136,7 +136,7 @@ public sealed class MonsterBuilder : UiView
         if (!MonsterLook.IsNeeded(slot))
         {
             Button none = AddTile(list, _look[slot] == 0, () => Use(slot, 0));
-            EditorParts.Text(none, "mb-none", "Ohne");
+            EditorParts.Text(none, "mb-none", Texts.Get("Ohne"));
         }
 
         // One after the other, so no frame has too much to draw.
@@ -181,9 +181,9 @@ public sealed class MonsterBuilder : UiView
 
     private void ShowColors()
     {
-        AddColors("Haut", MonsterLook.Skins, _look.Skin, index => _look.Skin = index);
-        AddColors("Bauch, Flügel und Stoff", MonsterLook.Skins, _look.Second, index => _look.Second = index);
-        AddColors("Augen und Leuchten", MonsterLook.Glows, _look.Glow, index => _look.Glow = index);
+        AddColors(Texts.Get("Haut"), MonsterLook.Skins, _look.Skin, index => _look.Skin = index);
+        AddColors(Texts.Get("Bauch, Flügel und Stoff"), MonsterLook.Skins, _look.Second, index => _look.Second = index);
+        AddColors(Texts.Get("Augen und Leuchten"), MonsterLook.Glows, _look.Glow, index => _look.Glow = index);
     }
 
     private void AddColors(string title, IReadOnlyList<Color32> colors, int chosen, Action<int> choose)
@@ -201,9 +201,9 @@ public sealed class MonsterBuilder : UiView
 
     private void ShowSizes()
     {
-        AddSize("Kopf", _look.HeadSize, size => _look.HeadSize = size);
-        AddSize("Arme", _look.ArmSize, size => _look.ArmSize = size);
-        AddSize("Beine", _look.LegSize, size => _look.LegSize = size);
+        AddSize(Texts.Get("Kopf"), _look.HeadSize, size => _look.HeadSize = size);
+        AddSize(Texts.Get("Arme"), _look.ArmSize, size => _look.ArmSize = size);
+        AddSize(Texts.Get("Beine"), _look.LegSize, size => _look.LegSize = size);
     }
 
     private void AddSize(string title, int size, Action<int> choose)
