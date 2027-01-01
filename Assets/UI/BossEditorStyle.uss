@@ -272,3 +272,9 @@
 .phone-landscape .ed-preview { display: none; }
 .phone-landscape .ed-body--preview .ed-preview { display: flex; width: auto; flex-grow: 1; }
 .phone-landscape .ed-body--preview .ed-list, .phone-landscape .ed-body--preview .ed-form { display: none; }
+
+/* There is no list, so the card stays beside its inputs. */
+.phone-landscape .ed-body--card .ed-preview, .phone-landscape .ed-body--card .ed-form { display: flex; }
+.phone-landscape .ed-body--card .ed-preview { width: 290px; flex-grow: 0; }
+.phone-landscape .ed-eye--card { display: none; }
+.phone-landscape .ed-body--card .card--large, .phone-landscape .ed-body--card .card--large:active { scale: 0.82; transform-origin: center top; margin: 0 -29px -80px -29px; }

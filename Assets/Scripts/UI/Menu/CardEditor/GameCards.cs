@@ -32,6 +32,7 @@ public static class GameCards
         {
             Text = group.Name,
             Detail = group.Cards.Count == 1 ? "1 Karte" : $"{group.Cards.Count} Karten",
+            Keywords = string.Join("\n", group.Cards.Select(card => card.cardName)),
             OnChosen = () => sheet.Pick("Welche Karte?", group.Cards.Select(card => new EditorChoice
             {
                 Text = card.cardName, Detail = card.description?.Replace("\n", " "), Picture = card.picture, OnChosen = () => onChosen(card)

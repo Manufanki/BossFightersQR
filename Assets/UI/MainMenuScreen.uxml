@@ -298,7 +298,7 @@
                     <ui:Label name="card-editor-name" class="ed-name"/>
                     <ui:Label name="card-editor-saved" class="ed-saved"/>
                 </ui:VisualElement>
-                <ui:Button name="card-editor-eye-button" class="ed-icon ed-eye">
+                <ui:Button name="card-editor-eye-button" class="ed-icon ed-eye ed-eye--card">
                     <ui:VisualElement picking-mode="Ignore" class="ed-icon-art art-icon-eye"/>
                 </ui:Button>
                 <ui:Button name="card-editor-undo-button" class="ed-icon">
