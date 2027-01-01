@@ -25,13 +25,13 @@ Beispiel „Steinling-Attacke“: Auslöser *Karte gespielt (Zusatzaktion)*, Eff
 
 **Effekte gegen Helden:** Schaden (auch pro Handkarte, Marker oder Fluch), Marker und Flüche, Karten ablegen, entfernen, verlieren oder ziehen, Angriffe der Helden schwächen, Entscheidung, Bedrohen, Marke vor einen Helden legen.
 
-**Effekte am Boss:** Angriffe stärker oder schwächer, sofort angreifen, heilen, Leben verlieren, Gift, Schilde und Schildmarken ändern, Form wechseln, Körperteile ändern, Verteidiger wechseln, Zähler ändern, etwas verbergen.
+**Effekte am Boss:** Angriffe stärker oder schwächer, sofort angreifen, heilen, Leben verlieren, Gift erhöhen oder senken, Schilde und Schildmarken ändern, Form wechseln, Körperteile ändern, Verteidiger wechseln, Zähler ändern, etwas verbergen.
 
 **Verbindende Effekte:** Zufall (eines von mehreren) und Anweisung (freier Text für alles, was am Tisch passiert).
 
 **Ziele:** alle, aktiver Held, zufälliger Held, zwei zufällige, alle anderen, meiste oder wenigste Leben, meiste Marker, Held mit der Marke, alle ohne Marke.
 
-**Werte:** feste Zahl, Zufallsbereich, Runde, Spielerzahl, Leben oder fehlende Leben des Bosses, Zähler, Leben und Zahl der Körperteile, Summe oder Zahl der Schilde, Gift auf dem Boss. Jeder Wert lässt sich malnehmen, verschieben und an die Schwierigkeit anpassen.
+**Werte:** feste Zahl, Zufallsbereich, Runde, Spielerzahl, Leben oder fehlende Leben des Bosses, Zähler, Leben und Zahl der Körperteile, Summe oder Zahl der Schilde, Zahl der markierten Schilde, Gift auf dem Boss. Jeder Wert lässt sich malnehmen, verschieben und an die Schwierigkeit anpassen.
 
 ## Der Zustand des Bosses
 
@@ -41,6 +41,23 @@ Beispiel „Steinling-Attacke“: Auslöser *Karte gespielt (Zusatzaktion)*, Eff
 - **Marke vor einem Helden**, zum Beispiel eine Bombe oder eine Puppe. Immer nur ein Held hat sie.
 - **Schildregeln** legen fest, ob Schilde wachsen, schwanken und welche Zeichen sie tragen.
 - **Wut** ab einer Runde, **Leben nach Spielerzahl** und Schwierigkeit.
+
+## Anzeigen
+
+Ein Boss kann eigene Anzeigen in den Kampfbildschirm bringen (`BossData.widgets`, im Inspector unter „Displays“). Eine Anzeige liest nur den Zustand und ändert nie etwas: Ohne sie spielt sich der Boss genauso.
+
+| Art | Zeigt | Beispiel |
+| --- | --- | --- |
+| `bar` | einen Wert als Balken | Flughöhe des Ätherdrachen |
+| `steps` | einen Zähler als Stufen | Steinling des Steinriesen |
+| `parts` | mehrere Körperteile mit Leben, die aktiven hervorgehoben | Köpfe des Ogers |
+| `countdown` | eine Zahl | „Hebt ab in 5 Karten“ |
+
+Jede Anzeige hat Titel, Symbol, Farbe, einen Hinweis (`{zahl}` steht für einen Wert) und auf Wunsch Bedingungen, etwa nur in einer bestimmten Form. Was eine sichtbare Anzeige zeigt, fehlt in der einfachen Liste unter dem Namen. Alles ohne Anzeige steht weiter dort.
+
+**Feste Plätze:** `BelowName` unter dem Bossnamen (höchstens zwei) und `Corner` über der Runde (eine, nur Countdown). Anzeigen mit Bedingungen zählen nicht mit, weil sie sich abwechseln können. Jeder Platz hat seine Regeln für Hochformat, Querformat und Tablet in `BossWidgetStyle.uss`.
+
+**Neue Art:** eine Klasse, die von `BossWidget` erbt, und eine View, die in `BossWidgetViews` eingetragen wird. Die Views brauchen nur `IBossState` und keinen Code aus dem Unity-Editor, damit ein Boss-Editor im Spiel sie als Vorschau verwenden kann. Die Kennung (`Kind`) ändert sich nie, weil gespeicherte Bosse sie enthalten.
 
 ## Eine neue Idee einbauen
 
@@ -77,7 +94,7 @@ Würfel fallen in `Prepare`, Änderungen passieren erst beim Anwenden. So stimme
 | 1 Der Prinz | Reaktion auf Treffer, halbes Leben | Videos |
 | 2 Die Seelenjägerin | Auferstehung, Lebensraub | Videos |
 | 3 Der Ätherdrache | Zwei Formen, Landebalken, Sofortangriff | Videos |
-| 4 Der Steinriese | Zähler, Reaktion auf Karten | Videos |
+| 4 Der Steinriese | Steinling-Leiste, Reaktion auf Blitze, Steinschilde | Videos, Regeln von Manuel |
 | 5 Der dreiköpfige Oger | Rundenzyklus, drei Köpfe | Videos |
 | 6 Tentakoloss | Wechselnde Verteidiger, Bedrohen, Tinte | Videos |
 | 7 Magmaros | Diener, Zahl der Angriffe | Videos |
@@ -89,7 +106,7 @@ Zu Boss 8 bis 10 sind nur die neuen Regeln bekannt (Tickende Bombe, Teilen und S
 
 ## Bewusst offen
 
-- Das Gift auf dem Boss sinkt im Original nach jeder Statusphase. Um wie viel, ist unbekannt, deshalb bleibt es konstant.
+- Das Gift auf dem Boss sinkt im Original nach jeder Statusphase. Um wie viel, ist unbekannt, deshalb bleibt es konstant. Ausnahme ist der Steinriese: Seine Giftresistenz senkt es um 1 pro Runde.
 - „Tickende Bombe“ und „Voodoopuppe“ sind keine scanbaren Karten im Projekt. Die App merkt sich nur, vor wem sie liegen.
 
 ## Tests

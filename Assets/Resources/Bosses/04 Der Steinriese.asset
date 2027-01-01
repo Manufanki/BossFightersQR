@@ -28,8 +28,8 @@ MonoBehaviour:
     scalesWithHeroes: 1
     growthPerRound: 0
     variation: 1
-    markedShields: 1
-    marks: 0700000003000000
+    markedShields: 3
+    marks: 07000000
   rank: 4
   enrageRound: 5
   enrageAttack: 2
@@ -38,15 +38,8 @@ MonoBehaviour:
   fightPicture: {fileID: 2800000, guid: 11ee3e9f6bd441558fad8ee0b539117c, type: 3}
   legend: Vor langer Zeit setzte sich ein Riese hin, um kurz auszuruhen. Als er aufwachte,
     war er ein Berg. Nun ist er wach, und er mag keine Wanderer.
-  tips: "\xDCberlegt euch gut, wann ihr heilt: Jede Heilung l\xE4dt den Steinling
-    auf.\nKarten mit Blitzsymbol werden mit jeder Heilung gef\xE4hrlicher.\nJeder
-    zerst\xF6rte Schild ist einer, an dem er sich nicht heilt."
-  abilities: "Aufladen: Spielt ihr eine Heilkarte, steigt der Steinling-Z\xE4hler
-    um 1.\nSteinling-Attacke: Nach einer Karte mit Blitzsymbol verliert der Held
-    Leben in H\xF6he des Z\xE4hlers.\nSchildkraft: Am Rundenende heilt er sich um
-    den Wert seiner \xFCbrigen Schilde.\nErstarren: Am Ende gerader Runden erhalten
-    alle Helden L\xE4hmung.\nHarter Fels: Ab Runde 3 sind seine Schilde h\xF6her.\nGef\xE4hrliche
-    Splitter: Der Schild kostet den Angreifer 5 Leben. L\xE4hmungsschild: 1 L\xE4hmung."
+  tips: "\xDCberlegt euch gut, wann ihr Blitze spielt: Jeder macht den Steinling st\xE4rker.\nJeder zerst\xF6rte Steinschild tut weh, aber die \xFCbrigen heilen den Riesen.\nEntfernt L\xE4hmung vor dem Ende jeder geraden Runde."
+  abilities: "Steinling-Attacke: Jede Karte mit Blitzsymbol f\xFCllt den Steinling-Balken um 1. Danach verliert der Held so viele Leben, wie der Balken anzeigt.\nSteinschild: Wer einen Steinschild zerst\xF6rt, verliert 5 Leben.\nSchildkraft: Am Rundenende heilt er sich um 1 Leben pro \xFCbrigem Steinschild.\nVersteinern: Am Ende gerader Runden verliert jeder Held 2 Leben pro L\xE4hmungsmarker.\nGiftresistenz: Am Ende jeder Runde verliert er 1 Giftmarker.\nHarter Fels: Ab Runde 3 sind seine Schilde h\xF6her."
   attackSelection: 1
   attacks:
   - name: Felsfaust
@@ -84,58 +77,28 @@ MonoBehaviour:
   startForm: 
   parts: []
   modularTriggers:
-  - rid: 1000
-  - rid: 1001
   - rid: 1002
   - rid: 1003
   - rid: 1004
+  - rid: 1017
   - rid: 1005
   - rid: 1006
-  - rid: 1007
+  widgets:
+  - rid: 1019
   references:
     version: 2
     RefIds:
-    - rid: 1000
-      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
-      data:
-        triggerName: Der Steinling
-        popupText: Auf seiner Schulter sitzt ein Steinling und leuchtet schwach.
-        showEffects: 1
-        silent: 0
-        limit: 0
-        conditions: []
-        effects:
-        - rid: 1008
-        timing: 3
-        specificRound: 1
-        fromRound: 1
-        phase: 0
-        oneShot: 0
-    - rid: 1001
+    - rid: 1002
       type: {class: BossCardPlayedTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: Aufladen
-        popupText: Der Steinling saugt die Heilkraft auf.
+        triggerName: Steinling-Attacke
+        popupText: "Der Blitz l\xE4dt den Steinling auf. Er schl\xE4gt zu."
         showEffects: 1
         silent: 0
         limit: 0
         conditions: []
         effects:
         - rid: 1009
-        kind: 4
-        damageType: 5
-        fromCount: 1
-        toCount: 0
-    - rid: 1002
-      type: {class: BossCardPlayedTrigger, ns: , asm: BossFighters.Core}
-      data:
-        triggerName: Steinling-Attacke
-        popupText: "Der Blitz reizt den Steinling. Er schl\xE4gt zu."
-        showEffects: 1
-        silent: 0
-        limit: 0
-        conditions: []
-        effects:
         - rid: 1010
         kind: 5
         damageType: 5
@@ -154,22 +117,6 @@ MonoBehaviour:
         effects:
         - rid: 1012
         timing: 0
-        specificRound: 1
-        fromRound: 1
-        phase: 4
-        oneShot: 0
-    - rid: 1004
-      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
-      data:
-        triggerName: Erstarren
-        popupText: "Ein tiefes Grollen l\xE4sst euch erstarren."
-        showEffects: 1
-        silent: 0
-        limit: 0
-        conditions: []
-        effects:
-        - rid: 1013
-        timing: 1
         specificRound: 1
         fromRound: 1
         phase: 4
@@ -193,7 +140,7 @@ MonoBehaviour:
     - rid: 1006
       type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
       data:
-        triggerName: "Gef\xE4hrliche Splitter"
+        triggerName: Steinschild
         popupText: Der Schild zerspringt in scharfe Splitter.
         showEffects: 1
         silent: 0
@@ -202,32 +149,6 @@ MonoBehaviour:
         effects:
         - rid: 1015
         mark: 7
-    - rid: 1007
-      type: {class: BossMarkedShieldTrigger, ns: , asm: BossFighters.Core}
-      data:
-        triggerName: "L\xE4hmungsschild"
-        popupText: Steinstaub legt sich auf den Angreifer.
-        showEffects: 1
-        silent: 0
-        limit: 0
-        conditions: []
-        effects:
-        - rid: 1016
-        mark: 3
-    - rid: 1008
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
-      data:
-        counter: Steinling
-        change: 2
-        amount:
-          mode: 0
-          constant: 1
-          min: 0
-          max: 0
-          name: 
-          multiplier: 0
-          bonus: 0
-          perDifficulty: 0
     - rid: 1009
       type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
       data:
@@ -255,7 +176,7 @@ MonoBehaviour:
           max: 0
           name: Steinling
           multiplier: 0
-          bonus: 0
+          bonus: 1
           perDifficulty: 0
         per: 0
     - rid: 1011
@@ -263,34 +184,6 @@ MonoBehaviour:
       data:
         atLeast: 1
         atMost: 3
-    - rid: 1012
-      type: {class: BossHealEffect, ns: , asm: BossFighters.Core}
-      data:
-        amount:
-          mode: 9
-          constant: 0
-          min: 0
-          max: 0
-          name: 
-          multiplier: 0
-          bonus: 0
-          perDifficulty: 0
-    - rid: 1013
-      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
-      data:
-        targetMode: 0
-        filter: 0
-        filterStatus: 1
-        statusEffect: 3
-        tokens:
-          mode: 0
-          constant: 2
-          min: 0
-          max: 0
-          name: 
-          multiplier: 0
-          bonus: 0
-          perDifficulty: 0
     - rid: 1014
       type: {class: BossShieldChangeEffect, ns: , asm: BossFighters.Core}
       data:
@@ -322,19 +215,108 @@ MonoBehaviour:
           bonus: 0
           perDifficulty: 0
         per: 0
-    - rid: 1016
-      type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
+    - rid: 1004
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
       data:
-        targetMode: 1
+        triggerName: "Versteinern"
+        popupText: "Eure gel\xE4hmten Glieder werden zu Stein."
+        showEffects: 1
+        silent: 0
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1013
+        timing: 1
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1017
+      type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
+      data:
+        triggerName: "Giftresistenz"
+        popupText: 
+        showEffects: 1
+        silent: 1
+        limit: 0
+        conditions: []
+        effects:
+        - rid: 1018
+        timing: 0
+        specificRound: 1
+        fromRound: 1
+        phase: 4
+        oneShot: 0
+    - rid: 1012
+      type: {class: BossHealEffect, ns: , asm: BossFighters.Core}
+      data:
+        amount:
+          mode: 12
+          constant: 0
+          min: 0
+          max: 0
+          name:
+          mark: 7
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1013
+      type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
+      data:
+        targetMode: 0
         filter: 0
         filterStatus: 1
-        statusEffect: 3
+        damage:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name:
+          mark: 0
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        per: 4
+    - rid: 1018
+      type: {class: BossReducePoisonEffect, ns: , asm: BossFighters.Core}
+      data:
         tokens:
           mode: 0
           constant: 1
           min: 0
           max: 0
-          name: 
+          name:
+          mark: 0
           multiplier: 0
           bonus: 0
           perDifficulty: 0
+    - rid: 1019
+      type: {class: BossStepsWidget, ns: , asm: BossFighters.Core}
+      data:
+        title: "Steinling"
+        slot: 0
+        symbol: 1
+        color: 2
+        hint: "N\xE4chster Blitz: {zahl} Schaden"
+        hintValue:
+          mode: 6
+          constant: 0
+          min: 0
+          max: 0
+          name: "Steinling"
+          mark: 0
+          multiplier: 0
+          bonus: 1
+          perDifficulty: 0
+        conditions: []
+        value:
+          mode: 6
+          constant: 0
+          min: 0
+          max: 0
+          name: "Steinling"
+          mark: 0
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        steps: 10

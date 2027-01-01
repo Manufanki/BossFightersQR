@@ -133,6 +133,9 @@ MonoBehaviour:
   - rid: 1005
   - rid: 1006
   - rid: 1007
+  widgets:
+  - rid: 1028
+  - rid: 1029
   references:
     version: 2
     RefIds:
@@ -449,3 +452,81 @@ MonoBehaviour:
           multiplier: 0
           bonus: 0
           perDifficulty: 0
+    - rid: 1028
+      type: {class: BossBarWidget, ns: , asm: BossFighters.Core}
+      data:
+        title: "Flugh\xF6he"
+        slot: 0
+        symbol: 2
+        color: 4
+        hint: "Nur Fernkampf und Magie treffen ihn"
+        hintValue:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name:
+          mark: 0
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        conditions:
+        - rid: 1030
+        value:
+          mode: 7
+          constant: 0
+          min: 0
+          max: 0
+          name: "Landung"
+          mark: 0
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        max: 0
+    - rid: 1029
+      type: {class: BossCountdownWidget, ns: , asm: BossFighters.Core}
+      data:
+        title: "Hebt ab in"
+        slot: 1
+        symbol: 2
+        color: 0
+        hint: "Karten"
+        hintValue:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name:
+          mark: 0
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        conditions:
+        - rid: 1031
+        - rid: 1032
+        value:
+          mode: 6
+          constant: 0
+          min: 0
+          max: 0
+          name: "Startet in"
+          mark: 0
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+    - rid: 1030
+      type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
+      data:
+        form: "In der Luft"
+        isNot: 0
+    - rid: 1031
+      type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
+      data:
+        form: "Am Boden"
+        isNot: 0
+    - rid: 1032
+      type: {class: BossCounterCondition, ns: , asm: BossFighters.Core}
+      data:
+        counter: Startet in
+        atLeast: 1
+        atMost: 999

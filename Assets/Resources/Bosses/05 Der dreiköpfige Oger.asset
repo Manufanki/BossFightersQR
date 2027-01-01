@@ -213,6 +213,8 @@ MonoBehaviour:
   - rid: 1011
   - rid: 1012
   - rid: 1013
+  widgets:
+  - rid: 1048
   references:
     version: 2
     RefIds:
@@ -804,3 +806,35 @@ MonoBehaviour:
           multiplier: 0
           bonus: 0
           perDifficulty: 0
+    - rid: 1048
+      type: {class: BossPartsWidget, ns: , asm: BossFighters.Core}
+      data:
+        title: 
+        slot: 0
+        symbol: 0
+        color: 1
+        hint: 
+        hintValue:
+          mode: 0
+          constant: 0
+          min: 0
+          max: 0
+          name:
+          mark: 0
+          multiplier: 0
+          bonus: 0
+          perDifficulty: 0
+        conditions: []
+        parts:
+        - part: "Kopf Sapper"
+          label: "Sapper"
+          hint: "Wach am Rundenende: 2 Gift f\xFCr alle"
+          defeatedHint: "Bet\xE4ubt: nur 1 Gift f\xFCr alle"
+        - part: "Kopf H\xF6rnchen"
+          label: "H\xF6rnchen"
+          hint: "Wach am Rundenende: 2 Karten weg, 2 Fl\xFCche"
+          defeatedHint: "Bet\xE4ubt: nur 1 Karte weg, 1 Fluch"
+        - part: "Kopf Zottel"
+          label: "Zottel"
+          hint: "Wach am Rundenende: Angriffe dauerhaft +2"
+          defeatedHint: "Bet\xE4ubt: keine Verst\xE4rkung"

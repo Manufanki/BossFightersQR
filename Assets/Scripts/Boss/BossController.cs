@@ -368,9 +368,14 @@ public partial class BossController
     // From now on every poison token deals more damage.
     public void AddPoisonDamage(int amountPerToken) => _damagePerPoisonToken += Mathf.Max(0, amountPerToken);
 
-    public void ClearPoison()
+    public void ClearPoison() => ReducePoison(PoisonTokens);
+
+    public void ReducePoison(int amount)
     {
-        PoisonTokens = 0;
+        if (amount <= 0 || PoisonTokens == 0)
+            return;
+
+        PoisonTokens = Mathf.Max(0, PoisonTokens - amount);
         OnPoisonTokensChanged?.Invoke(PoisonTokens);
     }
 

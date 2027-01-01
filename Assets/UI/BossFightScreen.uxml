@@ -3,6 +3,7 @@
     <Style src="MenuArt.uss"/>
     <Style src="SettingsStyle.uss"/>
     <Style src="BossFightStyle.uss"/>
+    <Style src="BossWidgetStyle.uss"/>
     <Style src="CardStyle.uss"/>
     <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
     <ui:VisualElement name="root" class="screen-root" style="flex-grow: 1;">
@@ -11,6 +12,7 @@
         <ui:VisualElement name="fight-area" picking-mode="Ignore" class="overlay fight-area">
             <ui:VisualElement name="boss-body" picking-mode="Ignore" class="boss-body">
                 <ui:Label name="boss-form" picking-mode="Ignore" class="boss-form"/>
+                <ui:VisualElement name="boss-slot-belowname" picking-mode="Ignore" class="boss-slot boss-slot--below-name"/>
                 <ui:VisualElement name="boss-chips" picking-mode="Ignore" class="boss-chips"/>
             </ui:VisualElement>
             <ui:VisualElement name="turn-banner" class="banner">
@@ -79,6 +81,7 @@
             <ui:VisualElement name="attack-layer" picking-mode="Ignore" class="overlay">
                 <ui:VisualElement name="attack-target" picking-mode="Ignore" class="attack-target"/>
             </ui:VisualElement>
+            <ui:VisualElement name="boss-slot-corner" picking-mode="Ignore" class="boss-slot boss-slot--corner"/>
             <ui:VisualElement name="round-panel" class="counter round-panel">
                 <ui:VisualElement class="counter-icon round-icon art-hourglass"/>
                 <ui:Label name="round-label" text="1" class="counter-label"/>

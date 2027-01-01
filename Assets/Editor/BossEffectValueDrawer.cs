@@ -28,6 +28,9 @@ public class BossEffectValueDrawer : PropertyDrawer
             case BossEffectValue.Mode.PartHealth:
                 EditorGUI.PropertyField(valueRect, property.FindPropertyRelative("name"), GUIContent.none);
                 break;
+            case BossEffectValue.Mode.MarkedShields:
+                EditorGUI.PropertyField(valueRect, property.FindPropertyRelative("mark"), GUIContent.none);
+                break;
         }
 
         var second = new Rect(position.x, position.y + line + EditorGUIUtility.standardVerticalSpacing, position.width, line);

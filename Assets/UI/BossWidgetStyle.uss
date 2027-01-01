@@ -1,0 +1,227 @@
+/* The displays of a boss (BossWidget) and the places for them. Every place has one rule per
+   layout, so a boss fits on every screen whatever it shows. */
+.boss-slot { align-items: center; }
+
+.boss-slot--below-name { align-self: stretch; }
+
+/* Above the round. A hero may sit in the middle, so it has to stay narrow. */
+.boss-slot--corner {
+    position: absolute;
+    left: 10px;
+    bottom: 77px;
+}
+
+.wide .boss-slot--below-name { align-items: flex-start; }
+.wide .boss-slot--corner { left: 120px; bottom: 24px; }
+
+/* Little height: two displays stand side by side. */
+.phone-landscape .boss-slot--below-name { flex-direction: row; align-self: auto; flex-shrink: 1; }
+.phone-landscape .boss-slot--corner { left: 206px; bottom: 24px; }
+
+.boss-widget {
+    align-self: stretch;
+    margin: 2px 0;
+    padding: 4px 8px 5px 8px;
+    background-color: rgba(20, 18, 16, 0.88);
+    border-width: 2px;
+    border-color: rgb(158, 150, 142);
+    border-radius: 10px;
+}
+
+.boss-widget-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.boss-widget-symbol {
+    width: 20px;
+    height: 20px;
+    margin-right: 5px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.boss-widget-title, .boss-widget-hint, .widget-part-name, .widget-number {
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    color: rgb(226, 222, 214);
+    -unity-text-align: middle-center;
+}
+
+.boss-widget-hint {
+    margin-top: 2px;
+    font-size: 14px;
+    color: rgb(222, 184, 40);
+    white-space: normal;
+}
+
+.boss-widget-body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.widget-bar {
+    flex-grow: 1;
+    height: 20px;
+    background-color: rgb(8, 8, 6);
+    border-width: 2px;
+    border-color: rgb(84, 80, 74);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.widget-bar-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transition-property: width;
+    transition-duration: 0.6s;
+    transition-timing-function: ease-in-out;
+}
+
+.widget-bar-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: rgb(255, 255, 255);
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(14, 20, 18);
+    -unity-text-align: middle-center;
+}
+
+.widget-step {
+    flex-grow: 1;
+    height: 16px;
+    margin: 2px 1px;
+    background-color: rgb(8, 8, 6);
+    border-width: 2px;
+    border-color: rgb(84, 80, 74);
+    border-radius: 4px;
+    transition-property: background-color, scale;
+    transition-duration: 0.3s;
+}
+
+.widget-step--reached { border-color: rgb(226, 222, 214); scale: 1 1.15; }
+
+.widget-number {
+    min-width: 26px;
+    margin-left: 4px;
+    font-size: 20px;
+}
+
+/* Title above, number and hint in one line, so it ends below the hero at the side. */
+.boss-widget--countdown {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    width: 104px;
+    margin: 0;
+    padding: 1px 2px 2px 2px;
+}
+.boss-widget--countdown .boss-widget-header { width: 100%; }
+.boss-widget--countdown .boss-widget-hint { margin: 0 0 0 4px; font-size: 12px; }
+.boss-widget--countdown .boss-widget-title { font-size: 12px; }
+.boss-widget--countdown .boss-widget-symbol { width: 14px; height: 14px; margin-right: 3px; }
+.boss-widget--countdown .widget-number { min-width: 0; margin: -3px 0; }
+
+/* Beside the round there is width, but little height. */
+.wide .boss-widget--countdown { flex-wrap: nowrap; width: auto; padding: 2px 8px; }
+.wide .boss-widget--countdown .boss-widget-header { width: auto; }
+.wide .boss-widget--countdown .widget-number { margin: 0 0 0 4px; }
+
+/* The parts side by side; the ones that count right now are bright and framed. */
+.widget-part {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 2px;
+    padding: 2px 4px 4px 4px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 8px;
+    opacity: 0.5;
+}
+
+.widget-part--active {
+    opacity: 1;
+    border-color: rgb(255, 205, 80);
+}
+
+.widget-part--defeated .widget-part-name { color: rgb(140, 136, 130); }
+.widget-part--defeated.widget-part--active { border-color: rgb(120, 116, 110); }
+.widget-part .widget-bar { flex-grow: 0; }
+
+.widget-part-weakness {
+    position: absolute;
+    right: -4px;
+    bottom: -2px;
+    width: 22px;
+    height: 22px;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+/* Little height: title and bar in one line above the camera, hints of parts beside them. */
+.phone-landscape .boss-slot--below-name .boss-widget {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    align-items: center;
+    width: 262px;
+    margin: 0 4px 0 0;
+    padding: 1px 6px 2px 6px;
+}
+.phone-landscape .boss-slot--below-name .boss-widget-body { flex-grow: 1; flex-basis: 0; margin-left: 6px; }
+.phone-landscape .boss-slot--below-name .boss-widget-hint { width: 100%; margin: 0; font-size: 13px; }
+.phone-landscape .boss-slot--below-name .boss-widget--parts { flex-wrap: nowrap; width: 510px; }
+.phone-landscape .boss-slot--below-name .boss-widget--parts .boss-widget-hint { width: 200px; margin-left: 6px; }
+.phone-landscape .widget-part { padding: 0 4px 3px 4px; }
+.phone-landscape .widget-part .widget-bar { height: 17px; }
+.phone-landscape .widget-part-weakness { width: 18px; height: 18px; }
+
+/* A part without a display: its health along the lower edge of the chip */
+.boss-chip-fill {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    background-color: rgb(206, 32, 66);
+    border-radius: 2px;
+}
+
+/* Colours */
+.widget-color--red .widget-bar-fill, .widget-color--red .widget-step--reached { background-color: rgb(206, 32, 66); }
+.widget-color--orange .widget-bar-fill, .widget-color--orange .widget-step--reached { background-color: rgb(226, 120, 32); }
+.widget-color--yellow .widget-bar-fill, .widget-color--yellow .widget-step--reached { background-color: rgb(236, 190, 40); }
+.widget-color--green .widget-bar-fill, .widget-color--green .widget-step--reached { background-color: rgb(70, 160, 70); }
+.widget-color--blue .widget-bar-fill, .widget-color--blue .widget-step--reached { background-color: rgb(48, 130, 200); }
+.widget-color--purple .widget-bar-fill, .widget-color--purple .widget-step--reached { background-color: rgb(134, 76, 190); }
+.widget-color--grey .widget-bar-fill, .widget-color--grey .widget-step--reached { background-color: rgb(140, 136, 130); }
+
+/* Symbols */
+.widget-symbol--lightning { background-image: url("Art/effect-lightning.png"); }
+.widget-symbol--time { background-image: url("Art/hourglass.png"); }
+.widget-symbol--heart { background-image: url("Art/heart.png"); }
+.widget-symbol--skull { background-image: url("Art/skull.png"); }
+.widget-symbol--claw { background-image: url("Art/claw.png"); }
+.widget-symbol--shield { background-image: url("Art/effect-protection.png"); }
+.widget-symbol--melee { background-image: url("Art/type-melee.png"); }
+.widget-symbol--ranged { background-image: url("Art/type-ranged.png"); }
+.widget-symbol--magic { background-image: url("Art/type-magic.png"); }
+.widget-symbol--poison { background-image: url("Art/poison.png"); }
+.widget-symbol--panic { background-image: url("Art/panic.png"); }
+.widget-symbol--paralysis { background-image: url("Art/paralysis.png"); }
+.widget-symbol--fire { background-image: url("Art/fire.png"); }
+.widget-symbol--slime { background-image: url("Art/slime.png"); }
+.widget-symbol--curse { background-image: url("Art/curse.png"); }
