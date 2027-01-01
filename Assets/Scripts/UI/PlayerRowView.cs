@@ -1,18 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine.UIElements;
 
 // The heroes on the seats the players chose at the table: planned boss attack, health, remaining
 // actions, active player, and the player selection.
 public sealed class PlayerRowView : HudView
 {
-    private readonly Action<Player> _openHand;
     private readonly VisualElement _screen;
     private readonly List<PlayerPanelView> _panels = new List<PlayerPanelView>();
 
     public PlayerRowView(VisualElement root, GameSession session, IFightControl control, Action<Player> editHero, Action<Player> openHand) : base(session, control)
     {
-        _openHand = openHand;
         VisualElement row = root.Q<VisualElement>("player-row");
         row.Clear();
         _screen = row.parent;
@@ -20,11 +19,16 @@ public sealed class PlayerRowView : HudView
         {
             var panel = new PlayerPanelView(player, player.Seat ?? row.childCount);
             panel.OnClicked += HandleClick;
+            panel.OnHandClicked += openHand;
             Bind(() => player.OnActionsChanged += panel.ShowActions, () => player.OnActionsChanged -= panel.ShowActions);
             panel.ShowActions(player);
             panel.OnVitalsClicked += editHero;
             Bind(() => player.OnVitalsChanged += panel.ShowVitals, () => player.OnVitalsChanged -= panel.ShowVitals);
             panel.ShowVitals(player);
+            Bind(() => { }, panel.StopAnimations);
+            // Paralysis and curses lower the hand limit.
+            Action<Player> showHand = _ => ShowHandCounts();
+            Bind(() => player.OnVitalsChanged += showHand, () => player.OnVitalsChanged -= showHand);
             Action<Player> makeRoom = _ => MakeRoomForTokens();
             Bind(() => player.OnVitalsChanged += makeRoom, () => player.OnVitalsChanged -= makeRoom);
             _panels.Add(panel);
@@ -38,19 +42,30 @@ public sealed class PlayerRowView : HudView
         Bind(() => session.OnPhaseChanged += HandlePhaseChanged, () => session.OnPhaseChanged -= HandlePhaseChanged);
         Bind(() => session.Dialogs.OnPlayerSelectionChanged += SetSelectable, () => session.Dialogs.OnPlayerSelectionChanged -= SetSelectable);
         Bind(() => session.Heroes.OnModeChanged += ShowTracking, () => session.Heroes.OnModeChanged -= ShowTracking);
+        if (session.Table != null)
+            Bind(() => session.Table.OnChanged += ShowHandCounts, () => session.Table.OnChanged -= ShowHandCounts);
+        // An open hand leaves less room for heroes who sit next to each other.
+        _screen.EnableInClassList("heroes-crowded", session.Players.Any(player => player.Seat is int seat && seat != 0 && seat != 3
+            && session.Players.Any(other => other.Seat == seat + 1)));
+        ShowHandCounts();
         ShowTracking();
         ShowAttacks();
         ShowActivePlayer(session.CurrentPlayer);
         SetSelectable(session.Dialogs.IsSelectingPlayer);
     }
 
-    // While nobody has to be chosen, a tap shows the cards of the hero.
+    // With printed cards the app only knows how many cards a hero may hold.
+    private void ShowHandCounts()
+    {
+        foreach (PlayerPanelView panel in _panels)
+            panel.ShowHandCount(Session.UsesVirtualCards(panel.Player) ? Session.Table[panel.Player].Hand.Count
+                : panel.Player.HasKnownCards ? panel.Player.HandLimit : (int?)null);
+    }
+
     private void HandleClick(Player player)
     {
         if ((Session.Dialogs.IsSelectingPlayer || Session.Dialogs.IsStartPlayerSelectionActive) && MayDecide)
             Control.Submit(FightMove.Of(FightAction.ChoosePlayer, player.PlayerNumber));
-        else
-            _openHand(player);
     }
 
     private void HandleAttackChanged(Player player, int damage) => ShowAttacks();

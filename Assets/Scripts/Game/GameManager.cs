@@ -31,6 +31,9 @@ public class GameManager : MonoBehaviour
     // Null if the heroes need no camera, because the scene has none or their cards are virtual.
     public QRCodeReader QrCodeReader => NeedsCamera ? qrCodeReader : null;
 
+    // What the last victory brought the group, or null.
+    public VictoryLoot Loot { get; private set; }
+
     private static OnlineLobby Lobby => FightRequest.Current?.Lobby;
     private static bool UsesVirtualCards => FightRequest.Current?.Decks != null;
 
@@ -90,7 +93,7 @@ public class GameManager : MonoBehaviour
         session.OnGameEnded += outcome =>
         {
             if (request != null && outcome == GameOutcome.Victory)
-                RecordVictory(request);
+                RecordVictory(request, cards);
         };
         return session;
     }
@@ -101,21 +104,28 @@ public class GameManager : MonoBehaviour
         GameSession session = OnlineFightSetup.Create(request.OnlineFight, request.Boss, cardDatabase.Cards, referenceCards.Curses,
             request.HeroCards, phaseInstructions, actionsPerPlayer);
         players = session.Players.ToList();
+        session.OnGameEnded += outcome =>
+        {
+            if (outcome == GameOutcome.Victory)
+                Loot = OnlineLoot.Create(cardDatabase.Cards, request.Lobby, request.OnlineFight);
+        };
         return session;
     }
 
     // Virtual cards depend on tokens and health, so the app has to know them.
     private bool TracksHeroes => Settings.TrackHeroes || UsesVirtualCards;
 
-    private static void RecordVictory(FightRequest request)
+    private void RecordVictory(FightRequest request, IReadOnlyList<CardData> cards)
     {
         var groups = new GroupStore();
         HeroGroup group = groups.Find(request.GroupId);
         if (group == null)
             return;
 
+        int oldRank = group.rank;
         group.RecordVictory(request.Boss, request.Difficulty);
         groups.Save();
+        Loot = new VictoryLoot(cards, oldRank, group.rank, UsesVirtualCards ? group.members : null, _ => groups.Save());
     }
 
     // Settings apply immediately, also in the middle of a fight.

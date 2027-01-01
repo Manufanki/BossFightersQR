@@ -4,10 +4,15 @@
     <Style src="SettingsStyle.uss"/>
     <Style src="BossFightStyle.uss"/>
     <Style src="CardStyle.uss"/>
+    <Style src="VictoryStyle.uss"/>
     <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
     <ui:VisualElement name="root" class="screen-root" style="flex-grow: 1;">
         <ui:VisualElement name="fight-picture" class="overlay fight-picture"/>
         <ui:VisualElement name="fight-picture-wide" class="overlay fight-picture fight-picture--wide"/>
+        <ui:VisualElement name="boss-figures" picking-mode="Ignore" class="overlay boss-figures" style="display: none;">
+            <ui:VisualElement name="fight-figure" picking-mode="Ignore" class="overlay fight-picture"/>
+            <ui:VisualElement name="fight-figure-wide" picking-mode="Ignore" class="overlay fight-picture fight-picture--wide"/>
+        </ui:VisualElement>
         <ui:VisualElement name="fight-area" picking-mode="Ignore" class="overlay fight-area">
             <ui:VisualElement name="boss-body" picking-mode="Ignore" class="boss-body">
                 <ui:Label name="boss-form" picking-mode="Ignore" class="boss-form"/>
@@ -15,7 +20,7 @@
             </ui:VisualElement>
             <ui:VisualElement name="turn-banner" class="banner">
                 <ui:Label name="turn-title" class="banner-title"/>
-                <ui:Label name="turn-hint" text="Tippt auf euren Helden, um seine Karten zu sehen." picking-mode="Ignore" class="next-card-hint turn-hint"/>
+                <ui:Label name="turn-hint" text="Tippt auf die Karten neben eurem Helden, um sie zu sehen." picking-mode="Ignore" class="next-card-hint turn-hint"/>
                 <ui:Button name="back-to-menu-button" text="Zum Menü" class="back-to-menu-button"/>
             </ui:VisualElement>
             <ui:VisualElement name="phase-popup" class="banner">
@@ -79,6 +84,7 @@
             <ui:VisualElement name="attack-layer" picking-mode="Ignore" class="overlay">
                 <ui:VisualElement name="attack-target" picking-mode="Ignore" class="attack-target"/>
             </ui:VisualElement>
+            <ui:VisualElement name="boss-numbers" picking-mode="Ignore" class="boss-numbers"/>
             <ui:VisualElement name="round-panel" class="counter round-panel">
                 <ui:VisualElement class="counter-icon round-icon art-hourglass"/>
                 <ui:Label name="round-label" text="1" class="counter-label"/>
@@ -136,6 +142,26 @@
                 </ui:ScrollView>
                 <ui:Button name="card-choice-confirm" class="close-settings-button"/>
             </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="loot-window" class="overlay loot-window" style="display: none;">
+            <ui:Label name="loot-title" class="loot-title"/>
+            <ui:Label name="loot-text" class="loot-text"/>
+            <ui:Button name="loot-chest" class="loot-chest">
+                <ui:VisualElement name="loot-rays" picking-mode="Ignore" class="loot-rays"/>
+                <ui:VisualElement name="loot-chest-picture" picking-mode="Ignore" class="loot-chest-picture"/>
+                <ui:Label name="loot-hint" text="Tippt auf die Truhe!" picking-mode="Ignore" class="loot-hint"/>
+            </ui:Button>
+            <ui:VisualElement name="loot-content" class="loot-content" style="display: none;">
+                <ui:VisualElement name="loot-heroes" class="deck-heroes"/>
+                <ui:ScrollView name="loot-scroll" horizontal-scroller-visibility="Hidden" class="loot-scroll">
+                    <ui:VisualElement name="loot-cards"/>
+                </ui:ScrollView>
+                <ui:Button name="loot-done-button" text="Zum Menü" class="back-to-menu-button loot-done-button"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="confetti" picking-mode="Ignore" class="overlay">
+            <ui:VisualElement name="confetti-cannon-left" picking-mode="Ignore" class="confetti-cannon confetti-cannon--left"/>
+            <ui:VisualElement name="confetti-cannon-right" picking-mode="Ignore" class="confetti-cannon confetti-cannon--right"/>
         </ui:VisualElement>
         <ui:VisualElement name="hero-editor-popup" class="settings-popup">
             <ui:VisualElement class="settings-popup-content">
