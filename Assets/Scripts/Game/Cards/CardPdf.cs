@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using ZXing;
 using ZXing.Common;
@@ -10,7 +11,7 @@ using ZXing.QrCode.Internal;
 
 // A sheet of A4 with one card: front and back side by side, to be cut out together, folded in the
 // middle and glued. That way both sides fit on every printer. Pictures are JPEGs; the QR code is
-// drawn as shapes, so it is sharp at any size.
+// drawn as shapes, so it is sharp at any size. Many cards share landscape sheets, four on each.
 public static class CardPdf
 {
     // All in millimetres. The card has the size of the printed ones.
@@ -22,6 +23,8 @@ public static class CardPdf
     private const float PointsPerMillimetre = 72 / 25.4f;
     private const float Left = (PageWidth - 2 * CardWidth) / 2;
     private const float Bottom = PageHeight - 45 - CardHeight;
+    public const int CardsPerSheet = 4;
+    private const float SheetGap = 14;
 
     [TextSource] private static readonly string[] Steps =
     {
@@ -40,23 +43,54 @@ public static class CardPdf
     public static byte[] Write(Picture front, Picture back, string code)
     {
         var page = new StringBuilder();
-        DrawPicture(page, "Front", Left);
-        DrawPicture(page, "Back", Left + CardWidth);
-        DrawCode(page, Encode(code), Left + CardWidth * 1.5f, Bottom + CardHeight / 2);
-        DrawMarks(page);
+        DrawCard(page, "Front0", code, Left, Bottom);
         DrawSteps(page);
+        return Write(new[] { front }, back, new[] { page.ToString() }, PageWidth, PageHeight);
+    }
 
+    public static byte[] WriteSheets(IReadOnlyList<Picture> fronts, IReadOnlyList<string> codes, Picture back)
+    {
+        float left = (PageHeight - 4 * CardWidth - SheetGap) / 2, bottom = (PageWidth - 2 * CardHeight - SheetGap) / 2;
+        var pages = new List<string>();
+        for (int start = 0; start < fronts.Count; start += CardsPerSheet)
+        {
+            var page = new StringBuilder();
+            for (int i = start; i < fronts.Count && i < start + CardsPerSheet; i++)
+                DrawCard(page, $"Front{i}", codes[i], left + (i - start) % 2 * (2 * CardWidth + SheetGap), bottom + (1 - (i - start) / 2) * (CardHeight + SheetGap));
+            DrawText(page, string.Join("  ", Array.ConvertAll(Steps, step => Texts.Get(step))), 7, left, 2.5f);
+            pages.Add(page.ToString());
+        }
+        return Write(fronts, back, pages, PageHeight, PageWidth);
+    }
+
+    // Objects: catalogue, pages, font, back, then the fronts and the pages with their contents.
+    private static byte[] Write(IReadOnlyList<Picture> fronts, Picture back, IReadOnlyList<string> pages, float width, float height)
+    {
+        const int FirstFront = 5;
+        int firstPage = FirstFront + fronts.Count;
+        string pictures = string.Join(" ", fronts.Select((_, i) => $"/Front{i} {FirstFront + i} 0 R"));
         var objects = new List<byte[]>
         {
             ToBytes("<< /Type /Catalog /Pages 2 0 R >>"),
-            ToBytes("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"),
-            ToBytes($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {Points(PageWidth)} {Points(PageHeight)}] /Contents 4 0 R /Resources << /Font << /Text 5 0 R >> /XObject << /Front 6 0 R /Back 7 0 R >> >> >>"),
-            ToStream(string.Empty, ToBytes(page.ToString())),
+            ToBytes($"<< /Type /Pages /Kids [{string.Join(" ", pages.Select((_, i) => $"{firstPage + 2 * i} 0 R"))}] /Count {pages.Count} >>"),
             ToBytes("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),
-            ToStream(Describe(front), front.Jpeg),
             ToStream(Describe(back), back.Jpeg)
         };
+        objects.AddRange(fronts.Select(front => ToStream(Describe(front), front.Jpeg)));
+        for (int i = 0; i < pages.Count; i++)
+        {
+            objects.Add(ToBytes($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {Points(width)} {Points(height)}] /Contents {firstPage + 2 * i + 1} 0 R /Resources << /Font << /Text 3 0 R >> /XObject << {pictures} /Back 4 0 R >> >> >>"));
+            objects.Add(ToStream(string.Empty, ToBytes(pages[i])));
+        }
         return Join(objects);
+    }
+
+    private static void DrawCard(StringBuilder page, string front, string code, float left, float bottom)
+    {
+        DrawPicture(page, front, left, bottom);
+        DrawPicture(page, "Back", left + CardWidth, bottom);
+        DrawCode(page, Encode(code), left + CardWidth * 1.5f, bottom + CardHeight / 2);
+        DrawMarks(page, left, bottom);
     }
 
     // White on black like on the printed cards.
@@ -66,8 +100,8 @@ public static class CardPdf
         [EncodeHintType.ERROR_CORRECTION] = ErrorCorrectionLevel.Q
     });
 
-    private static void DrawPicture(StringBuilder page, string name, float x) =>
-        page.Append($"q {Points(CardWidth)} 0 0 {Points(CardHeight)} {Points(x)} {Points(Bottom)} cm /{name} Do Q\n");
+    private static void DrawPicture(StringBuilder page, string name, float x, float y) =>
+        page.Append($"q {Points(CardWidth)} 0 0 {Points(CardHeight)} {Points(x)} {Points(y)} cm /{name} Do Q\n");
 
     // Stands on its corner.
     private static void DrawCode(StringBuilder page, BitMatrix code, float centreX, float centreY)
@@ -89,23 +123,23 @@ public static class CardPdf
     }
 
     // Outside of the card, so nothing of them is left after cutting.
-    private static void DrawMarks(StringBuilder page)
+    private static void DrawMarks(StringBuilder page, float left, float bottom)
     {
         const float Gap = 1.5f, Length = 6;
-        float right = Left + 2 * CardWidth, top = Bottom + CardHeight, middle = Left + CardWidth;
+        float right = left + 2 * CardWidth, top = bottom + CardHeight, middle = left + CardWidth;
         page.Append("0.5 w 0.45 G\n");
-        foreach (float y in new[] { Bottom, top })
+        foreach (float y in new[] { bottom, top })
         {
-            DrawLine(page, Left - Gap - Length, y, Left - Gap, y);
+            DrawLine(page, left - Gap - Length, y, left - Gap, y);
             DrawLine(page, right + Gap, y, right + Gap + Length, y);
         }
-        foreach (float x in new[] { Left, right })
+        foreach (float x in new[] { left, right })
         {
-            DrawLine(page, x, Bottom - Gap - Length, x, Bottom - Gap);
+            DrawLine(page, x, bottom - Gap - Length, x, bottom - Gap);
             DrawLine(page, x, top + Gap, x, top + Gap + Length);
         }
         page.Append("[3 2] 0 d\n");
-        DrawLine(page, middle, Bottom - Gap - Length, middle, Bottom - Gap);
+        DrawLine(page, middle, bottom - Gap - Length, middle, bottom - Gap);
         DrawLine(page, middle, top + Gap, middle, top + Gap + Length);
         page.Append("[] 0 d\n");
     }
@@ -115,10 +149,12 @@ public static class CardPdf
 
     private static void DrawSteps(StringBuilder page)
     {
-        page.Append("0.2 g\n");
         for (int i = 0; i < Steps.Length; i++)
-            page.Append($"BT /Text 11 Tf {Points(Left)} {Points(Bottom - 18 - i * 6.5f)} Td ({Texts.Get(Steps[i]).Replace("(", "\\(").Replace(")", "\\)")}) Tj ET\n");
+            DrawText(page, Texts.Get(Steps[i]), 11, Left, Bottom - 18 - i * 6.5f);
     }
+
+    private static void DrawText(StringBuilder page, string text, int size, float x, float y) =>
+        page.Append($"0.2 g BT /Text {size} Tf {Points(x)} {Points(y)} Td ({text.Replace("(", "\\(").Replace(")", "\\)")}) Tj ET\n");
 
     private static string Points(float millimetres) => Number(millimetres * PointsPerMillimetre);
     private static string Number(double number) => number.ToString("0.####", CultureInfo.InvariantCulture);

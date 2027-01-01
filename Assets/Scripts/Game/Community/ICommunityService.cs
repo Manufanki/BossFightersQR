@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// The bosses of all players, see Tools/CommunityServer. Answers arrive some frames later. An empty
+// The bosses and campaigns of all players, see Tools/CommunityServer. Answers arrive some frames later. An empty
 // error means that it worked; otherwise it is one of CommunityErrors.
 public interface ICommunityService
 {
@@ -18,6 +18,12 @@ public interface ICommunityService
     void Read(string id, Action<CommunityReply> onReply);
     void Publish(CommunityUpload boss, Action<CommunityReply> onReply);
     void Remove(string id, Action<CommunityReply> onReply);
+
+    void ListCampaigns(string search, bool onlyMine, int offset, Action<CampaignList> onReply);
+    void ReadCampaign(string id, Action<CommunityReply> onReply);
+    void PublishCampaign(CampaignUpload campaign, Action<CommunityReply> onReply);
+    void RemoveCampaign(string id, Action<CommunityReply> onReply);
+
     void UploadPicture(string path, byte[] jpeg, Action<string> onReply);
     // Null if it could not be loaded.
     void DownloadPicture(string path, Action<byte[]> onReply);
@@ -33,6 +39,8 @@ public static class CommunityErrors
     public const string Full = "full";
     public const string NameTaken = "nametaken";
     public const string Unreadable = "unreadable";
+    // The server does not know campaigns yet.
+    public const string NotReady = "notready";
 
     public static string Describe(string error)
     {
@@ -46,7 +54,29 @@ public static class CommunityErrors
             case Full: return Texts.Get("Auf dem Server ist gerade kein Platz mehr, oder eure Bilder brauchen zu viel davon.");
             case NameTaken: return Texts.Get("Diesen Namen hat schon jemand anderes. Nehmt bitte einen anderen.");
             case Unreadable: return Texts.Get("Dieser Boss braucht eine neuere Version des Spiels. Ladet die Seite neu.");
+            case NotReady: return Texts.Get("Der Server ist dafür noch nicht eingerichtet.");
             default: return Texts.Get("Der Server hat den Boss nicht angenommen.");
+        }
+    }
+}
+
+// The same for campaigns, where the boss is not the point.
+public static class CampaignErrors
+{
+    public static string Describe(string error)
+    {
+        switch (error)
+        {
+            case CommunityErrors.Unknown: return Texts.Get("Diese Kampagne gibt es nicht mehr.");
+            case CommunityErrors.TooLarge: return Texts.Get("Die Kampagne ist zu groß. Entfernt ein paar Etappen oder Bilder.");
+            case CommunityErrors.TooMany: return Texts.Get("Mehr als 10 Kampagnen pro Person gehen nicht. Nehmt zuerst eine andere offline.");
+            case CommunityErrors.Unreadable: return Texts.Get("Diese Kampagne braucht eine neuere Version des Spiels. Ladet die Seite neu.");
+            case CommunityErrors.NoConnection:
+            case CommunityErrors.SignIn:
+            case CommunityErrors.Full:
+            case CommunityErrors.NameTaken:
+            case CommunityErrors.NotReady: return CommunityErrors.Describe(error);
+            default: return Texts.Get("Der Server hat die Kampagne nicht angenommen.");
         }
     }
 }
@@ -95,6 +125,50 @@ public class CommunityUpload
     public string p_name = string.Empty;
     public int p_rank;
     public int p_health;
+    public string p_banner = string.Empty;
+    public string p_template = string.Empty;
+    public List<string> p_pictures = new List<string>();
+    public string p_data = string.Empty;
+}
+
+[Serializable]
+public class CampaignEntry
+{
+    public string id = string.Empty;
+    public string name = string.Empty;
+    public string description = string.Empty;
+    // Of the last boss.
+    public int rank;
+    public int stages;
+    public string author = string.Empty;
+    public string banner = string.Empty;
+    public string template = string.Empty;
+    public string changed = string.Empty;
+    public bool isMine;
+
+    // The same form as on this device.
+    public string LocalId => id.Replace("-", string.Empty);
+}
+
+[Serializable]
+public class CampaignList
+{
+    public string error = string.Empty;
+    // The name this person used last time.
+    public string author = string.Empty;
+    public bool hasMore;
+    public List<CampaignEntry> campaigns = new List<CampaignEntry>();
+}
+
+[Serializable]
+public class CampaignUpload
+{
+    public string p_id = string.Empty;
+    public string p_author = string.Empty;
+    public string p_name = string.Empty;
+    public string p_description = string.Empty;
+    public int p_rank;
+    public int p_stages;
     public string p_banner = string.Empty;
     public string p_template = string.Empty;
     public List<string> p_pictures = new List<string>();

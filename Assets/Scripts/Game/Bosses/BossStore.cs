@@ -27,6 +27,7 @@ public sealed class BossStore
     }
 
     public CustomBoss Find(string id) => _bosses.Find(boss => boss.Id == id);
+    public CustomBoss FindByName(string name) => _bosses.Find(boss => boss.Data.name == name);
 
     // The boss belongs to the players from now on, with its own file.
     public CustomBoss Add(BossData data, IEnumerable<BossPicture> pictures = null)

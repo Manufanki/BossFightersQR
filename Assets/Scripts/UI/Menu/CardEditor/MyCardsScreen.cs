@@ -28,7 +28,7 @@ public sealed class MyCardsScreen : MenuScreen
     {
         List<CustomCard> cards = _setup.Store.Cards.ToList();
         _hint.text = cards.Count == 0 ? Texts.Get("Hier entstehen eure eigenen Beutekarten und Gegenstände.") : Texts.Get("Tippt auf eine Karte, um sie zu bearbeiten.");
-        _hint.text += Texts.Get(" Spielen könnt ihr sie vorerst nur im Probekampf.");
+        _hint.text += Texts.Get(" Spielen könnt ihr sie im Probekampf und als Beute eurer Kampagnen.");
         if (_setup.Store.Unreadable > 0)
             _hint.text += Texts.Format($" {_setup.Store.Unreadable} gespeicherte Karten kann diese Version nicht lesen.");
         _list.Clear();
@@ -47,7 +47,7 @@ public sealed class MyCardsScreen : MenuScreen
             _setup.Store.Copy(card);
             Refresh();
         }, "my-card-copy");
-        EditorParts.Icon(buttons, "art-trash", () => _sheet.Ask(Texts.Get("Karte löschen?"), Texts.Format($"„{card.Data.cardName}“ ist danach für immer weg."), Texts.Get("Löschen"), () =>
+        EditorParts.Icon(buttons, "art-trash", () => _sheet.Ask(Texts.Get("Karte löschen?"), Texts.Format($"„{card.Data.cardName}“ ist danach für immer weg.") + MyBossesScreen.DescribeUse(_setup.FindCampaigns(card.Data.name)), Texts.Get("Löschen"), () =>
         {
             _setup.Store.Delete(card);
             Refresh();

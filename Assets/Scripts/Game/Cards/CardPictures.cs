@@ -10,9 +10,11 @@ public sealed class CardPictures : IDisposable
     private readonly PictureCache _cache;
     private readonly Func<string, CardData> _findTemplate;
 
-    public CardPictures(CardStore store, Func<string, CardData> findTemplate)
+    public CardPictures(CardStore store, Func<string, CardData> findTemplate) : this(store.ReadPicture, findTemplate) { }
+
+    public CardPictures(Func<string, byte[]> readPicture, Func<string, CardData> findTemplate)
     {
-        _cache = new PictureCache(store.ReadPicture);
+        _cache = new PictureCache(readPicture);
         _findTemplate = findTemplate;
     }
 
@@ -25,4 +27,7 @@ public sealed class CardPictures : IDisposable
 
     public Texture2D GetOriginal(string file) => _cache.GetOriginal(file);
     public void Dispose() => _cache.Dispose();
+
+    // For cards nobody looks at any longer.
+    public void DisposeAll() => _cache.DisposeAll();
 }

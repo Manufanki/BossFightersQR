@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -49,6 +50,12 @@ public sealed class CustomCard
             Data.description = CardWords.Describe(Data);
         return JsonUtility.ToJson(new Saved { changed = Changed, hasOwnText = HasOwnText, picture = Picture, card = BossFormat.Write(Data) });
     }
+
+    // The same for the server, where the picture has another name.
+    public string WriteForServer(IReadOnlyDictionary<string, string> files) => JsonUtility.ToJson(new Saved
+    {
+        changed = Changed, hasOwnText = HasOwnText, picture = Picture.WithFile(Picture.file.Length > 0 ? files[Picture.file] : string.Empty), card = BossFormat.Write(Data)
+    });
 
     // Throws a FormatException or an ArgumentException if the text is broken.
     public void Read(string text)
