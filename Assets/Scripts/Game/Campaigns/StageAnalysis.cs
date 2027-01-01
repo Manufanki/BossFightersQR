@@ -19,10 +19,12 @@ public sealed class StageAnalysis
     private readonly int _cardsPerHero;
     private readonly List<CardData[]> _chests;
     private int _wins;
+    private int _rounds;
 
     public int Fights { get; private set; }
     public bool IsComplete => Fights >= MostFights;
     public float WinRate => Fights > 0 ? _wins / (float)Fights : 0;
+    public float AverageRounds => Fights > 0 ? _rounds / (float)Fights : 0;
 
     // The boss of the stage must be ready to fight.
     public StageAnalysis(SimulationCards cards, CampaignContent content, int stage)
@@ -47,7 +49,9 @@ public sealed class StageAnalysis
         var random = new SystemRandom(seed);
         (HeroType, ClassType)[] party = Draw(Heroes, 2, random).Zip(Draw(Classes, 2, random), (hero, heroClass) => (hero, heroClass)).ToArray();
         var battle = new SimulatedBattle(_cards, new SimulationSetup { Boss = _boss, Difficulty = Difficulty.Advanced, Party = party, Rank = _rank, Loot = DrawLoot(party.Length, random) }, seed);
-        _wins += battle.Play().IsVictory ? 1 : 0;
+        SimulationResult result = battle.Play();
+        _wins += result.IsVictory ? 1 : 0;
+        _rounds += result.Rounds;
         Fights++;
     }
 

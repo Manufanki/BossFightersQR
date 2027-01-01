@@ -19,6 +19,7 @@ public sealed class BossAnalysisView : UiView
     private readonly ChanceTable _table = new ChanceTable();
     private IVisualElementScheduledItem _work;
     private BossAnalysis _analysis;
+    private BossData _boss;
     private string _group;
 
     public BossAnalysisView(VisualElement root, Func<SimulationCards> getCards, Func<IReadOnlyList<PartyMember>> getMembers, Func<int?> getRank)
@@ -36,6 +37,7 @@ public sealed class BossAnalysisView : UiView
     public void Show(BossData boss, Difficulty difficulty)
     {
         Stop();
+        _boss = boss;
         (HeroType, ClassType)[] party = _getMembers().Where(member => member.HasCards).Select(member => (member.hero, member.heroClass)).ToArray();
         bool isKnown = party.Length >= 2 && party.Length <= MostHeroes;
         _group = isKnown ? Texts.Get("Eure Helden") : Texts.Get("Beliebige Gruppen mit 2 Helden");
@@ -75,6 +77,8 @@ public sealed class BossAnalysisView : UiView
             : Texts.Format($"{_group} gewinnen auf keinem Rang jeden zweiten Kampf.");
         if (ownRank is int own && own < _analysis.Ranks.Count)
             text += Texts.Format($" Mit eurem Rang {own}: {ChanceTable.GetName(_analysis.Ranks[own].Verdict).ToLowerInvariant()}.");
-        return text;
+        // Without a group: the rank of heroes who defeated every boss before this one.
+        int shown = Math.Min(ownRank ?? Math.Max(0, _boss.rank - 1), _analysis.Ranks.Count - 1);
+        return text + " " + ChanceTable.DescribeRounds(_analysis.Ranks[shown].AverageRounds, shown);
     }
 }

@@ -43,9 +43,9 @@ public static class Checks
             }
             string text = BossFormat.Write(boss);
             problems += text == BossFormat.Write(BossFormat.Read(text)) ? 0 : 1;
-            var balancer = new BossBalancer(cards, new AnalysisSetup { Boss = boss }, Math.Max(0, rank - 1), 0.55f);
+            var balancer = new BossBalancer(cards, new AnalysisSetup { Boss = boss }, Math.Max(0, rank - 1), 0.5f, 6);
             balancer.Run(60);
-            Console.WriteLine($"{rank,2} {boss.bossName,-26} {boss.maxHP,3} -> {balancer.Health,3} health, {balancer.WinRate:P0}{(balancer.IsReached ? "" : " NOT REACHED")}");
+            Console.WriteLine($"{rank,2} {boss.bossName,-26} {boss.maxHP,3} -> {balancer.Health,3} health, {balancer.WinRate:P0}, {balancer.AverageRounds:F1} rounds, attacks +{balancer.AttackRaise}{(balancer.IsReached ? "" : " NOT REACHED")}");
             if (isShown)
                 Console.WriteLine(boss.abilities + "\n");
         }

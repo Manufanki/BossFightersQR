@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: 10 Madame Voodoo
   m_EditorClassIdentifier: BossFighters.Core::BossData
   bossName: Madame Voodoo
-  maxHP: 100
+  maxHP: 73
   healthForHeroes: 2
   difficultyHealth:
     beginner: 80
     advanced: 100
-    professional: 125
-    insane: 150
+    professional: 115
+    insane: 130
   initialShields:
     melee: 7
     ranged: 7
@@ -57,8 +57,8 @@ MonoBehaviour:
   attacks:
   - name: Knochenrassel
     target: 0
-    minDamage: 5
-    maxDamage: 8
+    minDamage: 6
+    maxDamage: 9
     statusEffect: 0
     statusTokens: 1
     weight: 2
@@ -67,8 +67,8 @@ MonoBehaviour:
     description: 
   - name: "B\xF6ser Blick"
     target: 0
-    minDamage: 4
-    maxDamage: 7
+    minDamage: 5
+    maxDamage: 8
     statusEffect: 6
     statusTokens: 1
     weight: 2
@@ -77,8 +77,8 @@ MonoBehaviour:
     description: 
   - name: "Kr\xF6tengift"
     target: 0
-    minDamage: 4
-    maxDamage: 7
+    minDamage: 5
+    maxDamage: 8
     statusEffect: 1
     statusTokens: 2
     weight: 1
@@ -87,8 +87,8 @@ MonoBehaviour:
     description: 
   - name: Trommelwirbel
     target: 0
-    minDamage: 4
-    maxDamage: 7
+    minDamage: 5
+    maxDamage: 8
     statusEffect: 2
     statusTokens: 1
     weight: 1

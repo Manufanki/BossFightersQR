@@ -2610,6 +2610,10 @@ msgid "Nur über die Leben geht es nicht ganz: Mit {0} Leben gewinnen sie {1:F0}
 msgstr "Health alone does not quite do it: with {0} health they win {1:F0} %. Change attacks or shields as well."
 
 #: AnalysisTab.cs
+msgid "Das ist lang. Mit stärkeren Angriffen und weniger Leben geht es schneller."
+msgstr "That is long. Stronger attacks and less health make it faster."
+
+#: AnalysisTab.cs
 msgid "Die Helden kämpfen zur Probe …"
 msgstr "The heroes are fighting trial fights …"
 
@@ -4058,8 +4062,8 @@ msgid "Die Helden üben …"
 msgstr "The heroes practise …"
 
 #: StageBossPage.cs
-msgid "Duo gewinnt {0:F0} %"
-msgstr "Duo wins {0:F0} %"
+msgid "Duo gewinnt {0:F0} %, {1} Runden"
+msgstr "Duo wins {0:F0} %, {1} rounds"
 
 #: StageBossPage.cs
 #: CardEditorScreen.cs
@@ -4515,6 +4519,18 @@ msgstr "Invent card"
 #: ChanceTable.cs
 msgid "Rang {0}"
 msgstr "Rank {0}"
+
+#: ChanceTable.cs
+msgid "{0} Rd."
+msgstr "{0} rds"
+
+#: ChanceTable.cs
+msgid "Ein Kampf dauert im Schnitt {0} Runden."
+msgstr "A fight takes {0} rounds on average."
+
+#: ChanceTable.cs
+msgid "Ein Kampf mit Rang {0} dauert im Schnitt {1} Runden."
+msgstr "A fight with rank {0} takes {1} rounds on average."
 
 #: ChanceTable.cs
 msgid "Kaum machbar"

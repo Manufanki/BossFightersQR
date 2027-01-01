@@ -108,7 +108,7 @@ public class MenuSceneTests
         yield return Click("difficulty-beginner");
         Assert.That(health.text, Is.EqualTo("48"));
         yield return Click("difficulty-insane");
-        Assert.That(health.text, Is.EqualTo("90"));
+        Assert.That(health.text, Is.EqualTo("78"));
 
         // Only the fight asks for heroes, and creates a group for them.
         yield return Click("start-fight-button");
@@ -121,7 +121,7 @@ public class MenuSceneTests
         yield return Click("start-fight-button");
         yield return WaitForScene(GameScenes.Fight);
         GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
-        Assert.That(session.Boss.MaxHP, Is.EqualTo(90));
+        Assert.That(session.Boss.MaxHP, Is.EqualTo(78));
         Assert.That(session.Players.Select(player => (player.DisplayName, player.HeroType, player.ClassType)), Is.EqualTo(new[]
         {
             ("Lisa", HeroType.Elf, ClassType.Mage), ("Ben", HeroType.Troll, ClassType.Warrior)
@@ -129,7 +129,7 @@ public class MenuSceneTests
 
         Assert.That(session.Players.Select(player => (player.MaxHealth, player.HandLimit)), Is.EqualTo(new[] { (21, 7), (26, 5) }));
 
-        session.Boss.TakeDamage(90, DamageType.True);
+        session.Boss.TakeDamage(78, DamageType.True);
         Assert.That(session.Outcome, Is.EqualTo(GameOutcome.Victory));
         yield return null;
         yield return Click("close-message-popup-button");
