@@ -526,9 +526,11 @@ public class MenuSceneTests
         yield return Click("loot-chest");
         for (float end = Time.realtimeSinceStartup + 5; !IsVisible("loot-content") && Time.realtimeSinceStartup < end;)
             yield return null;
+        List<CardView> tiles = Tiles("loot-cards");
+        for (float end = Time.realtimeSinceStartup + 10; tiles.Exists(tile => tile.ClassListContains("card--in-chest")) && Time.realtimeSinceStartup < end;)
+            yield return null;
         yield return new WaitForSecondsRealtime(1.5f);
 
-        List<CardView> tiles = Tiles("loot-cards");
         Assert.That(tiles.Count(tile => tile.Card.lootStars == 1), Is.EqualTo(5));
         Assert.That(tiles.Select(tile => tile.ClassListContains("card--in-chest")), Has.None.True);
         AssertOnScreen(_root.Q("loot-done-button"), "loot-done-button");
