@@ -16,8 +16,9 @@ public sealed class VictoryView : HudView
     private const int ChestOpening = 650;
     private const int CardDelay = 130;
 
-    // Later cards do not wait any longer.
+    // Later cards follow more quickly, but never all in the same frame.
     private const int LongestQueue = 12;
+    private const int LateCardDelay = 40;
 
     // Hides the banners and shields while the boss falls.
     private const string FallingClass = "boss-falling";
@@ -198,10 +199,10 @@ public sealed class VictoryView : HudView
             var tile = new CardView(card, canChoose ? () => Choose(card) : (Action)null, "card--loot");
             tile.AddToClassList("card--in-chest");
             grid.Add(tile);
-            // One after another out of the chest. They are hidden until then: Unity 6000.5 can crash in the
-            // browser when a whole window of cards gets its meshes in a single frame (UUM-151098).
-            int position = Mathf.Min(_cards.Query<CardView>().ToList().Count, LongestQueue);
-            After(position * CardDelay, () => tile.RemoveFromClassList("card--in-chest"));
+            // One after another out of the chest. Until then they have no content, see VictoryStyle.uss.
+            int position = _cards.Query<CardView>().ToList().Count;
+            int delay = Mathf.Min(position, LongestQueue) * CardDelay + Mathf.Max(0, position - LongestQueue) * LateCardDelay;
+            After(delay, () => tile.RemoveFromClassList("card--in-chest"));
             if (canChoose)
                 _tiles.Add(tile);
         }

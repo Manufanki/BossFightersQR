@@ -158,8 +158,17 @@
     translate: 0 260px;
     rotate: -50deg;
     opacity: 0;
-    visibility: hidden;
 }
+
+/* A waiting card is an empty box without round corners, so it costs almost no mesh. Unity 6000.5 can
+   crash in the browser when too many meshes change in a single frame (UUM-151098). */
+.card--loot.card--in-chest {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+}
+
+.card--in-chest > * { display: none; }
 
 /* Little height: the text stands beside the title and the chest is smaller. */
 .phone-landscape .loot-window { padding: 4px 0; }
