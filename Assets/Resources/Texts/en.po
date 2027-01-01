@@ -14,7 +14,6 @@ msgstr "This ability contains an empty effect."
 #: BossData.cs
 #: DisplaysTab.cs
 #: BossBlocks
-#: SettingsWindow.uxml
 msgid "Anzeigen"
 msgstr "Displays"
 
@@ -514,7 +513,7 @@ msgstr ", from round {0}"
 
 #: BossWords.cs
 msgid ", jeweils die {0}. von {1}"
-msgstr ", always number {0} of {1}"
+msgstr ", number {0} of every {1}"
 
 #: BossWords.cs
 #: ReactionsTab.cs
@@ -859,7 +858,7 @@ msgstr "The boss is out of reach for {0} attacks right now."
 #: AnalysisTab.cs
 #: FightTab.cs
 msgid "Wut"
-msgstr "Enraged"
+msgstr "Rage"
 
 #: GameSession.cs
 msgid "{0} wird wütend! Ab jetzt steigen alle Angriffe jede Runde um {1}."
@@ -2023,7 +2022,6 @@ msgid "Runde {0}"
 msgstr "Round {0}"
 
 #: AnalysisTab.cs
-#: LobbyScreen.cs
 msgid "Übernehmen"
 msgstr "Apply"
 
@@ -3001,6 +2999,11 @@ msgstr "Is playing with: {0}"
 #: LobbyScreen.cs
 msgid "Das bin ich"
 msgstr "That's me"
+
+#: LobbyScreen.cs
+msgctxt "Held"
+msgid "Übernehmen"
+msgstr "Take over"
 
 #: LobbyScreen.cs
 #: SettingsWindow.uxml
@@ -4890,7 +4893,7 @@ msgstr "Status effect"
 #: BossBlocks
 msgctxt "Satz"
 msgid "{tokens} mal {statusEffect} für {targetMode}"
-msgstr "{tokens} times {statusEffect} for {targetMode}"
+msgstr "{tokens} × {statusEffect} for {targetMode}"
 
 #: BossBlocks
 #: SettingsWindow.uxml
@@ -5274,6 +5277,10 @@ msgstr "Only needed ones"
 #: SettingsWindow.uxml
 msgid "Kamerabild"
 msgstr "Camera picture"
+
+#: SettingsWindow.uxml
+msgid "Einblenden"
+msgstr "Show"
 
 #: SettingsWindow.uxml
 msgid "Ausblenden"

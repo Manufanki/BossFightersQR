@@ -112,7 +112,7 @@ public sealed class LobbyScreen : MenuScreen
         if (!isMine)
             buttons.Add(owner == null
                 ? CreateButton("lobby-claim-button", Texts.Get("Das bin ich"), () => Claim(member))
-                : CreateButton("lobby-claim-button", Texts.Get("Übernehmen"), () => AskToClaim(member)));
+                : CreateButton("lobby-claim-button", Texts.In("Held", "Übernehmen"), () => AskToClaim(member)));
         else if (!isFighting)
         {
             buttons.Add(CreateButton("lobby-cards-button", member.usesPrintedCards ? Texts.Get("Virtuelle Karten") : Texts.Get("Echte Karten"), () => ChangeCards(member)));
@@ -126,7 +126,7 @@ public sealed class LobbyScreen : MenuScreen
 
     private void AskToClaim(PartyMember member) => _popup.Show(Texts.Format($"{GetName(member)} übernehmen?"),
         Texts.Get("Ein anderes Gerät spielt diesen Helden. Danach spielst du ihn und siehst seine Karten. Das hilft, wenn jemand das Gerät wechselt oder gehen muss."),
-        new[] { new MenuPopup.Option(Texts.Get("Übernehmen"), HeroCatalog.GetArtClass(member.hero), () => Claim(member)) });
+        new[] { new MenuPopup.Option(Texts.In("Held", "Übernehmen"), HeroCatalog.GetArtClass(member.hero), () => Claim(member)) });
 
     private void ChangeCards(PartyMember member)
     {

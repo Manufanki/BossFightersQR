@@ -42,7 +42,7 @@
                 <ui:VisualElement class="settings-section">
                     <ui:Label text="Kamerabild" class="settings-section-title"/>
                     <ui:VisualElement class="settings-options">
-                        <ui:Button name="camera-show-button" text="Anzeigen" class="settings-option"/>
+                        <ui:Button name="camera-show-button" text="Einblenden" class="settings-option"/>
                         <ui:Button name="camera-hide-button" text="Ausblenden" class="settings-option"/>
                     </ui:VisualElement>
                     <ui:Label name="camera-hint" text="" class="settings-hint"/>
