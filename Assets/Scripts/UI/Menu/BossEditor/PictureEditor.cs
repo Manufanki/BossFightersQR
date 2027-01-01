@@ -62,7 +62,12 @@ public sealed class PictureEditor
             image.style.top = Length.Percent(-100 * (1 - part.y - part.height) / part.height);
         }
 
-        frame.RegisterCallback<PointerDownEvent>(down => frame.CapturePointer(down.pointerId));
+        frame.RegisterCallback<PointerDownEvent>(down =>
+        {
+            frame.CapturePointer(down.pointerId);
+            // Otherwise the page scrolls along.
+            down.StopPropagation();
+        });
         frame.RegisterCallback<PointerUpEvent>(up => frame.ReleasePointer(up.pointerId));
         frame.RegisterCallback<PointerMoveEvent>(move =>
         {

@@ -182,8 +182,9 @@ public sealed class FightPreview : MonoBehaviour
         }
         if (_note != null)
             _note.text = problem;
+        // The panel needs a moment to draw the new fight.
         if (_image != null)
-            _image.visible = Session != null;
+            _image.schedule.Execute(() => _image.visible = Session != null).StartingIn(100);
         if (Session != null)
             BuildViews();
         ShowControls();

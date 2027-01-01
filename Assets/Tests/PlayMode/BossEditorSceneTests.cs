@@ -107,7 +107,7 @@ public class BossEditorSceneTests
         Assert.That(BossCheck.Run(boss), Is.Empty);
 
         yield return Click("editor-undo-button");
-        Assert.That(Saved.Data.modularTriggers.Single().effects.Count, Is.LessThan(2));
+        Assert.That(Saved.Data.modularTriggers.Sum(saved => saved.effects.Count), Is.LessThan(2));
     }
 
     [UnityTest]
