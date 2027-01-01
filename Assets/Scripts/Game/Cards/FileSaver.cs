@@ -30,6 +30,6 @@ public static class FileSaver
     {
         string clean = new string((name ?? string.Empty).Select(letter => char.IsLetterOrDigit(letter) ? letter : ' ').ToArray());
         clean = string.Join("-", clean.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries));
-        return clean.Length > 0 ? clean : "Karte";
+        return clean.Length > 0 ? clean : Texts.Get("Karte");
     }
 }

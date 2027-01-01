@@ -112,7 +112,7 @@ public class Player
 
     private string DefaultName => heroType != HeroType.All && classType != ClassType.All
         ? GameText.GetName(heroType, classType)
-        : $"Spieler {playerNumber}";
+        : Texts.Format($"Spieler {playerNumber}");
 
     // Full health and no tokens, as at the start of a fight.
     public void ResetVitals()

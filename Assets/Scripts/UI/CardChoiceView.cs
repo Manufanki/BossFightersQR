@@ -79,9 +79,9 @@ public sealed class CardChoiceView : HudView
 
         _confirmButton.SetEnabled(_selection.Accepts(_chosen));
         int missing = _selection.Minimum - _chosen.Count;
-        _confirmButton.text = missing > 0 ? $"Noch {GameText.GetCards(missing)} wählen"
-            : _chosen.Count == 0 ? "Weiter ohne Karte"
-            : $"{GameText.GetCards(_chosen.Count)} bestätigen";
+        _confirmButton.text = missing > 0 ? Texts.Format($"Noch {GameText.GetCards(missing)} wählen")
+            : _chosen.Count == 0 ? Texts.Get("Weiter ohne Karte")
+            : Texts.Format($"{GameText.GetCards(_chosen.Count)} bestätigen");
     }
 
     private void Confirm() => Control.Submit(new FightMove { action = FightAction.ChooseCards, cards = _chosen.ToArray() });

@@ -77,6 +77,8 @@ public class MenuHUD : MonoBehaviour
     private void Awake()
     {
         _panelRenderer = GetComponent<PanelRenderer>();
+        GameLanguage.Apply();
+        library = TranslatedCampaigns.Get(library);
         // Before the scaling changes for this screen. Panels cannot be created while others are loading.
         _fightPreview = FightPreview.Create(fightScreen, _panelRenderer.panelSettings, () => CreateTrialParty(0).CreatePlayers(0, _heroCards));
         _cardPrinter = CardPrinter.Create(_panelRenderer.panelSettings);
@@ -132,6 +134,7 @@ public class MenuHUD : MonoBehaviour
 
         _uiVersion = version;
         _root = root;
+        UiTexts.Translate(root);
         _panel.SetRoot(root);
         if (isActiveAndEnabled)
             BuildViews();
@@ -149,7 +152,7 @@ public class MenuHUD : MonoBehaviour
         if (_root == null)
             return;
 
-        var settings = new SettingsView(_root, _settings, CreatePlayers);
+        var settings = new SettingsView(_root, _settings, CreatePlayers, onLanguage: ChangeLanguage);
         _popup = new MenuPopup(_root);
         IReadOnlyList<CardData> cards = GameDeck;
         _overview = new OverviewScreen(_root, library, _groups, ShowGroupsOrLobby, ShowBossList, ShowMyBosses, ShowMyCards, ShowCommunity);
@@ -193,8 +196,19 @@ public class MenuHUD : MonoBehaviour
         ShowSignIn();
 
         if (_rankNews != null)
-            _popup.ShowMessage("Neuer Rang", _rankNews);
+            _popup.ShowMessage(Texts.Get("Neuer Rang"), _rankNews);
         _rankNews = null;
+    }
+
+    // Nearly every text on the screen changes, so the menu starts anew.
+    private void ChangeLanguage(Language language)
+    {
+        if (language == Texts.Language)
+            return;
+        GameLanguage.Choose(language);
+        // It refers to bosses in the old language.
+        FightRequest.Current = null;
+        GameScenes.OpenMenu();
     }
 
     private void ReleaseViews()
@@ -317,7 +331,7 @@ public class MenuHUD : MonoBehaviour
     private bool CanPlayOnline()
     {
         if (!LobbyRunner.IsAvailable)
-            _popup.ShowMessage("Online spielen", "Der Server für Online-Lobbys ist noch nicht eingerichtet.");
+            _popup.ShowMessage(Texts.Get("Online spielen"), Texts.Get("Der Server für Online-Lobbys ist noch nicht eingerichtet."));
         return LobbyRunner.IsAvailable;
     }
 
@@ -412,14 +426,14 @@ public class MenuHUD : MonoBehaviour
     {
         if (CustomBoss.IsCustom(boss))
         {
-            _popup.ShowMessage("Online spielen", "Gegen selbst gebaute Bosse geht das noch nicht. In der Lobby könnt ihr gegen die Bosse des Spiels kämpfen.");
+            _popup.ShowMessage(Texts.Get("Online spielen"), Texts.Get("Gegen selbst gebaute Bosse geht das noch nicht. In der Lobby könnt ihr gegen die Bosse des Spiels kämpfen."));
             return;
         }
 
         if (Party.IsEmpty)
         {
             ShowTable(ShowLobby);
-            _popup.ShowMessage("Wer kämpft?", "Nehmt zuerst Platz am Tisch.");
+            _popup.ShowMessage(Texts.Get("Wer kämpft?"), Texts.Get("Nehmt zuerst Platz am Tisch."));
             return;
         }
 
@@ -427,7 +441,7 @@ public class MenuHUD : MonoBehaviour
         ShowLobby();
         if (unready != null)
         {
-            _popup.ShowMessage("Deck zu klein", $"{(string.IsNullOrWhiteSpace(unready.name) ? GameText.GetName(unready.hero, unready.heroClass) : unready.name)} braucht mindestens {HeroDeck.SmallestDeck} Karten.");
+            _popup.ShowMessage(Texts.Get("Deck zu klein"), Texts.Format($"{(string.IsNullOrWhiteSpace(unready.name) ? GameText.GetName(unready.hero, unready.heroClass) : unready.name)} braucht mindestens {HeroDeck.SmallestDeck} Karten."));
             return;
         }
         _heardLobby.Send(LobbyEntryKind.Start, new LobbyFightStart
@@ -449,7 +463,7 @@ public class MenuHUD : MonoBehaviour
         BossData boss = library.campaigns.SelectMany(entry => entry.bosses).Select(entry => entry.boss).FirstOrDefault(entry => entry != null && entry.name == fight.Start.boss);
         if (boss == null)
         {
-            _popup.ShowMessage("Unbekannter Boss", "Die anderen spielen eine neuere Version des Spiels. Lade die Seite neu.");
+            _popup.ShowMessage(Texts.Get("Unbekannter Boss"), Texts.Get("Die anderen spielen eine neuere Version des Spiels. Lade die Seite neu."));
             return;
         }
 
@@ -508,7 +522,7 @@ public class MenuHUD : MonoBehaviour
             {
                 _myBossesCampaign = ScriptableObject.CreateInstance<CampaignData>();
                 _myBossesCampaign.name = "MyBosses";
-                _myBossesCampaign.title = "Meine Bosse";
+                _myBossesCampaign.title = Texts.Get("Meine Bosse");
             }
             return _myBossesCampaign;
         }
@@ -538,7 +552,7 @@ public class MenuHUD : MonoBehaviour
         _communityPictures.Dispose();
         var campaign = ScriptableObject.CreateInstance<CampaignData>();
         campaign.name = CommunityCampaignName;
-        campaign.title = "Alle Bosse";
+        campaign.title = Texts.Get("Alle Bosse");
         ShowBossInfo(campaign, loaded.Boss.Data);
     }
 
@@ -563,7 +577,7 @@ public class MenuHUD : MonoBehaviour
             return;
         ShowMyBosses();
         if (!result.IsSignedIn)
-            _popup.ShowMessage("Anmelden", "Die Anmeldung hat nicht geklappt. Versucht es noch einmal.");
+            _popup.ShowMessage(Texts.Get("Anmelden"), Texts.Get("Die Anmeldung hat nicht geklappt. Versucht es noch einmal."));
         else if (result.Note.Length > 0)
             _myBosses.ContinueUpload(result.Note);
     }
@@ -695,7 +709,7 @@ public class MenuHUD : MonoBehaviour
             if (_groups.Active == null)
                 _groups.Create();
             ShowTable(() => ShowBossInfo(campaign, boss));
-            _popup.ShowMessage("Wer kämpft?", $"Nehmt zuerst Platz am Tisch. „{_groups.Active.name}“ merkt sich eure Helden für das nächste Mal.");
+            _popup.ShowMessage(Texts.Get("Wer kämpft?"), Texts.Format($"Nehmt zuerst Platz am Tisch. „{_groups.Active.name}“ merkt sich eure Helden für das nächste Mal."));
             return;
         }
 
@@ -739,8 +753,8 @@ public class MenuHUD : MonoBehaviour
         {
             (before: _heroCards.GetCard(member.hero, fight.Rank), now: _heroCards.GetCard(member.hero, group.rank)),
             (before: _heroCards.GetCard(member.heroClass, fight.Rank), now: _heroCards.GetCard(member.heroClass, group.rank))
-        }).Where(change => change.now != change.before).Select(change => $"„{change.now.cardName}“ statt „{change.before.cardName}“").Distinct();
+        }).Where(change => change.now != change.before).Select(change => Texts.Format($"„{change.now.Title}“ statt „{change.before.Title}“")).Distinct();
         string swap = string.Join("\n", newCards);
-        return $"„{group.name}“ hat jetzt Rang {group.rank}." + (swap.Length > 0 ? $"\n\nTauscht eure Karten:\n{swap}" : string.Empty);
+        return Texts.Format($"„{group.name}“ hat jetzt Rang {group.rank}.") + (swap.Length > 0 ? Texts.Format($"\n\nTauscht eure Karten:\n{swap}") : string.Empty);
     }
 }

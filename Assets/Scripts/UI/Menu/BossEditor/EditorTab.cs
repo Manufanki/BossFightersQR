@@ -86,12 +86,12 @@ public abstract class EditorTab
                 all.Insert(to, part);
             }, to);
         }
-        EditorParts.Button(row, "Kopieren", "ed-button", () => Apply(() => all.Insert(index + 1, copy(all[index])), index + 1), "editor-copy");
+        EditorParts.Button(row, Texts.Get("Kopieren"), "ed-button", () => Apply(() => all.Insert(index + 1, copy(all[index])), index + 1), "editor-copy");
         if (index > 0)
-            EditorParts.Button(row, "Nach oben", "ed-button", () => Move(index - 1));
+            EditorParts.Button(row, Texts.Get("Nach oben"), "ed-button", () => Move(index - 1));
         if (index < all.Count - 1)
-            EditorParts.Button(row, "Nach unten", "ed-button", () => Move(index + 1));
-        EditorParts.Button(row, "Löschen", "ed-button", () => delete(() =>
+            EditorParts.Button(row, Texts.Get("Nach unten"), "ed-button", () => Move(index + 1));
+        EditorParts.Button(row, Texts.Get("Löschen"), "ed-button", () => delete(() =>
         {
             Apply(() => all.RemoveAt(index), Math.Max(0, index - 1));
             Tools.CloseDetail();

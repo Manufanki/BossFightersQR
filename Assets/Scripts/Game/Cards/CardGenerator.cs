@@ -18,9 +18,9 @@ public static class CardGenerator
         public string[] Nouns;
     }
 
-    private static readonly string[] Beginnings = { "Glut", "Frost", "Sturm", "Mond", "Schatten", "Runen", "Donner", "Nebel", "Sternen", "Dornen", "Drachen", "Geister" };
+    [TextSource] private static readonly string[] Beginnings = { "Glut", "Frost", "Sturm", "Mond", "Schatten", "Runen", "Donner", "Nebel", "Sternen", "Dornen", "Drachen", "Geister" };
 
-    private static readonly Main[] Mains =
+    [TextSource] private static readonly Main[] Mains =
     {
         new Main { Create = number => new AttackCardEffect { damageType = DamageType.Melee, damage = Fixed(number) }, Nouns = new[] { "klinge", "hammer", "axt" } },
         new Main { Create = number => new AttackCardEffect { damageType = DamageType.Ranged, damage = Fixed(number) }, Nouns = new[] { "bogen", "pfeil", "speer" } },
@@ -58,7 +58,7 @@ public static class CardGenerator
         CardEffect mainEffect = main.Create(Mathf.Max(1, Mathf.RoundToInt((points - price) / main.Price)));
         card.effects.Add(mainEffect);
         card.effects.Add(createExtra());
-        card.cardName = Pick(Beginnings, random) + Pick(main.Nouns, random);
+        card.cardName = Texts.Format($"{Texts.Get(Pick(Beginnings, random))}{Texts.Get(Pick(main.Nouns, random))}");
 
         CardData[] drawn = cards.Where(other => other != null && other.picture != null && other.lootStars > 0 && IsAlike(other.effects.FirstOrDefault(), mainEffect)).ToArray();
         return (card, drawn.Length > 0 ? Pick(drawn, random).name : string.Empty);

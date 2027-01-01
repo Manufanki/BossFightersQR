@@ -12,13 +12,13 @@ public class HealCardEffect : CardEffect
         int amount = context.Evaluate(healing);
         if (context.Heroes.IsAutomatic)
         {
-            targetMode.Affect(context, amount < 0 ? $"{-amount} Leben verlieren" : $"{amount} Leben zurück",
-                player => context.Heroes.Heal(player, amount));
+            targetMode.Affect(context, amount < 0 ? Texts.Format($"{-amount} Leben verlieren") : Texts.Format($"{amount} Leben zurück"),
+                amount < 0 ? Question.None : new Question(QuestionKind.Heal, amount), player => context.Heroes.Heal(player, amount));
             return;
         }
 
         context.Report(amount < 0
-            ? $"{targetMode.Describe(context)}: {-amount} Leben verlieren. Passt den Lebenszähler an."
-            : $"{targetMode.Describe(context)}: {amount} Leben zurück. Passt den Lebenszähler an.");
+            ? Texts.Format($"{targetMode.Describe(context)}: {-amount} Leben verlieren. Passt den Lebenszähler an.")
+            : Texts.Format($"{targetMode.Describe(context)}: {amount} Leben zurück. Passt den Lebenszähler an."));
     }
 }

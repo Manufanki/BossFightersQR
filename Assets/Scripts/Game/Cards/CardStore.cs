@@ -42,7 +42,11 @@ public sealed class CardStore
     {
         var copy = ScriptableObject.CreateInstance<CardData>();
         BossFormat.Read(BossFormat.Write(data), copy);
-        copy.cardName = $"{data.cardName} (Kopie)";
+        copy.cardName = Texts.Format($"{data.Title} (Kopie)");
+        copy.description = data.Text;
+        if (!data.IsMadeByPlayers)
+            foreach (SpecialCardEffect special in copy.effects.OfType<SpecialCardEffect>().Where(special => !string.IsNullOrEmpty(special.description)))
+                special.description = Texts.Get(special.description);
         copy.qrId = string.Empty;
         return copy;
     }

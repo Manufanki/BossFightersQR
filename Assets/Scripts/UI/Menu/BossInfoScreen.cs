@@ -70,7 +70,7 @@ public sealed class BossInfoScreen : MenuScreen
         SetVisible(_enrage, boss.enrageRound > 0);
 
         Difficulty? victory = _groups.Active?.GetBestVictory(boss);
-        _victory.text = victory.HasValue ? $"Besiegt: {HeroCatalog.GetName(victory.Value)}" : "Noch nicht besiegt";
+        _victory.text = victory.HasValue ? Texts.Format($"Besiegt: {HeroCatalog.GetName(victory.Value)}") : Texts.Get("Noch nicht besiegt");
 
         _statusEffects.Clear();
         foreach (StatusEffectType type in boss.GetStatusEffects())
@@ -137,7 +137,7 @@ public sealed class BossInfoScreen : MenuScreen
     private void ShowDifficulty()
     {
         _health.text = _boss.GetMaxHP(_difficulty).ToString();
-        string group = _boss.healthForHeroes > 0 ? $", Leben für {_boss.healthForHeroes} Helden" : string.Empty;
+        string group = _boss.healthForHeroes > 0 ? Texts.Format($", Leben für {_boss.healthForHeroes} Helden") : string.Empty;
         _difficultyName.text = HeroCatalog.GetName(_difficulty) + group;
         foreach (KeyValuePair<Difficulty, Button> entry in _difficultyButtons)
             entry.Value.EnableInClassList("difficulty-button--selected", entry.Key == _difficulty);

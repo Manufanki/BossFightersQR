@@ -50,7 +50,7 @@ public sealed class BannerCard : Button
     {
         AddToClassList("banner-card--locked");
         SetEnabled(false);
-        var note = new Label("Kommt später") { pickingMode = PickingMode.Ignore };
+        var note = new Label(Texts.Get("Kommt später")) { pickingMode = PickingMode.Ignore };
         note.AddToClassList("banner-note");
         Add(note);
         return this;

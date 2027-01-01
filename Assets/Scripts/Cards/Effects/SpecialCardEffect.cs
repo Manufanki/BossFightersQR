@@ -24,7 +24,7 @@ public class SpecialCardEffect : CardEffect
     public override void Resolve(IEffectContext context)
     {
         ICardTable table = context.Heroes.CardTable;
-        string message = string.IsNullOrWhiteSpace(description) ? "Führt den Spezialeffekt der Karte aus." : description;
+        string message = string.IsNullOrWhiteSpace(description) ? Texts.Get("Führt den Spezialeffekt der Karte aus.") : Texts.Get(description);
         // Virtual cards show what happens.
         if (table is { LetsPlayersChoose: true } && table.MovesCardsOf(context.Player))
             context.Announce(message, () => table.PrepareSpecial(context.Player, rule));

@@ -12,8 +12,8 @@ public class PoisonBurstCardEffect : CardEffect
     public override void Resolve(IEffectContext context)
     {
         int damage = context.Boss.PoisonDamage * times;
-        string text = $"Der Boss verliert {damage} Leben durch Gift.";
-        context.Announce(removesTokens ? text + " Danach verliert er alle Giftmarker." : text, () =>
+        string text = Texts.Format($"Der Boss verliert {damage} Leben durch Gift.");
+        context.Announce(removesTokens ? text + Texts.Get(" Danach verliert er alle Giftmarker.") : text, () =>
         {
             context.Boss.LoseHP(damage);
             if (removesTokens)

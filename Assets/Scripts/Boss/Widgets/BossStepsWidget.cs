@@ -19,6 +19,6 @@ public class BossStepsWidget : BossValueWidget
     {
         base.Check(names);
         if (steps < 1 || steps > MostSteps)
-            names.Report(names.Owner, $"Eine Stufenleiste hat 1 bis {MostSteps} Stufen.");
+            names.Report(names.Owner, Texts.Format($"Eine Stufenleiste hat 1 bis {MostSteps} Stufen."));
     }
 }

@@ -27,7 +27,7 @@ public abstract class BossWidget
     public BossWidgetSymbol symbol;
     public BossWidgetColor color;
 
-    [Tooltip("A short text below. {zahl} stands for the number below.")]
+    [Tooltip("A short text below. {zahl} or {number} stands for the number below.")]
     public string hint;
     public BossEffectValue hintValue;
 
@@ -37,7 +37,7 @@ public abstract class BossWidget
     public bool IsVisible(IBossState state) => conditions.All(condition => condition == null || condition.IsMet(state));
 
     public string GetHint(IBossState state) =>
-        string.IsNullOrEmpty(hint) ? string.Empty : hint.Replace("{zahl}", GameText.GetNumber(hintValue.Calculate(state)));
+        string.IsNullOrEmpty(hint) ? string.Empty : hint.Replace("{zahl}", "{number}").Replace("{number}", GameText.GetNumber(hintValue.Calculate(state)));
 
     // What the players can already read here, so it is not listed a second time.
     public virtual bool ShowsVariable(string variable) => false;
@@ -46,14 +46,14 @@ public abstract class BossWidget
     public virtual void Check(BossNames names)
     {
         if (!Slots.Contains(slot))
-            names.Report(names.Owner, $"Die Anzeige passt nicht an den Platz „{BossWords.GetName(slot)}“.");
+            names.Report(names.Owner, Texts.Format($"Die Anzeige passt nicht an den Platz „{BossWords.GetName(slot)}“."));
         CheckValue(names, hintValue);
         foreach (BossCondition condition in conditions)
         {
             if (condition == null)
-                names.Report(names.Owner, "Eine Bedingung der Anzeige fehlt.");
+                names.Report(names.Owner, Texts.Get("Eine Bedingung der Anzeige fehlt."));
             else if (condition.IsRandom)
-                names.Report(names.Owner, "Eine Anzeige kann nicht vom Zufall abhängen.");
+                names.Report(names.Owner, Texts.Get("Eine Anzeige kann nicht vom Zufall abhängen."));
             condition?.Check(names);
         }
     }
@@ -62,7 +62,7 @@ public abstract class BossWidget
     {
         value.Check(names);
         if (value.IsRandom)
-            names.Report(names.Owner, "Eine Anzeige kann keine Zufallszahl zeigen.");
+            names.Report(names.Owner, Texts.Get("Eine Anzeige kann keine Zufallszahl zeigen."));
     }
 }
 

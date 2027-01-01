@@ -120,7 +120,7 @@ public sealed class HeroTracker
     public bool HasPoisonedHeroes => Players.Any(IsPoisoned);
 
     public string DescribePoison() => string.Join("\n", Players.Where(IsPoisoned).Select(player =>
-        $"{player.DisplayName} erleidet {player.GetTokens(StatusEffectType.Poison)} Schaden durch Gift."));
+        Texts.Format($"{player.DisplayName} erleidet {player.GetTokens(StatusEffectType.Poison)} Schaden durch Gift.")));
 
     // Every poison token deals 1 damage in each Status phase; tokens stay with the hero.
     public void TickPoison()

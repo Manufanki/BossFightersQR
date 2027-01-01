@@ -22,7 +22,7 @@ public class BossCardsEffect : BossHeroEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int count = context.Evaluate(cards);
-        return Prepare(context, who => $"{Describe(GameText.GetCards(count))} (gilt für {who}).", cards.IsVariable,
+        return Prepare(context, who => Texts.Format($"{Describe(GameText.GetCards(count))} (gilt für {who})."), cards.IsVariable,
             player => context.Heroes.CardTable?.MoveByBoss(player, action, count));
     }
 
@@ -30,13 +30,13 @@ public class BossCardsEffect : BossHeroEffect
     {
         switch (action)
         {
-            case BossCardAction.DiscardFromDrawPile: return $"Legt {count} vom Nachziehstapel auf den Ablagestapel";
-            case BossCardAction.RemoveFromDrawPile: return $"Entfernt {count} vom Nachziehstapel aus dem Spiel";
-            case BossCardAction.LoseFromDrawPile: return $"Legt {count} vom Nachziehstapel auf den Stapel „Verloren“";
-            case BossCardAction.DiscardFromHand: return $"Werft {count} aus der Hand ab";
-            case BossCardAction.LoseFromHand: return $"Legt {count} aus der Hand auf den Stapel „Verloren“";
-            case BossCardAction.LosePlayedCard: return "Legt die gerade gespielte Karte auf den Stapel „Verloren“";
-            default: return $"Zieht {count}";
+            case BossCardAction.DiscardFromDrawPile: return Texts.Format($"Legt {count} vom Nachziehstapel auf den Ablagestapel");
+            case BossCardAction.RemoveFromDrawPile: return Texts.Format($"Entfernt {count} vom Nachziehstapel aus dem Spiel");
+            case BossCardAction.LoseFromDrawPile: return Texts.Format($"Legt {count} vom Nachziehstapel auf den Stapel „Verloren“");
+            case BossCardAction.DiscardFromHand: return Texts.Format($"Werft {count} aus der Hand ab");
+            case BossCardAction.LoseFromHand: return Texts.Format($"Legt {count} aus der Hand auf den Stapel „Verloren“");
+            case BossCardAction.LosePlayedCard: return Texts.Get("Legt die gerade gespielte Karte auf den Stapel „Verloren“");
+            default: return Texts.Format($"Zieht {count}");
         }
     }
 

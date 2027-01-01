@@ -14,6 +14,8 @@
   <ItemGroup>
     <Compile Remove="Rules/**" />
     <ProjectReference Include="Rules/BattleRules.csproj" />
+    <Compile Include="../../Assets/Editor/Texts/SourceTexts.cs" />
+    <Compile Include="../../Assets/Editor/Texts/TextCollector.cs" />
     <Compile Include="../../Assets/Tests/EditMode/VirtualFightBot.cs" />
     <Compile Include="../../Assets/Tests/EditMode/OnlineFightBot.cs" />
     <Compile Include="../../Assets/Tests/PlayMode/FakeLobbyServer.cs" />

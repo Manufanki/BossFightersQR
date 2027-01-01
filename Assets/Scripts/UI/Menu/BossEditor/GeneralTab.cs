@@ -14,7 +14,7 @@ public sealed class GeneralTab : EditorTab
     private Label _text;
     private VisualElement _status;
 
-    public override string Title => "Allgemein";
+    public override string Title => Texts.Get("Allgemein");
     public override string Name => "general";
     public override bool HasList => false;
     public override BossArea? Area => BossArea.General;
@@ -24,24 +24,24 @@ public sealed class GeneralTab : EditorTab
     public override void BuildForm(VisualElement form)
     {
         var target = new FieldTarget(Boss, Tools.Refresh);
-        VisualElement basics = EditorParts.Panel(form, "Steckbrief");
-        EditorParts.Input(EditorParts.Row(basics, "Name"), Boss.bossName, false, text =>
+        VisualElement basics = EditorParts.Panel(form, Texts.Get("Steckbrief"));
+        EditorParts.Input(EditorParts.Row(basics, Texts.Get("Name")), Boss.bossName, false, text =>
         {
             Boss.bossName = text;
             Draft.Touch();
         }, 28).name = "boss-name-input";
-        EditorParts.Number(basics, "Rang", Boss.rank, 0, 20, true, rank =>
+        EditorParts.Number(basics, Texts.Get("Rang"), Boss.rank, 0, 20, true, rank =>
         {
             Boss.rank = (int)rank;
             Draft.Touch();
         });
-        PictureEditor.AddFor(Tools, EditorParts.Panel(form, "Bild"), string.Empty);
+        PictureEditor.AddFor(Tools, EditorParts.Panel(form, Texts.Get("Bild")), string.Empty);
 
-        AddText(EditorParts.Panel(form, "Legende", "Die Geschichte des Bosses."), Boss.legend, text => Boss.legend = text, "legend-input");
-        AddText(EditorParts.Panel(form, "Tipps"), Boss.tips, text => Boss.tips = text, "tips-input");
-        VisualElement abilities = EditorParts.Panel(form, "Bossfähigkeiten", "Das lesen die Spieler vor dem Kampf.");
+        AddText(EditorParts.Panel(form, Texts.Get("Legende"), Texts.Get("Die Geschichte des Bosses.")), Boss.legend, text => Boss.legend = text, "legend-input");
+        AddText(EditorParts.Panel(form, Texts.Get("Tipps")), Boss.tips, text => Boss.tips = text, "tips-input");
+        VisualElement abilities = EditorParts.Panel(form, Texts.Get("Bossfähigkeiten"), Texts.Get("Das lesen die Spieler vor dem Kampf."));
         AddText(abilities, Boss.abilities, text => Boss.abilities = text, "abilities-input");
-        EditorParts.Button(abilities, "Aus den Reaktionen schreiben", "ed-button", () =>
+        EditorParts.Button(abilities, Texts.Get("Aus den Reaktionen schreiben"), "ed-button", () =>
         {
             Boss.abilities = BossWords.DescribeAbilities(Boss);
             Draft.Touch();

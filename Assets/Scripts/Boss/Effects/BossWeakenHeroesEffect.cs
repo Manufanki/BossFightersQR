@@ -9,7 +9,7 @@ public class BossWeakenHeroesEffect : BossHeroEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int penalty = context.Evaluate(amount);
-        return Prepare(context, who => $"Angriffe und Verstärkungen sinken bis zum Ende der Runde um {penalty} für {who}.",
+        return Prepare(context, who => Texts.Format($"Angriffe und Verstärkungen sinken bis zum Ende der Runde um {penalty} für {who}."),
             amount.IsVariable, player => player.AddAttackPenalty(penalty));
     }
 

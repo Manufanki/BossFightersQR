@@ -203,7 +203,7 @@ public sealed class FieldEditor
             choices = choices.Append(BossSecret.AttackEffects | BossSecret.Health).Distinct();
         _sheet.Pick(title, choices.Where(choice => BossWords.HasName(choice) && isAllowed(choice)).Select(choice => new EditorChoice
         {
-            Text = type == typeof(StatusEffectType) && Convert.ToInt32(choice) == 0 ? "keiner" : BossWords.GetName(choice),
+            Text = type == typeof(StatusEffectType) && Convert.ToInt32(choice) == 0 ? Texts.Get("keiner") : BossWords.GetName(choice),
             IsChosen = Equals(choice, current),
             OnChosen = () => onChosen(choice)
         }).ToList());
@@ -222,7 +222,7 @@ public sealed class FieldEditor
             IsChosen = name == current,
             OnChosen = () => onChosen(name)
         }));
-        (string text, string free) = link == BossLink.Variable ? ("Neue Variable", "Variable") : link == BossLink.Form ? ("Neuer Zustand", "Zustand") : ("Neuer Körperteil", "Körperteil");
+        (string text, string free) = link == BossLink.Variable ? (Texts.Get("Neue Variable"), Texts.Get("Variable")) : link == BossLink.Form ? (Texts.Get("Neuer Zustand"), Texts.Get("Zustand")) : (Texts.Get("Neuer Körperteil"), Texts.Get("Körperteil"));
         choices.Add(new EditorChoice { Text = $"+ {text}", OnChosen = () => OpenNew(link, text, free, onChosen) });
         _sheet.Pick(title, choices);
     }
@@ -233,11 +233,11 @@ public sealed class FieldEditor
         BossVariableType type = BossVariableType.Whole;
         _sheet.Open(title, content =>
         {
-            EditorParts.Input(EditorParts.Row(content, "Name"), wanted, false, text => wanted = text);
+            EditorParts.Input(EditorParts.Row(content, Texts.Get("Name")), wanted, false, text => wanted = text);
             if (link == BossLink.Variable)
-                EditorParts.Options(content, "Art", Enum.GetValues(typeof(BossVariableType)).Cast<Enum>().Select(BossWords.GetName).ToArray(), (int)type, chosen => type = (BossVariableType)chosen);
-            EditorParts.Text(content, "ed-hint", "Alles Weitere stellst du im Reiter Kampf ein.");
-            EditorParts.Button(content, "Anlegen", "ed-wide-button", () =>
+                EditorParts.Options(content, Texts.Get("Art"), Enum.GetValues(typeof(BossVariableType)).Cast<Enum>().Select(BossWords.GetName).ToArray(), (int)type, chosen => type = (BossVariableType)chosen);
+            EditorParts.Text(content, "ed-hint", Texts.Get("Alles Weitere stellst du im Reiter Kampf ein."));
+            EditorParts.Button(content, Texts.Get("Anlegen"), "ed-wide-button", () =>
             {
                 string created = BossLinks.FindFreeName(Boss, link, string.IsNullOrWhiteSpace(wanted) ? name : wanted.Trim());
                 if (link == BossLink.Variable)
@@ -268,10 +268,10 @@ public sealed class FieldEditor
                     inner.WriteBack();
                 });
             else
-                AddSource(content, inner, "Wert");
+                AddSource(content, inner, Texts.Get("Wert"));
 
             value = (BossEffectValue)box;
-            AddRow(content, inner, inner.Find("operation"), "Rechnen");
+            AddRow(content, inner, inner.Find("operation"), Texts.Get("Rechnen"));
             if (value.operation != BossOperation.None)
             {
                 object second = value.second;
@@ -280,13 +280,13 @@ public sealed class FieldEditor
                 {
                     secondField.SetValue(box, second);
                     inner.WriteBack();
-                }), "Zweiter Wert");
+                }), Texts.Get("Zweiter Wert"));
             }
-            AddRow(content, inner, inner.Find("bonus"), "Dazu");
-            AddRow(content, inner, inner.Find("perDifficulty"), "Dazu je Schwierigkeitsgrad über Fortgeschritten");
+            AddRow(content, inner, inner.Find("bonus"), Texts.Get("Dazu"));
+            AddRow(content, inner, inner.Find("perDifficulty"), Texts.Get("Dazu je Schwierigkeitsgrad über Fortgeschritten"));
             if (value.operation != BossOperation.None || value.mode == BossEffectValue.Mode.Variable)
-                AddRow(content, inner, inner.Find("rounding"), "Runden, wo ganze Zahlen nötig sind");
-            EditorParts.Text(content, "ed-sheet-text", $"Ergebnis: {BossWords.Describe(value)}");
+                AddRow(content, inner, inner.Find("rounding"), Texts.Get("Runden, wo ganze Zahlen nötig sind"));
+            EditorParts.Text(content, "ed-sheet-text", Texts.Format($"Ergebnis: {BossWords.Describe(value)}"));
         }, target.Refresh);
     }
 
@@ -302,17 +302,17 @@ public sealed class FieldEditor
                 action();
                 Set(target, field, value);
             }
-            EditorParts.Choice(content, "Wert", BossWords.GetName(value.mode), () => PickEnum("Wert", value.mode, typeof(EffectValue.Mode), _ => true, chosen =>
+            EditorParts.Choice(content, Texts.Get("Wert"), BossWords.GetName(value.mode), () => PickEnum(Texts.Get("Wert"), value.mode, typeof(EffectValue.Mode), _ => true, chosen =>
             {
                 Change(() => value.mode = (EffectValue.Mode)chosen);
                 _sheet.Refresh();
             }));
             if (value.mode == EffectValue.Mode.Constant)
-                EditorParts.Number(content, "Zahl", value.constant, least, MostCardNumber, true, number => Change(() => value.constant = (int)number));
+                EditorParts.Number(content, Texts.Get("Zahl"), value.constant, least, MostCardNumber, true, number => Change(() => value.constant = (int)number));
             if (value.mode != EffectValue.Mode.RandomRange)
                 return;
-            EditorParts.Number(content, "Von", value.min, 0, MostCardNumber, true, number => Change(() => value.min = (int)number));
-            EditorParts.Number(content, "Bis", value.max, 0, MostCardNumber, true, number => Change(() => value.max = (int)number));
+            EditorParts.Number(content, Texts.Get("Von"), value.min, 0, MostCardNumber, true, number => Change(() => value.min = (int)number));
+            EditorParts.Number(content, Texts.Get("Bis"), value.max, 0, MostCardNumber, true, number => Change(() => value.max = (int)number));
         }, target.Refresh);
     }
 
@@ -333,20 +333,20 @@ public sealed class FieldEditor
         switch (current)
         {
             case BossEffectValue.Mode.Constant:
-                AddRow(parent, source, source.Find("constant"), "Zahl");
+                AddRow(parent, source, source.Find("constant"), Texts.Get("Zahl"));
                 break;
             case BossEffectValue.Mode.RandomRange:
-                AddRow(parent, source, source.Find("min"), "Von");
-                AddRow(parent, source, source.Find("max"), "Bis");
+                AddRow(parent, source, source.Find("min"), Texts.Get("Von"));
+                AddRow(parent, source, source.Find("max"), Texts.Get("Bis"));
                 break;
             case BossEffectValue.Mode.Variable:
-                AddRow(parent, source, source.Find("name"), "Variable");
+                AddRow(parent, source, source.Find("name"), Texts.Get("Variable"));
                 break;
             case BossEffectValue.Mode.PartHealth:
                 FieldInfo part = source.Find("name");
                 string name = (string)part.GetValue(source.Owner);
-                const string All = "alle zusammen";
-                EditorParts.Choice(parent, "Körperteil", string.IsNullOrEmpty(name) ? All : name, () => PickName("Körperteil", BossLink.Part, name, All, chosen =>
+                string all = Texts.Get("alle zusammen");
+                EditorParts.Choice(parent, Texts.Get("Körperteil"), string.IsNullOrEmpty(name) ? all : name, () => PickName(Texts.Get("Körperteil"), BossLink.Part, name, all, chosen =>
                 {
                     part.SetValue(source.Owner, chosen);
                     source.WriteBack();
@@ -354,7 +354,7 @@ public sealed class FieldEditor
                 }));
                 break;
             case BossEffectValue.Mode.MarkedShields:
-                AddRow(parent, source, source.Find("mark"), "Zeichen");
+                AddRow(parent, source, source.Find("mark"), Texts.Get("Zeichen"));
                 break;
         }
     }

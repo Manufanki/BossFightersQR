@@ -86,11 +86,11 @@ public sealed class CardEditorScreen : MenuScreen
         if (_draft == null)
             return;
         _form.Clear();
-        BuildBasics(EditorParts.Panel(_form, "Karte"));
-        BuildPicture(EditorParts.Panel(_form, "Bild"));
-        _blocks.AddList(EditorParts.Panel(_form, "Wirkungen", "Sie gelten von oben nach unten."), Card.effects, "Wirkung", RefreshPage);
-        BuildText(EditorParts.Panel(_form, "Text"));
-        BuildPrint(EditorParts.Panel(_form, "Ausdrucken", "Ein Blatt A4 mit Vorder- und Rückseite. Der QR-Code gehört nur zu dieser Karte."));
+        BuildBasics(EditorParts.Panel(_form, Texts.Get("Karte")));
+        BuildPicture(EditorParts.Panel(_form, Texts.Get("Bild")));
+        _blocks.AddList(EditorParts.Panel(_form, Texts.Get("Wirkungen"), Texts.Get("Sie gelten von oben nach unten.")), Card.effects, Texts.Get("Wirkung"), RefreshPage);
+        BuildText(EditorParts.Panel(_form, Texts.Get("Text")));
+        BuildPrint(EditorParts.Panel(_form, Texts.Get("Ausdrucken"), Texts.Get("Ein Blatt A4 mit Vorder- und Rückseite. Der QR-Code gehört nur zu dieser Karte.")));
         ShowState();
     }
 
@@ -104,25 +104,25 @@ public sealed class CardEditorScreen : MenuScreen
 
     private void BuildBasics(VisualElement panel)
     {
-        EditorParts.Input(EditorParts.Row(panel, "Name"), Card.cardName, false, text => Change(() => Card.cardName = text), 28).name = "card-name-input";
-        EditorParts.Options(panel, "Art", new[] { "Beute", "Gegenstand" }, Card.isItem ? 1 : 0, chosen => Change(() => SetItem(chosen == 1), true));
+        EditorParts.Input(EditorParts.Row(panel, Texts.Get("Name")), Card.cardName, false, text => Change(() => Card.cardName = text), 28).name = "card-name-input";
+        EditorParts.Options(panel, Texts.Get("Art"), new[] { Texts.Get("Beute"), Texts.Get("Gegenstand") }, Card.isItem ? 1 : 0, chosen => Change(() => SetItem(chosen == 1), true));
         if (!Card.isItem)
         {
-            EditorParts.Number(panel, "Sterne", Card.lootStars, 1, HeroGroup.MaxRank, true, stars => Change(() => Card.lootStars = (int)stars));
-            EditorParts.Options(panel, "Nach dem Spielen", new[] { "Auf den Ablagestapel", "Aus dem Kampf" }, Card.leavesFight ? 1 : 0, chosen => Change(() => Card.leavesFight = chosen == 1));
+            EditorParts.Number(panel, Texts.Get("Sterne"), Card.lootStars, 1, HeroGroup.MaxRank, true, stars => Change(() => Card.lootStars = (int)stars));
+            EditorParts.Options(panel, Texts.Get("Nach dem Spielen"), new[] { Texts.Get("Auf den Ablagestapel"), Texts.Get("Aus dem Kampf") }, Card.leavesFight ? 1 : 0, chosen => Change(() => Card.leavesFight = chosen == 1));
             return;
         }
-        EditorParts.Number(panel, "Ab Rang", Card.fromRank, 0, HeroGroup.MaxRank, true, rank => Change(() => Card.fromRank = (int)rank));
-        EditorParts.Options(panel, "Einsätze im Kampf", new[] { "Beliebig viele", "Begrenzt" }, Card.usesPerHero > 0 ? 1 : 0, chosen => Change(() => Card.usesPerHero = chosen, true));
+        EditorParts.Number(panel, Texts.Get("Ab Rang"), Card.fromRank, 0, HeroGroup.MaxRank, true, rank => Change(() => Card.fromRank = (int)rank));
+        EditorParts.Options(panel, Texts.Get("Einsätze im Kampf"), new[] { Texts.Get("Beliebig viele"), Texts.Get("Begrenzt") }, Card.usesPerHero > 0 ? 1 : 0, chosen => Change(() => Card.usesPerHero = chosen, true));
         if (Card.usesPerHero > 0)
-            EditorParts.Number(panel, "Einsätze je Held", Card.usesPerHero, 1, MostUses, true, uses => Change(() => Card.usesPerHero = (int)uses));
-        EditorParts.Choice(panel, "Wer darf ihn benutzen?", GetHeroName(Card.heroType), () => _sheet.Pick("Wer darf ihn benutzen?", Enum.GetValues(typeof(HeroType)).Cast<HeroType>().Select(hero => new EditorChoice
+            EditorParts.Number(panel, Texts.Get("Einsätze je Held"), Card.usesPerHero, 1, MostUses, true, uses => Change(() => Card.usesPerHero = (int)uses));
+        EditorParts.Choice(panel, Texts.Get("Wer darf ihn benutzen?"), GetHeroName(Card.heroType), () => _sheet.Pick(Texts.Get("Wer darf ihn benutzen?"), Enum.GetValues(typeof(HeroType)).Cast<HeroType>().Select(hero => new EditorChoice
         {
             Text = GetHeroName(hero), IsChosen = hero == Card.heroType, OnChosen = () => Change(() => Card.heroType = hero, true)
         }).ToList()));
     }
 
-    private static string GetHeroName(HeroType hero) => hero == HeroType.All ? "Alle Helden" : $"Nur {GameText.GetName(hero)}";
+    private static string GetHeroName(HeroType hero) => hero == HeroType.All ? Texts.Get("Alle Helden") : Texts.Format($"Nur {GameText.GetName(hero)}");
 
     // The stars of loot are the rank from which a group owns the item.
     private void SetItem(bool isItem)
@@ -152,28 +152,28 @@ public sealed class CardEditorScreen : MenuScreen
         VisualElement buttons = _picture.Add(panel, new PictureSlot
         {
             Picture = isEmpty ? null : card.Picture,
-            Hint = isEmpty ? "Noch kein Bild. Am besten passt eins im Querformat." : "Zeigt eine Zeichnung des Spiels.",
-            Frames = new[] { (card.Picture.wide, CardPictures.Size, "Auf der Karte") },
+            Hint = isEmpty ? Texts.Get("Noch kein Bild. Am besten passt eins im Querformat.") : Texts.Get("Zeigt eine Zeichnung des Spiels."),
+            Frames = new[] { (card.Picture.wide, CardPictures.Size, Texts.Get("Auf der Karte")) },
             OnUploaded = bytes => card.Picture = new BossPicture { file = _draft.AddPicture(bytes) },
             OnRemoved = () => card.Picture = new BossPicture()
         });
-        EditorParts.Button(buttons, "Zeichnung aus dem Spiel", "ed-button", () => GameCards.Pick(_sheet, _setup.Cards, Array.Empty<CardData>(), chosen =>
+        EditorParts.Button(buttons, Texts.Get("Zeichnung aus dem Spiel"), "ed-button", () => GameCards.Pick(_sheet, _setup.Cards, Array.Empty<CardData>(), chosen =>
             Change(() => card.Picture = new BossPicture { template = chosen.name }, true)), "pick-drawing-button");
     }
 
     private void BuildText(VisualElement panel)
     {
-        EditorParts.Options(panel, "Text auf der Karte", new[] { "Aus den Wirkungen", "Eigener Text" }, _draft.Card.HasOwnText ? 1 : 0, chosen => Change(() => _draft.Card.HasOwnText = chosen == 1, true));
+        EditorParts.Options(panel, Texts.Get("Text auf der Karte"), new[] { Texts.Get("Aus den Wirkungen"), Texts.Get("Eigener Text") }, _draft.Card.HasOwnText ? 1 : 0, chosen => Change(() => _draft.Card.HasOwnText = chosen == 1, true));
         if (_draft.Card.HasOwnText)
             EditorParts.Input(panel, Card.description, true, text => Change(() => Card.description = text)).name = "card-text-input";
         else
-            EditorParts.Text(panel, "ed-hint", "Der Text ändert sich von selbst mit den Wirkungen.");
+            EditorParts.Text(panel, "ed-hint", Texts.Get("Der Text ändert sich von selbst mit den Wirkungen."));
     }
 
     private void BuildPrint(VisualElement panel)
     {
         Button button = null;
-        button = EditorParts.Button(panel, "Als PDF herunterladen", "ed-button", () =>
+        button = EditorParts.Button(panel, Texts.Get("Als PDF herunterladen"), "ed-button", () =>
         {
             CustomCard card = _draft.Card;
             _draft.Settle();
@@ -189,8 +189,8 @@ public sealed class CardEditorScreen : MenuScreen
 
     private void ShowState()
     {
-        _name.text = string.IsNullOrWhiteSpace(Card.cardName) ? "Ohne Namen" : Card.cardName;
-        _saved.text = _draft.IsSaved ? "Gespeichert" : "Speichert …";
+        _name.text = string.IsNullOrWhiteSpace(Card.cardName) ? Texts.Get("Ohne Namen") : Card.cardName;
+        _saved.text = _draft.IsSaved ? Texts.Get("Gespeichert") : Texts.Get("Speichert …");
         _undo.SetEnabled(_draft.CanUndo);
         _redo.SetEnabled(_draft.CanRedo);
     }
@@ -202,7 +202,7 @@ public sealed class CardEditorScreen : MenuScreen
         ShowState();
         _preview.Clear();
         _preview.Add(new CardView(Card, null, "card--large") { name = "card-preview" });
-        EditorParts.Text(_preview, "ed-hint", "Auf der Hand");
+        EditorParts.Text(_preview, "ed-hint", Texts.Get("Auf der Hand"));
         _preview.Add(new CardView(Card, null, "card--hand"));
     }
 
@@ -219,14 +219,14 @@ public sealed class CardEditorScreen : MenuScreen
         List<string> problems = CardCheck.Run(Card);
         if (problems.Count > 0)
         {
-            _sheet.Message("Noch nicht bereit", string.Join("\n", problems));
+            _sheet.Message(Texts.Get("Noch nicht bereit"), string.Join("\n", problems));
             return;
         }
-        _sheet.Pick("Gegen welchen Boss?", _setup.GetBosses().Select(boss => new EditorChoice
+        _sheet.Pick(Texts.Get("Gegen welchen Boss?"), _setup.GetBosses().Select(boss => new EditorChoice
         {
             Text = boss.bossName,
-            Detail = $"Rang {boss.rank}, {boss.maxHP} Leben",
-            Group = CustomBoss.IsCustom(boss) ? "Meine Bosse" : "Bosse des Spiels",
+            Detail = Texts.Format($"Rang {boss.rank}, {boss.maxHP} Leben"),
+            Group = CustomBoss.IsCustom(boss) ? Texts.Get("Meine Bosse") : Texts.Get("Bosse des Spiels"),
             Art = "art-skull",
             Picture = boss.banner,
             OnChosen = () =>

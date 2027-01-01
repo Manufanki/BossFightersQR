@@ -26,22 +26,22 @@ public sealed class GroupScreen : MenuScreen
         _star = root.Q<Label>("group-rank-star");
         _heroes = root.Q("group-heroes");
         _name = root.Q<TextField>("group-name-input");
-        _name.textEdition.placeholder = "Name der Gruppe";
+        _name.textEdition.placeholder = Texts.Get("Name der Gruppe");
         _name.isDelayed = true;
         Bind(() => _name.RegisterValueChangedCallback(HandleName), () => _name.UnregisterValueChangedCallback(HandleName));
 
         VisualElement rankRow = root.Q("group-rank-row");
         rankRow.Clear();
-        _rank = new StepperRow("Rang", ChangeRank);
+        _rank = new StepperRow(Texts.Get("Rang"), ChangeRank);
         rankRow.Add(_rank);
 
         BindClick(root.Q<Button>("group-back-button"), () => Leave(onBack));
         BindClick(root.Q<Button>("group-table-button"), () => Leave(onTable));
         BindClick(root.Q<Button>("group-online-button"), () => Leave(onOnline));
         BindClick(root.Q<Button>("group-next-button"), () => Leave(onNext));
-        BindClick(root.Q<Button>("delete-group-button"), () => popup.Show("Gruppe löschen?",
-            $"„{_group.name}“ wird mit Rang und besiegten Bossen gelöscht. Das lässt sich nicht rückgängig machen.",
-            new[] { new MenuPopup.Option("Löschen", "art-trash", () => Delete(onBack)) }));
+        BindClick(root.Q<Button>("delete-group-button"), () => popup.Show(Texts.Get("Gruppe löschen?"),
+            Texts.Format($"„{_group.name}“ wird mit Rang und besiegten Bossen gelöscht. Das lässt sich nicht rückgängig machen."),
+            new[] { new MenuPopup.Option(Texts.Get("Löschen"), "art-trash", () => Delete(onBack)) }));
     }
 
     public void Refresh(HeroGroup group)
@@ -91,7 +91,7 @@ public sealed class GroupScreen : MenuScreen
         foreach (Player player in _getPlayers())
             AddHero(player);
         if (_heroes.childCount == 0)
-            AddLine("Noch keine Helden. Nehmt Platz am Tisch.", "group-hero-values");
+            AddLine(Texts.Get("Noch keine Helden. Nehmt Platz am Tisch."), "group-hero-values");
     }
 
     private void AddHero(Player player)
@@ -100,8 +100,8 @@ public sealed class GroupScreen : MenuScreen
         if (!player.HasKnownCards)
             return;
 
-        string cards = $"{_cards.GetCard(player.HeroType, _group.rank).cardName} und {_cards.GetCard(player.ClassType, _group.rank).cardName}";
-        AddLine($"{cards}\n{player.MaxHealth} Leben, {player.BaseHandLimit} Handkarten", "group-hero-values");
+        string cards = Texts.Format($"{_cards.GetCard(player.HeroType, _group.rank).Title} und {_cards.GetCard(player.ClassType, _group.rank).Title}");
+        AddLine(Texts.Format($"{cards}\n{player.MaxHealth} Leben, {player.BaseHandLimit} Handkarten"), "group-hero-values");
     }
 
     private void AddLine(string text, string className)

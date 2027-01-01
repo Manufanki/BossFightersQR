@@ -39,7 +39,7 @@ public sealed class CommunityScreen : MenuScreen
         _hint = root.Q<Label>("community-hint");
         _list = root.Q("community-list");
         _more = root.Q<Button>("community-more-button");
-        _search.textEdition.placeholder = "Boss oder Name suchen";
+        _search.textEdition.placeholder = Texts.Get("Boss oder Name suchen");
         BindClick(root.Q<Button>("community-back-button"), onBack);
         BindClick(_more, LoadMore);
         EventCallback<ChangeEvent<string>> typed = _ => SearchSoon();
@@ -86,7 +86,7 @@ public sealed class CommunityScreen : MenuScreen
     {
         int question = ++_question;
         SetVisible(_more, false);
-        _hint.text = "Bosse werden geladen …";
+        _hint.text = Texts.Get("Bosse werden geladen …");
         _service.List(_search.value.Trim(), false, _shown, reply =>
         {
             if (question != _question)
@@ -94,16 +94,16 @@ public sealed class CommunityScreen : MenuScreen
             if (reply.error.Length > 0)
             {
                 _hint.text = CommunityErrors.Describe(reply.error);
-                _more.text = "Noch einmal versuchen";
+                _more.text = Texts.Get("Noch einmal versuchen");
                 SetVisible(_more, true);
                 return;
             }
             _shown += reply.bosses.Count;
             foreach (CommunityEntry entry in reply.bosses)
                 _list.Add(CreateCard(entry));
-            _hint.text = _shown > 0 ? "Tippt auf einen Boss, um gegen ihn zu kämpfen."
-                : _search.value.Trim().Length > 0 ? "Dazu gibt es keinen Boss." : "Hier ist noch niemand. Baut im Monster-Editor den ersten Boss und ladet ihn hoch.";
-            _more.text = "Weitere Bosse";
+            _hint.text = _shown > 0 ? Texts.Get("Tippt auf einen Boss, um gegen ihn zu kämpfen.")
+                : _search.value.Trim().Length > 0 ? Texts.Get("Dazu gibt es keinen Boss.") : Texts.Get("Hier ist noch niemand. Baut im Monster-Editor den ersten Boss und ladet ihn hoch.");
+            _more.text = Texts.Get("Weitere Bosse");
             SetVisible(_more, reply.hasMore);
         });
     }
@@ -113,11 +113,11 @@ public sealed class CommunityScreen : MenuScreen
         VisualElement box = EditorParts.Box("my-boss");
         var card = new BannerCard(entry.name, _findTemplate(entry.template)?.banner, () => Load(entry, _onOpen)) { name = "community-card" };
         box.Add(card.WithStar(entry.rank));
-        EditorParts.Text(box, "my-boss-state", entry.isMine ? $"{entry.health} Leben, von dir" : $"{entry.health} Leben, von {entry.author}");
-        EditorParts.Button(EditorParts.Box("my-boss-buttons", box), "Als Vorlage nehmen", "ed-button", () => Load(entry, loaded =>
+        EditorParts.Text(box, "my-boss-state", entry.isMine ? Texts.Format($"{entry.health} Leben, von dir") : Texts.Format($"{entry.health} Leben, von {entry.author}"));
+        EditorParts.Button(EditorParts.Box("my-boss-buttons", box), Texts.Get("Als Vorlage nehmen"), "ed-button", () => Load(entry, loaded =>
         {
             CustomBoss copy = _store.Add(loaded.Boss, loaded.ReadPicture);
-            copy.Data.bossName = $"{copy.Data.bossName} (Kopie)";
+            copy.Data.bossName = Texts.Format($"{copy.Data.bossName} (Kopie)");
             _store.Save(copy);
             _onEdit(copy);
         }), "community-copy");
@@ -144,7 +144,7 @@ public sealed class CommunityScreen : MenuScreen
             return;
         _isLoadingBoss = true;
         string before = _hint.text;
-        _hint.text = $"„{entry.name}“ wird geladen …";
+        _hint.text = Texts.Format($"„{entry.name}“ wird geladen …");
         int question = _question;
         BossLoader.Load(_service, entry, (loaded, error) =>
         {
@@ -153,7 +153,7 @@ public sealed class CommunityScreen : MenuScreen
             _isLoadingBoss = false;
             _hint.text = before;
             if (loaded == null)
-                _sheet.Message("Das ging nicht", CommunityErrors.Describe(error));
+                _sheet.Message(Texts.Get("Das ging nicht"), CommunityErrors.Describe(error));
             else
                 onLoaded(loaded);
         });

@@ -18,6 +18,6 @@ public class BossShieldCondition : BossCondition
     public override void Check(BossNames names)
     {
         if (atLeast > atMost)
-            names.Report(names.Owner, "Die Bedingung für die Schilde ist nie erfüllt.");
+            names.Report(names.Owner, Texts.Get("Die Bedingung für die Schilde ist nie erfüllt."));
     }
 }

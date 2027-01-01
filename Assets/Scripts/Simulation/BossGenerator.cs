@@ -16,7 +16,7 @@ public static class BossGenerator
         public string Rain;
     }
 
-    private static readonly Theme[] Themes =
+    [TextSource] private static readonly Theme[] Themes =
     {
         new Theme { Status = StatusEffectType.Poison, Mark = ShieldMark.Poison, Adjectives = new[] { "giftige", "faulige", "ätzende" }, Attacks = new[] { "Giftbiss", "Säurespritzer" }, Rain = "Giftwolke" },
         new Theme { Status = StatusEffectType.Fire, Mark = ShieldMark.Fire, Adjectives = new[] { "glühende", "lodernde", "rußige" }, Attacks = new[] { "Flammenhieb", "Glutspucke" }, Rain = "Feuerregen" },
@@ -25,14 +25,14 @@ public static class BossGenerator
         new Theme { Status = StatusEffectType.Curse, Mark = ShieldMark.Curse, Adjectives = new[] { "verfluchte", "uralte", "finstere" }, Attacks = new[] { "Fluchklaue", "Seelenstich" }, Rain = "Fluchgesang" }
     };
 
-    private static readonly string[] Creatures =
+    [TextSource] private static readonly string[] Creatures =
     {
         "Der {0} Golem", "Die {0} Spinne", "Das {0} Auge", "Der {0} Wurm", "Die {0} Hydra", "Der {0} Ritter", "Das {0} Gespenst", "Die {0} Krähe", "Der {0} Bär", "Die {0} Königin"
     };
 
-    private static readonly string[] PlainAttacks = { "Prankenhieb", "Schwerer Schlag", "Tritt", "Rammstoß", "Peitschenhieb" };
+    [TextSource] private static readonly string[] PlainAttacks = { "Prankenhieb", "Schwerer Schlag", "Tritt", "Rammstoß", "Peitschenhieb" };
 
-    private static readonly string[] Legends =
+    [TextSource] private static readonly string[] Legends =
     {
         "{0} war plötzlich da, und niemand weiß, woher. Sicher ist nur: Wer diesen Ort betritt, bleibt nicht lange allein.",
         "{0} schlief hundert Jahre. Dann hat jemand zu laut gelacht.",
@@ -44,7 +44,7 @@ public static class BossGenerator
         rank = Mathf.Clamp(rank, 0, HeroGroup.MaxRank);
         Theme theme = Pick(random, Themes);
         var boss = ScriptableObject.CreateInstance<BossData>();
-        boss.bossName = string.Format(Pick(random, Creatures), Pick(random, theme.Adjectives));
+        boss.bossName = string.Format(Texts.Get(Pick(random, Creatures)), Texts.Get(Pick(random, theme.Adjectives)));
         boss.rank = rank;
         boss.maxHP = 45 + rank * 4;
         boss.healthForHeroes = 2;
@@ -52,7 +52,7 @@ public static class BossGenerator
         boss.attackPerDifficulty = 1;
         boss.enrageAttack = 2 + rank / 5;
         boss.attackSelection = BossAttackSelection.OnePerHero;
-        boss.legend = string.Format(Pick(random, Legends), boss.bossName);
+        boss.legend = string.Format(Texts.Get(Pick(random, Legends)), boss.bossName);
 
         AddShields(boss, theme, random, rank);
         AddAttacks(boss, theme, random, rank);
@@ -71,7 +71,7 @@ public static class BossGenerator
         boss.shieldRules.scalesWithHeroes = true;
         boss.shieldRules.markedShields = 1;
         boss.shieldRules.marks.Add(theme.Mark);
-        Add(boss, new BossMarkedShieldTrigger { mark = theme.Mark }, GetShieldName(theme.Status), "Das Schild zerbricht, aber etwas bleibt an dir hängen.",
+        Add(boss, new BossMarkedShieldTrigger { mark = theme.Mark }, GetShieldName(theme.Status), Texts.Get("Das Schild zerbricht, aber etwas bleibt an dir hängen."),
             Status(theme.Status, 1, BossTargetMode.ActivePlayer));
     }
 
@@ -101,76 +101,76 @@ public static class BossGenerator
     // Strong hits fill a bar that turns into damage.
     private static void AddRage(BossData boss)
     {
-        boss.variables.Add(new BossVariableData { name = "Zorn", hasLimits = true, max = 8 });
-        BossTrigger hit = Add(boss, new BossHitReactionTrigger { hitThreshold = 4 }, "Gereizt", "Das hat gesessen. Der Zorn wächst.", Change("Zorn", BossVariableChange.Add, 1));
+        boss.variables.Add(new BossVariableData { name = Texts.Get("Zorn"), hasLimits = true, max = 8 });
+        BossTrigger hit = Add(boss, new BossHitReactionTrigger { hitThreshold = 4 }, Texts.Get("Gereizt"), Texts.Get("Das hat gesessen. Der Zorn wächst."), Change(Texts.Get("Zorn"), BossVariableChange.Add, 1));
         hit.limit = TriggerLimit.OncePerHeroAndRound;
-        Add(boss, new BossRoundTrigger { timing = BossTriggerTiming.EvenRounds }, "Wutausbruch", "Der ganze Zorn bricht heraus.",
-            new BossDamagePlayersEffect { damage = Variable("Zorn") }, Change("Zorn", BossVariableChange.SetTo, 0));
-        boss.widgets.Add(new BossStepsWidget { title = "Zorn", symbol = BossWidgetSymbol.Claw, color = BossWidgetColor.Red, steps = 8, value = Variable("Zorn"), hint = "Gerade Runde: {zahl} Schaden für alle", hintValue = Variable("Zorn") });
-        boss.tips = "Starke Treffer machen den Boss zornig. Teilt euren Schaden gut ein, bevor eine gerade Runde endet.";
+        Add(boss, new BossRoundTrigger { timing = BossTriggerTiming.EvenRounds }, Texts.Get("Wutausbruch"), Texts.Get("Der ganze Zorn bricht heraus."),
+            new BossDamagePlayersEffect { damage = Variable(Texts.Get("Zorn")) }, Change(Texts.Get("Zorn"), BossVariableChange.SetTo, 0));
+        boss.widgets.Add(new BossStepsWidget { title = Texts.Get("Zorn"), symbol = BossWidgetSymbol.Claw, color = BossWidgetColor.Red, steps = 8, value = Variable(Texts.Get("Zorn")), hint = Texts.Get("Gerade Runde: {zahl} Schaden für alle"), hintValue = Variable(Texts.Get("Zorn")) });
+        boss.tips = Texts.Get("Starke Treffer machen den Boss zornig. Teilt euren Schaden gut ein, bevor eine gerade Runde endet.");
     }
 
     // A countdown the heroes can hold up with breaking shields.
     private static void AddBomb(BossData boss, int rank)
     {
-        boss.variables.Add(new BossVariableData { name = "Ausbruch in", start = 3, hasLimits = true, max = 9 });
-        Add(boss, new BossRoundTrigger(), "Es brodelt", "Der Ausbruch rückt näher.", Change("Ausbruch in", BossVariableChange.Subtract, 1));
+        boss.variables.Add(new BossVariableData { name = Texts.Get("Ausbruch in"), start = 3, hasLimits = true, max = 9 });
+        Add(boss, new BossRoundTrigger(), Texts.Get("Es brodelt"), Texts.Get("Der Ausbruch rückt näher."), Change(Texts.Get("Ausbruch in"), BossVariableChange.Subtract, 1));
         boss.shieldRules.markedShields = 2;
         boss.shieldRules.marks.Add(ShieldMark.Special);
-        Add(boss, new BossMarkedShieldTrigger { mark = ShieldMark.Special }, "Aufgehalten", "Ihr habt euch etwas Zeit verschafft.", Change("Ausbruch in", BossVariableChange.Add, 1));
-        Add(boss, new BossVariableTrigger { variable = "Ausbruch in", direction = BossVariableDirection.Falls, reaches = 0 }, "Ausbruch", "Jetzt bricht alles auf einmal heraus!",
-            Damage(6 + rank / 2, BossTargetMode.AllPlayers), Change("Ausbruch in", BossVariableChange.SetTo, 3));
-        boss.widgets.Add(new BossCountdownWidget { title = "Ausbruch", symbol = BossWidgetSymbol.Time, color = BossWidgetColor.Orange, value = Variable("Ausbruch in"), hint = "Runden" });
-        boss.tips = "Ein zerbrochenes Schild mit dem Stern schiebt den Ausbruch eine Runde hinaus.";
+        Add(boss, new BossMarkedShieldTrigger { mark = ShieldMark.Special }, Texts.Get("Aufgehalten"), Texts.Get("Ihr habt euch etwas Zeit verschafft."), Change(Texts.Get("Ausbruch in"), BossVariableChange.Add, 1));
+        Add(boss, new BossVariableTrigger { variable = Texts.Get("Ausbruch in"), direction = BossVariableDirection.Falls, reaches = 0 }, Texts.Get("Ausbruch"), Texts.Get("Jetzt bricht alles auf einmal heraus!"),
+            Damage(6 + rank / 2, BossTargetMode.AllPlayers), Change(Texts.Get("Ausbruch in"), BossVariableChange.SetTo, 3));
+        boss.widgets.Add(new BossCountdownWidget { title = Texts.Get("Ausbruch"), symbol = BossWidgetSymbol.Time, color = BossWidgetColor.Orange, value = Variable(Texts.Get("Ausbruch in")), hint = Texts.Get("Runden") });
+        boss.tips = Texts.Get("Ein zerbrochenes Schild mit dem Stern schiebt den Ausbruch eine Runde hinaus.");
     }
 
     // At half health another state begins.
     private static void AddSecondFace(BossData boss, Theme theme)
     {
-        boss.forms.Add(new BossFormData { name = "Entfesselt", attackBonus = 1, shields = new BossShieldSet { melee = 3, ranged = 3, magic = 3 }, shieldRules = { variation = 1 } });
-        Add(boss, new BossHealthTrigger { hpAtOrBelow = 50, unit = HealthUnit.Percent, immediately = true }, "Entfesselt", "Die Maske fällt. Jetzt wird es ernst.",
-            new BossEnterFormEffect { form = "Entfesselt" }, Status(theme.Status, 1, BossTargetMode.AllPlayers));
-        Add(boss, new BossRoundTrigger(), "Rasende Hiebe", "Ohne Maske kennt der Boss kein Halten.", Damage(2, BossTargetMode.AllPlayers))
-            .conditions.Add(new BossFormCondition { form = "Entfesselt" });
-        boss.tips = "Unter der Hälfte der Leben wird der Boss stärker, aber seine Schilde werden kleiner. Spart euch gute Karten dafür auf.";
+        boss.forms.Add(new BossFormData { name = Texts.Get("Entfesselt"), attackBonus = 1, shields = new BossShieldSet { melee = 3, ranged = 3, magic = 3 }, shieldRules = { variation = 1 } });
+        Add(boss, new BossHealthTrigger { hpAtOrBelow = 50, unit = HealthUnit.Percent, immediately = true }, Texts.Get("Entfesselt"), Texts.Get("Die Maske fällt. Jetzt wird es ernst."),
+            new BossEnterFormEffect { form = Texts.Get("Entfesselt") }, Status(theme.Status, 1, BossTargetMode.AllPlayers));
+        Add(boss, new BossRoundTrigger(), Texts.Get("Rasende Hiebe"), Texts.Get("Ohne Maske kennt der Boss kein Halten."), Damage(2, BossTargetMode.AllPlayers))
+            .conditions.Add(new BossFormCondition { form = Texts.Get("Entfesselt") });
+        boss.tips = Texts.Get("Unter der Hälfte der Leben wird der Boss stärker, aber seine Schilde werden kleiner. Spart euch gute Karten dafür auf.");
     }
 
     // A shell that takes the damage until it bursts.
     private static void AddArmour(BossData boss, int rank)
     {
-        boss.parts.Add(new BossPartData { name = "Panzer", health = 10 + rank, rule = BossPartRule.Blocks, damageToBoss = 2 });
-        Add(boss, new BossPartTrigger { part = "Panzer" }, "Panzer gesprengt", "Der Panzer springt auf. Darunter ist der Boss ganz weich.",
+        boss.parts.Add(new BossPartData { name = Texts.Get("Panzer"), health = 10 + rank, rule = BossPartRule.Blocks, damageToBoss = 2 });
+        Add(boss, new BossPartTrigger { part = Texts.Get("Panzer") }, Texts.Get("Panzer gesprengt"), Texts.Get("Der Panzer springt auf. Darunter ist der Boss ganz weich."),
             new BossAttackDownEffect { amount = Number(1) }, new BossLoseHealthEffect { amount = Number(4) });
-        boss.widgets.Add(new BossBarWidget { title = "Panzer", symbol = BossWidgetSymbol.Shield, color = BossWidgetColor.Grey, value = new BossEffectValue { mode = BossEffectValue.Mode.PartHealth, name = "Panzer" } });
-        boss.tips = "Solange der Panzer hält, verliert der Boss kaum Leben. Sprengt ihn zuerst.";
+        boss.widgets.Add(new BossBarWidget { title = Texts.Get("Panzer"), symbol = BossWidgetSymbol.Shield, color = BossWidgetColor.Grey, value = new BossEffectValue { mode = BossEffectValue.Mode.PartHealth, name = Texts.Get("Panzer") } });
+        boss.tips = Texts.Get("Solange der Panzer hält, verliert der Boss kaum Leben. Sprengt ihn zuerst.");
     }
 
     // Grows by half every round, and fire cards of the boss use it.
     private static void AddHeat(BossData boss)
     {
-        boss.variables.Add(new BossVariableData { name = "Hitze", type = BossVariableType.Decimal, start = 1, hasLimits = true, max = 9 });
-        Add(boss, new BossRoundTrigger(), "Hitzewelle", "Es wird immer heißer.", Change("Hitze", BossVariableChange.Multiply, 1.5f),
-            new BossDamagePlayersEffect { damage = Variable("Hitze"), targetMode = BossTargetMode.RandomPlayer });
-        BossTrigger cool = Add(boss, new BossCardPlayedTrigger { kind = BossCardKind.Healing }, "Abkühlung", "Die Heilung kühlt die Luft ab.", Change("Hitze", BossVariableChange.Divide, 2));
+        boss.variables.Add(new BossVariableData { name = Texts.Get("Hitze"), type = BossVariableType.Decimal, start = 1, hasLimits = true, max = 9 });
+        Add(boss, new BossRoundTrigger(), Texts.Get("Hitzewelle"), Texts.Get("Es wird immer heißer."), Change(Texts.Get("Hitze"), BossVariableChange.Multiply, 1.5f),
+            new BossDamagePlayersEffect { damage = Variable(Texts.Get("Hitze")), targetMode = BossTargetMode.RandomPlayer });
+        BossTrigger cool = Add(boss, new BossCardPlayedTrigger { kind = BossCardKind.Healing }, Texts.Get("Abkühlung"), Texts.Get("Die Heilung kühlt die Luft ab."), Change(Texts.Get("Hitze"), BossVariableChange.Divide, 2));
         cool.limit = TriggerLimit.OncePerRound;
-        boss.widgets.Add(new BossBarWidget { title = "Hitze", symbol = BossWidgetSymbol.Fire, color = BossWidgetColor.Orange, value = Variable("Hitze"), max = 9, hint = "Eine Heilung halbiert sie" });
-        boss.tips = "Die Hitze steigt jede Runde. Eine Heilung pro Runde halbiert sie.";
+        boss.widgets.Add(new BossBarWidget { title = Texts.Get("Hitze"), symbol = BossWidgetSymbol.Fire, color = BossWidgetColor.Orange, value = Variable(Texts.Get("Hitze")), max = 9, hint = Texts.Get("Eine Heilung halbiert sie") });
+        boss.tips = Texts.Get("Die Hitze steigt jede Runde. Eine Heilung pro Runde halbiert sie.");
     }
 
     private static void AddFlight(BossData boss, int rank)
     {
-        boss.forms.Add(new BossFormData { name = "In der Luft", immuneTo = { DamageType.Melee }, shields = new BossShieldSet { ranged = 2, magic = 2 } });
-        boss.parts.Add(new BossPartData { name = "Flügel", health = 8 + rank, form = "In der Luft" });
-        Add(boss, new BossRoundTrigger { phase = GamePhase.Planning }, "Abheben", "Der Boss schwingt sich in die Luft. Nahkampf erreicht ihn nicht mehr.",
-                new BossPartEffect { part = "Flügel", change = BossPartChange.Restore }, new BossEnterFormEffect { form = "In der Luft" })
+        boss.forms.Add(new BossFormData { name = Texts.Get("In der Luft"), immuneTo = { DamageType.Melee }, shields = new BossShieldSet { ranged = 2, magic = 2 } });
+        boss.parts.Add(new BossPartData { name = Texts.Get("Flügel"), health = 8 + rank, form = Texts.Get("In der Luft") });
+        Add(boss, new BossRoundTrigger { phase = GamePhase.Planning }, Texts.Get("Abheben"), Texts.Get("Der Boss schwingt sich in die Luft. Nahkampf erreicht ihn nicht mehr."),
+                new BossPartEffect { part = Texts.Get("Flügel"), change = BossPartChange.Restore }, new BossEnterFormEffect { form = Texts.Get("In der Luft") })
             .conditions.Add(new BossRoundCondition { from = 2, cycle = 3, position = 2 });
-        Add(boss, new BossPartTrigger { part = "Flügel" }, "Absturz", "Der Boss fällt euch vor die Füße.", new BossEnterFormEffect(), new BossLoseHealthEffect { amount = Number(5) });
+        Add(boss, new BossPartTrigger { part = Texts.Get("Flügel") }, Texts.Get("Absturz"), Texts.Get("Der Boss fällt euch vor die Füße."), new BossEnterFormEffect(), new BossLoseHealthEffect { amount = Number(5) });
         boss.widgets.Add(new BossBarWidget
         {
-            title = "Flügel", symbol = BossWidgetSymbol.Ranged, color = BossWidgetColor.Blue, hint = "Nur Fernkampf und Magie treffen",
-            value = new BossEffectValue { mode = BossEffectValue.Mode.PartHealth, name = "Flügel" }, conditions = { new BossFormCondition { form = "In der Luft" } }
+            title = Texts.Get("Flügel"), symbol = BossWidgetSymbol.Ranged, color = BossWidgetColor.Blue, hint = Texts.Get("Nur Fernkampf und Magie treffen"),
+            value = new BossEffectValue { mode = BossEffectValue.Mode.PartHealth, name = Texts.Get("Flügel") }, conditions = { new BossFormCondition { form = Texts.Get("In der Luft") } }
         });
-        boss.tips = "In der Luft treffen nur Fernkampf und Magie. Holt ihn herunter, dann verliert er Leben.";
+        boss.tips = Texts.Get("In der Luft treffen nur Fernkampf und Magie. Holt ihn herunter, dann verliert er Leben.");
     }
 
     // Smaller abilities, each at most once.
@@ -178,18 +178,18 @@ public static class BossGenerator
     {
         var ideas = new List<Action>
         {
-            () => Add(boss, new BossRoundTrigger { timing = BossTriggerTiming.OddRounds }, theme.Rain, "Niemand bleibt verschont.", Status(theme.Status, 1, BossTargetMode.AllPlayers)),
-            () => Add(boss, new BossRoundTrigger { timing = BossTriggerTiming.OddRounds }, "Jagd auf den Stärksten", "Der Boss sucht sich den größten Gegner.", Damage(4 + rank / 3, BossTargetMode.MostHealth)),
-            () => Add(boss, new BossHeroHurtTrigger(), "Blutdurst", "Jede Wunde stärkt den Boss.", new BossHealEffect { amount = Number(2 + rank / 3) }),
-            () => Add(boss, new BossCardPlayedTrigger { kind = BossCardKind.ExtraAction }, "Zu schnell", "Hast macht Fehler.", Damage(2, BossTargetMode.ActivePlayer)),
-            () => Add(boss, new BossRoundTrigger { phase = GamePhase.Planning, fromRound = 3 }, "Harte Schale", "Neue Schichten wachsen über die Schilde.", new BossShieldChangeEffect { amount = Number(1) }),
-            () => Add(boss, new BossRoundTrigger { timing = BossTriggerTiming.EvenRounds }, "Harte Wahl", "Der Boss lässt euch wählen. Nett ist das nicht.", new BossChoiceEffect
+            () => Add(boss, new BossRoundTrigger { timing = BossTriggerTiming.OddRounds }, theme.Rain, Texts.Get("Niemand bleibt verschont."), Status(theme.Status, 1, BossTargetMode.AllPlayers)),
+            () => Add(boss, new BossRoundTrigger { timing = BossTriggerTiming.OddRounds }, Texts.Get("Jagd auf den Stärksten"), Texts.Get("Der Boss sucht sich den größten Gegner."), Damage(4 + rank / 3, BossTargetMode.MostHealth)),
+            () => Add(boss, new BossHeroHurtTrigger(), Texts.Get("Blutdurst"), Texts.Get("Jede Wunde stärkt den Boss."), new BossHealEffect { amount = Number(2 + rank / 3) }),
+            () => Add(boss, new BossCardPlayedTrigger { kind = BossCardKind.ExtraAction }, Texts.Get("Zu schnell"), Texts.Get("Hast macht Fehler."), Damage(2, BossTargetMode.ActivePlayer)),
+            () => Add(boss, new BossRoundTrigger { phase = GamePhase.Planning, fromRound = 3 }, Texts.Get("Harte Schale"), Texts.Get("Neue Schichten wachsen über die Schilde."), new BossShieldChangeEffect { amount = Number(1) }),
+            () => Add(boss, new BossRoundTrigger { timing = BossTriggerTiming.EvenRounds }, Texts.Get("Harte Wahl"), Texts.Get("Der Boss lässt euch wählen. Nett ist das nicht."), new BossChoiceEffect
             {
-                question = "Was gibst du her?",
+                question = Texts.Get("Was gibst du her?"),
                 options =
                 {
-                    new BossChoiceOption { text = "1 Handkarte ablegen", effects = { new BossCardsEffect { action = BossCardAction.DiscardFromHand, cards = Number(1), targetMode = BossTargetMode.ActivePlayer } } },
-                    new BossChoiceOption { text = "3 Leben verlieren", effects = { Damage(3, BossTargetMode.ActivePlayer) } }
+                    new BossChoiceOption { text = Texts.Get("1 Handkarte ablegen"), effects = { new BossCardsEffect { action = BossCardAction.DiscardFromHand, cards = Number(1), targetMode = BossTargetMode.ActivePlayer } } },
+                    new BossChoiceOption { text = Texts.Get("3 Leben verlieren"), effects = { Damage(3, BossTargetMode.ActivePlayer) } }
                 }
             })
         };
@@ -214,7 +214,7 @@ public static class BossGenerator
     private static string GetShieldName(StatusEffectType type)
     {
         string name = GameText.GetName(type);
-        return name.EndsWith("ung") ? $"{name}sschild" : $"{name}schild";
+        return name.EndsWith("ung") ? Texts.Format($"{name}sschild") : Texts.Format($"{name}schild");
     }
 
     private static BossEffectValue Number(float value) => new BossEffectValue { constant = value };

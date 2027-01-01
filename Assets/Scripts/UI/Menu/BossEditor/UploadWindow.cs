@@ -37,9 +37,9 @@ public sealed class UploadWindow
     {
         List<BossProblem> problems = BossCheck.Run(boss.Data);
         if (problems.Count > 0)
-            _sheet.Message("Noch nicht bereit", string.Join("\n", problems.Select(problem => problem.Text)));
+            _sheet.Message(Texts.Get("Noch nicht bereit"), string.Join("\n", problems.Select(problem => problem.Text)));
         else if (boss.Data.bossName.Trim().Length > LongestBossName || boss.Data.bossName.IndexOfAny(new[] { '<', '>' }) >= 0)
-            _sheet.Message("Noch nicht bereit", $"Der Name darf höchstens {LongestBossName} Zeichen haben und kein < oder > enthalten.");
+            _sheet.Message(Texts.Get("Noch nicht bereit"), Texts.Format($"Der Name darf höchstens {LongestBossName} Zeichen haben und kein < oder > enthalten."));
         else if (!_service.IsSignedIn)
             AskToSignIn(boss);
         else
@@ -50,29 +50,29 @@ public sealed class UploadWindow
     {
         if (!_service.CanSignIn)
         {
-            _sheet.Message("Anmelden", "Anmelden geht nur in der Web-Version des Spiels.");
+            _sheet.Message(Texts.Get("Anmelden"), Texts.Get("Anmelden geht nur in der Web-Version des Spiels."));
             return;
         }
-        _sheet.Open("Anmelden", content =>
+        _sheet.Open(Texts.Get("Anmelden"), content =>
         {
-            EditorParts.Text(content, "ed-sheet-text", "Zum Hochladen braucht ihr ein Google-Konto. Zum Spielen nicht.\n\nEuer Name und eure Adresse bei Google werden niemandem gezeigt. Ihr denkt euch gleich einen eigenen Namen aus.");
-            EditorParts.Button(content, "Mit Google anmelden", "ed-wide-button", () => _service.SignIn(boss?.Id ?? string.Empty), "sign-in-button");
+            EditorParts.Text(content, "ed-sheet-text", Texts.Get("Zum Hochladen braucht ihr ein Google-Konto. Zum Spielen nicht.\n\nEuer Name und eure Adresse bei Google werden niemandem gezeigt. Ihr denkt euch gleich einen eigenen Namen aus."));
+            EditorParts.Button(content, Texts.Get("Mit Google anmelden"), "ed-wide-button", () => _service.SignIn(boss?.Id ?? string.Empty), "sign-in-button");
         }, isQuestion: true);
     }
 
-    private void AskForName(CustomBoss boss) => _sheet.Open("Boss hochladen", content =>
+    private void AskForName(CustomBoss boss) => _sheet.Open(Texts.Get("Boss hochladen"), content =>
     {
         string name = PlayerPrefs.GetString(NameKey, string.Empty);
         Button start = null;
-        EditorParts.Text(content, "ed-sheet-text", $"Danach kann jeder „{boss.Data.bossName}“ sehen, spielen und als Vorlage nehmen.");
-        EditorParts.Input(EditorParts.Row(content, "Euer Name als Erfinder"), name, false, typed =>
+        EditorParts.Text(content, "ed-sheet-text", Texts.Format($"Danach kann jeder „{boss.Data.bossName}“ sehen, spielen und als Vorlage nehmen."));
+        EditorParts.Input(EditorParts.Row(content, Texts.Get("Euer Name als Erfinder")), name, false, typed =>
         {
             name = typed;
             start.SetEnabled(IsGoodName(name));
         }, LongestName).name = "author-input";
-        EditorParts.Text(content, "ed-hint", "Ladet nur Bilder und Texte hoch, die ihr selbst gemacht habt oder benutzen dürft.");
+        EditorParts.Text(content, "ed-hint", Texts.Get("Ladet nur Bilder und Texte hoch, die ihr selbst gemacht habt oder benutzen dürft."));
         Label progress = EditorParts.Text(content, "ed-hint", string.Empty);
-        start = EditorParts.Button(content, "Hochladen", "ed-wide-button", () =>
+        start = EditorParts.Button(content, Texts.Get("Hochladen"), "ed-wide-button", () =>
         {
             start.SetEnabled(false);
             PlayerPrefs.SetString(NameKey, name.Trim());
@@ -85,7 +85,7 @@ public sealed class UploadWindow
 
     // Closing the window does not stop it.
     private void Upload(CustomBoss boss, string author, Label progress, Action onFailed) => _uploader.Upload(boss, author,
-        done => progress.text = $"Wird hochgeladen: {done * 100:F0} %", error =>
+        done => progress.text = Texts.Format($"Wird hochgeladen: {done * 100:F0} %"), error =>
     {
         bool isOpen = progress.panel != null;
         if (error.Length > 0 && isOpen)
@@ -98,16 +98,16 @@ public sealed class UploadWindow
             _sheet.Close();
         _onChanged();
         if (error.Length > 0)
-            _sheet.Message("Nicht hochgeladen", CommunityErrors.Describe(error));
+            _sheet.Message(Texts.Get("Nicht hochgeladen"), CommunityErrors.Describe(error));
         else if (isOpen)
-            _sheet.Message("Hochgeladen", $"„{boss.Data.bossName}“ steht jetzt unter „Alle Bosse“.");
+            _sheet.Message(Texts.Get("Hochgeladen"), Texts.Format($"„{boss.Data.bossName}“ steht jetzt unter „Alle Bosse“."));
     });
 
-    public void AskToRemove(CommunityEntry entry) => _sheet.Ask("Offline nehmen?", $"Danach kann niemand mehr „{entry.name}“ spielen. Auf diesem Gerät gespeicherte Bosse bleiben.", "Offline nehmen",
+    public void AskToRemove(CommunityEntry entry) => _sheet.Ask(Texts.Get("Offline nehmen?"), Texts.Format($"Danach kann niemand mehr „{entry.name}“ spielen. Auf diesem Gerät gespeicherte Bosse bleiben."), Texts.Get("Offline nehmen"),
         () => _uploader.Remove(entry, error =>
         {
             _onChanged();
             if (error.Length > 0)
-                _sheet.Message("Das ging nicht", CommunityErrors.Describe(error));
+                _sheet.Message(Texts.Get("Das ging nicht"), CommunityErrors.Describe(error));
         }));
 }

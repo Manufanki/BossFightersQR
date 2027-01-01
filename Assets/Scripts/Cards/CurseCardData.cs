@@ -38,6 +38,10 @@ public class CurseCardData : ScriptableObject
     public bool ForcesRandomCard => rule == CurseRule.TextOnly && description.Contains("zufällige");
     public bool ForcesDiscard => rule == CurseRule.TextOnly && description.Contains("abwerfen");
 
+    // In the language of the players.
+    public string Title => Texts.Get(cardName);
+    public string Text => Texts.Get(description);
+
     // The first line without the reminder when to discard the card.
-    public string EffectText => description.Split('\n')[0];
+    public string EffectText => Text.Split('\n')[0];
 }

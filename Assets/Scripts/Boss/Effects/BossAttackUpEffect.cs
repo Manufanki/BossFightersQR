@@ -22,7 +22,7 @@ public class BossAttackUpEffect : BossEffect
         int bonus = context.Evaluate(amount);
         BossTargets targets = context.GetTargets(targetMode);
         bool isForEverybody = targetMode == BossTargetMode.AllPlayers;
-        string text = $"Der Angriff steigt um {bonus} für {targets.Description}.";
+        string text = Texts.Format($"Der Angriff steigt um {bonus} für {targets.Description}.");
 
         return new PreparedBossEffect(text, amount.IsVariable || targets.IsRolled,
             () =>
@@ -30,7 +30,7 @@ public class BossAttackUpEffect : BossEffect
                 if (isForEverybody && duration == BossDuration.Lasting)
                     context.Boss.AddAttackBonus(bonus);
                 else if (!targets.IsKnown)
-                    context.ChooseHero($"Wählt {targets.Description}. {text}", player => context.Boss.AddAttackBonusForPlayer(player, bonus));
+                    context.ChooseHero(Texts.Format($"Wählt {targets.Description}. {text}"), player => context.Boss.AddAttackBonusForPlayer(player, bonus));
                 else
                     foreach (Player player in targets.Players)
                         if (!context.IsProtected(player))

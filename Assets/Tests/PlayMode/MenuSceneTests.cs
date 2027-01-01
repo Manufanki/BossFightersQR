@@ -65,6 +65,30 @@ public class MenuSceneTests
         yield return null;
     }
 
+    // The language is chosen in the menu and stays for the fight and the next start.
+    [UnityTest]
+    public IEnumerator TheGameSpeaksEnglishAfterChoosingIt()
+    {
+        string german = _root.Q("overview-list").Q<BannerCard>().Query<Label>().ToList().Select(label => label.text).First(text => text.Length > 0);
+        try
+        {
+            yield return Click("settings-button");
+            yield return Click("language-english-button");
+            yield return null;
+            yield return FindRoot();
+
+            Assert.That(Texts.Language, Is.EqualTo(Language.English));
+            Assert.That(_root.Query<Label>().ToList().Select(label => label.text), Does.Contain("Settings").And.Not.Contain("Einstellungen").And.Not.Contain(german));
+            yield return Click(_root.Q("overview-list").Q<BannerCard>());
+            yield return Click(_root.Q("boss-list").Q<BannerCard>());
+            Assert.That(_root.Q<Label>("legend-text").text, Does.Contain("training arena"));
+        }
+        finally
+        {
+            GameLanguage.Choose(Language.German);
+        }
+    }
+
     [UnityTest]
     public IEnumerator FromTheOverviewToTheFightAndBack()
     {

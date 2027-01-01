@@ -9,7 +9,7 @@ public class BossPoisonEffect : BossEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int count = context.Evaluate(tokens);
-        return new PreparedBossEffect($"Der Boss erhält {GameText.GetTokens(count, StatusEffectType.Poison)}.", tokens.IsVariable,
+        return new PreparedBossEffect(Texts.Format($"Der Boss erhält {GameText.GetTokens(count, StatusEffectType.Poison)}."), tokens.IsVariable,
             () => context.Boss.AddPoisonTokens(count));
     }
 

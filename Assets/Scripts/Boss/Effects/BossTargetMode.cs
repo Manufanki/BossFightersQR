@@ -37,7 +37,7 @@ public sealed class BossTargets
     public BossTargets(IEnumerable<Player> players, string description = null, bool isRolled = false, bool isKnown = true)
     {
         Players = players.ToArray();
-        Description = description ?? string.Join(" und ", Players.Select(player => player.DisplayName));
+        Description = description ?? string.Join(Texts.Get(" und "), Players.Select(player => player.DisplayName));
         IsRolled = isRolled;
         IsKnown = isKnown;
     }
@@ -52,29 +52,29 @@ public static class BossTargetModeExtensions
         switch (mode)
         {
             case BossTargetMode.ActivePlayer:
-                return active != null ? new BossTargets(new[] { active }) : new BossTargets(Array.Empty<Player>(), "den aktiven Helden");
+                return active != null ? new BossTargets(new[] { active }) : new BossTargets(Array.Empty<Player>(), Texts.Get("den aktiven Helden"));
             case BossTargetMode.RandomPlayer:
                 return new BossTargets(all.Count > 0 ? new[] { Draw(all, random) } : Array.Empty<Player>(), isRolled: true);
             case BossTargetMode.TwoRandomPlayers:
                 if (all.Count <= 2)
-                    return new BossTargets(all, "alle Helden");
+                    return new BossTargets(all, Texts.Get("alle Helden"));
                 Player first = Draw(all, random);
                 return new BossTargets(new[] { first, Draw(all.Where(player => player != first).ToArray(), random) }, isRolled: true);
             case BossTargetMode.OtherPlayers:
                 return new BossTargets(all.Where(player => player != active),
-                    active != null ? $"alle Helden außer {active.DisplayName}" : "alle anderen Helden");
+                    active != null ? Texts.Format($"alle Helden außer {active.DisplayName}") : Texts.Get("alle anderen Helden"));
             case BossTargetMode.MarkedPlayer:
-                return marked != null ? new BossTargets(new[] { marked }, isRolled: true) : new BossTargets(Array.Empty<Player>(), "niemanden");
+                return marked != null ? new BossTargets(new[] { marked }, isRolled: true) : new BossTargets(Array.Empty<Player>(), Texts.Get("niemanden"));
             case BossTargetMode.UnmarkedPlayers:
-                return new BossTargets(all.Where(player => player != marked), "alle anderen Helden");
+                return new BossTargets(all.Where(player => player != marked), Texts.Get("alle anderen Helden"));
             case BossTargetMode.MostHealth:
-                return FindExtreme(heroes, player => player.Health, "den Helden mit den meisten Leben", random);
+                return FindExtreme(heroes, player => player.Health, Texts.Get("den Helden mit den meisten Leben"), random);
             case BossTargetMode.LeastHealth:
-                return FindExtreme(heroes, player => -player.Health, "den Helden mit den wenigsten Leben", random);
+                return FindExtreme(heroes, player => -player.Health, Texts.Get("den Helden mit den wenigsten Leben"), random);
             case BossTargetMode.MostTokens:
-                return FindExtreme(heroes, player => Player.TokenTypes.Sum(player.GetTokens), "den Helden mit den meisten Markern", random);
+                return FindExtreme(heroes, player => Player.TokenTypes.Sum(player.GetTokens), Texts.Get("den Helden mit den meisten Markern"), random);
             default:
-                return new BossTargets(all, "alle Helden");
+                return new BossTargets(all, Texts.Get("alle Helden"));
         }
     }
 

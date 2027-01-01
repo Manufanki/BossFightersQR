@@ -6,7 +6,7 @@ using System.Collections.Generic;
 public interface IBossInteraction
 {
     void Tell(BossSymbol symbol, string title, string message, Action onDismissed = null);
-    void Ask(BossSymbol symbol, string title, string question, IReadOnlyList<ChoiceOption> options);
+    void Ask(BossSymbol symbol, string title, string question, IReadOnlyList<ChoiceOption> options, Question about);
     void ChooseHero(BossSymbol symbol, string title, string prompt, Action<Player> onChosen);
     void ExecutePlannedAttacks(bool planNewAttacks);
 }

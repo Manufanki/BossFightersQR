@@ -21,7 +21,7 @@ public sealed class GroupListScreen : MenuScreen
         _list = root.Q("group-list");
         BindClick(root.Q<Button>("group-list-back-button"), onBack);
         TextField code = root.Q<TextField>("lobby-code-input");
-        code.textEdition.placeholder = "Code der Lobby";
+        code.textEdition.placeholder = Texts.Get("Code der Lobby");
         code.value = string.Empty;
         BindClick(root.Q<Button>("join-lobby-button"), () =>
         {
@@ -34,8 +34,8 @@ public sealed class GroupListScreen : MenuScreen
     public void Refresh()
     {
         _hint.text = _groups.Groups.Count == 0
-            ? "Legt eine Gruppe an. Sie merkt sich eure Helden, eure Plätze, euren Rang und die besiegten Bosse."
-            : "Wer spielt? Tippt auf eure Gruppe.";
+            ? Texts.Get("Legt eine Gruppe an. Sie merkt sich eure Helden, eure Plätze, euren Rang und die besiegten Bosse.")
+            : Texts.Get("Wer spielt? Tippt auf eure Gruppe.");
         _list.Clear();
         foreach (HeroGroup group in _groups.Groups)
             _list.Add(CreateRow(group));
@@ -57,14 +57,14 @@ public sealed class GroupListScreen : MenuScreen
         choose.Add(text);
         row.Add(choose);
 
-        var edit = new Button(() => _onEdit(group)) { name = "edit-group-button", text = "Ändern" };
+        var edit = new Button(() => _onEdit(group)) { name = "edit-group-button", text = Texts.Get("Ändern") };
         edit.AddToClassList("group-edit");
         row.Add(edit);
         return row;
     }
 
     private static string DescribeMembers(HeroGroup group) => group.members.Count == 0
-        ? "Noch keine Helden"
+        ? Texts.Get("Noch keine Helden")
         : string.Join(", ", group.members.Select(member =>
             string.IsNullOrWhiteSpace(member.name) ? GameText.GetName(member.hero, member.heroClass) : member.name));
 

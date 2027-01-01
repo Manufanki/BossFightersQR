@@ -96,7 +96,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             HandleBossHealthChanged();
         };
         Boss.OnHitIgnored += type => _stepQueue.EnqueueNext(new MessagePopupStep(Boss.BossName,
-            $"{GameText.GetPrefix(type)}angriffe erreichen den Boss gerade nicht."));
+            Texts.Format($"{GameText.GetPrefix(type)}angriffe erreichen den Boss gerade nicht.")));
         Boss.OnShieldDestroyed += (type, mark) => Log($"Boss {type} shield destroyed!");
         Boss.OnShieldBroken += HandleShieldBroken;
         Boss.OnPoisonTokensChanged += tokens => Log($"Boss poison tokens: {tokens}");
@@ -105,13 +105,13 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
 
         var phases = new List<IGamePhase>
         {
-            new PlanningPhase(setup.PhaseInstructions.planning),
-            new ShieldPhase(setup.PhaseInstructions.shield),
-            new ActionPhase(_players, setup.ActionsPerPlayer, setup.PhaseInstructions.action),
-            new AttackPhase(setup.PhaseInstructions.attack),
-            new StatusPhase(setup.PhaseInstructions.status),
-            new DropCardsPhase(setup.PhaseInstructions.dropCards),
-            new DrawCardsPhase(setup.PhaseInstructions.drawCards, setup.PhaseInstructions.status, setup.PhaseInstructions.dropCards)
+            new PlanningPhase(Texts.Get(setup.PhaseInstructions.planning)),
+            new ShieldPhase(Texts.Get(setup.PhaseInstructions.shield)),
+            new ActionPhase(_players, setup.ActionsPerPlayer, Texts.Get(setup.PhaseInstructions.action)),
+            new AttackPhase(Texts.Get(setup.PhaseInstructions.attack)),
+            new StatusPhase(Texts.Get(setup.PhaseInstructions.status)),
+            new DropCardsPhase(Texts.Get(setup.PhaseInstructions.dropCards)),
+            new DrawCardsPhase(Texts.Get(setup.PhaseInstructions.drawCards), Texts.Get(setup.PhaseInstructions.status), Texts.Get(setup.PhaseInstructions.dropCards))
         };
 
         _phaseStateMachine = new PhaseStateMachine(phases);
@@ -190,7 +190,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             return;
 
         if (Round == data.enrageRound)
-            Enqueue(new MessagePopupStep("Wut", $"{Boss.BossName} wird wütend! Ab jetzt steigen alle Angriffe jede Runde um {data.enrageAttack}.") { Symbol = BossSymbol.Time });
+            Enqueue(new MessagePopupStep(Texts.Get("Wut"), Texts.Format($"{Boss.BossName} wird wütend! Ab jetzt steigen alle Angriffe jede Runde um {data.enrageAttack}.")) { Symbol = BossSymbol.Time });
         Boss.AddAttackBonus(data.enrageAttack);
     }
 
@@ -232,7 +232,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     private void HandleBossTriggerPrevented(BossTrigger trigger)
     {
         Log($"Boss trigger prevented: {trigger.triggerName}");
-        Enqueue(new MessagePopupStep("Verhindert!", "Der Boss wollte eine Zeit-Fähigkeit einsetzen. Eure Karte hat sie verhindert.") { Symbol = BossSymbol.Time });
+        Enqueue(new MessagePopupStep(Texts.Get("Verhindert!"), Texts.Get("Der Boss wollte eine Zeit-Fähigkeit einsetzen. Eure Karte hat sie verhindert.")) { Symbol = BossSymbol.Time });
     }
 
     // Heroes with a matching card may first prevent the ability for themselves.
@@ -249,35 +249,35 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
 
         foreach (Player holder in holders)
             _stepQueue.EnqueueNext(new ChoiceStep(trigger.triggerName,
-                () => $"{holder.DisplayName}: Möchtest du den Fluch des Raben ablegen, damit dich diese Fähigkeit nicht trifft?",
+                () => Texts.Format($"{holder.DisplayName}: Möchtest du den Fluch des Raben ablegen, damit dich diese Fähigkeit nicht trifft?"),
                 new[]
                 {
-                    new ChoiceOption("Ja", () =>
+                    new ChoiceOption(Texts.Get("Ja"), () =>
                     {
                         holder.RemoveWard(Ward.RecurringAbility);
                         Table?.DiscardUsedWards();
                         prepared.Protect(holder);
                     }),
-                    new ChoiceOption("Nein")
-                }) { Symbol = trigger.Symbol, Hero = holder });
+                    new ChoiceOption(Texts.Get("Nein"))
+                }) { Symbol = trigger.Symbol, Hero = holder, Question = new Question(QuestionKind.PreventAbility, hero: holder) });
         _stepQueue.EnqueueNext(new ActionStep(prepared.Apply));
     }
 
     private void AskToPreventDamage(Player victim, int amount, Action lose)
     {
         Player FindHolder() => _players.FirstOrDefault(player => player.HasWard(Ward.HealthLoss));
-        _stepQueue.EnqueueNext(new ChoiceStep("Träne des Mitleids",
-            () => $"{victim.DisplayName} verliert {amount} Leben. Möchte {FindHolder().DisplayName} die Träne des Mitleids ablegen, um das zu verhindern?",
+        _stepQueue.EnqueueNext(new ChoiceStep(Texts.Get("Träne des Mitleids"),
+            () => Texts.Format($"{victim.DisplayName} verliert {amount} Leben. Möchte {FindHolder().DisplayName} die Träne des Mitleids ablegen, um das zu verhindern?"),
             new[]
             {
-                new ChoiceOption("Ja", () =>
+                new ChoiceOption(Texts.Get("Ja"), () =>
                 {
                     FindHolder().RemoveWard(Ward.HealthLoss);
                     Table?.DiscardUsedWards();
                 }),
-                new ChoiceOption("Nein", lose)
+                new ChoiceOption(Texts.Get("Nein"), lose)
             },
-            () => FindHolder() != null, lose) { Hero = FindHolder() });
+            () => FindHolder() != null, lose) { Hero = FindHolder(), Question = new Question(QuestionKind.PreventLoss, amount, victim) });
     }
 
     // Ability of the mage.
@@ -286,8 +286,8 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         if (!player.Has(ClassType.Mage))
             return;
         _stepQueue.EnqueueNext(!UsesVirtualCards(player)
-            ? new MessagePopupStep(player.DisplayName, "Du hast Leben verloren und darfst 1 Karte ziehen.")
-            : new MessagePopupStep(player.DisplayName, "Du hast Leben verloren und ziehst 1 Karte.", () => Table.Draw(player, 1)) { IsOptional = () => true });
+            ? new MessagePopupStep(player.DisplayName, Texts.Get("Du hast Leben verloren und darfst 1 Karte ziehen."))
+            : new MessagePopupStep(player.DisplayName, Texts.Get("Du hast Leben verloren und ziehst 1 Karte."), () => Table.Draw(player, 1)) { IsOptional = () => true });
     }
 
     // Ability of the halfling. Only cards of the current player break shields.
@@ -295,7 +295,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     {
         if (CurrentPhase == GamePhase.Action && CurrentPlayer != null && CurrentPlayer.Has(HeroType.Halfing))
             _stepQueue.EnqueueNext(new MessagePopupStep(CurrentPlayer.DisplayName,
-                $"Du hast einen Schild zerstört. Der Boss verliert {HeroAbilities.HalflingShieldDamage} Leben.",
+                Texts.Format($"Du hast einen Schild zerstört. Der Boss verliert {HeroAbilities.HalflingShieldDamage} Leben."),
                 () => Boss.LoseHP(HeroAbilities.HalflingShieldDamage)) { IsOptional = () => true, CanContinueWithCard = true });
     }
 
@@ -303,7 +303,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     internal void RevealCurses()
     {
         foreach ((Player player, CurseCardData curse) in Heroes.DrawCurses())
-            Enqueue(new MessagePopupStep($"{curse.cardName}: {player.DisplayName}", curse.description,
+            Enqueue(new MessagePopupStep($"{curse.Title}: {player.DisplayName}", curse.Text,
                 () => Heroes.RevealCurse(player, curse)));
     }
 
@@ -315,9 +315,9 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         foreach (IGrouping<bool, Player> group in _players.Where(player => player.GetTokens(StatusEffectType.Panic) > 0).GroupBy(UsesVirtualCards))
         {
             string names = string.Join(", ", group.Select(player => player.DisplayName));
-            _stepQueue.EnqueueNext(new MessagePopupStep("Panik", group.Key
-                ? $"{names}: Solange ihr Panik habt, entscheidet der Zufall, welche Handkarte ihr spielt. Jede gespielte Handkarte entfernt 1 Panikmarker."
-                : $"{names}: Mischt eure Handkarten und spielt eine zufällige, solange ihr Panik habt. Jede gespielte Handkarte entfernt 1 Panikmarker."));
+            _stepQueue.EnqueueNext(new MessagePopupStep(Texts.Get("Panik"), group.Key
+                ? Texts.Format($"{names}: Solange ihr Panik habt, entscheidet der Zufall, welche Handkarte ihr spielt. Jede gespielte Handkarte entfernt 1 Panikmarker.")
+                : Texts.Format($"{names}: Mischt eure Handkarten und spielt eine zufällige, solange ihr Panik habt. Jede gespielte Handkarte entfernt 1 Panikmarker.")));
         }
     }));
 
@@ -333,9 +333,9 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         foreach (CurseCardData curse in player.Curses.Where(curse => curse.rule == CurseRule.ForEachHandCard && card.Contains(curse.handCards)).ToArray())
         {
             string consequence = curse.token == StatusEffectType.None
-                ? $"verliert {curse.amount} Leben"
-                : $"erhält {GameText.GetTokens(curse.amount, curse.token)}";
-            Enqueue(new MessagePopupStep("Fluch", $"{player.DisplayName} {consequence}.", () => Heroes.Suffer(player, curse)));
+                ? Texts.Format($"verliert {curse.amount} Leben")
+                : Texts.Format($"erhält {GameText.GetTokens(curse.amount, curse.token)}");
+            Enqueue(new MessagePopupStep(Texts.Get("Fluch"), $"{player.DisplayName} {consequence}.", () => Heroes.Suffer(player, curse)));
         }
     }
 
@@ -388,10 +388,10 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         _stepQueue.Close();
         Dialogs.CloseAll();
         string message = outcome == GameOutcome.Victory
-            ? $"{Boss.BossName} ist in Runde {Round} besiegt. Ihr habt gewonnen!"
-            : $"{Boss.BossName} hat euch in Runde {Round} besiegt.";
+            ? Texts.Format($"{Boss.BossName} ist in Runde {Round} besiegt. Ihr habt gewonnen!")
+            : Texts.Format($"{Boss.BossName} hat euch in Runde {Round} besiegt.");
         Log(message);
-        Dialogs.RequestMessage(outcome == GameOutcome.Victory ? "Sieg!" : "Niederlage", message);
+        Dialogs.RequestMessage(outcome == GameOutcome.Victory ? Texts.Get("Sieg!") : Texts.Get("Niederlage"), message);
         OnGameEnded?.Invoke(outcome);
         UpdateScanWindow();
     }
@@ -474,11 +474,11 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             CanContinueWithCard = kind != CardMessage.Prompt
         });
 
-    void ICardInteraction.ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options) =>
-        Enqueue(new ChoiceStep(title, () => message, options) { Hero = CurrentPlayer });
+    void ICardInteraction.ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options, Question about) =>
+        Enqueue(new ChoiceStep(title, () => message, options) { Hero = CurrentPlayer, Question = about });
 
-    void ICardInteraction.SelectPlayer(string prompt, Action<Player> onSelected, Func<Player, bool> canSelect) =>
-        Enqueue(new PlayerSelectionStep(onSelected, canSelect, prompt) { Hero = CurrentPlayer });
+    void ICardInteraction.SelectPlayer(string prompt, Question about, Action<Player> onSelected, Func<Player, bool> canSelect) =>
+        Enqueue(new PlayerSelectionStep(onSelected, canSelect, prompt) { Hero = CurrentPlayer, Question = about });
 
     void ICardInteraction.SelectShield(string prompt, Action<ShieldType> onSelected) =>
         Enqueue(new ShieldSelectionStep(onSelected, prompt) { Hero = CurrentPlayer });
@@ -505,8 +505,8 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     void IBossInteraction.Tell(BossSymbol symbol, string title, string message, Action onDismissed) =>
         _stepQueue.EnqueueNext(new MessagePopupStep(title, message, onDismissed) { Symbol = symbol });
 
-    void IBossInteraction.Ask(BossSymbol symbol, string title, string question, IReadOnlyList<ChoiceOption> options) =>
-        _stepQueue.EnqueueNext(new ChoiceStep(title, () => question, options) { Symbol = symbol });
+    void IBossInteraction.Ask(BossSymbol symbol, string title, string question, IReadOnlyList<ChoiceOption> options, Question about) =>
+        _stepQueue.EnqueueNext(new ChoiceStep(title, () => question, options) { Symbol = symbol, Question = about });
 
     void IBossInteraction.ChooseHero(BossSymbol symbol, string title, string prompt, Action<Player> onChosen)
     {
@@ -643,16 +643,15 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         if (!_cardRegistry.TryGetCard(qrId, out CardData card))
         {
             Log($"No card registered for QR ID '{qrId}'.");
-            ShowRefusal("Unbekannte Karte", $"Zu diesem QR-Code gibt es keine Karte: {qrId}");
+            ShowRefusal(Texts.Get("Unbekannte Karte"), Texts.Format($"Zu diesem QR-Code gibt es keine Karte: {qrId}"));
             return false;
         }
 
         if (!CanCurrentPlayerUseCard(card))
         {
-            string message = $"Die Karte ist nur für {GameText.GetName(card.heroType, card.classType)}, " +
-                $"nicht für {CurrentPlayer.DisplayName}.";
+            string message = Texts.Format($"Die Karte ist nur für {GameText.GetName(card.heroType, card.classType)}, nicht für {CurrentPlayer.DisplayName}.");
             Log($"Card '{card.cardName}' cannot be played: {message}");
-            ShowRefusal("Karte passt nicht", message);
+            ShowRefusal(Texts.Get("Karte passt nicht"), message);
             return false;
         }
 

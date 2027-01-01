@@ -10,8 +10,8 @@ public class BossAttackDownEffect : BossEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int reduction = context.Evaluate(amount);
-        string until = duration == BossDuration.Lasting ? "für den restlichen Kampf" : "für diese Runde";
-        return new PreparedBossEffect($"Die Angriffe des Bosses sinken {until} um {reduction}.", amount.IsVariable, () =>
+        string until = duration == BossDuration.Lasting ? Texts.Get("für den restlichen Kampf") : Texts.Get("für diese Runde");
+        return new PreparedBossEffect(Texts.Format($"Die Angriffe des Bosses sinken {until} um {reduction}."), amount.IsVariable, () =>
         {
             if (duration == BossDuration.Lasting)
                 context.Boss.ReduceAttackBonus(reduction);

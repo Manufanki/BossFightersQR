@@ -20,8 +20,8 @@ public class BossShieldChangeEffect : BossEffect
     {
         int value = context.Evaluate(amount);
         ShieldType[] types = Choose(context).ToArray();
-        string names = types.Length == ShieldSet.AllTypes.Length ? "Alle Schilde" : string.Join(", ", types.Select(GameText.GetShieldName));
-        string text = types.Length == 0 ? "Kein Schild verändert sich." : $"{names}: {Describe(value)}.";
+        string names = types.Length == ShieldSet.AllTypes.Length ? Texts.Get("Alle Schilde") : string.Join(", ", types.Select(GameText.GetShieldName));
+        string text = types.Length == 0 ? Texts.Get("Kein Schild verändert sich.") : $"{names}: {Describe(value)}.";
         return new PreparedBossEffect(text, amount.IsVariable || shields > BossShieldChoice.Magic, () =>
         {
             foreach (ShieldType type in types)
@@ -35,7 +35,7 @@ public class BossShieldChangeEffect : BossEffect
     }
 
     private string Describe(int value) =>
-        change == BossShieldChange.SetTo ? $"steigen auf {value}" : change == BossShieldChange.Raise ? $"+{value}" : $"-{value}";
+        change == BossShieldChange.SetTo ? Texts.Format($"steigen auf {value}") : change == BossShieldChange.Raise ? $"+{value}" : $"-{value}";
 
     private IEnumerable<ShieldType> Choose(IBossEffectContext context)
     {

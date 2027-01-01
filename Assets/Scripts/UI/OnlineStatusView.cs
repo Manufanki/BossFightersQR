@@ -25,8 +25,8 @@ public sealed class OnlineStatusView : UiView
 
     private void Refresh()
     {
-        string text = !_fight.HasConnection ? "Keine Verbindung. Es geht weiter, sobald du wieder online bist."
-            : _fight.IsOutOfStep ? "Eure Geräte zeigen nicht denselben Kampf. Ladet alle die Seite neu."
+        string text = !_fight.HasConnection ? Texts.Get("Keine Verbindung. Es geht weiter, sobald du wieder online bist.")
+            : _fight.IsOutOfStep ? Texts.Get("Eure Geräte zeigen nicht denselben Kampf. Ladet alle die Seite neu.")
             : string.Empty;
         _status.text = text;
         SetVisible(_status, text.Length > 0);

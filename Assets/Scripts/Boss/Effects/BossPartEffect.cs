@@ -19,7 +19,7 @@ public class BossPartEffect : BossEffect
     {
         int value = context.Evaluate(amount);
         BossPart[] parts = Choose(context.Boss).ToArray();
-        string names = parts.Length > 0 ? string.Join(", ", parts.Select(found => found.Name)) : "Kein Körperteil";
+        string names = parts.Length > 0 ? string.Join(", ", parts.Select(found => found.Name)) : Texts.Get("Kein Körperteil");
         return new PreparedBossEffect($"{names}: {Describe(value)}.", amount.IsVariable || string.IsNullOrEmpty(part), () =>
         {
             foreach (BossPart found in parts)
@@ -50,10 +50,10 @@ public class BossPartEffect : BossEffect
     {
         switch (change)
         {
-            case BossPartChange.Heal: return $"+{value} Leben";
-            case BossPartChange.Damage: return $"-{value} Leben";
-            case BossPartChange.Defeat: return "besiegt";
-            default: return "wieder da";
+            case BossPartChange.Heal: return Texts.Format($"+{value} Leben");
+            case BossPartChange.Damage: return Texts.Format($"-{value} Leben");
+            case BossPartChange.Defeat: return Texts.Get("besiegt");
+            default: return Texts.Get("wieder da");
         }
     }
 

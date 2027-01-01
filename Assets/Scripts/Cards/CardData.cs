@@ -26,6 +26,13 @@ public class CardData : ScriptableObject
     [Tooltip("Effects resolve from top to bottom when this card is played.")]
     [SerializeReference] public List<CardEffect> effects = new List<CardEffect>();
 
+    // In the language of the players. Rules and saves use the German fields.
+    public string Title => IsMadeByPlayers ? cardName : Texts.Get(cardName);
+    public string Text => IsMadeByPlayers ? description : Texts.Get(description);
+
+    // Such a card stays in the language of its inventor.
+    public bool IsMadeByPlayers { get; set; }
+
     // None as type stands for any type. Losses of life and poison do not count as attacks.
     public bool Contains(CardKind kind, DamageType type = DamageType.None)
     {

@@ -9,7 +9,7 @@ public sealed class DisplaysTab : EditorTab
     private int _index;
     private VisualElement _test;
 
-    public override string Title => "Anzeigen";
+    public override string Title => Texts.Get("Anzeigen");
     public override string Name => "displays";
     public override BossArea? Area => BossArea.Displays;
 
@@ -21,7 +21,7 @@ public sealed class DisplaysTab : EditorTab
 
     public override void BuildList(VisualElement list)
     {
-        EditorParts.Button(list, "+ Neue Anzeige", "ed-wide-button", () => Tools.Blocks.PickKind<BossWidget>("Neue Anzeige", Add), "add-display");
+        EditorParts.Button(list, Texts.Get("+ Neue Anzeige"), "ed-wide-button", () => Tools.Blocks.PickKind<BossWidget>(Texts.Get("Neue Anzeige"), Add), "add-display");
         List<BossProblem> problems = BossCheck.Run(Boss);
         for (int i = 0; i < Boss.widgets.Count; i++)
         {
@@ -58,7 +58,7 @@ public sealed class DisplaysTab : EditorTab
         BossWidget widget = Current;
         if (widget == null)
         {
-            EditorParts.Panel(form, "Noch keine Anzeige", "Anzeigen machen auf dem Kampfbild sichtbar, was sich der Boss merkt. Ohne sie stehen Variablen und Körperteile als Text unter seinem Namen.");
+            EditorParts.Panel(form, Texts.Get("Noch keine Anzeige"), Texts.Get("Anzeigen machen auf dem Kampfbild sichtbar, was sich der Boss merkt. Ohne sie stehen Variablen und Körperteile als Text unter seinem Namen."));
             return;
         }
 
@@ -72,16 +72,16 @@ public sealed class DisplaysTab : EditorTab
         if (widget.Slots.Count > 1)
             Tools.Fields.AddRow(what, target, target.Find("slot"));
         else
-            EditorParts.Text(what, "ed-hint", $"Platz: {BossWords.GetName(widget.Slots[0])}");
+            EditorParts.Text(what, "ed-hint", Texts.Format($"Platz: {BossWords.GetName(widget.Slots[0])}"));
 
-        VisualElement look = EditorParts.Panel(form, "Aussehen");
-        AddSwatches(look, "Farbe", typeof(BossWidgetColor), widget.color, color => $"widget-color--{color.ToString().ToLowerInvariant()}", color => widget.color = (BossWidgetColor)color);
-        AddSwatches(look, "Symbol", typeof(BossWidgetSymbol), widget.symbol, symbol => $"widget-symbol--{symbol.ToString().ToLowerInvariant()}", symbol => widget.symbol = (BossWidgetSymbol)symbol);
+        VisualElement look = EditorParts.Panel(form, Texts.Get("Aussehen"));
+        AddSwatches(look, Texts.Get("Farbe"), typeof(BossWidgetColor), widget.color, color => $"widget-color--{color.ToString().ToLowerInvariant()}", color => widget.color = (BossWidgetColor)color);
+        AddSwatches(look, Texts.Get("Symbol"), typeof(BossWidgetSymbol), widget.symbol, symbol => $"widget-symbol--{symbol.ToString().ToLowerInvariant()}", symbol => widget.symbol = (BossWidgetSymbol)symbol);
 
         if (widget is BossPartsWidget parts)
             AddParts(form, parts);
 
-        VisualElement hint = EditorParts.Panel(form, "Hinweis", "{zahl} steht für einen Wert, den du darunter wählst.");
+        VisualElement hint = EditorParts.Panel(form, Texts.Get("Hinweis"), Texts.Get("{zahl} steht für einen Wert, den du darunter wählst."));
         TextField text = EditorParts.Input(hint, widget.hint, false, _ => { });
         text.isDelayed = true;
         text.RegisterValueChangedCallback(change =>
@@ -90,10 +90,10 @@ public sealed class DisplaysTab : EditorTab
             Draft.Touch();
             Tools.Refresh();
         });
-        if ((widget.hint ?? string.Empty).Contains("{zahl}"))
+        if ((widget.hint ?? string.Empty).Replace("{number}", "{zahl}").Contains("{zahl}"))
             Tools.Fields.AddRow(hint, target, target.Find("hintValue"));
 
-        Tools.Blocks.AddList(EditorParts.Panel(form, "Nur sichtbar, wenn"), widget.conditions, "Bedingung", Tools.Refresh);
+        Tools.Blocks.AddList(EditorParts.Panel(form, Texts.Get("Nur sichtbar, wenn")), widget.conditions, Texts.Get("Bedingung"), Tools.Refresh);
         AddListButtons(form, Boss.widgets, _index, index => _index = index, BossFormat.Copy, delete => delete());
     }
 
@@ -122,20 +122,20 @@ public sealed class DisplaysTab : EditorTab
 
     private void AddParts(VisualElement form, BossPartsWidget widget)
     {
-        VisualElement panel = EditorParts.Panel(form, "Körperteile");
+        VisualElement panel = EditorParts.Panel(form, Texts.Get("Körperteile"));
         foreach (BossPartEntry entry in widget.parts.ToArray())
         {
             VisualElement box = EditorParts.Box("ed-branch", panel);
             var target = new FieldTarget(entry, Tools.Refresh);
             Tools.Fields.AddRows(box, target, "part", "label", "hint", "defeatedHint");
-            EditorParts.Button(box, "Entfernen", "ed-add", () =>
+            EditorParts.Button(box, Texts.Get("Entfernen"), "ed-add", () =>
             {
                 widget.parts.Remove(entry);
                 Draft.Touch();
                 Tools.Refresh();
             });
         }
-        EditorParts.Button(panel, "+ Körperteil", "ed-add", () => Tools.Fields.PickName("Körperteil", BossLink.Part, null, null, name =>
+        EditorParts.Button(panel, Texts.Get("+ Körperteil"), "ed-add", () => Tools.Fields.PickName(Texts.Get("Körperteil"), BossLink.Part, null, null, name =>
         {
             widget.parts.Add(new BossPartEntry { part = name });
             Draft.Touch();
@@ -164,7 +164,7 @@ public sealed class DisplaysTab : EditorTab
             bool isYesNo = variable.type == BossVariableType.YesNo;
             float min = isYesNo ? 0 : variable.hasLimits ? variable.min : 0;
             float most = isYesNo ? 1 : variable.hasLimits && variable.max <= 30 ? variable.max : Current is BossBarWidget bar && bar.max > 0 ? bar.max : Current is BossStepsWidget steps ? steps.steps + 2 : 20;
-            EditorParts.Slider(_test, $"Testen: {name}", (float)variable.Start, min, Math.Max(min + 1, most), value => variable.Describe(BossController.FitVariable(variable, BossNumber.From(value))),
+            EditorParts.Slider(_test, Texts.Format($"Testen: {name}"), (float)variable.Start, min, Math.Max(min + 1, most), value => variable.Describe(BossController.FitVariable(variable, BossNumber.From(value))),
                 value => Tools.Preview.Session?.Boss.SetVariable(name, BossNumber.From(value)));
         }
     }

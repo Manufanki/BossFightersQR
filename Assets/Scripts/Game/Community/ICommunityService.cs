@@ -38,15 +38,15 @@ public static class CommunityErrors
     {
         switch (error)
         {
-            case NoConnection: return "Der Server ist gerade nicht erreichbar. Versucht es gleich noch einmal.";
-            case SignIn: return "Die Anmeldung ist abgelaufen. Meldet euch bitte neu an.";
-            case Unknown: return "Diesen Boss gibt es nicht mehr.";
-            case TooLarge: return "Der Boss ist zu groß. Entfernt ein paar Reaktionen oder Bilder.";
-            case TooMany: return "Mehr als 20 Bosse pro Person gehen nicht. Nehmt zuerst einen anderen offline.";
-            case Full: return "Auf dem Server ist gerade kein Platz mehr, oder eure Bilder brauchen zu viel davon.";
-            case NameTaken: return "Diesen Namen hat schon jemand anderes. Nehmt bitte einen anderen.";
-            case Unreadable: return "Dieser Boss braucht eine neuere Version des Spiels. Ladet die Seite neu.";
-            default: return "Der Server hat den Boss nicht angenommen.";
+            case NoConnection: return Texts.Get("Der Server ist gerade nicht erreichbar. Versucht es gleich noch einmal.");
+            case SignIn: return Texts.Get("Die Anmeldung ist abgelaufen. Meldet euch bitte neu an.");
+            case Unknown: return Texts.Get("Diesen Boss gibt es nicht mehr.");
+            case TooLarge: return Texts.Get("Der Boss ist zu groß. Entfernt ein paar Reaktionen oder Bilder.");
+            case TooMany: return Texts.Get("Mehr als 20 Bosse pro Person gehen nicht. Nehmt zuerst einen anderen offline.");
+            case Full: return Texts.Get("Auf dem Server ist gerade kein Platz mehr, oder eure Bilder brauchen zu viel davon.");
+            case NameTaken: return Texts.Get("Diesen Namen hat schon jemand anderes. Nehmt bitte einen anderen.");
+            case Unreadable: return Texts.Get("Dieser Boss braucht eine neuere Version des Spiels. Ladet die Seite neu.");
+            default: return Texts.Get("Der Server hat den Boss nicht angenommen.");
         }
     }
 }

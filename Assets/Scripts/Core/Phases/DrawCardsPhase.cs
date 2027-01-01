@@ -37,8 +37,8 @@ public sealed class DrawCardsPhase : PopupPhase
         HeroTracker heroes = session.Heroes;
         Player[] limited = heroes.Players.Where(player => !player.HasKnownCards && player.HandLimitReduction > 0).ToArray();
         if (heroes.IsAutomatic && limited.Length > 0)
-            session.Enqueue(new MessagePopupStep("Handkartenlimit", string.Join("\n", limited.Select(player =>
-                $"{player.DisplayName}: Dein Handkartenlimit ist um {player.HandLimitReduction} kleiner."))));
+            session.Enqueue(new MessagePopupStep(Texts.Get("Handkartenlimit"), string.Join("\n", limited.Select(player =>
+                Texts.Format($"{player.DisplayName}: Dein Handkartenlimit ist um {player.HandLimitReduction} kleiner.")))));
 
         session.Table?.DrawUp();
         base.Execute(session);

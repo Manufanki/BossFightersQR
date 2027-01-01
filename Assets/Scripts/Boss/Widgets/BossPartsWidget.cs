@@ -44,7 +44,7 @@ public class BossPartsWidget : BossWidget
     {
         base.Check(names);
         if (parts.Count == 0)
-            names.Report(names.Owner, "Die Anzeige hat keine Körperteile.");
+            names.Report(names.Owner, Texts.Get("Die Anzeige hat keine Körperteile."));
         foreach (BossPartEntry entry in parts)
             names.CheckPart(entry.part);
     }
