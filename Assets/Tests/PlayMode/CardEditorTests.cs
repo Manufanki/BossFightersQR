@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -59,6 +60,31 @@ public partial class BossEditorSceneTests
         CardData card = SavedCard.Data;
         Assert.That((card.cardName, card.lootStars, card.effects.Count, card.qrId), Is.EqualTo(("Hypernova (Kopie)", 5, 2, string.Empty)));
         Assert.That(_root.Q("card-preview").Q(className: "card-picture").style.backgroundImage.value.texture, Is.Not.Null);
+    }
+
+    [UnityTest]
+    public IEnumerator ACardBecomesAPdf()
+    {
+        string path = Path.Combine(FileSaver.Folder, "Magische-Eruption-Kopie.pdf");
+        File.Delete(path);
+        yield return OpenNewCard("Karte als Vorlage");
+        yield return Pick("Beute mit 8 Sternen");
+        yield return Pick("Magische Eruption");
+        // Twice, because the second time the panel is already there.
+        for (int i = 0; i < 2; i++)
+        {
+            yield return Click("print-card-button");
+            for (float end = Time.realtimeSinceStartup + 30; !File.Exists(path) && Time.realtimeSinceStartup < end;)
+                yield return null;
+            byte[] pdf = File.ReadAllBytes(path);
+            Assert.That(pdf.Length, Is.GreaterThan(250000), "The front is empty.");
+            Assert.That(System.Text.Encoding.ASCII.GetString(pdf, 0, 8), Is.EqualTo("%PDF-1.4"));
+            if (i == 0)
+                File.Delete(path);
+            Assert.That(_root.Q<Button>("print-card-button").enabledSelf, Is.True);
+        }
+        File.Copy(path, Path.Combine(FileSaver.Folder, "test-print.pdf"), true);
+        File.Delete(path);
     }
 
     [UnityTest]

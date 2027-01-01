@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../../UI/CommonStyle.uss"/>
+    <Style src="../../UI/MenuArt.uss"/>
+    <Style src="../../UI/CardStyle.uss"/>
+    <ui:VisualElement name="print-root"/>
+</ui:UXML>

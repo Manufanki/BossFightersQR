@@ -80,6 +80,7 @@ Menü, „Karten-Editor“: eigene Beutekarten (1 bis 10 Sterne) und Gegenständ
 - **Speichern** (`Game/Cards`): `CardStore` legt jede Karte als Datei auf dem Gerät ab. `CardPictures` zeigt das hochgeladene Bild oder eine Zeichnung des Spiels.
 - **Zufall:** `CardGenerator` verteilt Punkte auf zwei Wirkungen, mehr Sterne geben mehr Punkte.
 - **Spielen:** vorerst nur im Probekampf (`FightRequest.TestCard`). Eine Beutekarte liegt dort gleich auf der Hand des ersten Helden, ein Gegenstand auf dem Tisch. Decks und Truhe kennen eigene Karten nicht, das kommt mit den Kampagnen.
+- **Ausdrucken:** `CardPrinter` zeichnet die Karte groß auf einer unsichtbaren Fläche, `CardPdf` schreibt daraus ein Blatt A4 mit Vorder- und Rückseite zum Falten (63 × 88 mm). Der QR-Code (`CustomCard.Code`, auch `qrId`) entsteht aus der Kennung der Karte und ist so lang wie die der gedruckten Karten. Rückseite: `Tools/BossArt/print_back.py`.
 
 Eine neue Kartenwirkung braucht eine Zeile in `CardBlocks`; ein Test meldet, was fehlt.
 

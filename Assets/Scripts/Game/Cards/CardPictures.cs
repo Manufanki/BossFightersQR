@@ -19,6 +19,10 @@ public sealed class CardPictures : IDisposable
     public void Apply(CustomCard card) => card.Data.picture = card.Picture.file.Length > 0
         ? _cache.Cut(card.Picture.file, card.Picture.wide, Size) : _findTemplate(card.Picture.template)?.picture;
 
+    // Sharper than on the screen. Null if the card shows no uploaded picture; the caller destroys it.
+    public Texture2D CreateForPrint(CustomCard card) => card.Picture.file.Length > 0 && GetOriginal(card.Picture.file) is Texture2D original
+        ? BossPictures.Cut(original, card.Picture.wide, 2 * Size) : null;
+
     public Texture2D GetOriginal(string file) => _cache.GetOriginal(file);
     public void Dispose() => _cache.Dispose();
 }

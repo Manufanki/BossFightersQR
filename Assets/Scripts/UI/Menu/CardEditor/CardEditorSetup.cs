@@ -9,6 +9,7 @@ public sealed class CardEditorSetup
     // The cards of the game.
     public IReadOnlyList<CardData> Cards;
     public Func<IReadOnlyList<BossData>> GetBosses;
+    public CardPrinter Printer;
     public Action OnBack;
     public Action<CustomCard, BossData> OnTrial;
 }

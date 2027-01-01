@@ -47,6 +47,7 @@ public class MenuHUD : MonoBehaviour
     private CardEditorScreen _cardEditor;
     private CardStore _cardStore;
     private CardPictures _cardPictures;
+    private CardPrinter _cardPrinter;
     private BossStore _bossStore;
     private BossPictures _bossPictures;
     private FightPreview _fightPreview;
@@ -78,6 +79,7 @@ public class MenuHUD : MonoBehaviour
         _panelRenderer = GetComponent<PanelRenderer>();
         // Before the scaling changes for this screen. Panels cannot be created while others are loading.
         _fightPreview = FightPreview.Create(fightScreen, _panelRenderer.panelSettings, () => CreateTrialParty(0).CreatePlayers(0, _heroCards));
+        _cardPrinter = CardPrinter.Create(_panelRenderer.panelSettings);
         _panel = new ResponsivePanel(_panelRenderer, portraitResolution, phoneLandscapeResolution);
 
         _heroCards = new HeroCardRegistry(heroCardDatabase != null ? heroCardDatabase.Cards : new List<HeroCardData>());
@@ -117,6 +119,8 @@ public class MenuHUD : MonoBehaviour
         ListenTo(null);
         _bossPictures.Dispose();
         _cardPictures.Dispose();
+        if (_cardPrinter != null)
+            Destroy(_cardPrinter.gameObject);
         if (_fightPreview != null)
             Destroy(_fightPreview.gameObject);
     }
@@ -170,7 +174,7 @@ public class MenuHUD : MonoBehaviour
         _community = new CommunityScreen(_root, CommunityServer.Service, _bossStore, sheet, FindStandardBoss, ShowOverview, OpenCommunityBoss, ShowBossEditor);
         var cardEditor = new CardEditorSetup
         {
-            Store = _cardStore, Pictures = _cardPictures, Cards = cards, GetBosses = GetTrialBosses, OnBack = ShowMyCards, OnTrial = StartCardTrial
+            Store = _cardStore, Pictures = _cardPictures, Cards = cards, GetBosses = GetTrialBosses, Printer = _cardPrinter, OnBack = ShowMyCards, OnTrial = StartCardTrial
         };
         _myCards = new MyCardsScreen(_root, cardEditor, sheet, ShowOverview, ShowCardEditor);
         _cardEditor = new CardEditorScreen(_root, cardEditor, sheet);

@@ -90,6 +90,7 @@ public sealed class CardEditorScreen : MenuScreen
         BuildPicture(EditorParts.Panel(_form, "Bild"));
         _blocks.AddList(EditorParts.Panel(_form, "Wirkungen", "Sie gelten von oben nach unten."), Card.effects, "Wirkung", RefreshPage);
         BuildText(EditorParts.Panel(_form, "Text"));
+        BuildPrint(EditorParts.Panel(_form, "Ausdrucken", "Ein Blatt A4 mit Vorder- und Rückseite. Der QR-Code gehört nur zu dieser Karte."));
         ShowState();
     }
 
@@ -167,6 +168,23 @@ public sealed class CardEditorScreen : MenuScreen
             EditorParts.Input(panel, Card.description, true, text => Change(() => Card.description = text)).name = "card-text-input";
         else
             EditorParts.Text(panel, "ed-hint", "Der Text ändert sich von selbst mit den Wirkungen.");
+    }
+
+    private void BuildPrint(VisualElement panel)
+    {
+        Button button = null;
+        button = EditorParts.Button(panel, "Als PDF herunterladen", "ed-button", () =>
+        {
+            CustomCard card = _draft.Card;
+            _draft.Settle();
+            button.SetEnabled(false);
+            _setup.Printer.Print(card, _setup.Pictures, pdf =>
+            {
+                FileSaver.SavePdf(card.Data.cardName, pdf);
+                button.SetEnabled(true);
+            });
+        }, "print-card-button");
+        button.style.alignSelf = Align.FlexStart;
     }
 
     private void ShowState()

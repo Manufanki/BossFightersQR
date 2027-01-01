@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 // A card made by the players, with everything the editor needs to go on working on it.
@@ -15,6 +16,7 @@ public sealed class CustomCard
 
     // Decks and moves refer to the name of a card, so it must not clash with a card of the game.
     private const string NamePrefix = "card-";
+    private const int CodeBytes = 6;
 
     public string Id { get; }
     public CardData Data { get; }
@@ -29,9 +31,14 @@ public sealed class CustomCard
         Id = id;
         Data = data;
         data.name = NamePrefix + id;
+        data.qrId = Code;
         // The fight is another scene.
         data.hideFlags = HideFlags.DontUnloadUnusedAsset;
     }
+
+    // The QR code of the printed card, always the same for the same card. As long as those of the game,
+    // which all end with "==", so the two never meet.
+    public string Code => Convert.ToBase64String(Enumerable.Range(0, CodeBytes).Select(i => Convert.ToByte(Id.Substring(2 * i, 2), 16)).ToArray());
 
     public void MarkChanged() => Changed = DateTime.UtcNow.ToString("s");
 
@@ -47,6 +54,7 @@ public sealed class CustomCard
     {
         Saved saved = JsonUtility.FromJson<Saved>(text) ?? throw new FormatException("This is no card.");
         BossFormat.Read(saved.card, Data);
+        Data.qrId = Code;
         Changed = saved.changed;
         HasOwnText = saved.hasOwnText;
         Picture = saved.picture;

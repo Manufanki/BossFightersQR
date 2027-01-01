@@ -126,6 +126,45 @@ public class CardEditorTests
     }
 
     [Test]
+    public void EveryCardHasItsOwnCodeThatStays()
+    {
+        CardStore store = Open();
+        CustomCard card = store.Add(CardStore.Copy(GameCardAssets[0]));
+        CustomCard copy = store.Copy(card);
+        Assert.That(card.Data.qrId, Is.EqualTo(card.Code).And.Length.EqualTo(8).And.Not.EndsWith("="));
+        Assert.That(copy.Data.qrId, Is.Not.EqualTo(card.Data.qrId));
+        Assert.That(Open().Find(card.Data).Data.qrId, Is.EqualTo(card.Code));
+        Assert.That(GameCardAssets.All(other => other.qrId.Length == 0 || other.qrId.EndsWith("==")), Is.True);
+    }
+
+    [Test]
+    public void TheCameraReadsThePrintedCode()
+    {
+        const int Size = 400;
+        CustomCard card = Open().Add(Create(new TakeTokenCardEffect()));
+        ZXing.Common.BitMatrix code = CardPdf.Encode(card.Code);
+        Assert.That(code.Width, Is.EqualTo(21), "As small as on the other cards.");
+        // White on black and on its corner, as on the back of the card.
+        var pixels = new Color32[Size * Size];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            float x = i % Size - Size / 2f, y = i / Size - Size / 2f;
+            int column = Mathf.FloorToInt((x + y) * 0.0884f + 10.5f), row = Mathf.FloorToInt((y - x) * 0.0884f + 10.5f);
+            bool isWhite = column >= 0 && row >= 0 && column < 21 && row < 21 && code[column, row];
+            pixels[i] = isWhite ? new Color32(255, 255, 255, 255) : new Color32(0, 0, 0, 255);
+        }
+        var decoder = new QrDecoder();
+        string Read() => decoder.Decode(pixels, Size, Size);
+        // The reader looks for white codes on every third attempt.
+        Assert.That(Read() ?? Read() ?? Read(), Is.EqualTo(card.Code));
+    }
+
+    [TestCase("Glut & Asche (Kopie)", "Glut-Asche-Kopie")]
+    [TestCase("Ätherklinge", "Ätherklinge")]
+    [TestCase("../..", "Karte")]
+    public void FileNamesAreAllowedEverywhere(string name, string expected) => Assert.That(FileSaver.Clean(name), Is.EqualTo(expected));
+
+    [Test]
     public void MistakesAreFound()
     {
         Assert.That(CardCheck.Run(Create(new LightningCardEffect { additionalActions = 1 })), Is.Empty);
