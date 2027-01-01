@@ -13,6 +13,7 @@ public sealed class EditorSetup
     public Func<SimulationCards> GetCards;
     public Func<IReadOnlyList<PartyMember>> GetMembers;
     public FightPreview Preview;
+    public MonsterBuilder Builder;
     public Action OnBack;
     public Action<CustomBoss, Difficulty> OnTrial;
 }
@@ -77,7 +78,7 @@ public sealed class BossEditorScreen : MenuScreen
 
         var tools = new EditorTools
         {
-            Draft = _draft, Sheet = _sheet, Pictures = _setup.Pictures, Preview = _setup.Preview,
+            Draft = _draft, Sheet = _sheet, Pictures = _setup.Pictures, Preview = _setup.Preview, Builder = _setup.Builder,
             Refresh = RefreshPage, OpenDetail = () => OpenDetail(true), CloseDetail = () => OpenDetail(false)
         };
         tools.Fields = new FieldEditor(_draft, _sheet, _draft.Data);
@@ -110,6 +111,7 @@ public sealed class BossEditorScreen : MenuScreen
             return;
         _clock.Pause();
         _sheet.CloseAll();
+        _setup.Builder.Close();
         _current?.Leave();
         _current = null;
         _draft.Dispose();

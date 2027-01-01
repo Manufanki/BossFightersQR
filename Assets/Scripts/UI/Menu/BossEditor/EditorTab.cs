@@ -11,6 +11,7 @@ public sealed class EditorTools
     public BlockEditor Blocks;
     public BossPictures Pictures;
     public FightPreview Preview;
+    public MonsterBuilder Builder;
 
     // Builds the lists and inputs of the current page again.
     public Action Refresh;

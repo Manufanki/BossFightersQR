@@ -42,6 +42,7 @@ public class MenuHUD : MonoBehaviour
     private LobbyScreen _lobby;
     private MyBossesScreen _myBosses;
     private BossEditorScreen _bossEditor;
+    private MonsterBuilder _monsterBuilder;
     private CommunityScreen _community;
     private MyCardsScreen _myCards;
     private CardEditorScreen _cardEditor;
@@ -164,14 +165,15 @@ public class MenuHUD : MonoBehaviour
         _decks = new DeckScreen(_root, cards, SaveDecks, settings.Open);
         _lobby = new LobbyScreen(_root, _popup, LeaveLobby, () => ShowTable(ShowLobby), ShowLobbyDeck, ShowOverview, OpenOnlineFight);
         var sheet = new EditorSheet(_root);
+        _monsterBuilder = new MonsterBuilder(_root, _bossPictures.GetScene);
         var editor = new EditorSetup
         {
             Store = _bossStore, Pictures = _bossPictures, Templates = StandardBosses, GetCards = GetSimulationCards, GetMembers = () => Party.Members,
-            Preview = _fightPreview, OnBack = ShowMyBosses, OnTrial = StartTrial
+            Preview = _fightPreview, Builder = _monsterBuilder, OnBack = ShowMyBosses, OnTrial = StartTrial
         };
         _myBosses = new MyBossesScreen(_root, editor, sheet, CommunityServer.Service, () => Rank, ShowOverview, ShowBossEditor, boss => ShowBossInfo(MyBossesCampaign, boss.Data));
         _bossEditor = new BossEditorScreen(_root, editor, sheet);
-        _community = new CommunityScreen(_root, CommunityServer.Service, _bossStore, sheet, FindStandardBoss, ShowOverview, OpenCommunityBoss, ShowBossEditor);
+        _community = new CommunityScreen(_root, CommunityServer.Service, _bossStore, sheet, _bossPictures, FindStandardBoss, ShowOverview, OpenCommunityBoss, ShowBossEditor);
         var cardEditor = new CardEditorSetup
         {
             Store = _cardStore, Pictures = _cardPictures, Cards = cards, GetBosses = GetTrialBosses, Printer = _cardPrinter, OnBack = ShowMyCards, OnTrial = StartCardTrial
@@ -179,7 +181,7 @@ public class MenuHUD : MonoBehaviour
         _myCards = new MyCardsScreen(_root, cardEditor, sheet, ShowOverview, ShowCardEditor);
         _cardEditor = new CardEditorScreen(_root, cardEditor, sheet);
         // The editor saves before its window closes for good.
-        _views.AddRange(new UiView[] { _myBosses, _community, _bossEditor, _myCards, _cardEditor, sheet });
+        _views.AddRange(new UiView[] { _myBosses, _community, _bossEditor, _myCards, _cardEditor, sheet, _monsterBuilder });
         if (analysis != null)
             _views.Add(analysis);
         _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader, _settings), _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby });

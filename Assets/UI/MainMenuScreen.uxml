@@ -324,6 +324,24 @@
                 <ui:Button name="editor-sheet-close" text="Fertig" class="close-settings-button"/>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="monster-builder" class="settings-popup" style="display: none;">
+            <ui:VisualElement class="mb-window">
+                <ui:VisualElement name="monster-preview" class="mb-picture">
+                    <ui:Button name="monster-roll-button" class="mb-roll">
+                        <ui:VisualElement picking-mode="Ignore" class="ed-icon-art art-effect-repeat"/>
+                        <ui:Label picking-mode="Ignore" text="Würfeln" class="mb-roll-text"/>
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:VisualElement class="mb-side">
+                    <ui:VisualElement name="monster-tabs" class="mb-tabs"/>
+                    <ui:ScrollView name="monster-choices" horizontal-scroller-visibility="Hidden" class="mb-choices"/>
+                    <ui:VisualElement class="mb-footer">
+                        <ui:Button name="monster-cancel-button" text="Abbrechen" class="ed-button mb-answer"/>
+                        <ui:Button name="monster-done-button" text="Übernehmen" class="ed-button mb-answer mb-answer--yes"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="menu-popup" class="settings-popup" style="display: none;">
             <ui:VisualElement class="settings-popup-content">
                 <ui:Label name="menu-popup-title" class="settings-title"/>

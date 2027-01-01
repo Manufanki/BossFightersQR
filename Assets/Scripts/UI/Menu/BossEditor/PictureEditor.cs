@@ -37,11 +37,13 @@ public sealed class PictureEditor
     {
         CustomBoss boss = tools.Draft.Boss;
         BossPicture picture = boss.FindPicture(form);
-        new PictureEditor(tools.Draft, tools.Sheet, tools.Pictures.GetOriginal, tools.Refresh).Add(parent, new PictureSlot
+        MonsterLook monster = MonsterLook.Read(picture?.monster);
+        VisualElement buttons = new PictureEditor(tools.Draft, tools.Sheet, tools.Pictures.GetOriginal, tools.Refresh).Add(parent, new PictureSlot
         {
             Picture = picture,
             Hint = form.Length > 0 ? "Ohne eigenes Bild bleibt das Bild des Bosses."
-                : picture != null ? "Zeigt das Bild der Vorlage." : "Noch kein Bild. Am besten passt eins im Hochformat.",
+                : monster != null ? "Ein Monster aus dem Baukasten."
+                : picture != null ? "Zeigt das Bild der Vorlage." : "Noch kein Bild. Baut ein Monster oder ladet ein Bild im Hochformat hoch.",
             Frames = picture == null ? null : new[] { (picture.upright, BossPictures.Upright, "Hochkant"), (picture.wide, BossPictures.Wide, "Breit") },
             OnUploaded = bytes =>
             {
@@ -50,6 +52,17 @@ public sealed class PictureEditor
             },
             OnRemoved = () => boss.Pictures.Remove(picture)
         });
+
+        // A state starts with the monster of the boss.
+        MonsterLook start = monster ?? MonsterLook.Read(boss.FindPicture(string.Empty)?.monster);
+        Button build = EditorParts.Button(buttons, monster != null ? "Monster umbauen" : "Monster bauen", "ed-button", () => tools.Builder.Open(start, look =>
+        {
+            boss.Pictures.RemoveAll(other => other.form == form);
+            boss.Pictures.Add(new BossPicture { form = form, monster = look.Write() });
+            tools.Draft.Touch();
+            tools.Refresh();
+        }), "build-monster-button");
+        build.SendToBack();
     }
 
     // Returns the row of buttons, for further ones.

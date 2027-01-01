@@ -11,7 +11,6 @@ public sealed class CommunityScreen : MenuScreen
     private readonly ICommunityService _service;
     private readonly BossStore _store;
     private readonly EditorSheet _sheet;
-    private readonly Func<string, BossData> _findTemplate;
     private readonly Action<LoadedBoss> _onOpen;
     private readonly Action<CustomBoss> _onEdit;
     private readonly TextField _search;
@@ -19,6 +18,7 @@ public sealed class CommunityScreen : MenuScreen
     private readonly VisualElement _list;
     private readonly Button _more;
     private readonly List<Texture2D> _banners = new List<Texture2D>();
+    private readonly CommunityBanners _drawn;
 
     private IVisualElementScheduledItem _typing;
     private int _shown;
@@ -26,13 +26,13 @@ public sealed class CommunityScreen : MenuScreen
     private int _question;
     private bool _isLoadingBoss;
 
-    public CommunityScreen(VisualElement root, ICommunityService service, BossStore store, EditorSheet sheet, Func<string, BossData> findTemplate,
+    public CommunityScreen(VisualElement root, ICommunityService service, BossStore store, EditorSheet sheet, BossPictures pictures, Func<string, BossData> findTemplate,
         Action onBack, Action<LoadedBoss> onOpen, Action<CustomBoss> onEdit) : base(root, "community-screen")
     {
         _service = service;
         _store = store;
         _sheet = sheet;
-        _findTemplate = findTemplate;
+        _drawn = new CommunityBanners(pictures, findTemplate);
         _onOpen = onOpen;
         _onEdit = onEdit;
         _search = root.Q<TextField>("community-search");
@@ -80,6 +80,7 @@ public sealed class CommunityScreen : MenuScreen
         foreach (Texture2D banner in _banners)
             UnityEngine.Object.Destroy(banner);
         _banners.Clear();
+        _drawn.Clear();
     }
 
     private void LoadMore()
@@ -111,7 +112,7 @@ public sealed class CommunityScreen : MenuScreen
     private VisualElement CreateCard(CommunityEntry entry)
     {
         VisualElement box = EditorParts.Box("my-boss");
-        var card = new BannerCard(entry.name, _findTemplate(entry.template)?.banner, () => Load(entry, _onOpen)) { name = "community-card" };
+        var card = new BannerCard(entry.name, _drawn.GetBanner(entry), () => Load(entry, _onOpen)) { name = "community-card" };
         box.Add(card.WithStar(entry.rank));
         EditorParts.Text(box, "my-boss-state", entry.isMine ? $"{entry.health} Leben, von dir" : $"{entry.health} Leben, von {entry.author}");
         EditorParts.Button(EditorParts.Box("my-boss-buttons", box), "Als Vorlage nehmen", "ed-button", () => Load(entry, loaded =>

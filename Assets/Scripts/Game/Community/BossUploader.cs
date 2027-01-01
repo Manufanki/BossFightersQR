@@ -57,7 +57,7 @@ public sealed class BossUploader
             p_rank = boss.Data.rank,
             p_health = boss.Data.maxHP,
             p_banner = banner,
-            p_template = main != null && main.file.Length == 0 ? main.template : string.Empty,
+            p_template = main == null || main.file.Length > 0 ? string.Empty : main.monster.Length > 0 ? main.monster : main.template,
             p_pictures = files.Values.ToList(),
             p_data = boss.WriteForServer(files)
         };
