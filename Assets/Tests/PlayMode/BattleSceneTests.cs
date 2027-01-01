@@ -32,7 +32,12 @@ public class BattleSceneTests
         settings.TrackHeroes = false;
         settings.SetStartHealth(1, Player.DefaultMaxHealth);
 
-        FightRequest.Current = null;
+        // Nobody knows the hero, so they may play every card.
+        var hero = new PartyMember { hero = HeroType.Elf, heroClass = ClassType.Mage };
+        var party = new Party();
+        party.Load(new[] { hero });
+        (hero.hero, hero.heroClass) = (HeroType.All, ClassType.All);
+        FightRequest.Current = new FightRequest { Party = party, Boss = CreateBoss(), Difficulty = Difficulty.Advanced };
         SceneManager.sceneLoaded += KeepCameraOff;
         yield return SceneManager.LoadSceneAsync("BattleSimulation");
         SceneManager.sceneLoaded -= KeepCameraOff;
@@ -52,6 +57,25 @@ public class BattleSceneTests
         settings.SetStartHealth(1, _savedHealth);
         settings.ShowCameraPicture = _savedPicture;
         settings.OnlyNecessaryMessages = _savedMessages;
+        Object.Destroy(FightRequest.Current?.Boss);
+        FightRequest.Current = null;
+    }
+
+    // A plain boss without surprises, so the tests do not depend on the bosses of the game.
+    private static BossData CreateBoss()
+    {
+        var boss = ScriptableObject.CreateInstance<BossData>();
+        boss.bossName = "Testboss";
+        boss.maxHP = 50;
+        boss.enrageRound = 5;
+        boss.initialShields = new BossShieldSet { melee = 3, ranged = 3, magic = 3 };
+        boss.attacks.Add(new BossAttack { name = "Prankenhieb", minDamage = 2, maxDamage = 5, statusEffect = StatusEffectType.Poison });
+        boss.modularTriggers.Add(new BossHitReactionTrigger
+        {
+            hitThreshold = 3, triggerName = "Gegenschlag", popupText = "Ein harter Treffer!",
+            effects = { new BossDamagePlayersEffect { damage = new BossEffectValue { constant = 3 } } }
+        });
+        return boss;
     }
 
     // Runs before Start, so the tests never switch on the webcam.
