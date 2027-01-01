@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: "03 Der \xC4therdrache"
   m_EditorClassIdentifier: BossFighters.Core::BossData
   bossName: "Der \xC4therdrache"
-  maxHP: 62
+  maxHP: 46
   healthForHeroes: 2
   difficultyHealth:
     beginner: 80
     advanced: 100
-    professional: 125
-    insane: 150
+    professional: 115
+    insane: 130
   initialShields:
     melee: 4
     ranged: 4
@@ -56,8 +56,8 @@ MonoBehaviour:
   attacks:
   - name: Donneratem
     target: 0
-    minDamage: 4
-    maxDamage: 6
+    minDamage: 5
+    maxDamage: 7
     statusEffect: 0
     statusTokens: 1
     weight: 2
@@ -66,8 +66,8 @@ MonoBehaviour:
     description: 
   - name: Schreckensruf
     target: 0
-    minDamage: 3
-    maxDamage: 5
+    minDamage: 4
+    maxDamage: 6
     statusEffect: 2
     statusTokens: 1
     weight: 2
@@ -76,8 +76,8 @@ MonoBehaviour:
     description: 
   - name: Sturmblick
     target: 0
-    minDamage: 3
-    maxDamage: 5
+    minDamage: 4
+    maxDamage: 6
     statusEffect: 2
     statusTokens: 2
     weight: 1

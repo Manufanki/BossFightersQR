@@ -26,7 +26,8 @@ public enum QuestionKind
     TokenToRemove,
     TokenToTake,
     CurseToRemove,
-    HandCardsOrElse
+    HandCardsOrElse,
+    BossChoice
 }
 
 public sealed class Question
@@ -41,6 +42,9 @@ public sealed class Question
 
     // The tokens the answers stand for, in the same order.
     public IReadOnlyList<StatusEffectType> Tokens { get; set; }
+
+    // What the answers to a BossChoice do, in the same order.
+    public IReadOnlyList<IReadOnlyList<BossEffect>> Outcomes { get; set; }
 
     // The card that asks, or null.
     public CardData Card { get; set; }

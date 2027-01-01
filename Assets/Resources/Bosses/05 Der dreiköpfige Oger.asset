@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: "05 Der dreik\xF6pfige Oger"
   m_EditorClassIdentifier: BossFighters.Core::BossData
   bossName: "Der dreik\xF6pfige Oger"
-  maxHP: 115
+  maxHP: 86
   healthForHeroes: 2
   difficultyHealth:
     beginner: 80
     advanced: 100
-    professional: 125
-    insane: 150
+    professional: 115
+    insane: 130
   initialShields:
     melee: 5
     ranged: 5
@@ -57,8 +57,8 @@ MonoBehaviour:
   attacks:
   - name: Keule
     target: 0
-    minDamage: 4
-    maxDamage: 7
+    minDamage: 5
+    maxDamage: 8
     statusEffect: 0
     statusTokens: 1
     weight: 1
@@ -82,8 +82,8 @@ MonoBehaviour:
     attacks:
     - name: "Giftr\xFClpser"
       target: 0
-      minDamage: 3
-      maxDamage: 6
+      minDamage: 4
+      maxDamage: 7
       statusEffect: 1
       statusTokens: 1
       weight: 2
@@ -92,8 +92,8 @@ MonoBehaviour:
       description: 
     - name: Keule
       target: 0
-      minDamage: 4
-      maxDamage: 7
+      minDamage: 5
+      maxDamage: 8
       statusEffect: 0
       statusTokens: 1
       weight: 1
@@ -117,8 +117,8 @@ MonoBehaviour:
     attacks:
     - name: "Verw\xFCnschung"
       target: 0
-      minDamage: 3
-      maxDamage: 6
+      minDamage: 4
+      maxDamage: 7
       statusEffect: 6
       statusTokens: 1
       weight: 2
@@ -127,8 +127,8 @@ MonoBehaviour:
       description: 
     - name: Keule
       target: 0
-      minDamage: 4
-      maxDamage: 7
+      minDamage: 5
+      maxDamage: 8
       statusEffect: 0
       statusTokens: 1
       weight: 1
@@ -152,8 +152,8 @@ MonoBehaviour:
     attacks:
     - name: Kopfnuss
       target: 0
-      minDamage: 3
-      maxDamage: 6
+      minDamage: 4
+      maxDamage: 7
       statusEffect: 3
       statusTokens: 1
       weight: 2
@@ -162,8 +162,8 @@ MonoBehaviour:
       description: 
     - name: Keule
       target: 0
-      minDamage: 4
-      maxDamage: 7
+      minDamage: 5
+      maxDamage: 8
       statusEffect: 0
       statusTokens: 1
       weight: 1

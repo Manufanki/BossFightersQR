@@ -16,8 +16,8 @@ public class DifficultyHealth
 {
     [Min(1)] public int beginner = 80;
     [Min(1)] public int advanced = 100;
-    [Min(1)] public int professional = 125;
-    [Min(1)] public int insane = 150;
+    [Min(1)] public int professional = 115;
+    [Min(1)] public int insane = 130;
 
     public int GetPercent(Difficulty difficulty)
     {

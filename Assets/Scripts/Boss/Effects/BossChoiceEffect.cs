@@ -50,7 +50,8 @@ public class BossChoiceEffect : BossHeroEffect
 
         for (int i = 0; i < count; i++)
             context.Ask($"{player.DisplayName}: {question}",
-                options.Select(option => new ChoiceOption(option.text, () => Apply(context, option, 1))).ToArray(), Question.None);
+                options.Select(option => new ChoiceOption(option.text, () => Apply(context, option, 1))).ToArray(),
+                new Question(QuestionKind.BossChoice, hero: player) { Outcomes = options.Select(option => option.effects).ToArray() });
     }
 
     private static void Apply(IBossEffectContext context, BossChoiceOption option, int times)

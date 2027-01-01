@@ -133,11 +133,7 @@ public sealed class AnalysisTab : EditorTab
         boss.maxHP = Mathf.Max(1, Mathf.RoundToInt(boss.maxHP * _health));
         if (boss.enrageRound > 0)
             boss.enrageRound = Mathf.Max(1, boss.enrageRound + _enrage);
-        foreach (BossAttack attack in boss.attacks.Concat(boss.forms.SelectMany(form => form.attacks)).Where(attack => attack.maxDamage > 0))
-        {
-            attack.minDamage = Mathf.Max(0, attack.minDamage + _attacks);
-            attack.maxDamage = Mathf.Max(attack.minDamage, attack.maxDamage + _attacks);
-        }
+        BossBalancer.RaiseAttacks(boss, _attacks);
         boss.initialShields = Raise(boss.initialShields);
         foreach (BossFormData form in boss.forms)
             form.shields = Raise(form.shields);
@@ -198,6 +194,9 @@ public sealed class AnalysisTab : EditorTab
         _balance.text = done.IsReached
             ? Texts.Format($"Fertig: {done.Health} Leben. Gruppen mit Rang {_goalRank} gewinnen etwa {done.WinRate * 100:F0} % der Kämpfe.")
             : Texts.Format($"Nur über die Leben geht es nicht ganz: Mit {done.Health} Leben gewinnen sie {done.WinRate * 100:F0} %. Ändere auch Angriffe oder Schilde.");
+        _balance.text += " " + ChanceTable.DescribeRounds(done.AverageRounds);
+        if (done.AverageRounds >= ChanceTable.LongFight)
+            _balance.text += " " + Texts.Get("Das ist lang. Mit stärkeren Angriffen und weniger Leben geht es schneller.");
     }
 
     private void ShowResults()
@@ -206,6 +205,8 @@ public sealed class AnalysisTab : EditorTab
         _summary.text = _analysis.Ranks.Any(rank => rank.Fights < ChanceTable.FirstFights) ? Texts.Get("Die Helden kämpfen zur Probe …")
             : _analysis.EasiestStart is int start ? Texts.Format($"Ab Rang {start} gewinnen die Helden mindestens jeden zweiten Kampf.")
             : Texts.Get("Auf keinem Rang gewinnen die Helden jeden zweiten Kampf.");
+        if (_analysis.Ranks[_goalRank].Fights >= ChanceTable.FirstFights)
+            _summary.text += " " + ChanceTable.DescribeRounds(_analysis.Ranks[_goalRank].AverageRounds, _goalRank);
     }
 
     private void Stop()

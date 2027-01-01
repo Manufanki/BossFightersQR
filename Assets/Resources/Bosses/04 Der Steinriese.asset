@@ -13,17 +13,17 @@ MonoBehaviour:
   m_Name: 04 Der Steinriese
   m_EditorClassIdentifier: BossFighters.Core::BossData
   bossName: Der Steinriese
-  maxHP: 70
+  maxHP: 44
   healthForHeroes: 2
   difficultyHealth:
     beginner: 80
     advanced: 100
-    professional: 125
-    insane: 150
+    professional: 115
+    insane: 130
   initialShields:
-    melee: 5
-    ranged: 5
-    magic: 5
+    melee: 3
+    ranged: 3
+    magic: 3
   shieldRules:
     scalesWithHeroes: 1
     growthPerRound: 0
@@ -221,7 +221,7 @@ MonoBehaviour:
         change: 0
         amount:
           mode: 0
-          constant: 2
+          constant: 1
           min: 0
           max: 0
           name: 

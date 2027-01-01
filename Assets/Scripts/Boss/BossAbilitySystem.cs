@@ -83,7 +83,8 @@ public class BossAbilitySystem
         return due;
     }
 
-    private bool MayFire(BossTrigger trigger, Player hero)
+    // False while a limit keeps the ability from happening again.
+    public bool MayFire(BossTrigger trigger, Player hero)
     {
         if (trigger.limit == TriggerLimit.OncePerFight && _firedThisFight.Contains(trigger))
             return false;

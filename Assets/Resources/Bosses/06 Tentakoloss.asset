@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: 06 Tentakoloss
   m_EditorClassIdentifier: BossFighters.Core::BossData
   bossName: Tentakoloss
-  maxHP: 66
+  maxHP: 53
   healthForHeroes: 2
   difficultyHealth:
     beginner: 80
     advanced: 100
-    professional: 125
-    insane: 150
+    professional: 115
+    insane: 130
   initialShields:
     melee: 2
     ranged: 2
@@ -61,8 +61,8 @@ MonoBehaviour:
   attacks:
   - name: Umklammern
     target: 0
-    minDamage: 3
-    maxDamage: 6
+    minDamage: 4
+    maxDamage: 7
     statusEffect: 0
     statusTokens: 1
     weight: 1
@@ -71,8 +71,8 @@ MonoBehaviour:
     description: 
   - name: "W\xFCrgegriff"
     target: 0
-    minDamage: 2
-    maxDamage: 5
+    minDamage: 3
+    maxDamage: 6
     statusEffect: 3
     statusTokens: 1
     weight: 1
@@ -81,8 +81,8 @@ MonoBehaviour:
     description: 
   - name: Saugnapf
     target: 0
-    minDamage: 2
-    maxDamage: 5
+    minDamage: 3
+    maxDamage: 6
     statusEffect: 2
     statusTokens: 1
     weight: 1
@@ -91,8 +91,8 @@ MonoBehaviour:
     description: 
   - name: Giftstachel
     target: 0
-    minDamage: 2
-    maxDamage: 5
+    minDamage: 3
+    maxDamage: 6
     statusEffect: 1
     statusTokens: 1
     weight: 1

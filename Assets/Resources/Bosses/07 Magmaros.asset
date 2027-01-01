@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: 07 Magmaros
   m_EditorClassIdentifier: BossFighters.Core::BossData
   bossName: Magmaros
-  maxHP: 70
+  maxHP: 37
   healthForHeroes: 2
   difficultyHealth:
     beginner: 80
     advanced: 100
-    professional: 125
-    insane: 150
+    professional: 115
+    insane: 130
   initialShields:
     melee: 4
     ranged: 4
@@ -59,8 +59,8 @@ MonoBehaviour:
   attacks:
   - name: Lavafaust
     target: 0
-    minDamage: 3
-    maxDamage: 6
+    minDamage: 5
+    maxDamage: 8
     statusEffect: 0
     statusTokens: 1
     weight: 2
@@ -69,8 +69,8 @@ MonoBehaviour:
     description: 
   - name: Glutatem
     target: 0
-    minDamage: 3
-    maxDamage: 5
+    minDamage: 5
+    maxDamage: 7
     statusEffect: 4
     statusTokens: 1
     weight: 2
@@ -79,8 +79,8 @@ MonoBehaviour:
     description: 
   - name: Eruption
     target: 0
-    minDamage: 3
-    maxDamage: 6
+    minDamage: 5
+    maxDamage: 8
     statusEffect: 4
     statusTokens: 2
     weight: 1
@@ -92,7 +92,7 @@ MonoBehaviour:
   startForm: 
   parts:
   - name: Klingendiener
-    health: 4
+    health: 3
     rule: 1
     weakness: 0
     source: 0
@@ -101,7 +101,7 @@ MonoBehaviour:
     form: 
     startsDefeated: 0
   - name: Bogendiener
-    health: 4
+    health: 3
     rule: 1
     weakness: 1
     source: 0
@@ -110,7 +110,7 @@ MonoBehaviour:
     form: 
     startsDefeated: 0
   - name: Zauberdiener
-    health: 4
+    health: 3
     rule: 1
     weakness: 2
     source: 0

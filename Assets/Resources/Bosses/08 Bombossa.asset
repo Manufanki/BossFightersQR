@@ -18,8 +18,8 @@ MonoBehaviour:
   difficultyHealth:
     beginner: 80
     advanced: 100
-    professional: 125
-    insane: 150
+    professional: 115
+    insane: 130
   initialShields:
     melee: 6
     ranged: 6

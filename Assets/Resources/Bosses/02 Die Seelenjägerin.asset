@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: "02 Die Seelenj\xE4gerin"
   m_EditorClassIdentifier: BossFighters.Core::BossData
   bossName: "Die Seelenj\xE4gerin"
-  maxHP: 23
+  maxHP: 17
   healthForHeroes: 2
   difficultyHealth:
     beginner: 80
     advanced: 100
-    professional: 125
-    insane: 150
+    professional: 115
+    insane: 130
   initialShields:
     melee: 4
     ranged: 4
@@ -54,8 +54,8 @@ MonoBehaviour:
   attacks:
   - name: Schattenklinge
     target: 0
-    minDamage: 3
-    maxDamage: 5
+    minDamage: 4
+    maxDamage: 6
     statusEffect: 0
     statusTokens: 1
     weight: 2
@@ -64,8 +64,8 @@ MonoBehaviour:
     description: 
   - name: Fluchpfeil
     target: 0
-    minDamage: 2
-    maxDamage: 4
+    minDamage: 3
+    maxDamage: 5
     statusEffect: 6
     statusTokens: 1
     weight: 1
@@ -74,8 +74,8 @@ MonoBehaviour:
     description: 
   - name: Giftdolch
     target: 0
-    minDamage: 2
-    maxDamage: 5
+    minDamage: 3
+    maxDamage: 6
     statusEffect: 1
     statusTokens: 1
     weight: 1
@@ -85,7 +85,7 @@ MonoBehaviour:
   attackPerDifficulty: 1
   forms:
   - name: Auferstanden
-    maxHP: 32
+    maxHP: 24
     shields:
       melee: 5
       ranged: 5

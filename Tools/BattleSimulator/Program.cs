@@ -43,7 +43,7 @@ public static class Program
                     Analyze(library, boss, Enum.Parse<Difficulty>(Option("difficulty", "Advanced")), int.Parse(Option("players", "2")), float.Parse(Option("seconds", "3")), seed);
                 return 0;
             case "ranks":
-                RankTable.Run(library, bosses, int.Parse(Option("repeats", "3")), seed, Option("out", "results"));
+                RankTable.Run(library, bosses, HeroTactic.All.Single(entry => entry.Name == Option("tactic", "ausgewogen")), int.Parse(Option("repeats", "3")), seed, Option("out", "results"));
                 return 0;
             case "format":
                 return Checks.RunFormat(bosses);
@@ -67,7 +67,7 @@ public static class Program
                 return 0;
             default:
                 Console.WriteLine("dotnet run -c Release -- analyze --boss 4 [--players 2] [--difficulty Advanced] [--seconds 3]");
-                Console.WriteLine("dotnet run -c Release -- ranks [--boss 1,2] [--out results]");
+                Console.WriteLine("dotnet run -c Release -- ranks [--boss 1,2] [--tactic defensiv|ausgewogen|aggressiv] [--out results]");
                 Console.WriteLine("dotnet run -c Release -- sweep [--boss 1,2] [--fights 100] [--out results] [--loot results/loot.csv]");
                 Console.WriteLine("dotnet run -c Release -- fight --boss 1 [--players 2] [--tactic defensiv|ausgewogen|aggressiv] [--difficulty Advanced] [--seed 1] [--language en]");
                 Console.WriteLine("dotnet run -c Release -- check");

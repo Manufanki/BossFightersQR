@@ -34,8 +34,8 @@ public class MenuDataTests
 
     [TestCase(Difficulty.Beginner, 41)]
     [TestCase(Difficulty.Advanced, 51)]
-    [TestCase(Difficulty.Professional, 64)]
-    [TestCase(Difficulty.Insane, 77)]
+    [TestCase(Difficulty.Professional, 59)]
+    [TestCase(Difficulty.Insane, 66)]
     public void DifficultyChangesTheHealthOfTheBoss(Difficulty difficulty, int expected)
     {
         BossData data = Create<BossData>("Boss");

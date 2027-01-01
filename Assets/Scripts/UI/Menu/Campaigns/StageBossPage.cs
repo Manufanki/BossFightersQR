@@ -95,7 +95,7 @@ public sealed class StageBossPage
         {
             analysis.Run(SecondsPerFrame);
             if (analysis.Fights >= StageAnalysis.FirstFights)
-                label.text = isShort ? $"{analysis.WinRate * 100:F0} %" : Texts.Format($"Duo gewinnt {analysis.WinRate * 100:F0} %");
+                label.text = isShort ? $"{analysis.WinRate * 100:F0} %" : Texts.Format($"Duo gewinnt {analysis.WinRate * 100:F0} %, {ChanceTable.GetNumber(analysis.AverageRounds)} Runden");
             if (analysis.IsComplete)
                 work.Pause();
         }).Every(0);

@@ -61,6 +61,62 @@ public class BossAnalysisTests
     public void TheSameSeedGivesTheSameResult() =>
         Assert.That(Analyze(70, 6, seed: 5).Ranks.Select(rank => rank.Wins), Is.EqualTo(Analyze(70, 6, seed: 5).Ranks.Select(rank => rank.Wins)));
 
+    [Test]
+    public void ABossWithMoreHealthTakesMoreRounds()
+    {
+        float Measure(int health) => Analyze(health, damage: 1).Ranks[3].AverageRounds;
+        Assert.That(Measure(20), Is.GreaterThanOrEqualTo(1).And.LessThan(Measure(80)));
+    }
+
+    // Groups of the usual rank should win or lose before round 7.
+    [Test]
+    public void TheStandardBossesAreNotTooLong([Values(2, 3, 4)] int heroes)
+    {
+        foreach (BossData boss in Resources.LoadAll<BossData>("Bosses"))
+        {
+            var setup = new AnalysisSetup { Boss = boss, Heroes = heroes };
+            float rounds = (float)Enumerable.Range(0, 40).Average(fight => BossAnalysis.Play(_cards, setup, Mathf.Max(0, boss.rank - 1), fight, 1).Rounds);
+            Assert.That(rounds, Is.LessThan(7), boss.bossName);
+        }
+    }
+
+    [Test]
+    public void ALimitForTheRoundsMakesTheAttacksStronger()
+    {
+        _boss.maxHP = 100;
+        _boss.attacks = new List<BossAttack> { new BossAttack { name = "Hieb", minDamage = 2, maxDamage = 3 } };
+        BossBalancer Balance(float mostRounds)
+        {
+            var balancer = new BossBalancer(_cards, new AnalysisSetup { Boss = _boss }, 2, 0.5f, mostRounds);
+            while (!balancer.IsComplete)
+                balancer.Run(1);
+            return balancer;
+        }
+        BossBalancer free = Balance(0);
+        BossBalancer limited = Balance(6);
+
+        Assert.That(free.AttackRaise, Is.Zero);
+        Assert.That(limited.AttackRaise, Is.Positive);
+        Assert.That(limited.Health, Is.LessThan(free.Health));
+        Assert.That(limited.AverageRounds, Is.LessThan(free.AverageRounds));
+        Assert.That((_boss.maxHP, _boss.attacks[0].maxDamage), Is.EqualTo((100, 3)), "The boss itself stays as it is.");
+    }
+
+    [Test]
+    public void HeroesChooseTheAnswerThatHurtsLess()
+    {
+        BossChoiceOption Lose(int health) => new BossChoiceOption
+        {
+            text = $"{health} Leben", effects = { new BossDamagePlayersEffect { damage = new BossEffectValue { constant = health }, targetMode = BossTargetMode.ActivePlayer } }
+        };
+        float Measure(int first, int second)
+        {
+            _boss.modularTriggers = new List<BossTrigger> { new BossRoundTrigger { effects = { new BossChoiceEffect { targetMode = BossTargetMode.AllPlayers, options = { Lose(first), Lose(second) } } } } };
+            return Analyze(health: 90, damage: 1).Ranks.Sum(rank => rank.AverageRounds);
+        }
+        Assert.That(Measure(0, 9), Is.EqualTo(Measure(9, 0)).And.EqualTo(Measure(0, 0)));
+    }
+
     // The simulation moves the cards itself, a real fight leaves them to the players.
     [Test]
     public void ARealFightHasNoCardTable()

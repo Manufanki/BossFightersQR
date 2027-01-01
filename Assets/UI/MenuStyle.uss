@@ -897,6 +897,15 @@
     -unity-text-align: middle-left;
 }
 
+.analysis-rounds {
+    width: 66px;
+    -unity-text-align: middle-right;
+}
+
+.analysis-row Label.analysis-rounds--long {
+    color: rgb(240, 176, 90);
+}
+
 .info-footer {
     flex-direction: row;
     align-items: flex-end;

@@ -49,14 +49,24 @@ public sealed class HeroBrain
 
     // Some bosses heal by what is left of their shields or parts at the end of the round. Then every
     // point the heroes take away there is as good as damage.
-    private bool HealsBy(BossEffectValue.Mode source)
+    private bool HealsBy(BossEffectValue.Mode source) => GetHealingPer(source) > 0;
+
+    // How much the boss heals at the end of a round for each of these things.
+    private float GetHealingPer(BossEffectValue.Mode source)
     {
         foreach (BossTrigger trigger in Boss.Data.modularTriggers)
             if (trigger is BossRoundTrigger)
                 foreach (BossEffect effect in trigger.effects)
-                    if (effect is BossHealEffect heal && (heal.amount.mode == source || heal.amount.operation != BossOperation.None && heal.amount.second.mode == source))
-                        return true;
-        return false;
+                    if (effect is BossHealEffect heal)
+                    {
+                        bool isFirst = heal.amount.mode == source;
+                        bool hasSecond = heal.amount.operation != BossOperation.None;
+                        if (!isFirst && !(hasSecond && heal.amount.second.mode == source))
+                            continue;
+                        BossValueSource other = isFirst ? heal.amount.second : heal.amount.First;
+                        return heal.amount.operation == BossOperation.Times && other.mode == BossEffectValue.Mode.Constant ? other.constant : 1;
+                    }
+        return 0;
     }
 
     public void Remember(CardData card)
@@ -157,6 +167,8 @@ public sealed class HeroBrain
     private readonly float[] _supportPower = new float[3];
     private float _shieldPoint;
     private float _partPoint;
+    private float _markedShield;
+    private float _wholePart;
 
     // What the heroes could still do this round, per type of damage.
     private void Look()
@@ -166,6 +178,8 @@ public sealed class HeroBrain
         bool isHurt = Boss.CurrentHP < Boss.MaxHP;
         _shieldPoint = isHurt && HealsBy(BossEffectValue.Mode.RemainingShields) ? 0.95f : 0;
         _partPoint = isHurt && HealsBy(BossEffectValue.Mode.PartHealth) ? 1f : 0.8f;
+        _markedShield = isHurt ? GetHealingPer(BossEffectValue.Mode.MarkedShields) : 0;
+        _wholePart = isHurt ? GetHealingPer(BossEffectValue.Mode.PresentParts) : 0;
         foreach (SimulatedSeat seat in _table.Seats)
         {
             int actions = seat.Player.ActionsRemaining;
@@ -274,6 +288,8 @@ public sealed class HeroBrain
                 if (seat.Player.Has(HeroType.Halfing))
                     value += HeroAbilities.HalflingShieldDamage;
                 ShieldMark mark = Boss.GetShieldMark(shieldType);
+                if (mark != ShieldMark.None)
+                    value += _markedShield;
                 if (mark != ShieldMark.None && !ignoresShield)
                     value -= Cost(seat, trigger => trigger is BossMarkedShieldTrigger marked && marked.mark == mark);
             }
@@ -290,6 +306,8 @@ public sealed class HeroBrain
                     toBoss = Math.Min(toBoss, part.Data.damageToBoss);
                 value += taken * (part.Data.rule == BossPartRule.Shares ? 0.4f : _partPoint);
                 bool isDefeated = taken >= part.Health;
+                if (isDefeated)
+                    value += _wholePart * Math.Min(RoundsLeft, 2);
                 value -= 0.7f * Cost(seat, trigger => trigger is BossPartTrigger hit && (string.IsNullOrEmpty(hit.part) || hit.part == part.Name)
                     && (hit.moment == BossPartMoment.Hit || isDefeated));
             }
@@ -318,7 +336,7 @@ public sealed class HeroBrain
         _state.ActiveHero = seat.Player;
         foreach (BossTrigger trigger in Boss.Data.modularTriggers)
         {
-            if (!fires(trigger) || !trigger.AreConditionsMet(_state))
+            if (!fires(trigger) || !_game.MayFire(trigger, seat.Player) || !trigger.AreConditionsMet(_state))
                 continue;
             foreach (BossEffect effect in trigger.effects)
             {
@@ -345,15 +363,7 @@ public sealed class HeroBrain
         {
             case BossDamagePlayersEffect damage:
                 float amount = Average(damage.damage);
-                return Each(damage.targetMode, player => LossCost(player, amount * (damage.per switch
-                {
-                    BossDamagePer.PoisonToken => player.GetTokens(StatusEffectType.Poison),
-                    BossDamagePer.PanicToken => player.GetTokens(StatusEffectType.Panic),
-                    BossDamagePer.ParalysisToken => player.GetTokens(StatusEffectType.Paralysis),
-                    BossDamagePer.FireToken => player.GetTokens(StatusEffectType.Fire),
-                    BossDamagePer.Curse => player.HiddenCurses + player.Curses.Count,
-                    _ => 1
-                })));
+                return Each(damage.targetMode, player => LossCost(player, amount * CountPer(damage.per, player)));
             case BossStatusPlayersEffect status:
                 return Average(status.tokens) * Each(status.targetMode, player => TokenCost(player, status.statusEffect));
             case BossHealEffect heal:
@@ -362,15 +372,70 @@ public sealed class HeroBrain
                 return Average(up.amount) * Math.Max(0.3f, _tactic.Protection) * (up.targetMode == BossTargetMode.ActivePlayer ? 1 : _table.Seats.Count);
             case BossThreatenEffect or BossMarkHeroEffect:
                 return 3;
-            // A variable that sets the damage of another ability hurts for the rest of the fight.
-            case BossVariableEffect { change: BossVariableChange.Add } change when IsDamage(change.variable):
-                return Average(change.amount) * RoundsLeft * _table.Seats.Count * Math.Max(0.4f, _tactic.Healing);
-            case BossCardsEffect or BossWeakenHeroesEffect or BossVariableEffect:
+            case BossVariableEffect change:
+                return GetCostOfChange(seat, change);
+            // What the heroes want to happen.
+            case BossLoseHealthEffect loss:
+                float lost = Average(loss.amount);
+                return lost >= Boss.CurrentHP ? -500 : -lost * _tactic.Attack;
+            case BossPoisonEffect poison:
+                return -Average(poison.tokens) * (RoundsLeft - 0.3f) * _tactic.Attack;
+            case BossAttackDownEffect down:
+                return -Average(down.amount) * Math.Max(0.3f, _tactic.Protection) * _table.Seats.Count * (down.duration == BossDuration.Lasting ? Math.Min(RoundsLeft, 3) * 0.6f : 1);
+            case BossCardsEffect { action: BossCardAction.DrawCards } cards:
+                return -Average(cards.cards) * Each(cards.targetMode, player => NeedForCards(_table[player]));
+            case BossCardsEffect { action: BossCardAction.DiscardFromHand or BossCardAction.LoseFromHand } cards:
+                return Each(cards.targetMode, player => CostOfHandCards(_table[player], (int)Average(cards.cards)));
+            case BossCardsEffect or BossWeakenHeroesEffect:
                 return 1.2f;
             default:
                 return 0;
         }
     }
+
+    private static int CountPer(BossDamagePer per, Player player) => per switch
+    {
+        BossDamagePer.PoisonToken => player.GetTokens(StatusEffectType.Poison),
+        BossDamagePer.PanicToken => player.GetTokens(StatusEffectType.Panic),
+        BossDamagePer.ParalysisToken => player.GetTokens(StatusEffectType.Paralysis),
+        BossDamagePer.FireToken => player.GetTokens(StatusEffectType.Fire),
+        BossDamagePer.Curse => player.HiddenCurses + player.Curses.Count,
+        _ => 1
+    };
+
+    // At the end of a round the hand is filled up again, so only good cards are a loss.
+    private float CostOfHandCards(SimulatedSeat seat, int count) =>
+        seat.Hand.Where(card => !_table.Cards.IsSlime(card)).Select(GetWorth).OrderBy(worth => worth).Take(count).Sum() * 0.4f;
+
+    // A variable can be the damage of an ability, or set one off when it gets high or low enough.
+    private float GetCostOfChange(SimulatedSeat seat, BossVariableEffect change)
+    {
+        if (string.IsNullOrEmpty(change.variable) || _isFollowing)
+            return 0;
+        decimal now = _state.GetVariable(change.variable);
+        float difference = (float)(change.GetResult(_state, BossNumber.From(Average(change.amount))) - now);
+        if (difference == 0)
+            return 0;
+
+        float cost = IsDamage(change.variable) ? difference * RoundsLeft * _table.Seats.Count * Math.Max(0.4f, _tactic.Healing) : 0;
+        foreach (BossTrigger trigger in Boss.Data.modularTriggers)
+        {
+            if (!(trigger is BossVariableTrigger reaction) || reaction.variable != change.variable || reaction.direction == BossVariableDirection.Changes)
+                continue;
+            float direction = reaction.direction == BossVariableDirection.Rises ? 1 : -1;
+            float distance = (reaction.reaches - (float)now) * direction;
+            if (distance <= 0)
+                continue;
+            _isFollowing = true;
+            float outcome = trigger.effects.Sum(effect => Cost(seat, effect));
+            _isFollowing = false;
+            // The closer it is, the more every step counts.
+            cost += outcome * Math.Clamp(difference * direction / distance, -1, 1);
+        }
+        return cost;
+    }
+
+    private bool _isFollowing;
 
     private bool IsDamage(string variable)
     {
@@ -750,6 +815,10 @@ public sealed class HeroBrain
                 return Math.Min(asked.Hand.Count, options - 1);
             case QuestionKind.DwarfAttack:
                 return DwarfCards(asked).Any() ? 0 : 1;
+            case QuestionKind.BossChoice:
+                Look();
+                _state.ActiveHero = asked.Player;
+                return Enumerable.Range(0, options).Highest(i => -question.Outcomes[i].Sum(effect => Cost(asked, effect)));
             case QuestionKind.PreventAbility:
             case QuestionKind.CurseToRemove:
                 return 0;

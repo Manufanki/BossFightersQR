@@ -45,6 +45,8 @@ dotnet run -c Release -- texts                          # sammelt alle Spieltext
 - Alle Ränge spielen reihum mit demselben Glück. Darum sind die Zahlen früh vergleichbar und werden mit der Zeit genauer. Nach 100 Kämpfen kann eine Quote noch um bis zu 10 Punkte danebenliegen.
 - Hat ein Rang 20 Kämpfe nacheinander gewonnen oder verloren, spielt er nicht weiter.
 - Unter 5 % Siege heißt „Kaum machbar“, unter 30 % „Sehr schwer“, unter 60 % „Fordernd“, unter 90 % „Gut machbar“, darüber „Leicht“.
+- Neben der Quote steht die durchschnittliche Rundenzahl, gewonnene und verlorene Kämpfe zusammen. Ab 7 Runden ist sie orange.
+- Vorsichtige Gruppen brauchen etwa 2 Runden länger als die ausgewogenen Helden der Analyse (`ranks --tactic defensiv`).
 
 `sweep` nimmt dagegen immer den Rang direkt unter dem Boss.
 

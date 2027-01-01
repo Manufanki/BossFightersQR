@@ -142,6 +142,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     }
 
     // Phases report to the boss triggers and queue their popups through these two methods.
+    public bool MayFire(BossTrigger trigger, Player hero) => _bossAbilitySystem.MayFire(trigger, hero);
     internal void RaisePhaseTriggers(GamePhase phase) => _bossAbilitySystem.Raise(new PhaseEnteredEvent(phase));
 
     internal void Enqueue(IGameStep step)
