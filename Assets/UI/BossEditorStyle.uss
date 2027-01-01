@@ -228,7 +228,7 @@
 .analysis-before { position: absolute; left: 0; bottom: 0; height: 3px; background-color: rgb(200, 194, 184); }
 
 /* Own bosses */
-.my-boss { align-items: stretch; margin-bottom: 10px; }
+.my-boss { align-items: center; margin-bottom: 10px; }
 .my-boss-buttons { flex-direction: row; justify-content: center; margin-top: -2px; }
 .my-boss-buttons .ed-button { margin: 0 3px; padding: 0 10px; }
 .my-boss-state { margin-top: 2px; font-size: 16px; color: rgb(222, 218, 210); -unity-text-align: middle-center; white-space: normal; }

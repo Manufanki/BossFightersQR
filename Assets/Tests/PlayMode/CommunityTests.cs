@@ -147,4 +147,64 @@ public partial class BossEditorSceneTests
         yield return Click("community-more-button");
         Assert.That(_root.Q<Label>("community-hint").text, Does.StartWith("Hier ist noch niemand"));
     }
+
+    [UnityTest]
+    public IEnumerator AFightLeadsBackToTheListOfAllBosses()
+    {
+        yield return ConnectTo(new FakeCommunity { IsSignedIn = true });
+        yield return OpenNew("Leer anfangen");
+        yield return Click("editor-back-button");
+        var store = new BossStore();
+        CustomBoss boss = store.Bosses.Single();
+        boss.Pictures.Add(new BossPicture { file = store.AddPicture(boss, new Texture2D(300, 400).EncodeToJPG()) });
+        store.Save(boss);
+        var groups = new GroupStore();
+        groups.Create().members.Add(new PartyMember { hero = HeroType.Elf, heroClass = ClassType.Mage, name = "Lisa" });
+        groups.Save();
+        yield return ConnectTo(_community);
+        yield return Click("boss-editor-card");
+        yield return Upload("Anna");
+
+        yield return ConnectTo(_community);
+        yield return Click("community-entry-card");
+        yield return Click("community-card");
+        yield return Click("start-fight-button");
+        yield return WaitForScene(GameScenes.Fight);
+        BossData fought = FightRequest.Current.Boss;
+        Assert.That(fought.fightPicture != null, Is.True, "The picture is gone when the fight starts.");
+        GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
+        Assert.That(session.Boss.BossName, Is.EqualTo("Neuer Boss"));
+        session.Boss.TakeDamage(999, DamageType.True);
+        yield return null;
+        yield return SceneManager.LoadSceneAsync(GameScenes.Menu);
+        yield return FindRoot();
+        Assert.That(IsVisible("community-screen"), Is.True);
+        Assert.That(new GroupStore().Active.rank, Is.EqualTo(0));
+        // Another boss while the last fight is still remembered.
+        yield return Click("community-card");
+        Assert.That(IsVisible("boss-info-screen"), Is.True);
+    }
+
+    [UnityTest]
+    public IEnumerator TheListsFitPhones([Values("390x844", "360x640", "844x390")] string size)
+    {
+        int[] parts = size.Split('x').Select(int.Parse).ToArray();
+        Object.FindAnyObjectByType<PanelRenderer>().panelSettings.targetTexture = new RenderTexture(parts[0], parts[1], 24);
+        yield return ConnectTo(new FakeCommunity { IsSignedIn = true });
+        yield return OpenTemplate("Der Prinz");
+        yield return Click("editor-back-button");
+        yield return Upload("Anna");
+        yield return Click("editor-sheet-close");
+        yield return Wait(3);
+        // The widest row: fighting, taking offline, copying and deleting.
+        Rect screen = _root.worldBound;
+        foreach (Button button in _root.Q("my-bosses-screen").Query<Button>(className: "ed-button").ToList())
+            Assert.That(button.worldBound.xMin >= 0 && button.worldBound.xMax <= screen.xMax, Is.True, $"{button.text} at {button.worldBound} leaves {screen}");
+        AssertOnScreen("account-button");
+        yield return Click("my-bosses-back-button");
+        yield return Click("community-entry-card");
+        yield return Wait(3);
+        AssertOnScreen("community-back-button", "community-search");
+        Assert.That(_root.Q("community-card").worldBound.xMax, Is.LessThanOrEqualTo(screen.xMax));
+    }
 }

@@ -500,7 +500,6 @@ public class MenuHUD : MonoBehaviour
 
     private const string CommunityCampaignName = "Community";
     private static BossPictures _communityPictures;
-    private static LoadedBoss _communityBoss;
 
     private void ShowCommunity()
     {
@@ -513,7 +512,6 @@ public class MenuHUD : MonoBehaviour
     private void OpenCommunityBoss(LoadedBoss loaded)
     {
         ForgetCommunityBoss();
-        _communityBoss = loaded;
         _communityPictures = new BossPictures(loaded.ReadPicture, FindStandardBoss);
         _communityPictures.Apply(loaded.Boss);
         _communityPictures.Dispose();
@@ -527,9 +525,6 @@ public class MenuHUD : MonoBehaviour
     {
         _communityPictures?.DisposeAll();
         _communityPictures = null;
-        if (_communityBoss != null)
-            Destroy(_communityBoss.Boss.Data);
-        _communityBoss = null;
     }
 
     private void HandleSignIn(SignInResult result)

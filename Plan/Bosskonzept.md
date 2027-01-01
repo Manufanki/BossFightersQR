@@ -67,7 +67,8 @@ Menü, „Monster-Editor“: eigene Bosse anlegen (leer, aus einer Vorlage oder 
 - **Speichern** (`Game/Bosses`): `BossStore` legt jeden Boss als Datei auf dem Gerät ab, `BossPictures` schneidet hochgeladene Bilder zu. `BossDraft` speichert von selbst und merkt sich Schritte zum Rückgängigmachen.
 - **Vorschau:** `FightPreview` zeigt den echten Kampfbildschirm in einer eigenen Textur.
 - **Zufall und Ziel:** `BossGenerator` erfindet Bosse, `BossBalancer` stellt die Leben mit Probekämpfen ein.
-- Eigene Bosse bringen weder Rang noch Beute. Online gibt es sie noch nicht, weil die anderen Geräte sie nicht kennen.
+- Eigene Bosse bringen weder Rang noch Beute. In Online-Lobbys gibt es sie noch nicht, weil die anderen Geräte sie nicht kennen.
+- **Alle Bosse** (`Game/Community`, `CommunityScreen`, `UploadWindow`): Bosse hochladen und die der anderen spielen. `ICommunityService` ist der Server, in Tests ein Ersatz im Speicher. Regeln und Einrichtung: `Tools/CommunityServer/README.md`.
 
 Die Eingaben entstehen aus den Feldern der Klassen. Ein neuer Baustein braucht nur eine Zeile in `BossBlocks` und Namen in `BossWords`; ein Test meldet, was fehlt.
 
