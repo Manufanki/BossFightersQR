@@ -216,6 +216,7 @@
 .ed-frame { overflow: hidden; border-width: 3px; border-color: rgb(158, 150, 142); border-radius: 6px; background-color: rgb(8, 8, 6); }
 .ed-frame--upright { width: 126px; height: 246px; }
 .ed-frame--wide { width: 256px; height: 106px; }
+.ed-frame--card { width: 246px; height: 186px; }
 .ed-frame-image { position: absolute; background-size: 100% 100%; }
 
 /* Previews */
@@ -228,9 +229,23 @@
 .analysis-before { position: absolute; left: 0; bottom: 0; height: 3px; background-color: rgb(200, 194, 184); }
 
 /* Own bosses */
-.my-boss { align-items: stretch; margin-bottom: 10px; }
+.my-boss { align-items: center; margin-bottom: 10px; }
 .my-boss-buttons { flex-direction: row; justify-content: center; margin-top: -2px; }
-.my-boss-buttons .ed-button { margin: 0 4px; }
+.my-boss-buttons .ed-button { margin: 0 3px; padding: 0 10px; }
+.my-boss-state { margin-top: 2px; font-size: 16px; color: rgb(222, 218, 210); -unity-text-align: middle-center; white-space: normal; }
+
+/* Own cards */
+.my-card { align-items: center; margin: 2px 4px 10px 4px; }
+.my-card-buttons { flex-direction: row; }
+.ed-body--card .ed-preview { width: 350px; }
+.ed-body--card .ed-preview .unity-scroll-view__content-container { align-items: center; }
+
+.account-row { flex-shrink: 0; flex-direction: row; justify-content: center; align-items: center; margin-top: 6px; }
+.account-text { margin: 0 10px 0 0; font-size: 17px; color: rgb(222, 218, 210); }
+
+/* The bosses of all players */
+.community-search { flex-grow: 0; flex-shrink: 0; align-self: center; width: 440px; max-width: 90%; margin-bottom: 8px; }
+.community-more { align-self: center; width: 300px; margin-bottom: 16px; }
 
 /* Upright phones */
 .portrait .ed-trial { width: 48px; }
@@ -239,6 +254,7 @@
 .portrait .ed-tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; padding: 4px; background-color: rgb(28, 24, 23); }
 .portrait .ed-tab { height: 56px; margin: 0 1px; font-size: 16px; letter-spacing: -0.5px; }
 .portrait .ed-body { margin-bottom: 64px; }
+.portrait .ed-body--card { margin-bottom: 0; }
 .portrait .ed-list { width: auto; flex-grow: 1; }
 .portrait .ed-form, .portrait .ed-preview { display: none; }
 .portrait .ed-body--detail .ed-list, .portrait .ed-body--preview .ed-list { display: none; }
@@ -256,3 +272,9 @@
 .phone-landscape .ed-preview { display: none; }
 .phone-landscape .ed-body--preview .ed-preview { display: flex; width: auto; flex-grow: 1; }
 .phone-landscape .ed-body--preview .ed-list, .phone-landscape .ed-body--preview .ed-form { display: none; }
+
+/* There is no list, so the card stays beside its inputs. */
+.phone-landscape .ed-body--card .ed-preview, .phone-landscape .ed-body--card .ed-form { display: flex; }
+.phone-landscape .ed-body--card .ed-preview { width: 290px; flex-grow: 0; }
+.phone-landscape .ed-eye--card { display: none; }
+.phone-landscape .ed-body--card .card--large, .phone-landscape .ed-body--card .card--large:active { scale: 0.82; transform-origin: center top; margin: 0 -29px -80px -29px; }

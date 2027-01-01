@@ -181,6 +181,9 @@
 .card--large .card-text { padding: 4px 12px; font-size: 17px; }
 .card--large .star.card-star { top: 60px; width: 60px; height: 60px; font-size: 24px; }
 
+/* On paper: the shape of a real card, cut along its edge */
+.card--large.card--print { height: 447px; border-radius: 0; }
+
 /* Decks before the fight */
 .deck-heroes {
     flex-direction: row;

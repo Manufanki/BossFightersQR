@@ -35,6 +35,8 @@ public sealed class BossBlock
             trigger.triggerName = "Neue Fähigkeit";
             trigger.showEffects = true;
         }
+        if (part is CardEffect effect)
+            CardBlocks.Prepare(effect);
         return part;
     }
 

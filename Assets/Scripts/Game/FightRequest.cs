@@ -32,6 +32,10 @@ public sealed class FightRequest
     // opens again afterwards.
     public bool IsTrial;
 
+    // The own card to try out in a trial: loot starts on the hand of the first hero, an item lies on
+    // the table.
+    public CardData TestCard;
+
     // Static fields survive entering Play Mode without a domain reload.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset() => Current = null;

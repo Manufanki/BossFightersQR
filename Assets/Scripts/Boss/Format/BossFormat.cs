@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
-// A boss as text, for saving and sharing it outside of Unity. Building blocks are stored under the
+// A boss or a card as text, for saving and sharing it outside of Unity. Building blocks are stored under the
 // fixed id from BossBlocks, all other fields under their name in the code. Renaming a field or an
 // enum value therefore needs a new version and a step in Upgrade. Pictures are not part of it.
 public static class BossFormat
@@ -16,20 +16,20 @@ public static class BossFormat
 
     private static readonly Dictionary<Type, FieldInfo[]> KnownFields = new Dictionary<Type, FieldInfo[]>();
 
-    public static string Write(BossData boss)
+    public static string Write(ScriptableObject boss)
     {
         var entries = new Dictionary<string, object> { [VersionKey] = Version };
         WriteFields(boss, entries);
         return Json.Write(entries);
     }
 
-    // Fills the boss. Throws a FormatException if the text is no boss this version understands.
-    public static void Read(string text, BossData boss)
+    // Fills the boss or card. Throws a FormatException if the text is nothing this version understands.
+    public static void Read(string text, ScriptableObject boss)
     {
         if (!(Json.Read(text) is Dictionary<string, object> entries) || !entries.TryGetValue(VersionKey, out object version) || !(version is double number))
-            throw new FormatException("This is no boss.");
+            throw new FormatException("This is no boss or card.");
         if (number > Version)
-            throw new FormatException("This boss needs a newer version of the game.");
+            throw new FormatException("This needs a newer version of the game.");
         ReadFields(boss, entries);
     }
 
@@ -134,7 +134,7 @@ public static class BossFormat
         if (type.IsAbstract)
         {
             BossBlock block = entries.TryGetValue(KindKey, out object kind) ? BossBlocks.Find(kind as string, type) : null;
-            type = block?.Type ?? throw new FormatException($"Unknown building block „{kind}“. This boss may need a newer version of the game.");
+            type = block?.Type ?? throw new FormatException($"Unknown building block „{kind}“. This may need a newer version of the game.");
         }
         object result = type.IsValueType || usual == null ? Activator.CreateInstance(type) : usual;
         ReadFields(result, entries);

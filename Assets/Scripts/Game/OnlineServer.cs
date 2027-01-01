@@ -7,11 +7,6 @@ using UnityEngine.Networking;
 // The lobbies in the database, see Tools/LobbyServer. Every request calls one of its functions.
 public sealed class OnlineServer : ILobbyService
 {
-    // Address and public key of the Supabase project. The key may be known to everybody: the
-    // database only offers the functions of the lobby.
-    private const string Url = "https://tbzswtgodsfpdcfauhlr.supabase.co";
-    private const string PublicKey = "sb_publishable_UTqF3HP8t4NqRlm5vKR3oQ_ZUlbn3p-";
-
     private const string SecretKey = "LobbySecret";
     private const int TimeoutSeconds = 10;
 
@@ -80,8 +75,7 @@ public sealed class OnlineServer : ILobbyService
             timeout = TimeoutSeconds
         };
         web.SetRequestHeader("Content-Type", "application/json");
-        if (PublicKey.Length > 0)
-            web.SetRequestHeader("apikey", PublicKey);
+        web.SetRequestHeader("apikey", SupabaseProject.PublicKey);
         yield return web.SendWebRequest();
 
         LobbyReply reply = null;
@@ -104,6 +98,6 @@ public sealed class OnlineServer : ILobbyService
     {
         bool isLocal = Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out Uri page) && page.IsLoopback;
         string local = isLocal ? LobbyLink.ReadParameter(Application.absoluteURL, "server=") : string.Empty;
-        return local.Length > 0 ? local : Url.Length > 0 ? $"{Url}/rest/v1" : string.Empty;
+        return local.Length > 0 ? local : $"{SupabaseProject.Url}/rest/v1";
     }
 }

@@ -8,7 +8,6 @@ public sealed class FightTab : EditorTab
 {
     private enum Section { Health, Shields, Attacks, Variables, Forms, Parts }
 
-    private readonly PictureEditor _picture;
     private Section _section;
     private int _index;
 
@@ -16,7 +15,7 @@ public sealed class FightTab : EditorTab
     public override string Name => "fight";
     public override BossArea? Area => BossArea.Fight;
 
-    public FightTab(EditorTools tools) : base(tools) => _picture = new PictureEditor(tools);
+    public FightTab(EditorTools tools) : base(tools) { }
 
     public override void BuildList(VisualElement list)
     {
@@ -189,7 +188,7 @@ public sealed class FightTab : EditorTab
         AddShieldSet(EditorParts.Panel(form, "Schilde in diesem Zustand"), state.shields, value => state.shields = value);
         AddShieldRules(EditorParts.Panel(form, "Jede Runde anders"), state.shieldRules);
         AddStateAttacks(EditorParts.Panel(form, "Angriffe in diesem Zustand", "Ohne Eintrag bleiben die Angriffe des Bosses."), state);
-        _picture.Add(EditorParts.Panel(form, "Bild in diesem Zustand"), state.name);
+        PictureEditor.AddFor(Tools, EditorParts.Panel(form, "Bild in diesem Zustand"), state.name);
         AddUses(form, BossLink.Form, state.name);
         AddListButtons(form, Boss.forms, _index, index => _index = index, part => Rename(BossFormat.Copy(part), BossLink.Form, part.name, (copy, name) => copy.name = name),
             delete => AskToDelete(BossLink.Form, state.name, () =>

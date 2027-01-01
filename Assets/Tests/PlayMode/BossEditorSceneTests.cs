@@ -8,11 +8,13 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
-// Builds bosses in the real menu scene.
-public class BossEditorSceneTests
+// Builds bosses in the real menu scene. Uploading them is in CommunityTests.cs,
+// cards are in CardEditorTests.cs.
+public partial class BossEditorSceneTests
 {
     private static string Folder => Path.Combine(Application.persistentDataPath, "Bosses");
-    private static string SavedFolder => Folder + ".saved-by-test";
+    private static string CardFolder => Path.Combine(Application.persistentDataPath, "Cards");
+    private static string GetSavedFolder(string folder) => folder + ".saved-by-test";
 
     private VisualElement _root;
     private string _groups;
@@ -21,8 +23,9 @@ public class BossEditorSceneTests
     [UnitySetUp]
     public IEnumerator LoadMenu()
     {
-        if (Directory.Exists(Folder) && !Directory.Exists(SavedFolder))
-            Directory.Move(Folder, SavedFolder);
+        foreach (string folder in new[] { Folder, CardFolder })
+            if (Directory.Exists(folder) && !Directory.Exists(GetSavedFolder(folder)))
+                Directory.Move(folder, GetSavedFolder(folder));
         _groups = PlayerPrefs.GetString("Groups", string.Empty);
         PlayerPrefs.DeleteKey("Groups");
         FightRequest.Current = null;
@@ -44,9 +47,12 @@ public class BossEditorSceneTests
             PlayerPrefs.SetString("Groups", _groups);
         else
             PlayerPrefs.DeleteKey("Groups");
-        Directory.Delete(Folder, true);
-        if (Directory.Exists(SavedFolder))
-            Directory.Move(SavedFolder, Folder);
+        foreach (string folder in new[] { Folder, CardFolder })
+        {
+            Directory.Delete(folder, true);
+            if (Directory.Exists(GetSavedFolder(folder)))
+                Directory.Move(GetSavedFolder(folder), folder);
+        }
     }
 
     private static void KeepCameraOff(Scene scene, LoadSceneMode mode) => Object.FindAnyObjectByType<QRCodeReader>().enabled = false;
@@ -303,9 +309,10 @@ public class BossEditorSceneTests
             yield return null;
     }
 
+    // Unity itself sometimes stands still for ten seconds when it has no connection to its server.
     private IEnumerator WaitUntilSaved()
     {
-        for (float end = Time.realtimeSinceStartup + 10; _root.Q<Label>("editor-saved").text != "Gespeichert" && Time.realtimeSinceStartup < end;)
+        for (float end = Time.realtimeSinceStartup + 30; _root.Q<Label>("editor-saved").text != "Gespeichert" && Time.realtimeSinceStartup < end;)
             yield return null;
     }
 

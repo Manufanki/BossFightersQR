@@ -9,6 +9,9 @@ Alle Bilder sind selbst gezeichnet (Python erzeugt SVG, Chromium macht daraus PN
 - `python3 cards.py` baut die Bilder aller Karten nach `Assets/UI/Cards`, `python3 cards.py loot-` nur die Beute. Die Motive stehen in `card_figures.py`, ihre Pinsel in `card_shapes.py`. Rahmen, Name, Symbole und Text setzt die App selbst (`CardView`).
 - `python3 effects.py` baut die Symbole der Kartenwirkungen und die Kartenrückseite.
 - `python3 editor_icons.py` baut die weißen Symbole des Boss-Editors.
+- `python3 community_card.py` baut das Menübild „Alle Bosse“.
+- `python3 card_editor_card.py` baut das Menübild des Karten-Editors.
+- `python3 print_back.py` baut die Rückseite gedruckter Karten als JPEG nach `Assets/Resources/Print`.
 - `python3 victory.py` baut Truhe, Strahlen, Konfettikanone und das Symbol der Handkarten.
 - Figuren stehen in `bosses.py`, Landschaften in `scenes.py`, Pinsel in `shapes.py`.
 - Die SVG-Dateien liegen in `svg/`, die PNG-Dateien landen in `Assets/UI/Art`.

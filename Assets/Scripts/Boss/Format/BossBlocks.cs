@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Every building block a boss can be made of. A new class needs one line here to appear in the
+// Every building block a boss can be made of; CardBlocks adds those of cards. A new class needs one line here to appear in the
 // editor and in saved bosses; a test reports a missing one.
 public static class BossBlocks
 {
@@ -77,12 +77,12 @@ public static class BossBlocks
         new BossBlock("countdown", typeof(BossCountdownWidget), Display, "Countdown", "art-hourglass", "Countdown für {value}")
     };
 
-    private static readonly Dictionary<Type, BossBlock> ByType = All.ToDictionary(block => block.Type);
+    private static readonly Dictionary<Type, BossBlock> ByType = All.Concat(CardBlocks.All).ToDictionary(block => block.Type);
 
     public static BossBlock Find(Type type) => ByType.TryGetValue(type, out BossBlock block) ? block : null;
     public static BossBlock Of(object part) => part == null ? null : Find(part.GetType());
 
     // The same id may stand for a trigger and an effect, so the place decides.
-    public static BossBlock Find(string id, Type baseType) => All.FirstOrDefault(block => block.Id == id && baseType.IsAssignableFrom(block.Type));
-    public static IEnumerable<BossBlock> Kinds(Type baseType) => All.Where(block => baseType.IsAssignableFrom(block.Type));
+    public static BossBlock Find(string id, Type baseType) => ByType.Values.FirstOrDefault(block => block.Id == id && baseType.IsAssignableFrom(block.Type));
+    public static IEnumerable<BossBlock> Kinds(Type baseType) => ByType.Values.Where(block => baseType.IsAssignableFrom(block.Type));
 }

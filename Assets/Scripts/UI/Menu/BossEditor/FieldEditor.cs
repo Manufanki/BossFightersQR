@@ -34,15 +34,18 @@ public sealed class FieldEditor
         "attackBonus", "growthPerRound", "bonus", "perDifficulty", "constant", "start", "min", "reaches", "BossVariableData.max"
     };
     private const int MostNumber = 999;
+    private const int MostCardNumber = 50;
 
-    private readonly BossDraft _draft;
+    private readonly EditorDraft _draft;
     private readonly EditorSheet _sheet;
 
-    private BossData Boss => _draft.Data;
+    // Null for cards.
+    public BossData Boss { get; }
 
-    public FieldEditor(BossDraft draft, EditorSheet sheet)
+    public FieldEditor(EditorDraft draft, EditorSheet sheet, BossData boss = null)
     {
         _draft = draft;
+        Boss = boss;
         _sheet = sheet;
     }
 
@@ -65,7 +68,7 @@ public sealed class FieldEditor
         object owner = target.Owner;
         object value = field.GetValue(owner);
         caption ??= GetCaption(owner, field);
-        if (BossLinks.GetLink(owner, field) != BossLink.None || value is BossEffectValue)
+        if (BossLinks.GetLink(owner, field) != BossLink.None || value is BossEffectValue || value is EffectValue)
         {
             EditorParts.Choice(parent, caption, BossWords.Describe(owner, field, Boss), () => Open(target, field));
             return;
@@ -159,6 +162,9 @@ public sealed class FieldEditor
             case BossEffectValue _:
                 OpenValue(target, field, title);
                 break;
+            case EffectValue _:
+                OpenCardValue(target, field, title);
+                break;
             case Enum current:
                 PickEnum(title, current, field.FieldType, GetAllowed(owner, field), choice =>
                 {
@@ -179,6 +185,8 @@ public sealed class FieldEditor
     // Some choices only make sense for some fields.
     private static Func<Enum, bool> GetAllowed(object owner, FieldInfo field)
     {
+        if (owner is CardEffect)
+            return choice => CardBlocks.IsAllowed(owner, choice);
         if (field.FieldType == typeof(StatusEffectType) && !(owner is BossAttack))
             return choice => !Equals(choice, StatusEffectType.None);
         if (field.FieldType == typeof(DamageType))
@@ -279,6 +287,32 @@ public sealed class FieldEditor
             if (value.operation != BossOperation.None || value.mode == BossEffectValue.Mode.Variable)
                 AddRow(content, inner, inner.Find("rounding"), "Runden, wo ganze Zahlen nötig sind");
             EditorParts.Text(content, "ed-sheet-text", $"Ergebnis: {BossWords.Describe(value)}");
+        }, target.Refresh);
+    }
+
+    // Numbers of cards are simpler: fixed, by chance or from the fight.
+    private void OpenCardValue(FieldTarget target, FieldInfo field, string title)
+    {
+        int least = CardBlocks.MayBeNegative(target.Owner) ? -MostCardNumber : 0;
+        _sheet.Open(title, content =>
+        {
+            var value = (EffectValue)field.GetValue(target.Owner);
+            void Change(Action action)
+            {
+                action();
+                Set(target, field, value);
+            }
+            EditorParts.Choice(content, "Wert", BossWords.GetName(value.mode), () => PickEnum("Wert", value.mode, typeof(EffectValue.Mode), _ => true, chosen =>
+            {
+                Change(() => value.mode = (EffectValue.Mode)chosen);
+                _sheet.Refresh();
+            }));
+            if (value.mode == EffectValue.Mode.Constant)
+                EditorParts.Number(content, "Zahl", value.constant, least, MostCardNumber, true, number => Change(() => value.constant = (int)number));
+            if (value.mode != EffectValue.Mode.RandomRange)
+                return;
+            EditorParts.Number(content, "Von", value.min, 0, MostCardNumber, true, number => Change(() => value.min = (int)number));
+            EditorParts.Number(content, "Bis", value.max, 0, MostCardNumber, true, number => Change(() => value.max = (int)number));
         }, target.Refresh);
     }
 

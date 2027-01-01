@@ -6,7 +6,6 @@ using UnityEngine.UIElements;
 // Name, picture and texts, with the boss information of the menu as the preview.
 public sealed class GeneralTab : EditorTab
 {
-    private readonly PictureEditor _picture;
     private VisualElement _backdrop;
     private Label _name;
     private Label _rank;
@@ -20,7 +19,7 @@ public sealed class GeneralTab : EditorTab
     public override bool HasList => false;
     public override BossArea? Area => BossArea.General;
 
-    public GeneralTab(EditorTools tools) : base(tools) => _picture = new PictureEditor(tools);
+    public GeneralTab(EditorTools tools) : base(tools) { }
 
     public override void BuildForm(VisualElement form)
     {
@@ -36,7 +35,7 @@ public sealed class GeneralTab : EditorTab
             Boss.rank = (int)rank;
             Draft.Touch();
         });
-        _picture.Add(EditorParts.Panel(form, "Bild"), string.Empty);
+        PictureEditor.AddFor(Tools, EditorParts.Panel(form, "Bild"), string.Empty);
 
         AddText(EditorParts.Panel(form, "Legende", "Die Geschichte des Bosses."), Boss.legend, text => Boss.legend = text, "legend-input");
         AddText(EditorParts.Panel(form, "Tipps"), Boss.tips, text => Boss.tips = text, "tips-input");
