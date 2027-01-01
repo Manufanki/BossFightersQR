@@ -277,6 +277,46 @@
                 <ui:VisualElement name="editor-preview" class="ed-pane ed-preview"/>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="my-cards-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="my-cards-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label text="Meine Karten" class="screen-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="header-spacer"/>
+            </ui:VisualElement>
+            <ui:Label name="my-cards-hint" class="group-hint"/>
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="my-cards-list" class="card-grid"/>
+            </ui:ScrollView>
+            <ui:Button name="new-card-button" text="Neue Karte" class="group-text-button new-group-button"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="card-editor-screen" class="screen ed-screen" style="display: none;">
+            <ui:VisualElement class="ed-header">
+                <ui:Button name="card-editor-back-button" class="icon-button art-button-back ed-back"/>
+                <ui:VisualElement class="ed-title">
+                    <ui:Label name="card-editor-name" class="ed-name"/>
+                    <ui:Label name="card-editor-saved" class="ed-saved"/>
+                </ui:VisualElement>
+                <ui:Button name="card-editor-eye-button" class="ed-icon ed-eye">
+                    <ui:VisualElement picking-mode="Ignore" class="ed-icon-art art-icon-eye"/>
+                </ui:Button>
+                <ui:Button name="card-editor-undo-button" class="ed-icon">
+                    <ui:VisualElement picking-mode="Ignore" class="ed-icon-art art-icon-undo"/>
+                </ui:Button>
+                <ui:Button name="card-editor-redo-button" class="ed-icon">
+                    <ui:VisualElement picking-mode="Ignore" class="ed-icon-art art-icon-redo"/>
+                </ui:Button>
+                <ui:Button name="card-editor-trial-button" class="ed-icon ed-trial">
+                    <ui:VisualElement picking-mode="Ignore" class="ed-icon-art art-icon-play"/>
+                    <ui:Label text="Probekampf" picking-mode="Ignore" class="ed-trial-text"/>
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="card-editor-body" class="ed-body ed-body--no-list ed-body--card">
+                <ui:ScrollView name="card-editor-form" horizontal-scroller-visibility="Hidden" class="ed-pane ed-form"/>
+                <ui:ScrollView name="card-editor-preview" horizontal-scroller-visibility="Hidden" class="ed-pane ed-preview"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="editor-sheet" class="settings-popup" style="display: none;">
             <ui:VisualElement class="settings-popup-content ed-sheet">
                 <ui:Label name="editor-sheet-title" class="settings-title"/>

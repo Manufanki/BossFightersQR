@@ -52,6 +52,15 @@ public class GameManager : MonoBehaviour
         ? new LocalFightControl(Session)
         : new OnlineFight(Lobby, FightRequest.Current.OnlineFight, Session);
 
+    private VirtualTable CreateTable(FightRequest request, IReadOnlyList<CardData> cards, IRandom random)
+    {
+        CardData test = request.TestCard;
+        var table = new VirtualTable(players, request.Decks, test != null && test.isItem ? cards.Append(test).ToList() : cards, request.Rank, random);
+        if (test != null && !test.isItem)
+            table.PutInHand(table.Seats[0].Player, test);
+        return table;
+    }
+
     private GameSession CreateSession()
     {
         // The menu decides who fights whom. Without it, the Inspector data is used.
@@ -84,7 +93,7 @@ public class GameManager : MonoBehaviour
             Curses = referenceCards != null ? referenceCards.Curses : new List<CurseCardData>(),
             ActionsPerPlayer = actionsPerPlayer,
             TrackHeroes = TracksHeroes,
-            CardTable = UsesVirtualCards ? new VirtualTable(players, request.Decks, cards, request.Rank, random) : null,
+            CardTable = UsesVirtualCards ? CreateTable(request, cards, random) : null,
             Random = random,
             OnlyNecessaryMessages = Settings.OnlyNecessaryMessages,
             PhaseInstructions = phaseInstructions

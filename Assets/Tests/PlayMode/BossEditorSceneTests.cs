@@ -8,11 +8,13 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
-// Builds bosses in the real menu scene. Uploading them is in CommunityTests.cs.
+// Builds bosses in the real menu scene. Uploading them is in CommunityTests.cs,
+// cards are in CardEditorTests.cs.
 public partial class BossEditorSceneTests
 {
     private static string Folder => Path.Combine(Application.persistentDataPath, "Bosses");
-    private static string SavedFolder => Folder + ".saved-by-test";
+    private static string CardFolder => Path.Combine(Application.persistentDataPath, "Cards");
+    private static string GetSavedFolder(string folder) => folder + ".saved-by-test";
 
     private VisualElement _root;
     private string _groups;
@@ -21,8 +23,9 @@ public partial class BossEditorSceneTests
     [UnitySetUp]
     public IEnumerator LoadMenu()
     {
-        if (Directory.Exists(Folder) && !Directory.Exists(SavedFolder))
-            Directory.Move(Folder, SavedFolder);
+        foreach (string folder in new[] { Folder, CardFolder })
+            if (Directory.Exists(folder) && !Directory.Exists(GetSavedFolder(folder)))
+                Directory.Move(folder, GetSavedFolder(folder));
         _groups = PlayerPrefs.GetString("Groups", string.Empty);
         PlayerPrefs.DeleteKey("Groups");
         FightRequest.Current = null;
@@ -44,9 +47,12 @@ public partial class BossEditorSceneTests
             PlayerPrefs.SetString("Groups", _groups);
         else
             PlayerPrefs.DeleteKey("Groups");
-        Directory.Delete(Folder, true);
-        if (Directory.Exists(SavedFolder))
-            Directory.Move(SavedFolder, Folder);
+        foreach (string folder in new[] { Folder, CardFolder })
+        {
+            Directory.Delete(folder, true);
+            if (Directory.Exists(GetSavedFolder(folder)))
+                Directory.Move(GetSavedFolder(folder), folder);
+        }
     }
 
     private static void KeepCameraOff(Scene scene, LoadSceneMode mode) => Object.FindAnyObjectByType<QRCodeReader>().enabled = false;

@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 // Turns the saved pictures of the players' bosses into the textures menu and fight show. Each
@@ -10,16 +8,14 @@ public sealed class BossPictures : IDisposable
     public static readonly Vector2Int Upright = new Vector2Int(800, 1600);
     public static readonly Vector2Int Wide = new Vector2Int(1000, 400);
 
-    private readonly Func<string, byte[]> _readPicture;
+    private readonly PictureCache _cache;
     private readonly Func<string, BossData> _findTemplate;
-    private readonly Dictionary<string, Texture2D> _originals = new Dictionary<string, Texture2D>();
-    private readonly Dictionary<string, Texture2D> _cuts = new Dictionary<string, Texture2D>();
 
     public BossPictures(BossStore store, Func<string, BossData> findTemplate) : this(store.ReadPicture, findTemplate) { }
 
     public BossPictures(Func<string, byte[]> readPicture, Func<string, BossData> findTemplate)
     {
-        _readPicture = readPicture;
+        _cache = new PictureCache(readPicture);
         _findTemplate = findTemplate;
     }
 
@@ -54,24 +50,8 @@ public sealed class BossPictures : IDisposable
         }
     }
 
-    private Texture2D Cut(string file, PictureCut cut, Vector2Int size)
-    {
-        string key = FormattableString.Invariant($"{file} {size.x} {cut.x:F3} {cut.y:F3} {cut.zoom:F3}");
-        if (_cuts.TryGetValue(key, out Texture2D known) && known != null)
-            return known;
-        Texture2D original = GetOriginal(file);
-        if (original == null)
-            return null;
-
-        // While somebody moves a slider, every position makes a new picture. Only the last one is kept.
-        string start = $"{file} {size.x} ";
-        foreach (string old in _cuts.Keys.Where(other => other.StartsWith(start, StringComparison.Ordinal)).ToArray())
-        {
-            UnityEngine.Object.Destroy(_cuts[old]);
-            _cuts.Remove(old);
-        }
-        return _cuts[key] = Cut(original, cut, size);
-    }
+    private Texture2D Cut(string file, PictureCut cut, Vector2Int size) => _cache.Cut(file, cut, size);
+    public Texture2D GetOriginal(string file) => _cache.GetOriginal(file);
 
     public static Texture2D Cut(Texture2D original, PictureCut cut, Vector2Int size, bool isReadable = false)
     {
@@ -98,17 +78,6 @@ public sealed class BossPictures : IDisposable
         return new Rect((1 - size.x) * Mathf.Clamp01(cut.x), (1 - size.y) * (1 - Mathf.Clamp01(cut.y)), size.x, size.y);
     }
 
-    public Texture2D GetOriginal(string file)
-    {
-        if (_originals.TryGetValue(file, out Texture2D known) && known != null)
-            return known;
-        byte[] bytes = _readPicture(file);
-        Texture2D texture = Decode(bytes);
-        if (texture != null)
-            _originals[file] = texture;
-        return texture;
-    }
-
     // Null if this is no picture.
     public static Texture2D Decode(byte[] bytes)
     {
@@ -121,20 +90,9 @@ public sealed class BossPictures : IDisposable
         return null;
     }
 
-    // The cut pictures stay, because the fight shows them. The originals are only needed for cutting.
-    public void Dispose()
-    {
-        foreach (Texture2D texture in _originals.Values)
-            UnityEngine.Object.Destroy(texture);
-        _originals.Clear();
-    }
+    // The cut pictures stay, because the fight shows them.
+    public void Dispose() => _cache.Dispose();
 
     // For bosses nobody looks at any longer.
-    public void DisposeAll()
-    {
-        Dispose();
-        foreach (Texture2D texture in _cuts.Values)
-            UnityEngine.Object.Destroy(texture);
-        _cuts.Clear();
-    }
+    public void DisposeAll() => _cache.DisposeAll();
 }

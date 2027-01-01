@@ -72,6 +72,17 @@ Menü, „Monster-Editor“: eigene Bosse anlegen (leer, aus einer Vorlage oder 
 
 Die Eingaben entstehen aus den Feldern der Klassen. Ein neuer Baustein braucht nur eine Zeile in `BossBlocks` und Namen in `BossWords`; ein Test meldet, was fehlt.
 
+## Der Karten-Editor im Spiel
+
+Menü, „Karten-Editor“: eigene Beutekarten (1 bis 10 Sterne) und Gegenstände anlegen, leer, aus einer Vorlage oder zufällig. Code: `Assets/Scripts/UI/Menu/CardEditor`.
+
+- **Bausteine:** `CardBlocks` nennt jede Kartenwirkung mit Kennung und Satz, `CardWords` schreibt daraus den Kartentext, `CardCheck` findet Fehler. Format, Eingaben, Bildzuschnitt und Rückgängig (`EditorDraft`) teilt er sich mit dem Boss-Editor.
+- **Speichern** (`Game/Cards`): `CardStore` legt jede Karte als Datei auf dem Gerät ab. `CardPictures` zeigt das hochgeladene Bild oder eine Zeichnung des Spiels.
+- **Zufall:** `CardGenerator` verteilt Punkte auf zwei Wirkungen, mehr Sterne geben mehr Punkte.
+- **Spielen:** vorerst nur im Probekampf (`FightRequest.TestCard`). Eine Beutekarte liegt dort gleich auf der Hand des ersten Helden, ein Gegenstand auf dem Tisch. Decks und Truhe kennen eigene Karten nicht, das kommt mit den Kampagnen.
+
+Eine neue Kartenwirkung braucht eine Zeile in `CardBlocks`; ein Test meldet, was fehlt.
+
 ## Eine neue Idee einbauen
 
 **Ohne Code:** `BossData` öffnen, Fähigkeit hinzufügen, Bausteine wählen. Der Inspector meldet fehlende Namen und leere Einträge.

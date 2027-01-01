@@ -72,7 +72,18 @@ public static class BossWords
         [BossEffectValue.Mode.PlayerCount] = "Zahl der Helden", [BossEffectValue.Mode.MissingBossHP] = "fehlende Leben", [BossEffectValue.Mode.BossHP] = "Leben des Bosses",
         [BossEffectValue.Mode.Variable] = "Variable", [BossEffectValue.Mode.PartHealth] = "Leben eines Körperteils", [BossEffectValue.Mode.PresentParts] = "Zahl der Körperteile",
         [BossEffectValue.Mode.RemainingShields] = "Summe der Schilde", [BossEffectValue.Mode.StandingShields] = "Zahl der Schilde", [BossEffectValue.Mode.BossPoison] = "Giftmarker am Boss",
-        [BossEffectValue.Mode.MarkedShields] = "Schilde mit Zeichen"
+        [BossEffectValue.Mode.MarkedShields] = "Schilde mit Zeichen",
+
+        // Cards
+        [EffectValue.Mode.Constant] = "Feste Zahl", [EffectValue.Mode.CurrentRound] = "Nummer der Runde", [EffectValue.Mode.RandomRange] = "Zufallszahl",
+        [EffectValue.Mode.BossAttackAgainstPlayer] = "Angriff des Bosses auf dich",
+        [TargetMode.ActivePlayer] = "dich", [TargetMode.OnePlayer] = "einen Helden deiner Wahl", [TargetMode.TwoPlayers] = "zwei Helden deiner Wahl",
+        [TargetMode.AllPlayers] = "alle Helden", [TargetMode.PreviousTarget] = "denselben Helden",
+        [CardKind.Attack] = "einem Angriff", [CardKind.Protection] = "einem Schutz",
+        [CardCondition.PlayerHealth] = "die Zahl deiner Leben", [CardCondition.AttackDamage] = "der Schaden des Angriffs davor",
+        [Ward.RecurringAbility] = "eine Zeit-Fähigkeit gegen dich", [Ward.HealthLoss] = "den Lebensverlust eines Helden",
+        [SpecialRule.None] = "zeigt nur den Text", [SpecialRule.SortTopThree] = "ordnet die obersten 3 Karten des Stapels",
+        [SpecialRule.PlayBestOfThree] = "Karte vom Stapel aus den obersten 3 wählen", [SpecialRule.PlayFromDiscardPile] = "Karte vom Stapel darf vom Ablagestapel kommen"
     };
 
     // The same field may need other words in another class, e.g. "BossPartData.form".
@@ -93,7 +104,10 @@ public static class BossWords
         ["scalesWithHeroes"] = "Ändern sich mit der Heldenzahl", ["growthPerRound"] = "Wachsen pro Runde um", ["variation"] = "Schwanken um bis zu",
         ["markedShields"] = "Schilde mit Zeichen pro Runde", ["marks"] = "Mögliche Zeichen", ["melee"] = "Nahkampf", ["ranged"] = "Fernkampf", ["magic"] = "Magie",
         ["attackBonus"] = "Angriffe stärker um", ["immuneTo"] = "Immun gegen", ["BossFormData.maxHP"] = "Neue Leben (0 = bleiben)",
-        ["label"] = "Anderer Name", ["BossPartEntry.hint"] = "Hinweis, solange es dran ist", ["defeatedHint"] = "Hinweis, wenn besiegt", ["part"] = "Körperteil"
+        ["label"] = "Anderer Name", ["BossPartEntry.hint"] = "Hinweis, solange es dran ist", ["defeatedHint"] = "Hinweis, wenn besiegt", ["part"] = "Körperteil",
+        ["ignoresShieldEffect"] = "Ohne Effekt des Schilds", ["suppressShieldTrigger"] = "Ohne Effekt des Schilds", ["poisonOnBreak"] = "Gift, wenn es zerbricht",
+        ["removesTokens"] = "Danach alle Giftmarker weg", ["ignoresLightning"] = "Blitze darauf zählen nicht", ["SpecialCardEffect.rule"] = "Die App",
+        ["bonus"] = "Stärker um", ["lightning"] = "Weitere Aktionen", ["repeats"] = "Wird wiederholt", ["healsByAttack"] = "Heilt so viel, wie der Angriff stark ist"
     };
 
     private static readonly Dictionary<string, (string No, string Yes)> Answers = new Dictionary<string, (string, string)>
@@ -147,7 +161,20 @@ public static class BossWords
             case BossVariableData data: return field != "min" && field != "max" || data.hasLimits && data.type != BossVariableType.YesNo;
             case BossPartData part: return field == "otherDamage" ? part.rule == BossPartRule.Guards : field != "damageToBoss" || part.rule != BossPartRule.Shares;
             case BossAttack attack: return field != "statusTokens" || attack.statusEffect != StatusEffectType.None;
+            case NextCardCardEffect next: return IsUsed(next, field);
             case BossShieldRules rules: return field != "marks" || rules.markedShields > 0;
+            default: return true;
+        }
+    }
+
+    // The first change that is set counts.
+    private static bool IsUsed(NextCardCardEffect next, string field)
+    {
+        switch (field)
+        {
+            case "damageType": case "healsByAttack": return next.kind == CardKind.Attack && (field == "damageType" || !next.repeats);
+            case "bonus": return !next.repeats && !next.healsByAttack;
+            case "lightning": return !next.repeats && !next.healsByAttack && next.bonus <= 0;
             default: return true;
         }
     }
@@ -198,6 +225,7 @@ public static class BossWords
         switch (value)
         {
             case BossEffectValue number: return DescribeYesNo(owner, field, number, boss) ?? Describe(number);
+            case EffectValue number: return Describe(number);
             case Enum choice: return GetName(choice);
             case bool truth: return truth ? GetAnswers(field).Yes : GetAnswers(field).No;
             case int number: return number == 0 && GetZero(field) is string zero ? zero : number.ToString();
@@ -260,6 +288,16 @@ public static class BossWords
             case BossEffectValue.Mode.PartHealth: return string.IsNullOrEmpty(source.name) ? "Leben aller Körperteile" : $"Leben von {source.name}";
             case BossEffectValue.Mode.MarkedShields: return $"Schilde mit {GetName(source.mark)}";
             default: return GetName(source.mode);
+        }
+    }
+
+    public static string Describe(EffectValue value)
+    {
+        switch (value.mode)
+        {
+            case EffectValue.Mode.Constant: return value.constant.ToString();
+            case EffectValue.Mode.RandomRange: return $"{Math.Min(value.min, value.max)} bis {Math.Max(value.min, value.max)}";
+            default: return $"({GetName(value.mode)})";
         }
     }
 
