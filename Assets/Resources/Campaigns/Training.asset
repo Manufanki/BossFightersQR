@@ -18,7 +18,5 @@ MonoBehaviour:
   backdrop: {fileID: 2800000, guid: 1a70665e8abec2ffb6e04f79d39f738c, type: 3}
   requiredStars: 0
   bosses:
-  - boss: {fileID: 11400000, guid: e38c4c6526ee38a40ab03b86530fb13b, type: 2}
-    requiredStars: 0
   - boss: {fileID: 11400000, guid: 6c543f83830c6cf12268209de6315184, type: 2}
     requiredStars: 0

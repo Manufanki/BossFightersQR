@@ -251,6 +251,55 @@
     border-color: rgb(84, 26, 22);
 }
 
+/* Quick game */
+.quick-caption {
+    margin: 0;
+    font-size: 26px;
+    color: rgb(222, 184, 40);
+    -unity-text-align: middle-center;
+}
+
+.quick-ranks {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 6px 0;
+}
+
+.quick-rank {
+    width: 20%;
+    height: 84px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 4px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 10px;
+}
+
+.quick-rank .star {
+    width: 62px;
+    height: 62px;
+    font-size: 25px;
+    -unity-background-image-tint-color: rgb(140, 136, 134);
+}
+
+.quick-rank--chosen {
+    background-color: rgba(222, 184, 40, 0.18);
+    border-color: rgb(222, 184, 40);
+}
+
+.quick-rank--chosen .star {
+    -unity-background-image-tint-color: rgb(255, 255, 255);
+}
+
+.quick-hint {
+    min-height: 46px;
+    -unity-text-align: middle-center;
+}
+
 /* Online lobby */
 .join-row {
     flex-direction: row;
@@ -748,6 +797,11 @@
     padding: 0 40px;
 }
 
+/* Leaves the view free for a monster behind it. */
+.chapters--closed {
+    justify-content: flex-end;
+}
+
 .ribbon {
     height: 42px;
     flex-shrink: 0;
@@ -1011,6 +1065,9 @@
 .wide .settings-popup-content {
     width: 560px;
 }
+
+.wide .quick-rank { width: 10%; height: 72px; }
+.wide .quick-rank .star { width: 52px; height: 52px; }
 
 .wide .banner-card {
     width: 420px;

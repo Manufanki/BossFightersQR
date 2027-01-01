@@ -127,7 +127,8 @@ public class GameManager : MonoBehaviour
 
     private void RecordVictory(FightRequest request, IReadOnlyList<CardData> cards)
     {
-        if (request.IsTrial)
+        // A random monster is gone after the next one, so nobody has to remember the victory.
+        if (request.IsTrial || QuickMonster.Is(request.Boss))
             return;
 
         var groups = new GroupStore();

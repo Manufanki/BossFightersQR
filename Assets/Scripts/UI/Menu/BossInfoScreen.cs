@@ -8,6 +8,7 @@ public sealed class BossInfoScreen : MenuScreen
     private const string BumpClass = "stat-value--bump";
 
     private const int AnalysisChapter = 3;
+    private const int NoChapter = -1;
 
     private readonly GroupStore _groups;
     private readonly BossAnalysisView _analysis;
@@ -22,6 +23,7 @@ public sealed class BossInfoScreen : MenuScreen
     private readonly Label _difficultyName;
     private readonly Dictionary<Difficulty, Button> _difficultyButtons = new Dictionary<Difficulty, Button>();
     private readonly List<(Button ribbon, VisualElement panel, Label text)> _chapters = new List<(Button, VisualElement, Label)>();
+    private readonly VisualElement _chapterList;
 
     private CampaignData _campaign;
     private BossData _boss;
@@ -42,6 +44,7 @@ public sealed class BossInfoScreen : MenuScreen
         _enrageRound = root.Q<Label>("boss-info-enrage-round");
         _statusEffects = root.Q("boss-info-status-effects");
         _difficultyName = root.Q<Label>("difficulty-name");
+        _chapterList = Screen.Q(className: "chapters");
 
         foreach (string chapter in new[] { "legend", "tips", "abilities", "analysis" })
         {
@@ -64,13 +67,17 @@ public sealed class BossInfoScreen : MenuScreen
         _campaign = campaign;
         _boss = boss;
         _name.text = boss.bossName;
-        ShowBackdrop(_backdrop, boss.backdrop);
+        // Nobody has seen a random monster before, so it stands there itself and no text covers it.
+        bool isNew = QuickMonster.Is(boss);
+        ShowBackdrop(_backdrop, !isNew ? boss.backdrop : UnityEngine.Screen.width > UnityEngine.Screen.height ? boss.banner : boss.fightPicture);
         _rank.text = boss.rank.ToString();
         _enrageRound.text = boss.enrageRound.ToString();
         SetVisible(_enrage, boss.enrageRound > 0);
 
         Difficulty? victory = _groups.Active?.GetBestVictory(boss);
         _victory.text = victory.HasValue ? Texts.Format($"Besiegt: {HeroCatalog.GetName(victory.Value)}") : Texts.Get("Noch nicht besiegt");
+
+        SetVisible(_victory, !isNew);
 
         _statusEffects.Clear();
         foreach (StatusEffectType type in boss.GetStatusEffects())
@@ -89,7 +96,7 @@ public sealed class BossInfoScreen : MenuScreen
         }
         // Bosses without an attack are not finished yet.
         SetVisible(_chapters[AnalysisChapter].ribbon, _analysis != null && boss.attacks.Count > 0);
-        OpenChapter(Math.Max(0, Array.FindIndex(texts, text => !string.IsNullOrWhiteSpace(text))));
+        OpenChapter(isNew ? NoChapter : Math.Max(0, Array.FindIndex(texts, text => !string.IsNullOrWhiteSpace(text))));
         ShowDifficulty();
     }
 
@@ -108,6 +115,7 @@ public sealed class BossInfoScreen : MenuScreen
             SetVisible(_chapters[i].panel, i == index && (i == AnalysisChapter || !string.IsNullOrWhiteSpace(_chapters[i].text.text)));
             _chapters[i].ribbon.EnableInClassList("ribbon--open", i == index);
         }
+        _chapterList.EnableInClassList("chapters--closed", index == NoChapter);
         ShowAnalysis();
     }
 

@@ -10,6 +10,7 @@ Alle Bilder sind selbst gezeichnet (Python erzeugt SVG, Chromium macht daraus PN
 - `python3 effects.py` baut die Symbole der Kartenwirkungen und die Kartenrückseite.
 - `python3 editor_icons.py` baut die weißen Symbole des Boss-Editors.
 - `python3 community_card.py` baut das Menübild „Alle Bosse“.
+- `python3 menu_cards.py` baut die Menübilder „Zufälliges Monster“, „Die zehn Bosse“ und die Skizze des Monster-Editors (braucht die Pakete des Monster-Baukastens).
 - `python3 card_editor_card.py` baut das Menübild des Karten-Editors.
 - `python3 print_back.py` baut die Rückseite gedruckter Karten als JPEG nach `Assets/Resources/Print`.
 - `python3 victory.py` baut Truhe, Strahlen, Konfettikanone und das Symbol der Handkarten.

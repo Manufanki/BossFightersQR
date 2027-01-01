@@ -69,7 +69,7 @@ public class MenuSceneTests
     [UnityTest]
     public IEnumerator TheGameSpeaksEnglishAfterChoosingIt()
     {
-        string german = _root.Q("overview-list").Q<BannerCard>().Query<Label>().ToList().Select(label => label.text).First(text => text.Length > 0);
+        string german = _root.Q<BannerCard>("campaign-card").Query<Label>().ToList().Select(label => label.text).First(text => text.Length > 0);
         try
         {
             yield return Click("settings-button");
@@ -79,9 +79,9 @@ public class MenuSceneTests
 
             Assert.That(Texts.Language, Is.EqualTo(Language.English));
             Assert.That(_root.Query<Label>().ToList().Select(label => label.text), Does.Contain("Settings").And.Not.Contain("Einstellungen").And.Not.Contain(german));
-            yield return Click(_root.Q("overview-list").Q<BannerCard>());
+            yield return Click(_root.Q<BannerCard>("campaign-card"));
             yield return Click(_root.Q("boss-list").Q<BannerCard>());
-            Assert.That(_root.Q<Label>("legend-text").text, Does.Contain("training arena"));
+            Assert.That(_root.Q<Label>("legend-text").text, Does.Contain("training ground"));
         }
         finally
         {
@@ -96,19 +96,19 @@ public class MenuSceneTests
         Assert.That(IsVisible("overview-screen"), Is.True);
         Assert.That(IsVisible("overview-group-star"), Is.False);
 
-        yield return Click(_root.Q("overview-list").Q<BannerCard>());
+        yield return Click(_root.Q<BannerCard>("campaign-card"));
         Assert.That(IsVisible("boss-list-screen"), Is.True);
         yield return Click(_root.Q("boss-list").Q<BannerCard>());
         Assert.That(IsVisible("boss-info-screen"), Is.True);
 
         Label health = _root.Q<Label>("boss-info-health");
-        Assert.That(health.text, Is.EqualTo("50"));
-        Assert.That(_root.Q<Label>("boss-info-enrage-round").text, Is.EqualTo("5"));
+        Assert.That(health.text, Is.EqualTo("60"));
+        Assert.That(_root.Q<Label>("boss-info-enrage-round").text, Is.EqualTo("4"));
         Assert.That(_root.Q("boss-info-status-effects").childCount, Is.EqualTo(1));
         yield return Click("difficulty-beginner");
-        Assert.That(health.text, Is.EqualTo("40"));
+        Assert.That(health.text, Is.EqualTo("48"));
         yield return Click("difficulty-insane");
-        Assert.That(health.text, Is.EqualTo("75"));
+        Assert.That(health.text, Is.EqualTo("90"));
 
         // Only the fight asks for heroes, and creates a group for them.
         yield return Click("start-fight-button");
@@ -121,7 +121,7 @@ public class MenuSceneTests
         yield return Click("start-fight-button");
         yield return WaitForScene(GameScenes.Fight);
         GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
-        Assert.That(session.Boss.MaxHP, Is.EqualTo(75));
+        Assert.That(session.Boss.MaxHP, Is.EqualTo(90));
         Assert.That(session.Players.Select(player => (player.DisplayName, player.HeroType, player.ClassType)), Is.EqualTo(new[]
         {
             ("Lisa", HeroType.Elf, ClassType.Mage), ("Ben", HeroType.Troll, ClassType.Warrior)
@@ -129,7 +129,7 @@ public class MenuSceneTests
 
         Assert.That(session.Players.Select(player => (player.MaxHealth, player.HandLimit)), Is.EqualTo(new[] { (21, 7), (26, 5) }));
 
-        session.Boss.TakeDamage(75, DamageType.True);
+        session.Boss.TakeDamage(90, DamageType.True);
         Assert.That(session.Outcome, Is.EqualTo(GameOutcome.Victory));
         yield return null;
         yield return Click("close-message-popup-button");
@@ -138,7 +138,7 @@ public class MenuSceneTests
         yield return WaitForScene(GameScenes.Menu);
         Assert.That(IsVisible("boss-list-screen"), Is.True);
         Assert.That(_root.Q<Label>("boss-list-group").text, Is.EqualTo("Gruppe 1"));
-        Assert.That(new GroupStore().Active.victories.Single().boss, Is.EqualTo("NewBoss"));
+        Assert.That(new GroupStore().Active.victories.Single().boss, Is.EqualTo("00 Mr Puppet"));
         Assert.That(IsVisible("menu-popup"), Is.False);
     }
 
@@ -252,6 +252,60 @@ public class MenuSceneTests
         Assert.That(Object.FindAnyObjectByType<MenuHUD>().Party.Draft.IsEmpty, Is.True);
     }
 
+    // Choosing a rank is enough. The monster stays for a rematch until the next one.
+    [UnityTest]
+    public IEnumerator TheQuickGameInventsAMonsterOfTheChosenRank()
+    {
+        QuickMonster.Forget();
+        new GroupStore().Create();
+        yield return Load(GameScenes.Menu);
+        SeatHeroes(2);
+        yield return Click("quick-game-card");
+        Assert.That(IsVisible("quick-game-screen"), Is.True);
+        Assert.That(IsVisible("quick-last"), Is.False);
+        Assert.That(_root.Q("quick-rank-1").ClassListContains("quick-rank--chosen"), Is.True, "One more than the rank of the group.");
+        yield return Click("quick-rank-4");
+        yield return Click("quick-game-start-button");
+        Assert.That(_root.Q("quick-game-start-button").enabledSelf, Is.False);
+        for (float end = Time.realtimeSinceStartup + 60; !IsVisible("boss-info-screen") && Time.realtimeSinceStartup < end;)
+            yield return null;
+        Assert.That(IsVisible("boss-info-screen"), Is.True);
+        BossData boss = QuickMonster.Current.Boss;
+        Assert.That(boss.rank, Is.EqualTo(4));
+        Assert.That(boss.fightPicture, Is.Not.Null);
+        Assert.That(_root.Q<Label>("boss-info-name").text, Is.EqualTo(boss.bossName));
+        Assert.That(IsVisible("legend-panel"), Is.False, "No text covers the new monster.");
+        yield return Click("legend-ribbon");
+        Assert.That(IsVisible("legend-panel"), Is.True);
+
+        yield return Click("start-fight-button");
+        yield return WaitForScene(GameScenes.Fight);
+        GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
+        session.Boss.TakeDamage(session.Boss.MaxHP * 20, DamageType.True);
+        for (int i = 0; i < 5 && session.Outcome != GameOutcome.Victory; i++)
+            session.Boss.LoseHP(session.Boss.MaxHP);
+        Assert.That(session.Outcome, Is.EqualTo(GameOutcome.Victory));
+        Assert.That(new GroupStore().Active.victories, Is.Empty);
+        Assert.That(new GroupStore().Active.rank, Is.EqualTo(0));
+
+        GameScenes.OpenMenu();
+        yield return WaitForScene(GameScenes.Menu);
+        Assert.That(IsVisible("quick-game-screen"), Is.True);
+        Assert.That(_root.Q("quick-rank-4").ClassListContains("quick-rank--chosen"), Is.True);
+        yield return Click("quick-last-card");
+        Assert.That(_root.Q<Label>("boss-info-name").text, Is.EqualTo(boss.bossName));
+        yield return Click("boss-info-back-button");
+        Assert.That(IsVisible("quick-game-screen"), Is.True);
+
+        // Leaving the screen ends the search.
+        yield return Click("quick-game-start-button");
+        yield return Click("quick-game-back-button");
+        yield return Wait(5);
+        Assert.That(IsVisible("overview-screen"), Is.True);
+        Assert.That(QuickMonster.Current.Boss, Is.SameAs(boss));
+        QuickMonster.Forget();
+    }
+
     [UnityTest]
     public IEnumerator TheMenuFitsPhonesAndTablets(
         [Values("390x844", "360x640", "844x390", "640x360", "768x1024", "1024x768", "960x600")] string size)
@@ -260,6 +314,10 @@ public class MenuSceneTests
         Object.FindAnyObjectByType<PanelRenderer>().panelSettings.targetTexture = new RenderTexture(parts[0], parts[1], 24);
         yield return Wait(5);
         AssertFits("group-button", "settings-button");
+        yield return Click("quick-game-card");
+        yield return Wait(5);
+        AssertFits("quick-game-back-button", "quick-rank-1", "quick-rank-5", "quick-rank-6", "quick-rank-10", "quick-hint", "quick-game-start-button");
+        yield return Click("quick-game-back-button");
         yield return Click("group-button");
         yield return Wait(5);
         AssertFits("group-list-back-button", "group-list-hint", "lobby-code-input", "join-lobby-button", "new-group-button");
@@ -275,7 +333,7 @@ public class MenuSceneTests
 
         yield return Click("table-next-button");
         yield return Click("group-next-button");
-        yield return Click(_root.Q("overview-list").Q<BannerCard>());
+        yield return Click(_root.Q<BannerCard>("campaign-card"));
         yield return Wait(5);
         AssertFits("boss-list-back-button", "boss-list-star", "boss-list-title", "boss-list-settings-button");
         yield return Click(_root.Q("boss-list").Q<BannerCard>());
@@ -287,7 +345,7 @@ public class MenuSceneTests
     [UnityTest]
     public IEnumerator TheChancesAppearForEveryRank()
     {
-        yield return Click(_root.Q("overview-list").Q<BannerCard>());
+        yield return Click(_root.Q<BannerCard>("campaign-card"));
         yield return Click(_root.Q("boss-list").Q<BannerCard>());
         Assert.That(IsVisible("analysis-panel"), Is.False);
         yield return Click("analysis-ribbon");
@@ -319,7 +377,7 @@ public class MenuSceneTests
         {
             Party = party,
             HeroCards = new HeroCardRegistry(Resources.LoadAll<HeroCardData>("HeroCards")),
-            Boss = Resources.Load<BossData>("Bosses/NewBoss")
+            Boss = Resources.Load<BossData>("Bosses/00 Mr Puppet")
         });
         yield return WaitForScene(GameScenes.Fight);
 
@@ -471,9 +529,11 @@ public class MenuSceneTests
         yield return Click("loot-chest");
         for (float end = Time.realtimeSinceStartup + 5; !IsVisible("loot-content") && Time.realtimeSinceStartup < end;)
             yield return null;
+        List<CardView> tiles = Tiles("loot-cards");
+        for (float end = Time.realtimeSinceStartup + 10; tiles.Exists(tile => tile.ClassListContains("card--in-chest")) && Time.realtimeSinceStartup < end;)
+            yield return null;
         yield return new WaitForSecondsRealtime(1.5f);
 
-        List<CardView> tiles = Tiles("loot-cards");
         Assert.That(tiles.Count(tile => tile.Card.lootStars == 1), Is.EqualTo(5));
         Assert.That(tiles.Select(tile => tile.ClassListContains("card--in-chest")), Has.None.True);
         AssertOnScreen(_root.Q("loot-done-button"), "loot-done-button");
@@ -587,7 +647,7 @@ public class MenuSceneTests
 
     private IEnumerator OpenDecks()
     {
-        yield return Click(_root.Q("overview-list").Q<BannerCard>());
+        yield return Click(_root.Q<BannerCard>("campaign-card"));
         yield return Click(_root.Q("boss-list").Q<BannerCard>());
         yield return Click("start-fight-button");
         Assert.That(IsVisible("deck-screen"), Is.True);
@@ -648,7 +708,7 @@ public class MenuSceneTests
         Assert.That(_root.Q("deck-heroes").childCount, Is.EqualTo(1), "Nobody changes the deck of the others.");
         yield return Click("deck-start-button");
         yield return Click("lobby-next-button");
-        yield return Click(_root.Q("overview-list").Q<BannerCard>());
+        yield return Click(_root.Q<BannerCard>("campaign-card"));
         yield return Click(_root.Q("boss-list").Q<BannerCard>());
         yield return Click("start-fight-button");
         yield return WaitFor(() => LobbyRunner.OpenedFight > 0, guest);
@@ -707,7 +767,7 @@ public class MenuSceneTests
             Party = party,
             HeroCards = new HeroCardRegistry(Resources.LoadAll<HeroCardData>("HeroCards")),
             Decks = party.Members.Select(member => (IReadOnlyList<CardData>)HeroDeck.Build(member, cards, 0)).ToList(),
-            Boss = Resources.Load<BossData>("Bosses/NewBoss")
+            Boss = Resources.Load<BossData>("Bosses/00 Mr Puppet")
         });
         yield return null;
         yield return WaitForScene(GameScenes.Fight);

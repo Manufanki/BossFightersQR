@@ -9,6 +9,7 @@ public sealed class OverviewScreen : MenuScreen
 {
     private readonly CampaignLibrary _library;
     private readonly GroupStore _groups;
+    private readonly Action _onQuickGame;
     private readonly Action<CampaignData> _onOpen;
     private readonly Action _onBossEditor;
     private readonly Action _onCardEditor;
@@ -18,10 +19,11 @@ public sealed class OverviewScreen : MenuScreen
     private readonly VisualElement _list;
 
     public OverviewScreen(VisualElement root, CampaignLibrary library, GroupStore groups, Action onGroups,
-        Action<CampaignData> onOpen, Action onBossEditor, Action onCardEditor, Action onCommunity) : base(root, "overview-screen")
+        Action onQuickGame, Action<CampaignData> onOpen, Action onBossEditor, Action onCardEditor, Action onCommunity) : base(root, "overview-screen")
     {
         _library = library;
         _groups = groups;
+        _onQuickGame = onQuickGame;
         _onOpen = onOpen;
         _onBossEditor = onBossEditor;
         _onCardEditor = onCardEditor;
@@ -39,6 +41,10 @@ public sealed class OverviewScreen : MenuScreen
         _groupName.text = group?.name ?? Texts.Get("Gruppe anlegen");
         _groupStar.text = (group?.rank ?? 0).ToString();
         SetVisible(_groupStar, group != null);
+
+        var quickGame = new BannerCard(Texts.Get("Zufälliges Monster"), null, _onQuickGame) { name = "quick-game-card" };
+        quickGame.Picture.AddToClassList("art-quick-game");
+        AddSection(Texts.Get("Schnelles Spiel"), new[] { quickGame });
 
         foreach (CampaignCategory category in Enum.GetValues(typeof(CampaignCategory)))
         {
@@ -62,7 +68,7 @@ public sealed class OverviewScreen : MenuScreen
 
     private BannerCard CreateCard(CampaignData campaign, HeroGroup group)
     {
-        var card = new BannerCard(campaign.title, campaign.banner, () => _onOpen(campaign));
+        var card = new BannerCard(campaign.title, campaign.banner, () => _onOpen(campaign)) { name = "campaign-card" };
         if ((group?.rank ?? 0) < campaign.requiredStars)
             return card.Locked(campaign.requiredStars);
         return group != null ? card.WithStar(group.rank) : card;

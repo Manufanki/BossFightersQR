@@ -46,8 +46,8 @@ public class StandardBossTests
         Assert.That(bosses.Select(boss => boss.banner), Is.Unique);
         Assert.That(bosses.Select(boss => boss.backdrop), Is.Unique);
 
-        // The boss alone has to match the picture it falls out of. The test boss has none.
-        foreach (BossData boss in bosses.Where(boss => boss.name != "NewBoss"))
+        // The boss alone has to match the picture it falls out of.
+        foreach (BossData boss in bosses)
         {
             Assert.That(boss.fightFigure.texelSize, Is.EqualTo(boss.fightPicture.texelSize), boss.name);
             Assert.That(boss.bannerFigure.texelSize, Is.EqualTo(boss.banner.texelSize), boss.name);

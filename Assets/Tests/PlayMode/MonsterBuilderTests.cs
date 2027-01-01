@@ -52,7 +52,7 @@ public partial class BossEditorSceneTests
         BossData data = BossGenerator.Create(new SystemRandom(5), 3, out BossIdea idea);
         data.forms.Clear();
         data.forms.Add(new BossFormData { name = "Wütend" });
-        CustomBoss boss = store.Add(data, MyBossesScreen.CreatePictures(data, idea));
+        CustomBoss boss = store.Add(data, BossInvention.CreatePictures(data, idea));
         using var pictures = new BossPictures(store, name => Resources.Load<BossData>("Bosses/" + name));
         pictures.Apply(boss);
 

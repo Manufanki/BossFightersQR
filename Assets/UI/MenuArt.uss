@@ -28,6 +28,7 @@
 .art-class-druid { background-image: url("Art/class-druid.png"); }
 .art-boss-editor { background-image: url("Art/editor-boss.png"); }
 .art-campaign-editor { background-image: url("Art/editor-campaign.png"); }
+.art-quick-game { background-image: url("Art/quick-game.png"); }
 .art-community { background-image: url("Art/community.png"); }
 .art-give-up { background-image: url("Art/give-up.png"); }
 .art-button-confirm { background-image: url("Art/button-confirm.png"); }
