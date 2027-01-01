@@ -35,8 +35,10 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     public BossController Boss { get; }
     public HeroTracker Heroes { get; }
 
-    // The virtual cards of the heroes, or null if they play with real ones.
+    // The virtual cards of the heroes, or null if all of them play with real ones.
     public VirtualTable Table { get; }
+    public bool UsesVirtualCards(Player player) => Table != null && Table.MovesCardsOf(player);
+    public bool HasPrintedCards => _players.Any(player => !UsesVirtualCards(player));
     public GameOutcome Outcome { get; private set; }
     // Can be changed in the middle of a fight. An open message stays.
     public bool OnlyNecessaryMessages { get; set; }
@@ -254,7 +256,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
                         prepared.Protect(holder);
                     }),
                     new ChoiceOption("Nein")
-                }) { Symbol = trigger.Symbol });
+                }) { Symbol = trigger.Symbol, Hero = holder });
         _stepQueue.EnqueueNext(new ActionStep(prepared.Apply));
     }
 
@@ -272,7 +274,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
                 }),
                 new ChoiceOption("Nein", lose)
             },
-            () => FindHolder() != null, lose));
+            () => FindHolder() != null, lose) { Hero = FindHolder() });
     }
 
     // Ability of the mage.
@@ -280,7 +282,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     {
         if (!player.Has(ClassType.Mage))
             return;
-        _stepQueue.EnqueueNext(Table == null
+        _stepQueue.EnqueueNext(!UsesVirtualCards(player)
             ? new MessagePopupStep(player.DisplayName, "Du hast Leben verloren und darfst 1 Karte ziehen.")
             : new MessagePopupStep(player.DisplayName, "Du hast Leben verloren und ziehst 1 Karte.", () => Table.Draw(player, 1)) { IsOptional = () => true });
     }
@@ -304,12 +306,16 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
 
     internal void RemindOfPanic() => Enqueue(new ActionStep(() =>
     {
-        string names = string.Join(", ", _players.Where(player => player.GetTokens(StatusEffectType.Panic) > 0).Select(player => player.DisplayName));
-        if (Heroes.IsAutomatic && names.Length > 0)
-            _stepQueue.EnqueueNext(new MessagePopupStep("Panik",
-                Table == null
-                    ? $"{names}: Mischt eure Handkarten und spielt eine zufällige, solange ihr Panik habt. Jede gespielte Handkarte entfernt 1 Panikmarker."
-                    : $"{names}: Solange ihr Panik habt, entscheidet der Zufall, welche Handkarte ihr spielt. Jede gespielte Handkarte entfernt 1 Panikmarker."));
+        if (!Heroes.IsAutomatic)
+            return;
+
+        foreach (IGrouping<bool, Player> group in _players.Where(player => player.GetTokens(StatusEffectType.Panic) > 0).GroupBy(UsesVirtualCards))
+        {
+            string names = string.Join(", ", group.Select(player => player.DisplayName));
+            _stepQueue.EnqueueNext(new MessagePopupStep("Panik", group.Key
+                ? $"{names}: Solange ihr Panik habt, entscheidet der Zufall, welche Handkarte ihr spielt. Jede gespielte Handkarte entfernt 1 Panikmarker."
+                : $"{names}: Mischt eure Handkarten und spielt eine zufällige, solange ihr Panik habt. Jede gespielte Handkarte entfernt 1 Panikmarker."));
+        }
     }));
 
     // Panic and curses react to every card from the hand once it is resolved.
@@ -337,19 +343,20 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     }
 
     // Call regularly (every frame); advances to the next phase once nothing is pending.
-    public void Tick()
+    // Returns whether that has changed anything.
+    public bool Tick()
     {
         if (IsGameOver || Dialogs.HasActiveMessagePopup || _stepQueue.IsBusy)
-            return;
+            return false;
 
         if (_isPhasePopupSkipped)
         {
             _isPhasePopupSkipped = false;
             ExecuteCurrentPhase();
-            return;
+            return true;
         }
 
-        _phaseStateMachine.Tick(this);
+        return _phaseStateMachine.Tick(this);
     }
 
     // Without the popup, the phase starts with the next tick, when everyone knows of it.
@@ -465,13 +472,13 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         });
 
     void ICardInteraction.ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options) =>
-        Enqueue(new ChoiceStep(title, () => message, options));
+        Enqueue(new ChoiceStep(title, () => message, options) { Hero = CurrentPlayer });
 
     void ICardInteraction.SelectPlayer(string prompt, Action<Player> onSelected, Func<Player, bool> canSelect) =>
-        Enqueue(new PlayerSelectionStep(onSelected, canSelect, prompt));
+        Enqueue(new PlayerSelectionStep(onSelected, canSelect, prompt) { Hero = CurrentPlayer });
 
     void ICardInteraction.SelectShield(string prompt, Action<ShieldType> onSelected) =>
-        Enqueue(new ShieldSelectionStep(onSelected, prompt));
+        Enqueue(new ShieldSelectionStep(onSelected, prompt) { Hero = CurrentPlayer });
 
     void ICardInteraction.GrantExtraActions(Player player, int count)
     {
@@ -621,6 +628,12 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         if (CurrentPlayer == null)
         {
             Log($"Card '{qrId}' ignored: no active player yet.");
+            return false;
+        }
+
+        if (UsesVirtualCards(CurrentPlayer))
+        {
+            Log($"Card '{qrId}' ignored: {CurrentPlayer.DisplayName} plays with virtual cards.");
             return false;
         }
 

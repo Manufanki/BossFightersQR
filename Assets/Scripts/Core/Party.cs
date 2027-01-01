@@ -16,8 +16,24 @@ public class PartyMember
     public List<string> leftOutCards = new List<string>();
     public List<string> loot = new List<string>();
 
+    // Only asked in an online lobby, where every player decides for themselves: printed cards in front
+    // of their own camera, or virtual ones.
+    public bool usesPrintedCards;
+
     // All means that this card has not been scanned yet.
     public bool HasCards => hero != HeroType.All && heroClass != ClassType.All;
+    public PartyMember Copy()
+    {
+        var copy = (PartyMember)MemberwiseClone();
+        copy.leftOutCards = new List<string>(leftOutCards);
+        copy.loot = new List<string>(loot);
+        return copy;
+    }
+
+    // Whether another copy says the same.
+    public bool IsSameAs(PartyMember other) => other != null && seat == other.seat && name == other.name && hero == other.hero && heroClass == other.heroClass
+        && usesPrintedCards == other.usesPrintedCards && leftOutCards.SequenceEqual(other.leftOutCards) && loot.SequenceEqual(other.loot);
+
     public bool IsEmpty => hero == HeroType.All && heroClass == ClassType.All && string.IsNullOrWhiteSpace(name);
 }
 
@@ -37,6 +53,9 @@ public sealed class Party
     public int? ChosenSeat { get; private set; }
 
     public event Action OnChanged;
+
+    // In an online lobby the heroes of the others stay where they are.
+    public Func<PartyMember, bool> CanPickUp { get; set; }
 
     public PartyMember GetMember(int seat) => _seats[seat];
     public IReadOnlyList<PartyMember> Members => _seats.Where(member => member != null).ToArray();
@@ -70,7 +89,7 @@ public sealed class Party
         if (_seats[seat] != null)
         {
             // Never drop a half-entered hero without being asked to.
-            if (!Draft.IsEmpty)
+            if (!Draft.IsEmpty || CanPickUp != null && !CanPickUp(_seats[seat]))
                 return;
 
             Draft = _seats[seat];

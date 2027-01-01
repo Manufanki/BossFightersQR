@@ -264,6 +264,72 @@
     border-color: rgb(84, 26, 22);
 }
 
+/* Online lobby */
+.join-row {
+    flex-direction: row;
+    align-self: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 500px;
+    max-width: 96%;
+    margin-top: 8px;
+}
+
+.player-name-input.join-code-input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    align-self: center;
+    margin: 0;
+}
+
+.join-button {
+    width: 150px;
+    flex-shrink: 0;
+    margin: 0 0 0 10px;
+}
+
+.lobby-invite {
+    flex-direction: row;
+    align-items: center;
+}
+
+.lobby-code {
+    margin: -8px 0 0 0;
+    font-size: 44px;
+    letter-spacing: 6px;
+    color: rgb(222, 184, 40);
+}
+
+.lobby-hero {
+    align-items: center;
+    padding: 6px 8px;
+}
+
+.lobby-hero-picture {
+    width: 72px;
+    height: 72px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    background-size: cover;
+    border-radius: 10px;
+}
+
+.lobby-hero-buttons {
+    flex-shrink: 0;
+    width: 160px;
+}
+
+.lobby-hero-button {
+    height: 40px;
+    margin: 2px 0;
+    padding: 0 6px;
+    font-size: 17px;
+}
+
+.lobby-table-button {
+    margin: 0 0 10px 0;
+}
+
 /* Table */
 .table {
     position: absolute;

@@ -4,7 +4,7 @@
         <ui:VisualElement class="settings-popup-content">
             <ui:Label text="Einstellungen" class="settings-title"/>
             <ui:ScrollView name="settings-sections" class="settings-sections">
-                <ui:VisualElement class="settings-section">
+                <ui:VisualElement name="cards-section" class="settings-section">
                     <ui:Label text="Karten" class="settings-section-title"/>
                     <ui:VisualElement class="settings-options">
                         <ui:Button name="cards-printed-button" text="Echte Karten" class="settings-option"/>
@@ -12,7 +12,7 @@
                     </ui:VisualElement>
                     <ui:Label name="cards-hint" text="" class="settings-hint"/>
                 </ui:VisualElement>
-                <ui:VisualElement class="settings-section">
+                <ui:VisualElement name="tracking-section" class="settings-section">
                     <ui:Label text="Lebenspunkte und Marken der Helden" class="settings-section-title"/>
                     <ui:VisualElement class="settings-options">
                         <ui:Button name="track-manual-button" text="Wir zählen selbst" class="settings-option"/>
@@ -24,7 +24,7 @@
                     <ui:Label text="Startleben (Heldenkarte + Klassenkarte)" class="settings-section-title"/>
                     <ui:VisualElement name="start-health-rows"/>
                 </ui:VisualElement>
-                <ui:VisualElement class="settings-section">
+                <ui:VisualElement name="messages-section" class="settings-section">
                     <ui:Label text="Hinweise im Kampf" class="settings-section-title"/>
                     <ui:VisualElement class="settings-options">
                         <ui:Button name="messages-all-button" text="Alle" class="settings-option"/>

@@ -14,13 +14,14 @@ public sealed class DrawCardsPhase : PopupPhase
         _dropInstruction = dropInstruction;
     }
 
-    protected override bool NeedsPlayers(GameSession session) => session.Table == null;
+    protected override bool NeedsPlayers(GameSession session) => session.HasPrintedCards;
 
     // The only pause at the end of a round, so it also reminds of phases 5 and 6 if they were left out.
     protected override bool IsPopupNecessary(GameSession session) => true;
 
     protected override string Describe(GameSession session, string instructionText) =>
-        GameText.AddHandLimits(session.OnlyNecessaryMessages ? DescribeEndOfRound(session, instructionText) : instructionText, session.Heroes.Players);
+        GameText.AddHandLimits(session.OnlyNecessaryMessages ? DescribeEndOfRound(session, instructionText) : instructionText,
+            session.Heroes.Players.Where(player => !session.UsesVirtualCards(player)));
 
     private string DescribeEndOfRound(GameSession session, string instructionText)
     {

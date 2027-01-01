@@ -10,7 +10,7 @@ public sealed class PlayerRowView : HudView
     private readonly VisualElement _screen;
     private readonly List<PlayerPanelView> _panels = new List<PlayerPanelView>();
 
-    public PlayerRowView(VisualElement root, GameSession session, Action<Player> editHero, Action<Player> openHand) : base(session)
+    public PlayerRowView(VisualElement root, GameSession session, IFightControl control, Action<Player> editHero, Action<Player> openHand) : base(session, control)
     {
         _openHand = openHand;
         VisualElement row = root.Q<VisualElement>("player-row");
@@ -47,8 +47,8 @@ public sealed class PlayerRowView : HudView
     // While nobody has to be chosen, a tap shows the cards of the hero.
     private void HandleClick(Player player)
     {
-        if (Session.Dialogs.IsSelectingPlayer || Session.Dialogs.IsStartPlayerSelectionActive)
-            Session.HandlePlayerPanelClicked(player);
+        if ((Session.Dialogs.IsSelectingPlayer || Session.Dialogs.IsStartPlayerSelectionActive) && MayDecide)
+            Control.Submit(FightMove.Of(FightAction.ChoosePlayer, player.PlayerNumber));
         else
             _openHand(player);
     }
@@ -86,6 +86,6 @@ public sealed class PlayerRowView : HudView
     private void SetSelectable(bool selectable)
     {
         foreach (PlayerPanelView panel in _panels)
-            panel.SetSelectable(selectable);
+            panel.SetSelectable(selectable && MayDecide);
     }
 }

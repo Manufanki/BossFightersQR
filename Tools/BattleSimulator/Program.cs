@@ -48,6 +48,8 @@ public static class Program
                 return Checks.Run(project, AllParties());
             case "virtual":
                 return Checks.RunVirtual(project, int.Parse(Option("fights", "40")), seed);
+            case "online":
+                return Checks.RunOnline(project, int.Parse(Option("fights", "20")), seed);
             case "fight":
                 ShowFight(library, bosses[0], int.Parse(Option("players", "2")), Option("tactic", "ausgewogen"), Enum.Parse<Difficulty>(Option("difficulty", "Advanced")), seed);
                 return 0;
@@ -59,6 +61,7 @@ public static class Program
                 Console.WriteLine("dotnet run -c Release -- check");
                 Console.WriteLine("dotnet run -c Release -- random [--bosses 2000]");
                 Console.WriteLine("dotnet run -c Release -- virtual [--fights 40]");
+                Console.WriteLine("dotnet run -c Release -- online [--fights 20]");
                 return 1;
         }
     }

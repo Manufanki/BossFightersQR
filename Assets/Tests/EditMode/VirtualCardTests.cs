@@ -44,7 +44,7 @@ public class VirtualCardTests
 
     // Fights without damage. Every hero gets the same deck, whose first card is on top.
     private void Begin(CardData[] deck, int heroes = 2, int rank = 0, CardData[] others = null, HeroType hero = HeroType.All,
-        ClassType heroClass = ClassType.All, CurseCardData[] curses = null, int bossDamage = 0)
+        ClassType heroClass = ClassType.All, CurseCardData[] curses = null, int bossDamage = 0, int printed = 0)
     {
         BossData boss = ScriptableObject.CreateInstance<BossData>();
         _assets.Add(boss);
@@ -59,7 +59,7 @@ public class VirtualCardTests
             Cards = cards,
             Curses = curses ?? new CurseCardData[0],
             TrackHeroes = true,
-            CardTable = new VirtualTable(players, players.Select(_ => (IReadOnlyList<CardData>)deck).ToList(), cards, rank, new KeepsOrder()),
+            CardTable = new VirtualTable(players, players.Select(player => player.PlayerNumber > heroes - printed ? null : (IReadOnlyList<CardData>)deck).ToList(), cards, rank, new KeepsOrder()),
             Random = new KeepsOrder()
         });
         _game.Start();
@@ -446,5 +446,35 @@ public class VirtualCardTests
         Assert.That(HeroDeck.Build(copy, all, 2), Is.EqualTo(HeroDeck.Build(elf, all, 2)));
         PartyMember old = JsonUtility.FromJson<PartyMember>("{\"hero\":2,\"heroClass\":2}");
         Assert.That(HeroDeck.Build(old, all, 0).Count, Is.EqualTo(20));
+    }
+
+    // Online every player decides for themselves.
+    [Test]
+    public void HeroesWithPrintedCardsPlayAtTheSameTable()
+    {
+        CardData draw = Card("Draw", new DrawCardEffect { targetMode = TargetMode.AllPlayers, cardsToDraw = Value(2) });
+        CardData[] deck = Attacks(9).Append(draw).ToArray();
+        Begin(deck, printed: 1);
+        StartActions();
+        Assert.That(_game.UsesVirtualCards(Hero(1)), Is.True);
+        Assert.That(_game.UsesVirtualCards(Hero(2)), Is.False);
+        Assert.That(Table.Seats.Select(piles => piles.Player), Is.EqualTo(new[] { Hero(1) }));
+
+        // The app draws for one hero and tells the other one to do it.
+        var messages = new List<string>();
+        _game.Dialogs.OnMessagePopupRequested += (title, message) => messages.Add($"{title}: {message}");
+        Assert.That(_game.UseCardByQrId(draw.qrId), Is.False, "Virtual cards are not scanned.");
+        int hand = Piles(1).Hand.Count;
+        Play(draw);
+        Assert.That(Piles(1).Hand.Count, Is.EqualTo(hand + 1));
+        Assert.That(messages, Has.Some.EqualTo($"{Hero(2).DisplayName}: Ziehe 2 Karten von deinem Stapel."));
+
+        Assert.That(_game.CurrentPlayer, Is.SameAs(Hero(2)));
+        Assert.That(Table.SkipAction(), Is.False);
+        int health = _game.Boss.CurrentHP;
+        Assert.That(_game.UseCardByQrId(deck[0].qrId), Is.True);
+        Settle();
+        Assert.That(_game.Boss.CurrentHP, Is.EqualTo(health - 1));
+        Assert.That(_game.CurrentPlayer, Is.SameAs(Hero(1)));
     }
 }

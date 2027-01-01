@@ -6,6 +6,9 @@ public class ShieldSelectionStep : IGameStep
     private readonly Action<ShieldType> _onShieldSelected;
     private readonly string _prompt;
 
+    // The hero whose player chooses, or null if everybody may.
+    public Player Hero { get; set; }
+
     // The prompt is shown during the selection if no message announced it.
     public ShieldSelectionStep(Action<ShieldType> onShieldSelected, string prompt = null)
     {
@@ -15,7 +18,7 @@ public class ShieldSelectionStep : IGameStep
 
     public void Execute(GameSession session)
     {
-        session.Dialogs.BeginShieldSelection(session.OnlyNecessaryMessages ? _prompt : null);
+        session.Dialogs.BeginShieldSelection(session.OnlyNecessaryMessages ? _prompt : null, Hero);
     }
 
     public void Select(ShieldType shieldType)

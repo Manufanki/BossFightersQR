@@ -11,7 +11,7 @@ public sealed class HeroEditorView : HudView
     private readonly Dictionary<StatusEffectType, StepperRow> _tokens = new Dictionary<StatusEffectType, StepperRow>();
     private Player _player;
 
-    public HeroEditorView(VisualElement root, GameSession session) : base(session)
+    public HeroEditorView(VisualElement root, GameSession session, IFightControl control) : base(session, control)
     {
         _popup = root.Q("hero-editor-popup");
         _title = root.Q<Label>("hero-editor-title");
@@ -23,7 +23,7 @@ public sealed class HeroEditorView : HudView
         rows.Add(_health);
         foreach (StatusEffectType type in Player.TokenTypes)
         {
-            _tokens[type] = new StepperRow(GameText.GetName(type), step => _player.SetTokens(type, _player.GetTokens(type) + step))
+            _tokens[type] = new StepperRow(GameText.GetName(type), step => Control.Submit(FightMove.Correct(_player, type, _player.GetTokens(type) + step)))
             {
                 name = $"{type.ToString().ToLowerInvariant()}-stepper"
             };
@@ -38,6 +38,10 @@ public sealed class HeroEditorView : HudView
 
     public void Open(Player player)
     {
+        // Everybody corrects their own heroes.
+        if (!Control.Controls(player))
+            return;
+
         _player = player;
         _title.text = $"{player.DisplayName}";
         Refresh(player);
@@ -50,7 +54,7 @@ public sealed class HeroEditorView : HudView
     private void StepHealth(int step)
     {
         if (_player.Health + step >= 1)
-            _player.SetHealth(_player.Health + step);
+            Control.Submit(FightMove.Correct(_player, _player.Health + step));
     }
 
     private void Refresh(Player player)

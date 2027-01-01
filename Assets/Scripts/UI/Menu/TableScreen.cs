@@ -177,6 +177,8 @@ public sealed class TableScreen : MenuScreen
         CommitName();
         if (_party.GetMember(seat) != null && !_party.Draft.IsEmpty)
             _popup.ShowMessage("Platz besetzt", "Gebt dem neuen Helden zuerst einen freien Platz oder verwerft ihn mit dem Papierkorb.");
+        else if (_party.GetMember(seat) is PartyMember member && _party.CanPickUp != null && !_party.CanPickUp(member))
+            _popup.ShowMessage("Platz besetzt", "Diesen Helden spielt jemand anderes. In der Lobby könnt ihr ihn übernehmen.");
         else
             _party.TapSeat(seat);
     }

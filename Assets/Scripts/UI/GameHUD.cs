@@ -60,23 +60,25 @@ public class GameHUD : MonoBehaviour
             return;
 
         GameSession session = gameManager.Session;
+        IFightControl control = gameManager.Control;
         var hits = new HitClock();
         _views.Add(new AttackView(_root, session, hits));
         _views.Add(new BossView(_root, session, hits));
         _views.Add(new BossBodyView(_root, session));
-        _views.Add(new ShieldView(_root, session, hits));
-        var heroEditor = new HeroEditorView(_root, session);
+        _views.Add(new ShieldView(_root, session, control, hits));
+        var heroEditor = new HeroEditorView(_root, session, control);
         _views.Add(heroEditor);
-        var hand = new HandView(_root, session);
+        var hand = new HandView(_root, session, control);
         _views.Add(hand);
-        _views.Add(new CardChoiceView(_root, session));
-        _views.Add(new PlayerRowView(_root, session, heroEditor.Open, hand.Open));
-        _views.Add(new FightStatusView(_root, session));
-        _views.Add(new TurnBannerView(_root, session));
-        _views.Add(new CardInputView(_root, session));
+        _views.Add(new CardChoiceView(_root, session, control));
+        _views.Add(new PlayerRowView(_root, session, control, heroEditor.Open, hand.Open));
+        _views.Add(new FightStatusView(_root, session, control));
+        _views.Add(new TurnBannerView(_root, session, control));
+        _views.Add(new CardInputView(_root, session, control));
         _views.Add(new CameraView(_root, gameManager.QrCodeReader, gameManager.Settings));
-        _views.Add(new DialogView(_root, session));
-        _views.Add(new SettingsView(_root, gameManager.Settings, () => session.Players));
+        _views.Add(new DialogView(_root, session, control));
+        _views.Add(new SettingsView(_root, gameManager.Settings, () => session.Players, control.IsOnline));
+        _views.Add(new OnlineStatusView(_root, control as OnlineFight, session));
     }
 
     private void ReleaseViews()

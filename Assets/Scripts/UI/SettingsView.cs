@@ -9,6 +9,7 @@ public sealed class SettingsView : UiView
 {
     private readonly GameSettings _settings;
     private readonly Func<IReadOnlyList<Player>> _getPlayers;
+    private readonly bool _isOnlineFight;
     private readonly VisualElement _popup;
     private readonly Label _cardsHint;
     private readonly Button _trackManually;
@@ -21,7 +22,7 @@ public sealed class SettingsView : UiView
     private readonly Dictionary<int, StepperRow> _startHealthRows = new Dictionary<int, StepperRow>();
 
     // The players at the table may change between two visits of the window.
-    public SettingsView(VisualElement root, GameSettings settings, Func<IReadOnlyList<Player>> getPlayers)
+    public SettingsView(VisualElement root, GameSettings settings, Func<IReadOnlyList<Player>> getPlayers, bool isOnlineFight = false)
     {
         _settings = settings;
         _getPlayers = getPlayers;
@@ -33,6 +34,11 @@ public sealed class SettingsView : UiView
         _cameraHint = root.Q<Label>("camera-hint");
         _startHealthSection = root.Q("start-health-section");
         _rows = root.Q("start-health-rows");
+
+        // The lobby and whoever started the fight have already decided these for everybody.
+        _isOnlineFight = isOnlineFight;
+        foreach (string section in new[] { "cards-section", "tracking-section", "messages-section" })
+            SetVisible(root.Q(section), !isOnlineFight);
 
         BindClick(root.Q<Button>("settings-button"), Open);
         BindClick(root.Q<Button>("close-settings-button"), Close);
@@ -102,7 +108,7 @@ public sealed class SettingsView : UiView
             ? "Das Bild hilft beim Zielen."
             : "Karten werden trotzdem gescannt, ein Ton bestätigt jede erkannte Karte. Das Kamerafeld erscheint nur, wenn ihr die Kamera starten müsst.";
 
-        SetVisible(_startHealthSection, isAutomatic && _startHealthRows.Count > 0);
+        SetVisible(_startHealthSection, !_isOnlineFight && isAutomatic && _startHealthRows.Count > 0);
         foreach (KeyValuePair<int, StepperRow> entry in _startHealthRows)
             entry.Value.ShowValue(_settings.GetStartHealth(entry.Key).ToString());
     }

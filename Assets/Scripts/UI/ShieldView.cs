@@ -23,7 +23,7 @@ public sealed class ShieldView : HudView
     private readonly Dictionary<ShieldType, ShieldBanner> _banners = new Dictionary<ShieldType, ShieldBanner>();
     private readonly Dictionary<ShieldType, VisualElement> _marks = new Dictionary<ShieldType, VisualElement>();
 
-    public ShieldView(VisualElement root, GameSession session, HitClock hits) : base(session)
+    public ShieldView(VisualElement root, GameSession session, IFightControl control, HitClock hits) : base(session, control)
     {
         _hits = hits;
         foreach (ShieldType type in ShieldSet.AllTypes)
@@ -40,7 +40,7 @@ public sealed class ShieldView : HudView
             ShowMark(type, session.Boss.GetShieldMark(type));
             Bind(() => { }, _marks[type].RemoveFromHierarchy);
 
-            EventCallback<ClickEvent> onClick = _ => Session.TrySelectShieldTarget(type);
+            EventCallback<ClickEvent> onClick = _ => ChooseShield(type);
             Bind(() => icon.RegisterCallback(onClick), () => icon.UnregisterCallback(onClick));
         }
 
@@ -56,6 +56,12 @@ public sealed class ShieldView : HudView
         FinishArrival();
         ShowPlayedAttacks();
         SetSelectable(session.Dialogs.IsSelectingShield);
+    }
+
+    private void ChooseShield(ShieldType type)
+    {
+        if (Session.Dialogs.IsSelectingShield)
+            Control.Submit(FightMove.Of(FightAction.ChooseShield, (int)type));
     }
 
     // The shields come and go with the plan of the boss.
@@ -147,6 +153,6 @@ public sealed class ShieldView : HudView
     private void SetSelectable(bool selectable)
     {
         foreach (VisualElement icon in _icons.Values)
-            icon.EnableInClassList("shield--selectable", selectable);
+            icon.EnableInClassList("shield--selectable", selectable && MayDecide);
     }
 }

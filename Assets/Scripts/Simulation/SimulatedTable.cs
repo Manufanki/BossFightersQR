@@ -30,6 +30,8 @@ public sealed class SimulatedTable : ICardTable
     public Player LastDrawTarget { get; private set; }
     public SimulatedSeat this[Player player] => _byPlayer[player];
 
+    public bool MovesCardsOf(Player player) => true;
+
     public SimulatedTable(SimulationCards library, IReadOnlyList<SimulatedSeat> seats, IRandom random)
     {
         Cards = library;

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
@@ -13,7 +14,7 @@ public sealed class CardChoiceView : HudView
     private readonly List<int> _chosen = new List<int>();
     private CardSelection _selection;
 
-    public CardChoiceView(VisualElement root, GameSession session) : base(session)
+    public CardChoiceView(VisualElement root, GameSession session, IFightControl control) : base(session, control)
     {
         _popup = root.Q("card-choice");
         _title = root.Q<Label>("card-choice-title");
@@ -22,12 +23,20 @@ public sealed class CardChoiceView : HudView
         _confirmButton = root.Q<Button>("card-choice-confirm");
         BindClick(_confirmButton, Confirm);
         Bind(() => session.Dialogs.OnCardSelectionChanged += Refresh, () => session.Dialogs.OnCardSelectionChanged -= Refresh);
+        // The same question stays open if somebody else takes over the hero.
+        Action refreshOwner = () =>
+        {
+            if (MayDecide != (_selection != null))
+                Refresh();
+        };
+        Bind(() => control.OnChanged += refreshOwner, () => control.OnChanged -= refreshOwner);
         Refresh();
     }
 
+    // The cards of the others stay hidden.
     private void Refresh()
     {
-        _selection = Session.Dialogs.ActiveCardSelection;
+        _selection = MayDecide ? Session.Dialogs.ActiveCardSelection : null;
         _chosen.Clear();
         _tiles.Clear();
         _grid.Clear();
@@ -75,5 +84,5 @@ public sealed class CardChoiceView : HudView
             : $"{GameText.GetCards(_chosen.Count)} bestätigen";
     }
 
-    private void Confirm() => Session.ChooseCards(_chosen.ToArray());
+    private void Confirm() => Control.Submit(new FightMove { action = FightAction.ChooseCards, cards = _chosen.ToArray() });
 }

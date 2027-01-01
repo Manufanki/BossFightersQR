@@ -37,6 +37,20 @@ public sealed class GroupStore
         return group;
     }
 
+    // The group of an online lobby, so everybody finds their way back later.
+    public void Mirror(HeroGroup online, string lobbyCode)
+    {
+        HeroGroup group = Find(online.id);
+        if (group == null)
+            _list.groups.Add(group = new HeroGroup { id = online.id });
+        group.name = online.name;
+        group.rank = online.rank;
+        group.victories = online.victories;
+        group.members = online.members.Select(member => member.Copy()).ToList();
+        group.lobbyCode = lobbyCode;
+        Activate(group);
+    }
+
     public void Activate(HeroGroup group)
     {
         _list.activeId = group.id;

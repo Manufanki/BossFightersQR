@@ -24,12 +24,13 @@ public sealed class HandView : HudView
     // The hero whose tile was tapped, until the next turn. Null: the hero whose turn it is.
     private Player _viewed;
     private bool _isOpen;
+    private int _shownOwn;
 
     // The card shown large, and what its button does.
     private CardData _shownCard;
     private bool _isItemShown;
 
-    public HandView(VisualElement root, GameSession session) : base(session)
+    public HandView(VisualElement root, GameSession session, IFightControl control) : base(session, control)
     {
         _root = root;
         _panel = root.Q("hand-panel");
@@ -55,7 +56,14 @@ public sealed class HandView : HudView
         BindClick(root.Q<Button>("hand-minimize-button"), Minimize);
         BindClick(root.Q<Button>("card-popup-close"), HideCard);
         BindClick(_playButton, PlayShownCard);
-        BindClick(_drawPile, () => session.Table.PlayFromPile());
+        BindClick(_drawPile, () =>
+        {
+            if (IsTurnShown && Table.MustPlayFromPile)
+                Control.Submit(FightMove.Of(FightAction.PlayFromPile));
+        });
+        // On their own screen, players always want to see their cards.
+        _isOpen = control.IsOnline;
+        Bind(() => control.OnChanged += RefreshOwner, () => control.OnChanged -= RefreshOwner);
 
         Action<Player> followPlayer = _ => Follow();
         Action<GamePhase> followPhase = _ => Follow();
@@ -82,7 +90,7 @@ public sealed class HandView : HudView
 
     public void Open(Player player)
     {
-        if (Table == null)
+        if (!MayShow(player))
             return;
 
         _isOpen = true;
@@ -104,7 +112,29 @@ public sealed class HandView : HudView
         Refresh();
     }
 
-    private Player ShownPlayer => _viewed ?? (Session.CurrentPhase == GamePhase.Action ? Session.CurrentPlayer : null);
+    // Nobody sees the cards of the others.
+    private bool MayShow(Player player) => player != null && Session.UsesVirtualCards(player) && Control.Controls(player);
+
+    private Player ShownPlayer
+    {
+        get
+        {
+            Player player = _viewed ?? (Session.CurrentPhase == GamePhase.Action ? Session.CurrentPlayer : null);
+            if (MayShow(player))
+                return player;
+            return Control.IsOnline ? Session.Players.FirstOrDefault(MayShow) : null;
+        }
+    }
+
+    // Somebody else may have taken over a hero.
+    private void RefreshOwner()
+    {
+        if (_shownOwn == Session.Players.Count(MayShow))
+            return;
+
+        HideCard();
+        Refresh();
+    }
 
     private bool IsTurnShown => Session.CurrentPhase == GamePhase.Action && ShownPlayer == Session.CurrentPlayer && Session.IsWaitingForCard;
 
@@ -115,6 +145,7 @@ public sealed class HandView : HudView
     private void Refresh()
     {
         Player player = ShownPlayer;
+        _shownOwn = Session.Players.Count(MayShow);
         bool isVisible = _isOpen && player != null && !Session.IsGameOver && !IsBannerNeeded;
         SetVisible(_panel, isVisible);
         _root.EnableInClassList(OpenClass, isVisible);
@@ -155,7 +186,7 @@ public sealed class HandView : HudView
             return;
 
         if (Table.MustPlayRandomCard(player) && !Session.IsNextCardFromPile)
-            AddAction("random-card-button", "Zufällige Karte spielen", () => Table.PlayRandomCard()).AddToClassList("hand-action--important");
+            AddAction("random-card-button", "Zufällige Karte spielen", () => Control.Submit(FightMove.Of(FightAction.PlayRandomCard))).AddToClassList("hand-action--important");
         // The way out comes first once no card can be played.
         bool isStuck = !Session.IsNextCardFromPile && Table[player].Hand.All(card => Table.FindObstacle(card) != null) && !Table.MustPlayRandomCard(player);
         if (isStuck)
@@ -171,7 +202,7 @@ public sealed class HandView : HudView
             AddSkipButton();
     }
 
-    private void AddSkipButton() => AddAction("skip-action-button", "Aktion auslassen", () => Table.SkipAction());
+    private void AddSkipButton() => AddAction("skip-action-button", "Aktion auslassen", () => Control.Submit(FightMove.Of(FightAction.SkipAction)));
 
     private Button AddAction(string name, string text, Action onTap)
     {
@@ -213,9 +244,6 @@ public sealed class HandView : HudView
     {
         CardData card = _shownCard;
         HideCard();
-        if (_isItemShown)
-            Table.UseItem(card);
-        else
-            Table.PlayFromHand(card);
+        Control.Submit(FightMove.Play(_isItemShown ? FightAction.UseItem : FightAction.PlayHandCard, card.name));
     }
 }
