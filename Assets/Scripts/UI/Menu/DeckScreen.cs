@@ -17,7 +17,7 @@ public sealed class DeckScreen : MenuScreen
     private readonly Label _missing;
     private readonly Button _startButton;
     private readonly List<CardView> _tiles = new List<CardView>();
-    private readonly List<(Button Tab, Label Count, PartyMember Member)> _tabs = new List<(Button, Label, PartyMember)>();
+    private readonly List<HeroTab> _tabs = new List<HeroTab>();
 
     private IReadOnlyList<PartyMember> _party = new PartyMember[0];
     private PartyMember _member;
@@ -61,20 +61,9 @@ public sealed class DeckScreen : MenuScreen
         _tabs.Clear();
         foreach (PartyMember member in _party)
         {
-            var tab = new Button(() => Show(member)) { name = "deck-hero" };
-            tab.AddToClassList("deck-hero");
-            var picture = new VisualElement { pickingMode = PickingMode.Ignore };
-            picture.AddToClassList("deck-hero-picture");
-            picture.AddToClassList(HeroCatalog.GetArtClass(member.hero));
-            tab.Add(picture);
-            var name = new Label(string.IsNullOrWhiteSpace(member.name) ? GameText.GetName(member.hero, member.heroClass) : member.name) { pickingMode = PickingMode.Ignore };
-            name.AddToClassList("deck-hero-name");
-            tab.Add(name);
-            var count = new Label { name = "deck-hero-count", pickingMode = PickingMode.Ignore };
-            count.AddToClassList("deck-hero-count");
-            tab.Add(count);
+            var tab = new HeroTab(member, () => Show(member));
             _heroes.Add(tab);
-            _tabs.Add((tab, count, member));
+            _tabs.Add(tab);
         }
     }
 
@@ -121,19 +110,14 @@ public sealed class DeckScreen : MenuScreen
     {
         foreach (CardView tile in _tiles)
         {
-            PartyMember owner = HeroDeck.FindOwner(tile.Card, _member, _party);
-            bool isIn = HeroDeck.Contains(_member, tile.Card);
-            tile.SetSelected(isIn, !isIn && owner != null ? GetShortName(owner) : null);
-            tile.EnableInClassList("card--out", !isIn);
-            tile.EnableInClassList("card--taken", !isIn && owner != null);
+            tile.ShowOwner(_member, _party);
+            tile.EnableInClassList("card--out", !tile.IsSelected);
         }
 
-        foreach ((Button tab, Label count, PartyMember member) in _tabs)
+        foreach (HeroTab tab in _tabs)
         {
-            List<CardData> deck = HeroDeck.Build(member, _cards, _rank);
-            count.text = deck.Count.ToString();
-            count.EnableInClassList("deck-count--small", !HeroDeck.IsBigEnough(deck));
-            tab.EnableInClassList("deck-hero--open", member == _member);
+            List<CardData> deck = HeroDeck.Build(tab.Member, _cards, _rank);
+            tab.Show(deck.Count.ToString(), HeroDeck.IsBigEnough(deck), tab.Member == _member);
         }
 
         int size = HeroDeck.Build(_member, _cards, _rank).Count;
@@ -142,13 +126,10 @@ public sealed class DeckScreen : MenuScreen
         _count.EnableInClassList("deck-count--small", !isBigEnough);
         List<PartyMember> unready = GetUnready();
         _missing.text = !isBigEnough ? $"Mindestens {HeroDeck.SmallestDeck} Karten, es {(size == HeroDeck.SmallestDeck - 1 ? "fehlt" : "fehlen")} {HeroDeck.SmallestDeck - size}."
-            : unready.Count > 0 ? $"Zu kleine Decks: {string.Join(", ", unready.Select(GetShortName))}"
+            : unready.Count > 0 ? $"Zu kleine Decks: {string.Join(", ", unready.Select(HeroTab.GetShortName))}"
             : "Alle Decks sind bereit.";
         _startButton.EnableInClassList("icon-button--inactive", unready.Count > 0);
     }
-
-    private static string GetShortName(PartyMember member) =>
-        string.IsNullOrWhiteSpace(member.name) ? GameText.GetName(member.hero) : member.name;
 
     private List<PartyMember> GetUnready() => _party.Where(member => !HeroDeck.IsBigEnough(HeroDeck.Build(member, _cards, _rank))).ToList();
 

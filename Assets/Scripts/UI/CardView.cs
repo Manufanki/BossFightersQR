@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -68,6 +69,15 @@ public sealed class CardView : Button
         _badge.text = badge ?? string.Empty;
         _badge.EnableInClassList(CheckClass, isSelected && badge == null);
         _badge.style.display = isSelected || badge != null ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
+    // Whether the deck of this hero has the card. A loot card in another deck shows its owner.
+    public void ShowOwner(PartyMember member, IEnumerable<PartyMember> party)
+    {
+        bool isIn = HeroDeck.Contains(member, Card);
+        PartyMember owner = isIn ? null : HeroDeck.FindOwner(Card, member, party);
+        SetSelected(isIn, owner != null ? HeroTab.GetShortName(owner) : null);
+        EnableInClassList("card--taken", owner != null);
     }
 
     public bool IsSelected => ClassListContains(SelectedClass);

@@ -1,0 +1,171 @@
+/* After the last hit: the boss falls, confetti, and the chest with the new cards. VictoryView sets
+   the classes one after another. */
+.boss-falling .banner { visibility: hidden; }
+
+.boss-defeated .shield-row, .boss-defeated .boss-body, .boss-defeated .camera-panel {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.5s;
+}
+
+/* The boss trembles first, then drops out of the lower edge. */
+.boss-figures {
+    transform-origin: 50% 66%;
+    rotate: -1.5deg;
+    transition-property: rotate;
+    transition-duration: 0.07s;
+}
+
+.boss-figures--tilted { rotate: 1.5deg; }
+
+.boss-figures--gone {
+    translate: 0 100%;
+    rotate: 7deg;
+    transition-property: translate, rotate;
+    transition-duration: 1.2s;
+    transition-timing-function: ease-in-cubic;
+}
+
+/* The left cannon; the right one is its mirror image. */
+.confetti-cannon {
+    position: absolute;
+    bottom: -12px;
+    width: 150px;
+    height: 150px;
+    background-image: url("Art/confetti-cannon.png");
+    background-size: contain;
+    transition-property: translate;
+    transition-duration: 0.35s;
+    transition-timing-function: ease-out-back;
+}
+
+.confetti-cannon--left { left: -14px; translate: -170px 170px; }
+.confetti-cannon--right { right: -14px; translate: 170px 170px; scale: -1 1; }
+.confetti-cannon--ready { translate: 0 0; }
+.confetti-cannon--firing { transition-duration: 0.05s; }
+.confetti-cannon--left.confetti-cannon--firing { translate: -22px 22px; }
+.confetti-cannon--right.confetti-cannon--firing { translate: 22px 22px; }
+
+.loot-window {
+    align-items: center;
+    justify-content: center;
+    padding: 12px 0;
+    background-color: rgba(12, 9, 16, 0.86);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.4s;
+}
+
+.loot-window--shown { opacity: 1; }
+
+.loot-title {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 46px;
+    color: rgb(255, 214, 90);
+    text-shadow: 2px 3px 4px rgba(0, 0, 0, 1);
+    -unity-text-align: middle-center;
+}
+
+.loot-text {
+    flex-shrink: 0;
+    max-width: 90%;
+    margin: 0 0 6px 0;
+    padding: 0;
+    font-size: 20px;
+    color: rgb(226, 222, 214);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.loot-chest {
+    width: 320px;
+    height: 400px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.loot-rays {
+    position: absolute;
+    left: -60px;
+    top: -40px;
+    width: 440px;
+    height: 440px;
+    background-image: url("Art/chest-rays.png");
+    background-size: contain;
+    transition-property: scale;
+    transition-duration: 0.6s;
+}
+
+/* The chest lands with a bounce as soon as the window appears, then it wobbles. */
+.loot-chest-picture {
+    width: 264px;
+    height: 242px;
+    background-image: url("Art/chest-closed.png");
+    background-size: contain;
+    transform-origin: 50% 100%;
+    translate: 0 -700px;
+    rotate: -3deg;
+    transition-property: translate, rotate, scale;
+    transition-duration: 0.9s, 0.2s, 0.25s;
+    transition-timing-function: ease-out-bounce, ease-in-out, ease-out-back;
+}
+
+.loot-window--shown .loot-chest-picture { translate: 0 0; }
+.loot-chest--tilted .loot-chest-picture { rotate: 3deg; }
+
+.loot-chest--open .loot-chest-picture {
+    background-image: url("Art/chest-open.png");
+    rotate: 0;
+    scale: 1.15;
+}
+
+.loot-chest--open .loot-rays { scale: 1.8; }
+.loot-chest--open .loot-hint { visibility: hidden; }
+
+.loot-hint {
+    margin: 14px 0 0 0;
+    padding: 0;
+    font-size: 24px;
+    color: rgb(255, 255, 255);
+    text-shadow: 1px 2px 3px rgba(0, 0, 0, 1);
+    -unity-text-align: middle-center;
+}
+
+.loot-content {
+    flex-shrink: 1;
+    align-self: stretch;
+    align-items: center;
+}
+
+.loot-scroll { flex-shrink: 1; align-self: stretch; }
+.loot-done-button { flex-shrink: 0; }
+
+/* Every card flies up out of the chest. */
+.card--loot {
+    transition-property: scale, translate, opacity, rotate;
+    transition-duration: 0.45s;
+    transition-timing-function: ease-out-back;
+}
+
+.card--in-chest {
+    scale: 0.1;
+    translate: 0 260px;
+    rotate: -50deg;
+    opacity: 0;
+}
+
+/* Little height: the text stands beside the title and the chest is smaller. */
+.phone-landscape .loot-window { padding: 4px 0; }
+.phone-landscape .loot-title { font-size: 28px; }
+.phone-landscape .loot-text { font-size: 15px; margin: 0; }
+.phone-landscape .loot-chest { height: 320px; }
+.phone-landscape .loot-rays { top: -70px; }
+.phone-landscape .loot-chest-picture { width: 220px; height: 202px; }
+.phone-landscape .loot-content .deck-heroes { min-height: 0; margin: 0; }
+.phone-landscape .loot-done-button { height: 44px; margin-top: 2px; }

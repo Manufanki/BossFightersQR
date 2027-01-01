@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-// One hero at the edge of the screen: portrait with a gem per remaining action, on one side the
-// attack planned against them and on the other side the status token it brings. USS turns the
+// One hero at the edge of the screen: portrait with a gem per remaining action and the health, on
+// one side the attack planned against them and on the other side the status token it brings. The
+// cards beside them show how many they have in their hand. USS turns the
 // whole panel towards the player on that seat.
 public class PlayerPanelView
 {
@@ -14,9 +15,16 @@ public class PlayerPanelView
     private readonly VisualElement _statusIcon;
     private readonly VisualElement _gemRow;
     private readonly Button _vitals;
+    private readonly Label _healthLabel;
+    private readonly HealthBar _healthBar;
+    private readonly VisualElement _numbers;
+    private readonly Button _hand;
+    private readonly Label _handCount;
     private readonly VisualElement _tokens;
     private readonly List<VisualElement> _gems = new List<VisualElement>();
     private string _statusArt;
+    private int _shownHealth;
+    private int _shownMaxHealth;
 
     public Player Player { get; }
 
@@ -25,6 +33,7 @@ public class PlayerPanelView
     public VisualElement Root { get; }
     public event Action<Player> OnClicked;
     public event Action<Player> OnVitalsClicked;
+    public event Action<Player> OnHandClicked;
 
     public PlayerPanelView(Player player, int seat)
     {
@@ -51,6 +60,12 @@ public class PlayerPanelView
         // The panel itself must not react to a click on the button.
         _vitals.RegisterCallback<ClickEvent>(click => click.StopPropagation());
         portrait.Add(_vitals);
+        foreach (string part in new[] { "health-bar-fill", "health-bar-loss" })
+            Add(_vitals, part).pickingMode = PickingMode.Ignore;
+        _healthLabel = new Label { name = "hero-health-label", pickingMode = PickingMode.Ignore };
+        _healthLabel.AddToClassList("hero-health-label");
+        _vitals.Add(_healthLabel);
+        _healthBar = new HealthBar(_vitals);
 
         _tokens = Add(Root, "hero-tokens");
         _tokens.name = "hero-tokens";
@@ -58,9 +73,22 @@ public class PlayerPanelView
 
         _status = AddValue("hero-status", out _statusValue, out _statusIcon);
 
+        _hand = new Button(() => OnHandClicked?.Invoke(player)) { name = "hero-hand" };
+        _hand.AddToClassList("hero-hand");
+        _hand.RegisterCallback<ClickEvent>(click => click.StopPropagation());
+        Add(_hand, "hero-hand-icon").pickingMode = PickingMode.Ignore;
+        _handCount = new Label { pickingMode = PickingMode.Ignore };
+        _handCount.AddToClassList("hero-hand-count");
+        _hand.Add(_handCount);
+        Root.Add(_hand);
+
         var name = new Label(player.DisplayName);
         name.AddToClassList("hero-name");
         Root.Add(name);
+
+        _numbers = Add(Root, "hero-numbers");
+        _numbers.name = "hero-numbers";
+        _numbers.pickingMode = PickingMode.Ignore;
     }
 
     // Null hides the attack, and so does one without any damage left. Both fade, so nothing moves.
@@ -85,7 +113,20 @@ public class PlayerPanelView
 
     public void ShowVitals(Player player)
     {
-        _vitals.text = $"{player.Health} / {player.MaxHealth}";
+        _healthLabel.text = $"{player.Health} / {player.MaxHealth}";
+        float share = (float)player.Health / player.MaxHealth;
+        // Another starting health is no damage, and the first values are none either.
+        if (player.MaxHealth != _shownMaxHealth)
+        {
+            _healthBar.Reset(share);
+        }
+        else if (player.Health != _shownHealth)
+        {
+            ChangeNumber.Show(_numbers, player.Health - _shownHealth);
+            _healthBar.Change(share);
+        }
+        _shownHealth = player.Health;
+        _shownMaxHealth = player.MaxHealth;
 
         _tokens.Clear();
         foreach (StatusEffectType type in Player.TokenTypes)
@@ -110,7 +151,20 @@ public class PlayerPanelView
     public bool HasTokens => _tokens.childCount > 0 && _tokens.style.display != DisplayStyle.None;
 
     public void SetVitalsVisible(bool visible) =>
-        _vitals.style.display = _tokens.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+        _vitals.style.display = _tokens.style.display = _numbers.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+
+    // Null if nobody knows how many cards the hero has.
+    public void ShowHandCount(int? cards)
+    {
+        _handCount.text = cards?.ToString();
+        _hand.style.display = cards.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
+    }
+
+    public void StopAnimations()
+    {
+        _healthBar.Dispose();
+        _numbers.Clear();
+    }
 
     // Extra actions can exceed the regular budget, so gems are added as needed.
     public void ShowActions(Player player)

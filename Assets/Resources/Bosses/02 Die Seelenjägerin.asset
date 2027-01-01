@@ -36,6 +36,9 @@ MonoBehaviour:
   banner: {fileID: 2800000, guid: 7eb31dd56ab8429d983da4d3312cb566, type: 3}
   backdrop: {fileID: 2800000, guid: ae938c0f2b354b8aa1ec6e52b5be6b35, type: 3}
   fightPicture: {fileID: 2800000, guid: 08bed9279ef54d4aa5f024dc556a9590, type: 3}
+  fightFigure: {fileID: 2800000, guid: 82474d49cd9c80a4d008abaa9ef75011, type: 3}
+  bannerFigure: {fileID: 2800000, guid: 1cfb94354d13386785cce010c1719188, type: 3}
+  bannerBackdrop: {fileID: 2800000, guid: 86d1e5ca7a4424dfc521aed135e211c0, type: 3}
   legend: "Sie sammelt Seelen wie andere Leute Briefmarken. Ihre eigene hat sie vorsichtshalber
     versteckt, darum gen\xFCgt es nicht, sie nur einmal zu besiegen."
   tips: "Ihr erster Tod ist nur der Anfang. Spart Karten f\xFCr die zweite Gestalt.\nWehrt

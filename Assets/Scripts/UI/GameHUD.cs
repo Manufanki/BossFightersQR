@@ -76,6 +76,8 @@ public class GameHUD : MonoBehaviour
         _views.Add(new CardInputView(_root, session));
         _views.Add(new CameraView(_root, gameManager.QrCodeReader, gameManager.Settings));
         _views.Add(new DialogView(_root, session));
+        // Last, because it covers the result while the boss falls.
+        _views.Add(new VictoryView(_root, session, hits, () => gameManager.Loot));
         _views.Add(new SettingsView(_root, gameManager.Settings, () => session.Players));
     }
 
