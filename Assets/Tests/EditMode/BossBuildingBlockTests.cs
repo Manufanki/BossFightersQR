@@ -191,11 +191,12 @@ public class BossBuildingBlockTests
             new BossDamagePlayersEffect { targetMode = BossTargetMode.ActivePlayer, damage = new BossEffectValue { mode = BossEffectValue.Mode.Variable, name = "Zorn" } });
         using var game = Fight(new[] { hit }, new[] { Attack(DamageType.True, 1) });
         game.StartActionPhase();
-        int before = game.Player(1).Health;
+        int before = game.Player(2).Health;
         game.Play(0);
         Assert.That(game.Player(1).Health, Is.EqualTo(before - 2));
+        // The next hero has their turn.
         game.Play(0);
-        Assert.That(game.Player(1).Health, Is.EqualTo(before - 6));
+        Assert.That(game.Player(2).Health, Is.EqualTo(before - 4));
     }
 
     [Test]

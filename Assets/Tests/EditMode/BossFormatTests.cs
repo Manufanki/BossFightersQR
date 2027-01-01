@@ -148,7 +148,7 @@ public class BossFormatTests
     }
 
     [Test]
-    public void InventedBossesHaveNoMistakes([Range(1, 40)] int seed)
+    public void InventedBossesHaveNoMistakes([NUnit.Framework.Range(1, 40)] int seed)
     {
         BossData boss = BossGenerator.Create(new SystemRandom(seed), seed % 11);
         Assert.That(BossCheck.Run(boss).Select(problem => problem.Text), Is.Empty);

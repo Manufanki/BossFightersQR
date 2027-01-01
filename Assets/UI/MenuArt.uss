@@ -53,3 +53,11 @@
 .art-effect-next { background-image: url("Art/effect-next.png"); }
 .art-shield-cracked { background-image: url("Art/shield-cracked.png"); }
 .art-card-back { background-image: url("Art/card-back.png"); }
+.art-icon-undo { background-image: url("Art/icon-undo.png"); }
+.art-icon-redo { background-image: url("Art/icon-redo.png"); }
+.art-icon-play { background-image: url("Art/icon-play.png"); }
+.art-icon-eye { background-image: url("Art/icon-eye.png"); }
+.art-icon-copy { background-image: url("Art/icon-copy.png"); }
+.art-icon-up { background-image: url("Art/icon-up.png"); }
+.art-icon-down { background-image: url("Art/icon-down.png"); }
+.art-icon-close { background-image: url("Art/icon-close.png"); }

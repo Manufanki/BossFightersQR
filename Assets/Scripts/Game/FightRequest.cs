@@ -28,6 +28,10 @@ public sealed class FightRequest
     public BossData Boss;
     public Difficulty Difficulty;
 
+    // A fight to try out a boss of the players. It changes nothing for the group, and the editor
+    // opens again afterwards.
+    public bool IsTrial;
+
     // Static fields survive entering Play Mode without a domain reload.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset() => Current = null;

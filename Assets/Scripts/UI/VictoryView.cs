@@ -122,7 +122,8 @@ public sealed class VictoryView : HudView
     private void Split(string suffix, Texture2D figure, Texture2D scene)
     {
         _root.Q("fight-figure" + suffix).style.backgroundImage = new StyleBackground(figure);
-        _root.Q("fight-picture" + suffix).style.backgroundImage = new StyleBackground(scene);
+        // A picture made by the players has no scene of its own behind the boss.
+        _root.Q("fight-picture" + suffix).style.backgroundImage = new StyleBackground(scene != figure ? scene : null);
     }
 
     // Without new cards, the message about the victory is enough.

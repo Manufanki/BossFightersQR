@@ -201,6 +201,9 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
         Symbol = BossSymbol.Attack
     };
 
+    // For the preview of the boss editor: shows an ability as if its moment had come.
+    public void TryAbility(BossTrigger trigger) => HandleBossTriggerDue(trigger, new PhaseEnteredEvent(CurrentPhase));
+
     private void HandleBossTriggerDue(BossTrigger trigger, BattleEvent battleEvent)
     {
         if (trigger.silent)
