@@ -10,6 +10,10 @@ Die Lobbys liegen in einer Postgres-Datenbank. Der Server speichert nur eine Lis
 
 Der öffentliche Schlüssel darf im Spiel stehen: Die Tabellen sind gesperrt, erreichbar sind nur `lobby_create`, `lobby_send` und `lobby_read`.
 
+## Das laufende Projekt
+
+Das Spiel nutzt das Supabase-Projekt „BossFighters“ (Gratis-Stufe, Frankfurt), `lobby.sql` ist dort eingespielt. Supabase pausiert Gratis-Projekte nach etwa einer Woche mit zu wenig Zugriffen. Dagegen fragt `.github/workflows/keep-server-awake.yml` die Datenbank alle sechs Stunden ab. Ist das Projekt trotzdem pausiert: im Dashboard das Projekt öffnen und „Resume project“ wählen.
+
 ## Ohne Supabase
 
 Dieselbe Datei läuft auf jedem Postgres mit [PostgREST](https://postgrest.org), auch auf einem eigenen Server. Vorher die Rollen `anon` und `authenticated` sowie das Schema `extensions` anlegen, siehe `test-server.sh`.
