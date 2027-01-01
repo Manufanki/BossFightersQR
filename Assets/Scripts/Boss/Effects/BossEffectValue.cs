@@ -21,7 +21,8 @@ public struct BossEffectValue
         PresentParts,
         RemainingShields,
         StandingShields,
-        BossPoison
+        BossPoison,
+        MarkedShields
     }
 
     // True if the result cannot be known before evaluating.
@@ -38,6 +39,8 @@ public struct BossEffectValue
     public int max;
     [Tooltip("The name of the counter or the part. Empty for a part: all present parts together.")]
     public string name;
+    [Tooltip("Only used by Marked Shields: the standing shields with this mark.")]
+    public ShieldMark mark;
     [Tooltip("0 counts as 1.")]
     public int multiplier;
     public int bonus;
@@ -67,6 +70,9 @@ public struct BossEffectValue
             case Mode.RemainingShields: return ShieldSet.AllTypes.Sum(boss.GetShield);
             case Mode.StandingShields: return ShieldSet.AllTypes.Count(type => boss.GetShield(type) > 0);
             case Mode.BossPoison: return boss.PoisonTokens;
+            case Mode.MarkedShields:
+                ShieldMark wanted = mark;
+                return ShieldSet.AllTypes.Count(type => boss.GetShield(type) > 0 && boss.GetShieldMark(type) == wanted);
             default: return constant;
         }
     }

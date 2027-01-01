@@ -12,12 +12,16 @@ public class BossDataEditor : Editor
     private ManagedReferenceMenu _triggerMenu;
     private ManagedReferenceMenu _conditionMenu;
     private ManagedReferenceMenu _effectMenu;
+    private SerializedProperty _widgetsProperty;
+    private ManagedReferenceMenu _widgetMenu;
 
     private void OnEnable()
     {
         _triggerMenu = new ManagedReferenceMenu(typeof(BossTrigger), "Boss", "Trigger", "Add Trigger");
         _conditionMenu = new ManagedReferenceMenu(typeof(BossCondition), "Boss", "Condition", "Add Condition");
         _effectMenu = new ManagedReferenceMenu(typeof(BossEffect), "Boss", "Effect", "Add Effect");
+        _widgetMenu = new ManagedReferenceMenu(typeof(BossWidget), "Boss", "Widget", "Add Widget");
+        _widgetsProperty = serializedObject.FindProperty("widgets");
         _modularTriggersProperty = serializedObject.FindProperty("modularTriggers");
     }
 
@@ -27,11 +31,15 @@ public class BossDataEditor : Editor
         List<string> problems = ((BossData)target).FindProblems();
         if (problems.Count > 0)
             EditorGUILayout.HelpBox(string.Join("\n", problems), MessageType.Warning);
-        DrawPropertiesExcluding(serializedObject, "m_Script", "modularTriggers");
+        DrawPropertiesExcluding(serializedObject, "m_Script", "modularTriggers", "widgets");
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("Modular Triggers", EditorStyles.boldLabel);
         DrawList(_modularTriggersProperty, _triggerMenu, "Trigger", DrawTrigger);
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Displays", EditorStyles.boldLabel);
+        DrawList(_widgetsProperty, _widgetMenu, "Widget", DrawWidget);
 
         serializedObject.ApplyModifiedProperties();
     }
@@ -72,6 +80,8 @@ public class BossDataEditor : Editor
             return $"Missing {kind}";
 
         string type = ManagedReferenceMenu.DisplayName(value.GetType().Name, "Boss", kind);
+        if (value is BossWidget widget)
+            return $"{widget.title} ({type})";
         return value is BossTrigger trigger ? $"{trigger.triggerName} ({type})" : type;
     }
 
@@ -88,6 +98,13 @@ public class BossDataEditor : Editor
         DrawList(property.FindPropertyRelative("conditions"), _conditionMenu, "Condition", entry => DrawFields(entry, field => false));
         EditorGUILayout.LabelField("Effects", EditorStyles.miniBoldLabel);
         DrawEffects(property.FindPropertyRelative("effects"));
+    }
+
+    private void DrawWidget(SerializedProperty property)
+    {
+        DrawFields(property, field => field.name == "conditions");
+        EditorGUILayout.LabelField("Conditions", EditorStyles.miniBoldLabel);
+        DrawList(property.FindPropertyRelative("conditions"), _conditionMenu, "Condition", entry => DrawFields(entry, field => false));
     }
 
     private void DrawEffects(SerializedProperty effects) => DrawList(effects, _effectMenu, "Effect", DrawEffect);

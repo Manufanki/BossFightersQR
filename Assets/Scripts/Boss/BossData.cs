@@ -55,6 +55,13 @@ public class BossData : ScriptableObject
     [Header("Modular Abilities")]
     [SerializeReference] public List<BossTrigger> modularTriggers = new List<BossTrigger>();
 
+    [Header("Displays")]
+    [Tooltip("What the fight screen shows of this boss. Counters and parts without a display are listed below its name.")]
+    [SerializeReference] public List<BossWidget> widgets = new List<BossWidget>();
+
+    // How many displays fit into a place, also on a phone.
+    public static int GetRoom(BossWidgetSlot slot) => slot == BossWidgetSlot.Corner ? 1 : 2;
+
     // Without a number of heroes, the health is the one for the group the boss is made for.
     public int GetMaxHP(Difficulty difficulty, int heroes = 0) => ScaleHealth(maxHP, difficulty, heroes);
 
@@ -89,6 +96,24 @@ public class BossData : ScriptableObject
         (effects ?? Array.Empty<BossEffect>()).Where(effect => effect != null)
         .SelectMany(effect => new[] { effect }.Concat(Flatten(effect.Children)));
 
+    private void CheckWidgets(BossNames names)
+    {
+        foreach (BossWidget widget in widgets)
+        {
+            if (widget == null)
+            {
+                names.Report("Anzeigen", "Ein Eintrag ist leer.");
+                continue;
+            }
+            names.Owner = string.IsNullOrEmpty(widget.title) ? "Anzeige" : widget.title;
+            widget.Check(names);
+        }
+        // Displays with conditions may take turns in the same place.
+        foreach (IGrouping<BossWidgetSlot, BossWidget> place in widgets.Where(widget => widget != null && widget.conditions.Count == 0).GroupBy(widget => widget.slot))
+            if (place.Count() > GetRoom(place.Key))
+                names.Report("Anzeigen", $"Am Platz „{place.Key}“ ist nur Raum für {GetRoom(place.Key)}.");
+    }
+
     // Mistakes in the data, e.g. an ability that refers to a part that does not exist.
     public List<string> FindProblems()
     {
@@ -113,6 +138,7 @@ public class BossData : ScriptableObject
             if (trigger.effects.Count == 0 || trigger.effects.Contains(null) || trigger.conditions.Contains(null))
                 names.Report(trigger.triggerName, "Ein Effekt oder eine Bedingung fehlt.");
         }
+        CheckWidgets(names);
         return names.Problems;
     }
 }

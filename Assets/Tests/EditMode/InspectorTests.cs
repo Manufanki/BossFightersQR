@@ -39,6 +39,8 @@ public class InspectorTests
                 random.outcomes.Add(new BossRandomOutcome { effects = { new BossHealEffect() } });
             boss.modularTriggers.Add(trigger);
         }
+        boss.widgets.AddRange(TypeCache.GetTypesDerivedFrom<BossWidget>().Where(t => !t.IsAbstract).Select(t => (BossWidget)Activator.CreateInstance(t)));
+        boss.widgets[0].conditions.Add(new BossRoundCondition());
         return boss;
     }
 
@@ -82,6 +84,7 @@ public class InspectorTests
     [TestCase("CardDataEditor", "_effectMenu", typeof(CardEffect), "Extra Turn")]
     [TestCase("BossDataEditor", "_effectMenu", typeof(BossEffect), "Damage Players")]
     [TestCase("BossDataEditor", "_triggerMenu", typeof(BossTrigger), "Shield Broken")]
+    [TestCase("BossDataEditor", "_widgetMenu", typeof(BossWidget), "Countdown")]
     [TestCase("BossDataEditor", "_conditionMenu", typeof(BossCondition), "Player Count")]
     public void AddMenusOfferEveryType(string editorName, string menuField, Type baseType, string expectedEntry)
     {
