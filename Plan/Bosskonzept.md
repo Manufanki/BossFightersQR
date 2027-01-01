@@ -72,6 +72,14 @@ Menü, „Monster-Editor“: eigene Bosse anlegen (leer, aus einer Vorlage oder 
 
 Die Eingaben entstehen aus den Feldern der Klassen. Ein neuer Baustein braucht nur eine Zeile in `BossBlocks` und Namen in `BossWords`; ein Test meldet, was fehlt.
 
+## Das Schnelle Spiel
+
+Menü, „Schnelles Spiel“: nur den Rang des Monsters wählen, das Spiel erfindet den Rest. Code: `QuickGameScreen`.
+
+- `BossInvention` verbindet `BossGenerator`, `MonsterMaker` und `BossBalancer`. Der Monster-Editor nutzt für zufällige Bosse dasselbe.
+- `QuickMonster` hält genau ein Monster im Speicher, für die Revanche. Es wird nicht gespeichert und verschwindet mit dem nächsten oder beim Schließen des Spiels.
+- Es bringt weder Rang noch Beute und geht nicht in Online-Lobbys, wie alle eigenen Bosse.
+
 ## Der Monster-Baukasten
 
 Wer kein Bild hochladen will, baut im Reiter „Allgemein“ unter „Bild“ ein Monster oder würfelt eins. Jeder Zustand kann sein eigenes haben. Zufällige Bosse bekommen eins, das zu Namen und Thema passt.

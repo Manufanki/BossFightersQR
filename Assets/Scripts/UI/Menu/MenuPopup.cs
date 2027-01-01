@@ -71,7 +71,7 @@ public sealed class MenuPopup : UiView
         return button;
     }
 
-    private void Close() => SetOpen(false);
+    public void Close() => SetOpen(false);
 
     private void SetOpen(bool isOpen)
     {

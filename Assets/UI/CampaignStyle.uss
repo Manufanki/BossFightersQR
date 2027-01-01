@@ -1,0 +1,115 @@
+/* The campaigns of the players: building them, the map and the story. */
+
+/* Small cards in the overview, two or three beside each other. */
+.banner-card--half { width: 218px; height: 138px; border-width: 5px; }
+.banner-card--third { width: 145px; height: 138px; margin: 8px 4px; border-width: 5px; }
+.banner-card--half .banner-title { font-size: 23px; }
+.banner-card--third .banner-title { font-size: 20px; }
+.wide .banner-card--half { width: 272px; height: 150px; }
+.wide .banner-card--third { width: 272px; height: 150px; margin: 8px; }
+.wide .banner-card--third .banner-title { font-size: 23px; }
+
+/* A place and a figure. */
+.story-picture { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position: center; }
+
+/* One page of a story. Also the preview of the editor. */
+.story-page { position: absolute; left: 0; top: 0; right: 0; bottom: 0; justify-content: flex-end; }
+.story-box { margin: 14px; padding: 12px 16px; background-color: rgba(16, 12, 11, 0.9); border-width: 4px; border-color: rgb(158, 150, 142); border-radius: 10px; }
+.story-kicker { margin: 0; padding: 0; font-size: 19px; color: rgb(222, 184, 40); }
+.story-title { margin: -4px 0 4px 0; padding: 0; font-size: 27px; color: rgb(232, 228, 218); white-space: normal; }
+.story-text { margin: 0; padding: 0; font-size: 21px; color: rgb(232, 228, 218); white-space: normal; }
+.story-footer { flex-direction: row; align-items: center; min-height: 60px; margin-top: 6px; }
+.story-dots { flex-direction: row; }
+.story-dot { width: 11px; height: 11px; margin-right: 9px; border-width: 2px; border-color: rgb(190, 184, 174); border-radius: 6px; }
+.story-dot--here { background-color: rgb(232, 228, 218); }
+.story-hint { flex-shrink: 1; margin: 0 8px 0 0; padding: 0; font-size: 17px; color: rgb(160, 206, 148); white-space: normal; }
+.story-next { width: 58px; height: 58px; margin: 0 0 0 auto; }
+.story-next:disabled { opacity: 1; }
+.story-skip { position: absolute; right: 14px; top: 14px; height: 44px; margin: 0; padding: 0 16px; font-size: 18px; background-color: rgba(20, 16, 15, 0.85); border-color: rgb(158, 150, 142); }
+.wide .story-box { align-self: center; width: 760px; max-width: 94%; }
+.phone-landscape .story-box { margin: 8px; padding: 6px 14px; }
+.phone-landscape .story-text { font-size: 18px; }
+.phone-landscape .story-title { font-size: 22px; }
+.phone-landscape .story-footer { min-height: 46px; margin-top: 0; }
+.phone-landscape .story-next { width: 46px; height: 46px; }
+
+/* The map. Its stages are placed by CampaignMapScreen. */
+.map-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(12, 10, 24, 0.45); }
+.map-title { font-size: 28px; }
+.map-hint { flex-shrink: 0; align-self: center; max-width: 92%; margin: 0 0 4px 0; padding: 2px 14px; font-size: 18px; color: rgb(222, 184, 40); background-color: rgba(10, 16, 14, 0.72); border-radius: 8px; white-space: normal; -unity-text-align: middle-center; }
+.map-way { align-self: center; width: 520px; max-width: 100%; }
+.map-place { position: absolute; width: 0; height: 0; align-items: center; }
+.map-node { flex-shrink: 0; width: 126px; height: 126px; margin: -63px 0 0 0; padding: 0; background-color: rgb(28, 24, 30); background-size: cover; background-position: center; border-width: 6px; border-color: rgb(190, 184, 174); border-radius: 63px; }
+.map-node:active { border-color: rgb(255, 255, 255); }
+.map-node:disabled { opacity: 1; }
+.map-node--won { border-color: rgb(98, 194, 106); }
+.map-node--here { border-color: rgb(222, 184, 40); }
+.map-node--later { border-color: rgb(24, 20, 24); background-color: rgba(18, 16, 22, 0.9); }
+.map-check { position: absolute; right: -10px; top: -10px; width: 42px; height: 42px; background-image: url("Art/card-check.png"); background-size: contain; }
+.map-lock { position: absolute; left: 31px; top: 24px; width: 52px; height: 62px; background-image: url("Art/lock.png"); background-size: contain; background-repeat: no-repeat; }
+.map-label { flex-shrink: 0; width: 240px; margin: 2px 0 0 0; padding: 0 4px; font-size: 18px; color: rgb(232, 228, 218); white-space: normal; -unity-text-align: upper-center; text-shadow: 1px 2px 4px rgb(0, 0, 0); -unity-text-outline-width: 0; }
+.map-label--here { color: rgb(255, 214, 80); font-size: 20px; }
+.map-footer { flex-direction: row; flex-shrink: 0; align-items: flex-end; justify-content: space-between; padding: 6px 10px 10px 14px; }
+.map-buttons { flex-direction: row; flex-wrap: wrap; flex-shrink: 1; }
+.map-buttons .ed-button { min-height: 40px; padding: 0 12px; font-size: 16px; }
+
+/* The campaign editor */
+.ce-form { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.ce-stage-tabs { padding: 0; margin-bottom: 6px; }
+.ce-screen .ed-trial { width: 190px; }
+.ed-button--go { background-color: rgb(50, 110, 52); border-color: rgb(92, 160, 86); }
+
+.ce-item { margin: 0; padding: 6px; }
+.ce-way { align-self: flex-start; flex-shrink: 0; width: 4px; height: 14px; margin-left: 64px; background-color: rgb(222, 184, 40); border-radius: 2px; }
+.ce-thumb { flex-shrink: 0; width: 122px; height: 66px; margin-right: 10px; overflow: hidden; border-radius: 5px; background-color: rgb(18, 16, 15); }
+.ce-chips { flex-direction: row; flex-wrap: wrap; }
+.ce-chip { margin: 2px 4px 0 0; padding: 0 9px; font-size: 14px; color: rgb(182, 224, 172); background-color: rgb(36, 64, 42); border-radius: 10px; }
+.ce-chip--bad { color: rgb(255, 220, 208); background-color: rgb(110, 38, 28); }
+.ce-arrows { flex-shrink: 0; margin-left: 4px; }
+.ce-arrows .ed-icon { width: 36px; height: 34px; margin: 2px 0; }
+.ce-arrows .ed-icon-art, .ce-icons .ed-icon-art { width: 20px; height: 20px; }
+.ce-new-stage { margin-top: 12px; }
+.ce-icons { flex-direction: row; }
+.ce-icons .ed-icon { width: 40px; height: 38px; }
+.ce-when { flex-direction: row; flex-shrink: 0; margin-bottom: 6px; }
+.ce-picture { height: 190px; margin: 4px 0 8px 0; overflow: hidden; border-width: 3px; border-color: rgb(158, 150, 142); border-radius: 6px; background-color: rgb(18, 16, 15); }
+.ce-picture--boss { height: 210px; }
+.ce-letters { margin: 0; padding: 0; font-size: 15px; color: rgb(180, 174, 164); -unity-text-align: middle-right; }
+.ce-facts { flex-direction: row; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.ce-fact-art { width: 26px; height: 26px; margin-right: 5px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.ce-fact { margin: 0 16px 0 0; padding: 0; font-size: 17px; color: rgb(232, 228, 218); }
+.ce-chance { margin: 0; padding: 0; font-size: 17px; color: rgb(160, 206, 148); }
+.ce-chance-row { flex-direction: row; justify-content: space-between; margin: 3px 0; }
+.ce-chance-name { flex-shrink: 1; margin: 0 10px 0 0; padding: 0; font-size: 17px; color: rgb(232, 228, 218); white-space: normal; }
+.ce-hint-button { margin: 3px 0; padding: 6px 10px; font-size: 16px; white-space: normal; -unity-text-align: middle-left; background-color: rgb(52, 46, 44); border-color: rgb(110, 102, 96); }
+.ce-tip { margin: 4px 0 0 0; padding: 0; font-size: 15px; color: rgb(236, 204, 90); white-space: normal; }
+
+/* Cards in a chest */
+.ce-card { flex-shrink: 0; }
+.ce-card-remove { position: absolute; right: 2px; bottom: 2px; width: 40px; height: 40px; }
+.ce-card-remove .ed-icon-art { width: 20px; height: 20px; }
+.ce-own { position: absolute; left: 8px; top: 124px; margin: 0; padding: 0 8px; font-size: 13px; color: rgb(255, 255, 255); background-color: rgb(46, 112, 138); border-radius: 4px; }
+
+/* Beside the inputs */
+.ce-preview { flex-grow: 1; overflow: hidden; justify-content: center; align-items: center; border-width: 3px; border-color: rgb(110, 102, 96); border-radius: 8px; background-color: rgb(18, 16, 15); }
+.ce-preview .story-box { margin: 8px; padding: 8px 12px; width: auto; max-width: 100%; align-self: auto; }
+.ce-preview .story-text { font-size: 16px; }
+.ce-preview .story-title { font-size: 20px; }
+.ce-preview .story-kicker { font-size: 15px; }
+.ce-chest { width: 220px; height: 200px; background-image: url("Art/chest-open.png"); background-size: contain; background-repeat: no-repeat; }
+.ce-preview-text { margin: 10px 14px; font-size: 18px; color: rgb(232, 228, 218); white-space: normal; -unity-text-align: middle-center; }
+
+/* Own campaigns */
+.my-campaign-buttons { flex-wrap: wrap; max-width: 480px; }
+.my-campaign-buttons .ed-button { margin: 3px; }
+.campaign-description { max-width: 440px; margin: 0 0 4px 0; color: rgb(190, 184, 174); }
+
+/* Upright phones: inside a stage its own tabs take the place of the others. */
+.portrait .ce-screen .ed-trial { width: 48px; }
+.portrait .ce-stage-open .ce-tabs { display: none; }
+.portrait .ce-stage-tabs { bottom: -68px; margin: 0; }
+.phone-landscape .ce-screen .ed-trial { width: 170px; }
+.phone-landscape .ce-screen .ed-trial-text { font-size: 17px; }
+.phone-landscape .ce-thumb { width: 90px; height: 50px; }
+.phone-landscape .ce-way { margin-left: 46px; }
+.phone-landscape .ce-chip { display: none; }

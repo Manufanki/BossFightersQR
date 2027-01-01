@@ -73,6 +73,8 @@ public sealed class BossInfoScreen : MenuScreen
         Difficulty? victory = run != null ? run.Progress.GetBestVictory(run.Plan.stages[stage]) : _groups.Active?.GetBestVictory(boss);
         _victory.text = victory.HasValue ? Texts.Format($"Besiegt: {HeroCatalog.GetName(victory.Value)}") : Texts.Get("Noch nicht besiegt");
 
+        SetVisible(_victory, !QuickMonster.Is(boss));
+
         _statusEffects.Clear();
         foreach (StatusEffectType type in boss.GetStatusEffects())
         {

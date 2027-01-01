@@ -414,7 +414,7 @@ public class BattleSceneTests
         Assert.That(IsVisible("message-popup"), Is.True);
         Assert.That(_root.Q<Label>("message-popup-text").text, Does.StartWith("Wirkt nur"));
 
-        _session.Dialogs.RequestMessage("Gegenschlag", "Peter schlägt zurück.", BossSymbol.Reaction);
+        _session.Dialogs.RequestMessage("Gegenschlag", "Der Boss schlägt zurück.", BossSymbol.Reaction);
         yield return null;
         Assert.That(IsVisible("message-popup-symbol"), Is.True);
         Assert.That(IsVisible("next-card-hint"), Is.False);

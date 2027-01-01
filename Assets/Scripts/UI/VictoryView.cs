@@ -62,7 +62,7 @@ public sealed class VictoryView : HudView
         BindClick(_chest, OpenChest);
         Button done = root.Q<Button>("loot-done-button");
         BindClick(done, GameScenes.OpenMenu);
-        if (FightRequest.Current?.Run != null)
+        if (FightRequest.Current?.Run != null && !FightRequest.Current.IsTrial)
             done.text = Texts.Get("Weiter mit der Geschichte");
         // Online the others choose at the same time.
         Bind(() => control.OnChanged += HandleOthers, () => control.OnChanged -= HandleOthers);

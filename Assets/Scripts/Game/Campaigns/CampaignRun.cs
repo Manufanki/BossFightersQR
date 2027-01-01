@@ -64,8 +64,8 @@ public sealed class CampaignRun
     }
 
     // The same progress with the campaign as it is now, for example after a fight.
-    public CampaignRun With(CampaignContent content, IEnumerable<PartyMember> members) =>
-        new CampaignRun(content, Progress, IsTrial ? Party.Members : members, _save) { Place = Place };
+    public CampaignRun With(CampaignContent content, IEnumerable<PartyMember> members, Action<CampaignProgress> save) =>
+        new CampaignRun(content, Progress, IsTrial ? Party.Members : members, IsTrial ? null : save) { Place = Place };
 
     // Everybody brings the deck they have in this campaign. New heroes start with their usual action cards.
     public void Seat(IEnumerable<PartyMember> members)
@@ -137,6 +137,11 @@ public sealed class CampaignRun
         Progress.title = Plan.title;
         Progress.stages = Plan.stages.Count;
         Progress.stage = Current;
+        if (Content.IsOnline)
+        {
+            Progress.banner = Content.Banner;
+            Progress.picture = Content.Banner.Length > 0 ? string.Empty : CampaignCover.Describe(Content).Template;
+        }
         _save?.Invoke(Progress);
     }
 }

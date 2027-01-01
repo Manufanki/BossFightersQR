@@ -8,7 +8,6 @@ using UnityEngine.UIElements;
 public sealed class MyBossesScreen : MenuScreen
 {
     private const float SecondsPerFrame = 0.02f;
-    private const float RandomGoal = 0.5f;
 
     private readonly EditorSetup _setup;
     private readonly EditorSheet _sheet;
@@ -238,20 +237,10 @@ public sealed class MyBossesScreen : MenuScreen
         });
     }
 
-    // A monster that fits the boss, and another look for its other state.
-    public static List<BossPicture> CreatePictures(BossData boss, BossIdea idea)
-    {
-        MonsterLook look = MonsterMaker.Create(new SystemRandom(), idea);
-        var pictures = new List<BossPicture> { new BossPicture { monster = look.Write() } };
-        pictures.AddRange(boss.forms.Select(form => new BossPicture { form = form.name, monster = MonsterMaker.Change(look, form).Write() }));
-        return pictures;
-    }
-
     // Takes some seconds, during which the menu stays alive. Closing the window stops it.
     private void Invent(VisualElement content, Label progress, int rank)
     {
-        BossData boss = BossGenerator.Create(new SystemRandom(), rank, out BossIdea idea);
-        var balancer = new BossBalancer(_setup.GetCards(), new AnalysisSetup { Boss = boss }, rank - 1, RandomGoal);
+        var invention = new BossInvention(_setup.GetCards(), rank);
         IVisualElementScheduledItem work = null;
         work = progress.schedule.Execute(() =>
         {
@@ -260,14 +249,13 @@ public sealed class MyBossesScreen : MenuScreen
                 work.Pause();
                 return;
             }
-            balancer.Run(SecondsPerFrame);
-            progress.text = Texts.Format($"{boss.bossName} übt noch: {balancer.Progress * 100:F0} %");
-            if (!balancer.IsComplete)
+            invention.Run(SecondsPerFrame);
+            progress.text = Texts.Format($"{invention.Boss.bossName} übt noch: {invention.Progress * 100:F0} %");
+            if (!invention.IsComplete)
                 return;
             work.Pause();
-            boss.maxHP = balancer.Health;
             _sheet.Close();
-            _onEdit(_setup.Store.Add(boss, CreatePictures(boss, idea)));
+            _onEdit(_setup.Store.Add(invention.Boss, invention.Pictures));
         }).Every(0);
     }
 }

@@ -16,11 +16,13 @@ public sealed class CampaignCovers
         _findBoss = findBoss;
     }
 
-    public BannerCard Create(CampaignEntry entry, Action onTap)
+    public BannerCard Create(CampaignEntry entry, Action onTap) => Create(entry.name, entry.template, entry.banner, onTap);
+
+    public BannerCard Create(string title, string template, string file, Action onTap, string note = null)
     {
-        BannerCard card = CampaignBanner.Create(entry.name, Read(entry.template), onTap);
-        if (entry.banner.Length > 0)
-            _service.DownloadPicture(entry.banner, bytes =>
+        BannerCard card = CampaignBanner.Create(title, Read(template), onTap, note);
+        if (file.Length > 0)
+            _service.DownloadPicture(file, bytes =>
             {
                 // The list may be gone by now.
                 if (card.panel == null)

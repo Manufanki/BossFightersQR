@@ -36,6 +36,8 @@ public sealed class CampaignContent
     public CampaignPlan Plan { get; }
     // Made by somebody else and not saved on this device.
     public bool IsOnline { get; }
+    // The file of its picture in the list of the server, if it has one.
+    public string Banner = string.Empty;
     public IReadOnlyList<CardData> GameCards => _sources.GameCards;
     public CardPictures CardPictures => _sources.CardPictures;
     public byte[] ReadPicture(string file) => _sources.ReadPicture?.Invoke(file);

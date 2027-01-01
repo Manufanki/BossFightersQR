@@ -145,7 +145,10 @@ public sealed class CommunityCampaignsScreen : MenuScreen
             if (content == null)
                 _sheet.Message(Texts.Get("Das ging nicht"), CampaignErrors.Describe(error));
             else
+            {
+                content.Banner = entry.banner;
                 onLoaded(content);
+            }
         });
     }
 }

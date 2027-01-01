@@ -20,6 +20,7 @@ public class CampaignProgress
     public bool isOnline;
     public string title = string.Empty;
     public string picture = string.Empty;
+    public string banner = string.Empty;
     public int stage;
     public int stages;
     public string changed = string.Empty;

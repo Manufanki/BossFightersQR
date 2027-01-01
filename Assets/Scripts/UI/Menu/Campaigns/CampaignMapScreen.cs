@@ -21,6 +21,7 @@ public sealed class CampaignMapScreen : MenuScreen
     private readonly Button _intro;
     private readonly Button _print;
     private readonly Button _next;
+    private readonly Button _table;
     private readonly List<VisualElement> _nodes = new List<VisualElement>();
     private readonly Action<int> _onStage;
     private CampaignRun _run;
@@ -40,7 +41,8 @@ public sealed class CampaignMapScreen : MenuScreen
         _next = root.Q<Button>("map-next-button");
         BindClick(root.Q<Button>("map-back-button"), onBack);
         BindClick(root.Q<Button>("map-settings-button"), onSettings);
-        BindClick(root.Q<Button>("map-table-button"), onTable);
+        _table = root.Q<Button>("map-table-button");
+        BindClick(_table, onTable);
         BindClick(_intro, onIntro);
         BindClick(_print, onPrint);
         BindClick(_next, () => _onStage(_run.Current));
@@ -62,6 +64,7 @@ public sealed class CampaignMapScreen : MenuScreen
         SetVisible(_hint, _hint.text.Length > 0);
         SetVisible(_intro, run.Plan.intro.Count > 0);
         SetVisible(_print, content.GetOwnCards().Count > 0);
+        SetVisible(_table, !run.IsTrial);
         SetVisible(_next, !run.IsComplete);
         ShowNodes();
         // Only after the layout is the height known.

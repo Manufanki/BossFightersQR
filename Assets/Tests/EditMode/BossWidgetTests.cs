@@ -15,7 +15,7 @@ public class BossWidgetTests
     private static readonly CardEffect[] BigHit = { new AttackCardEffect { damageType = DamageType.Melee, damage = new EffectValue { constant = 30 } } };
 
     private static BossData LoadBoss(int rank) => AssetDatabase.FindAssets("t:BossData", new[] { "Assets/Resources/Bosses" })
-        .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<BossData>).Single(boss => boss.rank == rank && boss.name != "NewBoss" && boss.name.StartsWith($"{rank:00} "));
+        .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<BossData>).Single(boss => boss.rank == rank && boss.name.StartsWith($"{rank:00} "));
 
     // A fight with the data of a real boss.
     private static GameFixture Fight(int rank, params CardEffect[][] cards)
