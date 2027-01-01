@@ -436,7 +436,9 @@ public class MenuSceneTests
 
         for (float end = Time.realtimeSinceStartup + 10; !IsVisible("loot-window") && Time.realtimeSinceStartup < end;)
             yield return null;
-        yield return new WaitForSecondsRealtime(1.2f);
+        // It falls from above and bounces.
+        for (float end = Time.realtimeSinceStartup + 5; _root.Q("loot-chest-picture").resolvedStyle.translate.y != 0 && Time.realtimeSinceStartup < end;)
+            yield return null;
         AssertOnScreen(_root.Q("loot-title"), "loot-title");
         AssertOnScreen(_root.Q("loot-chest-picture"), "loot-chest-picture");
         AssertOnScreen(_root.Q("loot-hint"), "loot-hint");

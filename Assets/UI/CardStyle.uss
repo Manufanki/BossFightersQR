@@ -298,6 +298,7 @@
 .hand-open .hero { scale: 0.9; }
 /* With their cards, neighbours need more room than the low screen has. */
 .hand-open .heroes-crowded .hero { scale: 0.7; }
+.wide.hand-open .heroes-crowded .hero { scale: 0.54; }
 
 .hand-header {
     flex-direction: row;

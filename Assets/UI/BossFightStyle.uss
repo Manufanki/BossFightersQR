@@ -805,9 +805,9 @@
 /* The hand beside the attack. On both sides it is at the upper end, where there is more room. */
 .hero-hand {
     position: absolute;
-    left: -50px;
+    left: -48px;
     top: 14px;
-    width: 50px;
+    width: 48px;
     height: 72px;
     margin: 0;
     padding: 0;
@@ -821,10 +821,22 @@
 
 .hero-hand:active { scale: 0.9; }
 
-.hero-seat-4 .hero-hand, .hero-seat-5 .hero-hand, .hero-seat-6 .hero-hand { left: auto; right: -50px; }
+.hero-seat-4 .hero-hand, .hero-seat-5 .hero-hand, .hero-seat-6 .hero-hand { left: auto; right: -48px; }
+
+/* On wide screens three heroes need the whole height, so the hand stands at the corner towards the boss and
+   towards the middle of the screen, and the tokens move aside. */
+.wide .hero-hand { left: 0; top: -40px; height: 48px; }
+.wide .hero-seat-0 .hero-hand { left: -48px; top: 14px; height: 72px; }
+.wide .hero-seat-3 .hero-hand, .wide .hero-seat-6 .hero-hand { left: auto; right: 0; }
+.wide .hero-seat-4 .hero-hand, .wide .hero-seat-5 .hero-hand { left: 0; right: auto; }
+.wide .hero-tokens { padding-left: 50px; }
+.wide .hero-seat-0 .hero-tokens { padding-left: 0; }
+.wide .hero-seat-3 .hero-tokens, .wide .hero-seat-6 .hero-tokens { padding-left: 0; padding-right: 50px; }
+
+.wide .banner { padding: 8px 150px; }
 
 .hero-hand-icon {
-    width: 48px;
+    width: 46px;
     height: 37px;
     background-image: url("Art/hand-cards.png");
     background-size: contain;
@@ -1003,16 +1015,6 @@
 .phone-landscape .hero-seat-4,
 .phone-landscape .hero-seat-5,
 .phone-landscape .hero-seat-6 { right: -49px; }
-
-/* Three heroes need the whole height, so the hand stands at the corner towards the boss and
-   towards the middle of the screen, and the tokens move aside. */
-.phone-landscape .hero-hand { left: 0; top: -44px; height: 52px; }
-.phone-landscape .hero-seat-0 .hero-hand { left: -50px; top: 14px; height: 72px; }
-.phone-landscape .hero-seat-3 .hero-hand, .phone-landscape .hero-seat-6 .hero-hand { left: auto; right: 0; }
-.phone-landscape .hero-seat-4 .hero-hand, .phone-landscape .hero-seat-5 .hero-hand { left: 0; right: auto; }
-.phone-landscape .hero-tokens { padding-left: 50px; }
-.phone-landscape .hero-seat-0 .hero-tokens { padding-left: 0; }
-.phone-landscape .hero-seat-3 .hero-tokens, .phone-landscape .hero-seat-6 .hero-tokens { padding-left: 0; padding-right: 50px; }
 
 .phone-landscape .defeat-button { left: 96px; }
 .phone-landscape .settings-button { right: 92px; }

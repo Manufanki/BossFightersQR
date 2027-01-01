@@ -117,11 +117,15 @@ public sealed class VictoryView : HudView
     private void ShowResult()
     {
         SetVisible(_figures, false);
-        _root.RemoveFromClassList(FallingClass);
         _loot = _getLoot();
         if (_loot == null || _loot.IsEmpty)
+        {
+            _root.RemoveFromClassList(FallingClass);
             return;
+        }
 
+        // The message about the victory stays hidden, it would shine through behind the chest.
+        _root.AddToClassList(FallingClass);
         if (Session.Dialogs.HasActiveMessagePopup)
             Session.DismissMessagePopup();
         _title.text = "Sieg!";
@@ -194,7 +198,8 @@ public sealed class VictoryView : HudView
             var tile = new CardView(card, canChoose ? () => Choose(card) : (Action)null, "card--loot");
             tile.AddToClassList("card--in-chest");
             grid.Add(tile);
-            // One after another out of the chest
+            // One after another out of the chest. They are hidden until then: Unity 6000.5 can crash in the
+            // browser when a whole window of cards gets its meshes in a single frame (UUM-151098).
             int position = Mathf.Min(_cards.Query<CardView>().ToList().Count, LongestQueue);
             After(position * CardDelay, () => tile.RemoveFromClassList("card--in-chest"));
             if (canChoose)

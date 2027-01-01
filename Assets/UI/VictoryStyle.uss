@@ -60,7 +60,7 @@
 
 .loot-title {
     flex-shrink: 0;
-    margin: 0;
+    margin: 0 0 2px 0;
     padding: 0;
     font-size: 46px;
     color: rgb(255, 214, 90);
@@ -158,6 +158,7 @@
     translate: 0 260px;
     rotate: -50deg;
     opacity: 0;
+    visibility: hidden;
 }
 
 /* Little height: the text stands beside the title and the chest is smaller. */
