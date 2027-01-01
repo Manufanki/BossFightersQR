@@ -35,7 +35,7 @@ public sealed class StageBossPage
     public static void AddWay(VisualElement parent, string title, string detail, string art, Action onTap, string name)
     {
         Button button = EditorParts.Button(parent, string.Empty, "ed-pick", onTap, name);
-        EditorParts.Picture(button, "ed-pick-art", art);
+        EditorParts.Picture(button, "ed-pick-art", art).AddToClassList("ce-way-art");
         VisualElement text = EditorParts.Box("ed-pick-text", button);
         text.pickingMode = PickingMode.Ignore;
         EditorParts.Text(text, "ed-pick-name", title);

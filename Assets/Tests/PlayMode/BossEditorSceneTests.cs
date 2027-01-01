@@ -9,25 +9,32 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 // Builds bosses in the real menu scene. Uploading them is in CommunityTests.cs,
-// cards are in CardEditorTests.cs.
+// cards are in CardEditorTests.cs, campaigns in CampaignTests.cs.
 public partial class BossEditorSceneTests
 {
     private static string Folder => Path.Combine(Application.persistentDataPath, "Bosses");
     private static string CardFolder => Path.Combine(Application.persistentDataPath, "Cards");
+    private static string CampaignFolder => Path.Combine(Application.persistentDataPath, "Campaigns");
+    private static string[] Folders => new[] { Folder, CardFolder, CampaignFolder };
     private static string GetSavedFolder(string folder) => folder + ".saved-by-test";
 
     private VisualElement _root;
     private string _groups;
+    private string _progress;
+    private bool _usedVirtualCards;
 
     // The scene uses the real bosses and groups of this computer, so they are put aside.
     [UnitySetUp]
     public IEnumerator LoadMenu()
     {
-        foreach (string folder in new[] { Folder, CardFolder })
+        foreach (string folder in Folders)
             if (Directory.Exists(folder) && !Directory.Exists(GetSavedFolder(folder)))
                 Directory.Move(folder, GetSavedFolder(folder));
         _groups = PlayerPrefs.GetString("Groups", string.Empty);
         PlayerPrefs.DeleteKey("Groups");
+        _progress = PlayerPrefs.GetString(CampaignProgressStore.Key, string.Empty);
+        PlayerPrefs.DeleteKey(CampaignProgressStore.Key);
+        _usedVirtualCards = new GameSettings().VirtualCards;
         FightRequest.Current = null;
         SceneManager.sceneLoaded += KeepCameraOff;
         yield return SceneManager.LoadSceneAsync(GameScenes.Menu);
@@ -47,7 +54,12 @@ public partial class BossEditorSceneTests
             PlayerPrefs.SetString("Groups", _groups);
         else
             PlayerPrefs.DeleteKey("Groups");
-        foreach (string folder in new[] { Folder, CardFolder })
+        if (_progress.Length > 0)
+            PlayerPrefs.SetString(CampaignProgressStore.Key, _progress);
+        else
+            PlayerPrefs.DeleteKey(CampaignProgressStore.Key);
+        new GameSettings().VirtualCards = _usedVirtualCards;
+        foreach (string folder in Folders)
         {
             Directory.Delete(folder, true);
             if (Directory.Exists(GetSavedFolder(folder)))
@@ -318,7 +330,11 @@ public partial class BossEditorSceneTests
 
     private bool IsVisible(string name) => _root.Q(name).resolvedStyle.display == DisplayStyle.Flex;
 
-    private IEnumerator Click(string name) => Click(_root.Q<Button>(name));
+    private IEnumerator Click(string name)
+    {
+        Assert.That(_root.Q<Button>(name), Is.Not.Null, $"There is no {name}.");
+        return Click(_root.Q<Button>(name));
+    }
 
     private static IEnumerator Click(Button button)
     {

@@ -98,10 +98,21 @@ Menü, „Karten-Editor“: eigene Beutekarten (1 bis 10 Sterne) und Gegenständ
 - **Bausteine:** `CardBlocks` nennt jede Kartenwirkung mit Kennung und Satz, `CardWords` schreibt daraus den Kartentext, `CardCheck` findet Fehler. Format, Eingaben, Bildzuschnitt und Rückgängig (`EditorDraft`) teilt er sich mit dem Boss-Editor.
 - **Speichern** (`Game/Cards`): `CardStore` legt jede Karte als Datei auf dem Gerät ab. `CardPictures` zeigt das hochgeladene Bild oder eine Zeichnung des Spiels.
 - **Zufall:** `CardGenerator` verteilt Punkte auf zwei Wirkungen, mehr Sterne geben mehr Punkte.
-- **Spielen:** vorerst nur im Probekampf (`FightRequest.TestCard`). Eine Beutekarte liegt dort gleich auf der Hand des ersten Helden, ein Gegenstand auf dem Tisch. Decks und Truhe kennen eigene Karten nicht, das kommt mit den Kampagnen.
+- **Spielen:** im Probekampf (`FightRequest.TestCard`). Eine Beutekarte liegt dort gleich auf der Hand des ersten Helden, ein Gegenstand auf dem Tisch. In echten Kämpfen gibt es eigene Karten nur innerhalb einer Kampagne (siehe unten).
 - **Ausdrucken:** `CardPrinter` zeichnet die Karte groß auf einer unsichtbaren Fläche, `CardPdf` schreibt daraus ein Blatt A4 mit Vorder- und Rückseite zum Falten (63 × 88 mm). Der QR-Code (`CustomCard.Code`, auch `qrId`) entsteht aus der Kennung der Karte und ist so lang wie die der gedruckten Karten. Rückseite: `Tools/BossArt/print_back.py`.
 
 Eine neue Kartenwirkung braucht eine Zeile in `CardBlocks`; ein Test meldet, was fehlt.
+
+## Der Kampagnen-Editor im Spiel
+
+Menü, Werkstatt, „Kampagnen“: ein gerader Weg aus Etappen. Jede Etappe hat eine Story vor dem Kampf und nach dem Sieg, ein Monster und eine Truhe. Code: `Assets/Scripts/Game/Campaigns`, `Assets/Scripts/UI/Menu/Campaigns`.
+
+- **Inhalt:** `CampaignPlan` ist die gespeicherte Form. Monster und Karten stehen darin nur mit ihrer Kennung, `CampaignContent` sucht sie bei den eigenen, denen des Spiels oder im Paket einer fremden Kampagne. Ändert man ein Monster im Monster-Editor, ändert es sich auch in der Kampagne.
+- **Spielstand:** `CampaignProgress` hält je Gruppe und Kampagne Rang, Beute, Decks und besiegte Etappen fest. Der normale Rang und die normalen Decks ändern sich nie. `CampaignRun` verbindet Plan, Helden und Spielstand, für den Menüablauf sorgt `MenuHUD.Campaigns.cs`.
+- **Prüfen:** `CampaignCheck` findet Lücken, `StageAnalysis` simuliert jede Etappe mit dem Rang und der Beute, die Helden dort haben.
+- **Zufall:** `CampaignInventor` erfindet eine ganze Kampagne mit Monstern und Beute.
+- **Hochladen:** `CampaignBundle` packt Plan, eigene Monster, Karten und Bilder zusammen. Regeln und Grenzen des Servers stehen in `Tools/CommunityServer`.
+- **Noch nicht dabei:** Kampagnen in der Online-Lobby und Wege, die sich verzweigen.
 
 ## Eine neue Idee einbauen
 

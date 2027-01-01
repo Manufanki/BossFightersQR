@@ -67,9 +67,11 @@ public sealed class CampaignMapScreen : MenuScreen
         SetVisible(_table, !run.IsTrial);
         SetVisible(_next, !run.IsComplete);
         ShowNodes();
-        // Only after the layout is the height known.
-        _scroll.schedule.Execute(() => _scroll.scrollOffset = new Vector2(0, Mathf.Max(0, (run.Plan.stages.Count - run.Current - 2) * StepHeight))).StartingIn(50);
+        // The next stage in the middle. Only after the layout is the height known.
+        _scroll.schedule.Execute(() => _scroll.scrollOffset = new Vector2(0, Mathf.Max(0, GetTop(run.Plan.stages.Count, run.Current) - _scroll.contentViewport.layout.height / 2))).StartingIn(50);
     }
+
+    private static float GetTop(int count, int stage) => Margin + (count - 1 - Mathf.Min(stage, count - 1)) * StepHeight;
 
     private void ShowNodes()
     {
@@ -84,8 +86,9 @@ public sealed class CampaignMapScreen : MenuScreen
             bool isOpen = _run.IsOpen(i);
             bool isWon = _run.Progress.HasBeaten(stage);
             VisualElement place = EditorParts.Box("map-place", _map);
+            place.pickingMode = PickingMode.Ignore;
             place.style.left = Length.Percent(i % 2 == 0 ? 29 : 71);
-            place.style.top = Margin + (count - 1 - i) * StepHeight;
+            place.style.top = GetTop(count, i);
             _nodes.Add(place);
 
             Button node = EditorParts.Button(place, string.Empty, "map-node", () => _onStage(index), "map-stage");
@@ -107,13 +110,16 @@ public sealed class CampaignMapScreen : MenuScreen
         _map.MarkDirtyRepaint();
     }
 
+    // The stage is a circle around the middle of the upper edge, its name stands below.
+    private static Vector2 GetPoint(VisualElement place) => new Vector2(place.layout.center.x, place.layout.y);
+
     // Dots from stage to stage in gentle curves.
     private void DrawWay(MeshGenerationContext context)
     {
         Painter2D painter = context.painter2D;
         for (int i = 1; i < _nodes.Count; i++)
         {
-            Vector2 from = _nodes[i - 1].layout.position, to = _nodes[i].layout.position;
+            Vector2 from = GetPoint(_nodes[i - 1]), to = GetPoint(_nodes[i]);
             if (float.IsNaN(from.x) || float.IsNaN(to.x))
                 return;
             Vector2 middle = new Vector2(to.x, from.y);
