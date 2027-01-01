@@ -55,8 +55,8 @@ public sealed class CustomBoss
 
     // Pictures of states that were deleted stay in the list, so the deletion can be undone.
     public IEnumerable<BossPicture> UsedPictures => Pictures.Where(picture =>
-        picture.form.Length == 0 && (picture.file.Length > 0 || picture.template.Length > 0)
-        || picture.file.Length > 0 && Data.forms.Any(form => form.name == picture.form));
+        picture.form.Length == 0 && !picture.IsEmpty
+        || (picture.file.Length > 0 || picture.monster.Length > 0) && Data.forms.Any(form => form.name == picture.form));
 
     // Throws a FormatException or an ArgumentException if the text is broken.
     public void Read(string text)
@@ -86,10 +86,14 @@ public class BossPicture
     public string file = string.Empty;
     // Or the pictures of a boss of the game, by its asset name.
     public string template = string.Empty;
+    // Or a monster from the kit, see MonsterLook.
+    public string monster = string.Empty;
     public PictureCut upright = new PictureCut();
     public PictureCut wide = new PictureCut();
 
-    public BossPicture WithFile(string name) => new BossPicture { form = form, file = name, template = template, upright = upright, wide = wide };
+    public bool IsEmpty => file.Length == 0 && template.Length == 0 && monster.Length == 0;
+
+    public BossPicture WithFile(string name) => new BossPicture { form = form, file = name, template = template, monster = monster, upright = upright, wide = wide };
 }
 
 // The version of a boss that everybody can play.

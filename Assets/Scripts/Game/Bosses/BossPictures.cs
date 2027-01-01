@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Turns the saved pictures of the players' bosses into the textures menu and fight show. Each
@@ -10,6 +11,8 @@ public sealed class BossPictures : IDisposable
 
     private readonly PictureCache _cache;
     private readonly Func<string, BossData> _findTemplate;
+    // Pictures of monsters by boss and place, with the monster they show.
+    private readonly Dictionary<string, (string Code, Texture2D Picture)> _drawn = new Dictionary<string, (string, Texture2D)>();
 
     public BossPictures(BossStore store, Func<string, BossData> findTemplate) : this(store.ReadPicture, findTemplate) { }
 
@@ -25,29 +28,79 @@ public sealed class BossPictures : IDisposable
         BossPicture picture = boss.FindPicture(string.Empty);
         if (picture == null)
             return null;
-        return picture.file.Length > 0 ? Cut(picture.file, picture.wide, Wide) : _findTemplate(picture.template)?.banner;
+        if (picture.file.Length > 0)
+            return Cut(picture.file, picture.wide, Wide);
+        MonsterLook monster = MonsterLook.Read(picture.monster);
+        return monster != null ? DrawBanner(boss, monster) : _findTemplate(picture.template)?.banner;
     }
+
+    // The landscapes of the monsters are those of the bosses of the game.
+    public BossData GetScene(MonsterLook monster) => _findTemplate(MonsterLook.Scenes[monster.Scene]);
 
     // Gives the boss and its states their textures.
     public void Apply(CustomBoss boss)
     {
         BossPicture picture = boss.FindPicture(string.Empty);
-        bool isUploaded = picture != null && picture.file.Length > 0;
-        BossData template = picture != null && !isUploaded ? _findTemplate(picture.template) : null;
         BossData data = boss.Data;
-        data.fightPicture = isUploaded ? Cut(picture.file, picture.upright, Upright) : template?.fightPicture;
-        data.backdrop = isUploaded ? data.fightPicture : template?.backdrop;
-        data.banner = isUploaded ? Cut(picture.file, picture.wide, Wide) : template?.banner;
-        // Only drawn bosses can fall out of their picture.
-        data.fightFigure = template?.fightFigure;
-        data.bannerFigure = template?.bannerFigure;
-        data.bannerBackdrop = template?.bannerBackdrop;
+        data.fightFigure = data.bannerFigure = data.bannerBackdrop = null;
+        MonsterLook monster = MonsterLook.Read(picture?.monster);
+        if (picture != null && picture.file.Length > 0)
+        {
+            data.fightPicture = data.backdrop = Cut(picture.file, picture.upright, Upright);
+            data.banner = Cut(picture.file, picture.wide, Wide);
+        }
+        else if (monster != null)
+        {
+            BossData scene = GetScene(monster);
+            data.fightPicture = DrawFight(boss, string.Empty, monster);
+            data.backdrop = scene?.backdrop;
+            data.banner = DrawBanner(boss, monster);
+            data.fightFigure = Draw(boss, "figure", monster, () => MonsterPainter.DrawUpright(monster, null));
+            data.bannerFigure = Draw(boss, "figure-wide", monster, () => MonsterPainter.DrawWide(monster, null));
+            data.bannerBackdrop = scene?.bannerBackdrop;
+        }
+        else
+        {
+            BossData template = picture != null ? _findTemplate(picture.template) : null;
+            data.fightPicture = template?.fightPicture;
+            data.backdrop = template?.backdrop;
+            data.banner = template?.banner;
+            // Only drawn bosses can fall out of their picture.
+            data.fightFigure = template?.fightFigure;
+            data.bannerFigure = template?.bannerFigure;
+            data.bannerBackdrop = template?.bannerBackdrop;
+        }
+
         foreach (BossFormData form in data.forms)
         {
             BossPicture own = string.IsNullOrEmpty(form.name) ? null : boss.FindPicture(form.name);
-            form.fightPicture = own != null && own.file.Length > 0 ? Cut(own.file, own.upright, Upright) : null;
-            form.banner = own != null && own.file.Length > 0 ? Cut(own.file, own.wide, Wide) : null;
+            MonsterLook other = MonsterLook.Read(own?.monster);
+            bool isUploaded = own != null && own.file.Length > 0;
+            form.fightPicture = isUploaded ? Cut(own.file, own.upright, Upright) : other != null ? DrawFight(boss, form.name, other) : null;
+            form.banner = isUploaded ? Cut(own.file, own.wide, Wide) : other != null ? DrawBanner(boss, other, form.name) : null;
         }
+    }
+
+    private Texture2D DrawFight(CustomBoss boss, string form, MonsterLook monster) =>
+        Draw(boss, "fight " + form, monster, () => MonsterPainter.DrawUpright(monster, GetScene(monster)?.backdrop));
+
+    private Texture2D DrawBanner(CustomBoss boss, MonsterLook monster, string form = "") =>
+        Draw(boss, "banner " + form, monster, () => MonsterPainter.DrawWide(monster, GetScene(monster)?.bannerBackdrop));
+
+    // Every picture of a boss is drawn once. Another monster in the same place replaces it.
+    private Texture2D Draw(CustomBoss boss, string place, MonsterLook monster, Func<Texture2D> draw)
+    {
+        string key = $"{boss.Id} {place}";
+        string code = monster.Write();
+        if (_drawn.TryGetValue(key, out (string Code, Texture2D Picture) known) && known.Picture != null)
+        {
+            if (known.Code == code)
+                return known.Picture;
+            UnityEngine.Object.Destroy(known.Picture);
+        }
+        Texture2D picture = draw();
+        _drawn[key] = (code, picture);
+        return picture;
     }
 
     private Texture2D Cut(string file, PictureCut cut, Vector2Int size) => _cache.Cut(file, cut, size);
@@ -94,5 +147,11 @@ public sealed class BossPictures : IDisposable
     public void Dispose() => _cache.Dispose();
 
     // For bosses nobody looks at any longer.
-    public void DisposeAll() => _cache.DisposeAll();
+    public void DisposeAll()
+    {
+        _cache.DisposeAll();
+        foreach ((string Code, Texture2D Picture) drawn in _drawn.Values)
+            UnityEngine.Object.Destroy(drawn.Picture);
+        _drawn.Clear();
+    }
 }

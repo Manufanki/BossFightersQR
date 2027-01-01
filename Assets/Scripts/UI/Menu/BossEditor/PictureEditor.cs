@@ -37,11 +37,13 @@ public sealed class PictureEditor
     {
         CustomBoss boss = tools.Draft.Boss;
         BossPicture picture = boss.FindPicture(form);
-        new PictureEditor(tools.Draft, tools.Sheet, tools.Pictures.GetOriginal, tools.Refresh).Add(parent, new PictureSlot
+        MonsterLook monster = MonsterLook.Read(picture?.monster);
+        VisualElement buttons = new PictureEditor(tools.Draft, tools.Sheet, tools.Pictures.GetOriginal, tools.Refresh).Add(parent, new PictureSlot
         {
             Picture = picture,
-            Hint = form.Length > 0 ? Texts.Get("Ohne eigenes Bild bleibt das Bild des Bosses.")
-                : picture != null ? Texts.Get("Zeigt das Bild der Vorlage.") : Texts.Get("Noch kein Bild. Am besten passt eins im Hochformat."),
+            Hint = monster != null ? Texts.Get("Ein Monster aus dem Baukasten.")
+                : form.Length > 0 ? Texts.Get("Ohne eigenes Bild bleibt das Bild des Bosses.")
+                : picture != null ? Texts.Get("Zeigt das Bild der Vorlage.") : Texts.Get("Noch kein Bild. Baut ein Monster oder ladet ein Bild im Hochformat hoch."),
             Frames = picture == null ? null : new[] { (picture.upright, BossPictures.Upright, Texts.Get("Hochkant")), (picture.wide, BossPictures.Wide, Texts.Get("Breit")) },
             OnUploaded = bytes =>
             {
@@ -50,6 +52,17 @@ public sealed class PictureEditor
             },
             OnRemoved = () => boss.Pictures.Remove(picture)
         });
+
+        // A state starts with the monster of the boss.
+        MonsterLook start = monster ?? MonsterLook.Read(boss.FindPicture(string.Empty)?.monster);
+        Button build = EditorParts.Button(buttons, monster != null ? Texts.Get("Monster umbauen") : Texts.Get("Monster bauen"), "ed-button", () => tools.Builder.Open(start, look =>
+        {
+            boss.Pictures.RemoveAll(other => other.form == form);
+            boss.Pictures.Add(new BossPicture { form = form, monster = look.Write() });
+            tools.Draft.Touch();
+            tools.Refresh();
+        }), "build-monster-button");
+        build.SendToBack();
     }
 
     // Returns the row of buttons, for further ones.

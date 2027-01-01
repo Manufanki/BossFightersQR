@@ -3,6 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+// The creatures in the names of invented bosses, in the same order.
+public enum BossCreature { Golem, Spider, Eye, Worm, Hydra, Knight, Ghost, Crow, Bear, Queen }
+
+// What an invented boss is about, for its picture.
+public struct BossIdea
+{
+    public BossCreature Creature;
+    public StatusEffectType Status;
+}
+
 // Invents a boss that makes sense: a theme, attacks that fit its rank, one idea of its own with a
 // display, and a few more abilities. How hard it really is decides BossBalancer afterwards.
 public static class BossGenerator
@@ -39,12 +49,16 @@ public static class BossGenerator
         "Die Leute im Dorf nennen den Namen nur leise. {0} hat nämlich sehr gute Ohren."
     };
 
-    public static BossData Create(IRandom random, int rank)
+    public static BossData Create(IRandom random, int rank) => Create(random, rank, out _);
+
+    public static BossData Create(IRandom random, int rank, out BossIdea idea)
     {
         rank = Mathf.Clamp(rank, 0, HeroGroup.MaxRank);
         Theme theme = Pick(random, Themes);
         var boss = ScriptableObject.CreateInstance<BossData>();
-        boss.bossName = string.Format(Texts.Get(Pick(random, Creatures)), Texts.Get(Pick(random, theme.Adjectives)));
+        int creature = random.Range(0, Creatures.Length);
+        idea = new BossIdea { Creature = (BossCreature)creature, Status = theme.Status };
+        boss.bossName = string.Format(Texts.Get(Creatures[creature]), Texts.Get(Pick(random, theme.Adjectives)));
         boss.rank = rank;
         boss.maxHP = 45 + rank * 4;
         boss.healthForHeroes = 2;

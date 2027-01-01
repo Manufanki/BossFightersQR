@@ -23,6 +23,7 @@ public sealed class MyBossesScreen : MenuScreen
     private readonly Button _accountButton;
     // What this person has uploaded, as soon as the server has answered.
     private List<CommunityEntry> _online = new List<CommunityEntry>();
+    private readonly CommunityBanners _onlinePictures;
     private bool _isShown;
 
     public MyBossesScreen(VisualElement root, EditorSetup setup, EditorSheet sheet, ICommunityService service, Func<int> getRank, Action onBack, Action<CustomBoss> onEdit, Action<CustomBoss> onFight)
@@ -31,6 +32,8 @@ public sealed class MyBossesScreen : MenuScreen
         _setup = setup;
         _sheet = sheet;
         _service = service;
+        _onlinePictures = new CommunityBanners(setup.Pictures, name => setup.Templates.FirstOrDefault(boss => boss.name == name));
+        Bind(() => { }, _onlinePictures.Clear);
         _upload = new UploadWindow(service, setup, sheet, () =>
         {
             if (_isShown)
@@ -52,6 +55,8 @@ public sealed class MyBossesScreen : MenuScreen
     {
         base.SetActive(isActive);
         _isShown = isActive;
+        if (!isActive)
+            _onlinePictures.Clear();
     }
 
     public void Refresh()
@@ -108,7 +113,7 @@ public sealed class MyBossesScreen : MenuScreen
     private VisualElement CreateOnlineCard(CommunityEntry entry)
     {
         VisualElement box = EditorParts.Box("my-boss");
-        var card = new BannerCard(entry.name, _setup.Templates.FirstOrDefault(boss => boss.name == entry.template)?.banner, () => Fetch(entry)) { name = "online-boss-card" };
+        var card = new BannerCard(entry.name, _onlinePictures.GetBanner(entry), () => Fetch(entry)) { name = "online-boss-card" };
         box.Add(card.WithStar(entry.rank));
         EditorParts.Text(box, "my-boss-state", Texts.Get("Nur online. Antippen holt ihn auf dieses Gerät."));
         EditorParts.Button(EditorParts.Box("my-boss-buttons", box), Texts.Get("Offline nehmen"), "ed-button", () => _upload.AskToRemove(entry), "my-boss-remove").AddToClassList("ed-button--danger");
@@ -226,10 +231,19 @@ public sealed class MyBossesScreen : MenuScreen
         });
     }
 
+    // A monster that fits the boss, and another look for its other state.
+    public static List<BossPicture> CreatePictures(BossData boss, BossIdea idea)
+    {
+        MonsterLook look = MonsterMaker.Create(new SystemRandom(), idea);
+        var pictures = new List<BossPicture> { new BossPicture { monster = look.Write() } };
+        pictures.AddRange(boss.forms.Select(form => new BossPicture { form = form.name, monster = MonsterMaker.Change(look, form).Write() }));
+        return pictures;
+    }
+
     // Takes some seconds, during which the menu stays alive. Closing the window stops it.
     private void Invent(VisualElement content, Label progress, int rank)
     {
-        BossData boss = BossGenerator.Create(new SystemRandom(), rank);
+        BossData boss = BossGenerator.Create(new SystemRandom(), rank, out BossIdea idea);
         var balancer = new BossBalancer(_setup.GetCards(), new AnalysisSetup { Boss = boss }, rank - 1, RandomGoal);
         IVisualElementScheduledItem work = null;
         work = progress.schedule.Execute(() =>
@@ -246,7 +260,7 @@ public sealed class MyBossesScreen : MenuScreen
             work.Pause();
             boss.maxHP = balancer.Health;
             _sheet.Close();
-            _onEdit(_setup.Store.Add(boss));
+            _onEdit(_setup.Store.Add(boss, CreatePictures(boss, idea)));
         }).Every(0);
     }
 }

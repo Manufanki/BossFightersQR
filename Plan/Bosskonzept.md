@@ -72,6 +72,17 @@ Menü, „Monster-Editor“: eigene Bosse anlegen (leer, aus einer Vorlage oder 
 
 Die Eingaben entstehen aus den Feldern der Klassen. Ein neuer Baustein braucht nur eine Zeile in `BossBlocks` und Namen in `BossWords`; ein Test meldet, was fehlt.
 
+## Der Monster-Baukasten
+
+Wer kein Bild hochladen will, baut im Reiter „Allgemein“ unter „Bild“ ein Monster oder würfelt eins. Jeder Zustand kann sein eigenes haben. Zufällige Bosse bekommen eins, das zu Namen und Thema passt.
+
+- **Teile:** 184 Vektorzeichnungen aus `Tools/BossArt/monsters`, als eingefärbte Dreiecke in `Assets/Resources/Monsters/parts.bytes`. Haut, zweite Farbe und Leuchtfarbe sind Rollen, die das Spiel einsetzt (`MonsterShape`).
+- **Speichern:** Ein Monster ist ein Text von 33 Zeichen (`MonsterLook`), kein Bild. Hochladen kostet darum keinen Bildspeicher. Nummern von Teilen, Farben und Orten ändern sich nie, Neues kommt ans Ende.
+- **Zeichnen:** `MonsterPainter` malt das Kampfbild, das breite Bild und die Figur ohne Hintergrund. Die Orte sind die Landschaften der Standardbosse.
+- **Würfeln:** `MonsterMaker` kennt für jedes Wesen aus `BossGenerator` passende Teile und für jede Statusart passende Farben und Orte.
+
+**Neues Teil:** eine Funktion mit `@part` in `heads.py`, `faces.py`, `bodies.py` oder `limbs.py`, danach `python3 build.py`. Mehr ist nicht nötig, der Baukasten zeigt es von selbst.
+
 ## Der Karten-Editor im Spiel
 
 Menü, „Karten-Editor“: eigene Beutekarten (1 bis 10 Sterne) und Gegenstände anlegen, leer, aus einer Vorlage oder zufällig. Code: `Assets/Scripts/UI/Menu/CardEditor`.

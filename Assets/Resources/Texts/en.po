@@ -2442,6 +2442,7 @@ msgid "Runde {0}"
 msgstr "Round {0}"
 
 #: AnalysisTab.cs
+#: MainMenuScreen.uxml
 msgid "Übernehmen"
 msgstr "Apply"
 
@@ -2667,6 +2668,7 @@ msgid "Testen: {0}"
 msgstr "Test: {0}"
 
 #: EditorSheet.cs
+#: MainMenuScreen.uxml
 msgid "Abbrechen"
 msgstr "Cancel"
 
@@ -3009,6 +3011,82 @@ msgstr "The players read this before the fight."
 msgid "Aus den Reaktionen schreiben"
 msgstr "Write from the reactions"
 
+#: MonsterBuilder.cs
+msgid "Kopf"
+msgstr "Head"
+
+#: MonsterBuilder.cs
+msgid "Augen"
+msgstr "Eyes"
+
+#: MonsterBuilder.cs
+msgid "Mund"
+msgstr "Mouth"
+
+#: MonsterBuilder.cs
+msgid "Ohren"
+msgstr "Ears"
+
+#: MonsterBuilder.cs
+msgid "Kopfschmuck"
+msgstr "Headgear"
+
+#: MonsterBuilder.cs
+msgid "Körper"
+msgstr "Body"
+
+#: MonsterBuilder.cs
+msgid "Muster"
+msgstr "Pattern"
+
+#: MonsterBuilder.cs
+msgid "Arme"
+msgstr "Arms"
+
+#: MonsterBuilder.cs
+msgid "Zweiter Arm"
+msgstr "Second arm"
+
+#: MonsterBuilder.cs
+msgid "Beine"
+msgstr "Legs"
+
+#: MonsterBuilder.cs
+msgid "Rücken"
+msgstr "Back"
+
+#: MonsterBuilder.cs
+msgid "Schwanz"
+msgstr "Tail"
+
+#: MonsterBuilder.cs
+msgid "Farben"
+msgstr "Colors"
+
+#: MonsterBuilder.cs
+msgid "Größen"
+msgstr "Sizes"
+
+#: MonsterBuilder.cs
+msgid "Ort"
+msgstr "Place"
+
+#: MonsterBuilder.cs
+msgid "Ohne"
+msgstr "None"
+
+#: MonsterBuilder.cs
+msgid "Haut"
+msgstr "Skin"
+
+#: MonsterBuilder.cs
+msgid "Bauch, Flügel und Stoff"
+msgstr "Belly, wings and cloth"
+
+#: MonsterBuilder.cs
+msgid "Augen und Leuchten"
+msgstr "Eyes and glow"
+
 #: MyBossesScreen.cs
 msgid "Hier entstehen eure eigenen Bosse. Sie bleiben auf diesem Gerät, bis ihr sie hochladet."
 msgstr "This is where your own bosses are made. They stay on this device until you upload them."
@@ -3176,6 +3254,10 @@ msgid "{0} übt noch: {1:F0} %"
 msgstr "{0} is still practising: {1:F0} %"
 
 #: PictureEditor.cs
+msgid "Ein Monster aus dem Baukasten."
+msgstr "A monster from the kit."
+
+#: PictureEditor.cs
 msgid "Ohne eigenes Bild bleibt das Bild des Bosses."
 msgstr "Without a picture of its own, it keeps the picture of the boss."
 
@@ -3184,8 +3266,8 @@ msgid "Zeigt das Bild der Vorlage."
 msgstr "Shows the picture of the template."
 
 #: PictureEditor.cs
-msgid "Noch kein Bild. Am besten passt eins im Hochformat."
-msgstr "No picture yet. An upright one fits best."
+msgid "Noch kein Bild. Baut ein Monster oder ladet ein Bild im Hochformat hoch."
+msgstr "No picture yet. Build a monster or upload an upright picture."
 
 #: PictureEditor.cs
 msgid "Hochkant"
@@ -3194,6 +3276,14 @@ msgstr "Upright"
 #: PictureEditor.cs
 msgid "Breit"
 msgstr "Wide"
+
+#: PictureEditor.cs
+msgid "Monster umbauen"
+msgstr "Change monster"
+
+#: PictureEditor.cs
+msgid "Monster bauen"
+msgstr "Build monster"
 
 #: PictureEditor.cs
 msgid "Zieh das Bild im Rahmen an die richtige Stelle."
@@ -3320,7 +3410,10 @@ msgid ""
 "Zum Hochladen braucht ihr ein Google-Konto. Zum Spielen nicht.\n"
 "\n"
 "Euer Name und eure Adresse bei Google werden niemandem gezeigt. Ihr denkt euch gleich einen eigenen Namen aus."
-msgstr "You need a Google account to upload. You don't need one to play.\n\nYour name and address at Google are not shown to anybody. You will make up a name of your own in a moment."
+msgstr ""
+"You need a Google account to upload. You don't need one to play.\n"
+"\n"
+"Your name and address at Google are not shown to anybody. You will make up a name of your own in a moment."
 
 #: UploadWindow.cs
 msgid "Mit Google anmelden"
@@ -6398,6 +6491,10 @@ msgstr "Chances"
 #: MainMenuScreen.uxml
 msgid "Decks"
 msgstr "Decks"
+
+#: MainMenuScreen.uxml
+msgid "Würfeln"
+msgstr "Roll"
 
 #: SettingsWindow.uxml
 msgid "Einstellungen"

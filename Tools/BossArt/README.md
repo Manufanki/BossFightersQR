@@ -13,6 +13,7 @@ Alle Bilder sind selbst gezeichnet (Python erzeugt SVG, Chromium macht daraus PN
 - `python3 card_editor_card.py` baut das Menübild des Karten-Editors.
 - `python3 print_back.py` baut die Rückseite gedruckter Karten als JPEG nach `Assets/Resources/Print`.
 - `python3 victory.py` baut Truhe, Strahlen, Konfettikanone und das Symbol der Handkarten.
+- `python3 monsters/build.py` baut die Körperteile des Monster-Baukastens, `python3 monsters/build.py sheet` Übersichten und `python3 monsters/compose.py 5` eine Seite zufälliger Monster nach `/tmp/monsters`. Zusätzlich nötig: `pip install pyclipper mapbox_earcut numpy svgelements`. Die Nummern in `monsters/numbers.json` stehen in gespeicherten Monstern und dürfen sich nie ändern.
 - Figuren stehen in `bosses.py`, Landschaften in `scenes.py`, Pinsel in `shapes.py`.
 - Die SVG-Dateien liegen in `svg/`, die PNG-Dateien landen in `Assets/UI/Art`.
 

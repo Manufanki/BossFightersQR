@@ -247,7 +247,31 @@
 .community-search { flex-grow: 0; flex-shrink: 0; align-self: center; width: 440px; max-width: 90%; margin-bottom: 8px; }
 .community-more { align-self: center; width: 300px; margin-bottom: 16px; }
 
+/* Building a monster */
+.mb-window { flex-direction: row; width: 96%; height: 96%; max-width: 1200px; padding: 10px; background-color: rgb(28, 24, 23); border-width: 3px; border-color: rgb(110, 102, 96); border-radius: 10px; }
+.mb-picture { width: 42%; flex-shrink: 0; justify-content: flex-end; align-items: center; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.mb-roll { flex-direction: row; align-items: center; height: 46px; margin: 0 0 12px 0; padding: 0 16px; background-color: rgb(50, 110, 52); border-color: rgb(92, 160, 86); }
+.mb-roll-text { margin: 0 0 0 6px; font-size: 19px; color: rgb(240, 236, 226); }
+.mb-side { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-left: 10px; }
+.mb-tabs { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-bottom: 6px; }
+.mb-tab { height: 34px; margin: 0 4px 4px 0; padding: 0 9px; font-size: 16px; color: rgb(200, 194, 184); background-color: rgb(44, 38, 36); border-width: 2px; border-color: rgb(84, 76, 72); border-radius: 6px; }
+.mb-tab--open { color: rgb(255, 255, 255); background-color: rgb(46, 112, 138); border-color: rgb(120, 190, 216); }
+.mb-choices { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.mb-tiles { flex-direction: row; flex-wrap: wrap; }
+.mb-tile { width: 84px; height: 84px; margin: 0 6px 6px 0; padding: 0; align-items: center; justify-content: center; background-color: rgb(92, 107, 117); background-size: cover; background-position: center; border-width: 3px; border-color: rgb(60, 54, 50); border-radius: 8px; }
+.mb-tile--color { width: 50px; height: 50px; }
+.mb-tile--scene { width: 176px; height: 74px; }
+.mb-tile--chosen { border-color: rgb(255, 214, 110); }
+.mb-none { margin: 0; padding: 0; font-size: 17px; color: rgb(240, 236, 226); }
+.mb-footer { flex-direction: row; flex-shrink: 0; margin-top: 6px; }
+.mb-answer { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 3px; }
+.mb-answer--yes { background-color: rgb(50, 110, 52); border-color: rgb(92, 160, 86); }
+
 /* Upright phones */
+.portrait .mb-window { flex-direction: column; padding: 8px; }
+.portrait .mb-picture { width: auto; height: 42%; }
+.portrait .mb-side { margin: 8px 0 0 0; }
+.portrait .mb-tab { height: 32px; padding: 0 7px; font-size: 15px; }
 .portrait .ed-trial { width: 48px; }
 .portrait .ed-trial-text { display: none; }
 .portrait .ed-eye, .phone-landscape .ed-eye { display: flex; }
