@@ -38,7 +38,7 @@
 .map-title { font-size: 25px; }
 /* A short way begins at the bottom. */
 #map-scroll .unity-scroll-view__content-container { min-height: 100%; justify-content: flex-end; }
-.map-hint { flex-shrink: 0; align-self: center; max-width: 92%; margin: 0 0 4px 0; padding: 2px 14px; font-size: 18px; color: rgb(222, 184, 40); background-color: rgba(10, 16, 14, 0.72); border-radius: 8px; white-space: normal; -unity-text-align: middle-center; }
+.map-hint { flex-shrink: 0; margin: 0 16px 4px 16px; padding: 2px 14px; font-size: 18px; color: rgb(222, 184, 40); background-color: rgba(10, 16, 14, 0.72); border-radius: 8px; white-space: normal; -unity-text-align: middle-center; }
 .map-way { align-self: center; width: 520px; max-width: 100%; }
 .map-place { position: absolute; width: 240px; height: 96px; margin-left: -120px; align-items: center; }
 .map-node { flex-shrink: 0; width: 126px; height: 126px; margin: -63px 0 0 0; padding: 0; background-color: rgb(28, 24, 30); background-size: cover; background-position: center; border-width: 6px; border-color: rgb(190, 184, 174); border-radius: 63px; }
