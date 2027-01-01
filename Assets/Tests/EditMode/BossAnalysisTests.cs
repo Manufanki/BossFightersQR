@@ -93,7 +93,7 @@ public class BossAnalysisTests
             return balancer;
         }
         BossBalancer free = Balance(0);
-        BossBalancer limited = Balance(6);
+        BossBalancer limited = Balance(free.AverageRounds - 1);
 
         Assert.That(free.AttackRaise, Is.Zero);
         Assert.That(limited.AttackRaise, Is.Positive);
