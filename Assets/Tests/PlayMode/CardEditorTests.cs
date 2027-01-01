@@ -58,7 +58,7 @@ public partial class BossEditorSceneTests
         yield return Pick("Beute mit 5 Sternen");
         yield return Pick("Hypernova");
         CardData card = SavedCard.Data;
-        Assert.That((card.cardName, card.lootStars, card.effects.Count, card.qrId), Is.EqualTo(("Hypernova (Kopie)", 5, 2, string.Empty)));
+        Assert.That((card.cardName, card.lootStars, card.effects.Count, card.qrId), Is.EqualTo(("Hypernova (Kopie)", 5, 2, SavedCard.Code)));
         Assert.That(_root.Q("card-preview").Q(className: "card-picture").style.backgroundImage.value.texture, Is.Not.Null);
     }
 
