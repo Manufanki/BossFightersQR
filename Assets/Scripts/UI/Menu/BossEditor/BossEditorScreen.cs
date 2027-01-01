@@ -80,7 +80,7 @@ public sealed class BossEditorScreen : MenuScreen
             Draft = _draft, Sheet = _sheet, Pictures = _setup.Pictures, Preview = _setup.Preview,
             Refresh = RefreshPage, OpenDetail = () => OpenDetail(true), CloseDetail = () => OpenDetail(false)
         };
-        tools.Fields = new FieldEditor(_draft, _sheet);
+        tools.Fields = new FieldEditor(_draft, _sheet, _draft.Data);
         tools.Blocks = new BlockEditor(_draft, _sheet, tools.Fields);
         _tabRow.Clear();
         _tabs.Clear();

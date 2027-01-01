@@ -369,6 +369,7 @@ msgstr "New ability"
 #: FightTab.cs
 #: GeneralTab.cs
 #: ReactionsTab.cs
+#: CardEditorScreen.cs
 msgid "Name"
 msgstr "Name"
 
@@ -523,6 +524,245 @@ msgstr "When {0}"
 #: BossWords.cs
 msgid ", aber nur wenn {0}"
 msgstr ", but only if {0}"
+
+#: CardCheck.cs
+msgid "Die Karte braucht einen Namen."
+msgstr "The card needs a name."
+
+#: CardCheck.cs
+msgid "Die Karte braucht mindestens eine Wirkung."
+msgstr "The card needs at least one effect."
+
+#: CardCheck.cs
+msgid "Eine Anweisung hat noch keinen Text."
+msgstr "One instruction has no text yet."
+
+#: CardCheck.cs
+msgid "Die nächste Karte wird noch nicht verändert."
+msgstr "The next card is not changed yet."
+
+#: CardCheck.cs
+msgid "Unter der Bedingung fehlt eine Wirkung."
+msgstr "There is no effect below the condition."
+
+#: CardWords.cs
+msgid "Der Boss erhält {0} Gift"
+msgstr "The boss receives {0} poison"
+
+#: CardWords.cs
+msgid "Der Boss verliert sofort {0} Leben"
+msgstr "The boss loses {0} health right away"
+
+#: CardWords.cs
+msgid "{0}. Dies löst den Effekt des Boss-Schilds nicht aus"
+msgstr "{0}. This does not trigger the effect of the boss shield"
+
+#: CardWords.cs
+msgid "Schutz {0}"
+msgstr "Protection {0}"
+
+#: CardWords.cs
+msgid "{0} {1} Leben"
+msgstr "{0} {1} health"
+
+#: CardWords.cs
+msgctxt "Satz"
+msgid "Statusmarke"
+msgstr "status token"
+
+#: CardWords.cs
+msgctxt "Satz"
+msgid "Statusmarken"
+msgstr "status tokens"
+
+#: CardWords.cs
+msgctxt "Satz"
+msgid "Handkarte"
+msgstr "hand card"
+
+#: CardWords.cs
+msgctxt "Satz"
+msgid "Handkarten"
+msgstr "hand cards"
+
+#: CardWords.cs
+msgid "{0} {1} auf den Nachziehstapel"
+msgstr "{0} {1} onto the draw pile"
+
+#: CardWords.cs
+msgctxt "Satz"
+msgid "Karte"
+msgstr "card"
+
+#: CardWords.cs
+msgctxt "Satz"
+msgid "Karten"
+msgstr "cards"
+
+#: CardWords.cs
+msgid "{0} sofort 1 Aktion ausführen"
+msgstr "{0} take 1 action right away"
+
+#: CardWords.cs
+msgid "Führe 1 weitere Aktion aus"
+msgstr "Take 1 more action"
+
+#: CardWords.cs
+msgid "Führe {0} weitere Aktionen aus"
+msgstr "Take {0} more actions"
+
+#: CardWords.cs
+msgctxt "Satz"
+msgid "die oberste Karte"
+msgstr "the top card"
+
+#: CardWords.cs
+msgid "die obersten {0} Karten"
+msgstr "the top {0} cards"
+
+#: CardWords.cs
+msgid "{0} sofort {1} vom Nachziehstapel"
+msgstr "{0} {1} of the draw pile right away"
+
+#: CardWords.cs
+msgid "{0}. Blitze darauf zählen nicht"
+msgstr "{0}. Lightning on them does not count"
+
+#: CardWords.cs
+msgid "Senke einen Boss-Schild deiner Wahl um {0}"
+msgstr "Lower a boss shield of your choice by {0}"
+
+#: CardWords.cs
+msgid "{0}. Dies löst seinen Effekt nicht aus"
+msgstr "{0}. This does not trigger its effect"
+
+#: CardWords.cs
+msgid "{0}. Zerbricht er, erhält der Boss {1} Gift"
+msgstr "{0}. If it breaks, the boss receives {1} poison"
+
+#: CardWords.cs
+msgid "Das Gift des Bosses wirkt sofort"
+msgstr "The boss's poison takes effect right away"
+
+#: CardWords.cs
+msgid "Das Gift des Bosses wirkt sofort {0}-mal"
+msgstr "The boss's poison takes effect {0} times right away"
+
+#: CardWords.cs
+msgid "{0}. Danach verliert er alle Giftmarker"
+msgstr "{0}. Then it loses all poison tokens"
+
+#: CardWords.cs
+msgid "Du {0}"
+msgstr "You {0}"
+
+#: CardWords.cs
+msgid "Ein Held deiner Wahl {0}"
+msgstr "A hero of your choice {0}"
+
+#: CardWords.cs
+msgid "Zwei Helden deiner Wahl {0} je"
+msgstr "Two heroes of your choice each {0}"
+
+#: CardWords.cs
+msgid "Alle Helden {0} je"
+msgstr "All heroes each {0}"
+
+#: CardWords.cs
+msgid "Derselbe Held {0}"
+msgstr "The same hero {0}"
+
+#: CardWords.cs
+msgid "wird wiederholt"
+msgstr "is repeated"
+
+#: CardWords.cs
+msgid "heilt einen Helden um dessen Stärke"
+msgstr "heals a hero by its strength"
+
+#: CardWords.cs
+msgid "wird um {0} stärker"
+msgstr "gets {0} stronger"
+
+#: CardWords.cs
+msgid "bringt {0} mehr"
+msgstr "adds {0}"
+
+#: CardWords.cs
+msgid "Entferne diese Karte für den restlichen Bosskampf aus dem Spiel."
+msgstr "Remove this card from the game for the rest of the boss fight."
+
+#: CardWords.cs
+msgid "verlierst"
+msgstr "lose"
+
+#: CardWords.cs
+msgid "verliert"
+msgstr "loses"
+
+#: CardWords.cs
+msgid "verlieren"
+msgstr "lose"
+
+#: CardWords.cs
+msgid "erhältst"
+msgstr "regain"
+
+#: CardWords.cs
+msgid "erhält"
+msgstr "regains"
+
+#: CardWords.cs
+msgid "erhalten"
+msgstr "regain"
+
+#: CardWords.cs
+msgid "legst"
+msgstr "put"
+
+#: CardWords.cs
+msgid "legt"
+msgstr "puts"
+
+#: CardWords.cs
+msgid "legen"
+msgstr "put"
+
+#: CardWords.cs
+msgid "ziehst"
+msgstr "draw"
+
+#: CardWords.cs
+msgid "zieht"
+msgstr "draws"
+
+#: CardWords.cs
+msgid "ziehen"
+msgstr "draw"
+
+#: CardWords.cs
+msgid "darfst"
+msgstr "may"
+
+#: CardWords.cs
+msgid "darf"
+msgstr "may"
+
+#: CardWords.cs
+msgid "dürfen"
+msgstr "may"
+
+#: CardWords.cs
+msgid "spielst"
+msgstr "play"
+
+#: CardWords.cs
+msgid "spielt"
+msgstr "plays"
+
+#: CardWords.cs
+msgid "spielen"
+msgstr "play"
 
 #: PlannedBossAttack.cs
 msgid "{0} hat den Angriff ganz abgewehrt."
@@ -815,6 +1055,7 @@ msgid "Wählt einen weiteren Helden: {0}."
 msgstr "Choose another hero: {0}."
 
 #: TargetModeExtensions.cs
+#: CardEditorScreen.cs
 msgid "Alle Helden"
 msgstr "All heroes"
 
@@ -1366,9 +1607,188 @@ msgid "Möchtest du Karten abwerfen, um neue zu ziehen?"
 msgstr "Do you want to discard cards to draw new ones?"
 
 #: BossStore.cs
+#: CardStore.cs
 #: MyBossesScreen.cs
+#: CommunityScreen.cs
 msgid "{0} (Kopie)"
 msgstr "{0} (copy)"
+
+#: CardGenerator.cs
+msgid "{0}{1}"
+msgstr "{0} {1}"
+
+#: CardGenerator.cs
+msgid "Glut"
+msgstr "Ember"
+
+#: CardGenerator.cs
+msgid "Frost"
+msgstr "Frost"
+
+#: CardGenerator.cs
+msgid "Sturm"
+msgstr "Storm"
+
+#: CardGenerator.cs
+msgid "Mond"
+msgstr "Moon"
+
+#: CardGenerator.cs
+msgid "Schatten"
+msgstr "Shadow"
+
+#: CardGenerator.cs
+msgid "Runen"
+msgstr "Rune"
+
+#: CardGenerator.cs
+msgid "Donner"
+msgstr "Thunder"
+
+#: CardGenerator.cs
+msgid "Nebel"
+msgstr "Mist"
+
+#: CardGenerator.cs
+msgid "Sternen"
+msgstr "Star"
+
+#: CardGenerator.cs
+msgid "Dornen"
+msgstr "Thorn"
+
+#: CardGenerator.cs
+msgid "Drachen"
+msgstr "Dragon"
+
+#: CardGenerator.cs
+msgid "Geister"
+msgstr "Ghost"
+
+#: CardGenerator.cs
+msgid "klinge"
+msgstr "Blade"
+
+#: CardGenerator.cs
+msgid "hammer"
+msgstr "Hammer"
+
+#: CardGenerator.cs
+msgid "axt"
+msgstr "Axe"
+
+#: CardGenerator.cs
+msgid "bogen"
+msgstr "Bow"
+
+#: CardGenerator.cs
+msgid "pfeil"
+msgstr "Arrow"
+
+#: CardGenerator.cs
+msgid "speer"
+msgstr "Spear"
+
+#: CardGenerator.cs
+msgid "stab"
+msgstr "Staff"
+
+#: CardGenerator.cs
+msgid "kugel"
+msgstr "Orb"
+
+#: CardGenerator.cs
+msgid "rune"
+msgstr "Sigil"
+
+#: CardGenerator.cs
+msgid "schild"
+msgstr "Shield"
+
+#: CardGenerator.cs
+msgid "panzer"
+msgstr "Armour"
+
+#: CardGenerator.cs
+msgid "helm"
+msgstr "Helmet"
+
+#: CardGenerator.cs
+msgid "trank"
+msgstr "Potion"
+
+#: CardGenerator.cs
+msgid "kelch"
+msgstr "Chalice"
+
+#: CardGenerator.cs
+msgid "kraut"
+msgstr "Herb"
+
+#: CardGenerator.cs
+msgid "falle"
+msgstr "Trap"
+
+#: CardGenerator.cs
+msgid "ramme"
+msgstr "Ram"
+
+#: CardGenerator.cs
+msgid "säge"
+msgstr "Saw"
+
+#: CardPdf.cs
+msgid "1. In Originalgröße (100 %) drucken, am besten auf festem Papier."
+msgstr "1. Print at original size (100 %), ideally on sturdy paper."
+
+#: CardPdf.cs
+msgid "2. Beide Seiten zusammen an den Eckmarken ausschneiden."
+msgstr "2. Cut out both sides together along the corner marks."
+
+#: CardPdf.cs
+msgid "3. An der Linie in der Mitte nach hinten falten und zusammenkleben."
+msgstr "3. Fold backwards along the line in the middle and glue together."
+
+#: FileSaver.cs
+#: CardEditorScreen.cs
+msgid "Karte"
+msgstr "Card"
+
+#: ICommunityService.cs
+msgid "Der Server ist gerade nicht erreichbar. Versucht es gleich noch einmal."
+msgstr "The server cannot be reached right now. Try again in a moment."
+
+#: ICommunityService.cs
+msgid "Die Anmeldung ist abgelaufen. Meldet euch bitte neu an."
+msgstr "Your sign-in has expired. Please sign in again."
+
+#: ICommunityService.cs
+msgid "Diesen Boss gibt es nicht mehr."
+msgstr "This boss no longer exists."
+
+#: ICommunityService.cs
+msgid "Der Boss ist zu groß. Entfernt ein paar Reaktionen oder Bilder."
+msgstr "The boss is too large. Remove a few reactions or pictures."
+
+#: ICommunityService.cs
+msgid "Mehr als 20 Bosse pro Person gehen nicht. Nehmt zuerst einen anderen offline."
+msgstr "More than 20 bosses per person are not possible. Take another one offline first."
+
+#: ICommunityService.cs
+msgid "Auf dem Server ist gerade kein Platz mehr, oder eure Bilder brauchen zu viel davon."
+msgstr "There is no space left on the server right now, or your pictures take up too much of it."
+
+#: ICommunityService.cs
+msgid "Diesen Namen hat schon jemand anderes. Nehmt bitte einen anderen."
+msgstr "Somebody else already has this name. Please choose another one."
+
+#: ICommunityService.cs
+msgid "Dieser Boss braucht eine neuere Version des Spiels. Ladet die Seite neu."
+msgstr "This boss needs a newer version of the game. Reload the page."
+
+#: ICommunityService.cs
+msgid "Der Server hat den Boss nicht angenommen."
+msgstr "The server did not accept the boss."
 
 #: GroupStore.cs
 msgid "Gruppe {0}"
@@ -2089,6 +2509,7 @@ msgstr "Normal"
 
 #: AnalysisTab.cs
 #: FightTab.cs
+#: BossBlocks
 msgid "Angriff"
 msgstr "Attack"
 
@@ -2101,11 +2522,13 @@ msgid "Antwort {0}"
 msgstr "Answer {0}"
 
 #: BlockEditor.cs
+#: CardEditorScreen.cs
 msgid "Text"
 msgstr "Text"
 
 #: BlockEditor.cs
 #: ReactionsTab.cs
+#: CardEditorScreen.cs
 msgid "Wirkung"
 msgstr "Effect"
 
@@ -2144,19 +2567,24 @@ msgstr "Remove"
 
 #: BossEditorScreen.cs
 #: MyBossesScreen.cs
+#: CardEditorScreen.cs
 msgid "Ohne Namen"
 msgstr "Unnamed"
 
 #: BossEditorScreen.cs
+#: CardEditorScreen.cs
 msgid "Gespeichert"
 msgstr "Saved"
 
 #: BossEditorScreen.cs
+#: CardEditorScreen.cs
 msgid "Speichert …"
 msgstr "Saving …"
 
 #: BossEditorScreen.cs
 #: MyBossesScreen.cs
+#: UploadWindow.cs
+#: CardEditorScreen.cs
 msgid "Noch nicht bereit"
 msgstr "Not ready yet"
 
@@ -2220,6 +2648,7 @@ msgstr "Only visible if"
 
 #: DisplaysTab.cs
 #: ReactionsTab.cs
+#: BossBlocks
 msgid "Bedingung"
 msgstr "Condition"
 
@@ -2253,6 +2682,7 @@ msgstr "Search"
 #: EditorTab.cs
 #: FightTab.cs
 #: MyBossesScreen.cs
+#: MyCardsScreen.cs
 #: GroupScreen.cs
 msgid "Löschen"
 msgstr "Delete"
@@ -2285,6 +2715,7 @@ msgid "Neuer Körperteil"
 msgstr "New body part"
 
 #: FieldEditor.cs
+#: CardEditorScreen.cs
 msgid "Art"
 msgstr "Type"
 
@@ -2547,6 +2978,7 @@ msgid "Rang"
 msgstr "Rank"
 
 #: GeneralTab.cs
+#: CardEditorScreen.cs
 msgid "Bild"
 msgstr "Picture"
 
@@ -2578,8 +3010,8 @@ msgid "Aus den Reaktionen schreiben"
 msgstr "Write from the reactions"
 
 #: MyBossesScreen.cs
-msgid "Hier entstehen eure eigenen Bosse. Sie bleiben auf diesem Gerät gespeichert."
-msgstr "This is where your own bosses are made. They stay saved on this device."
+msgid "Hier entstehen eure eigenen Bosse. Sie bleiben auf diesem Gerät, bis ihr sie hochladet."
+msgstr "This is where your own bosses are made. They stay on this device until you upload them."
 
 #: MyBossesScreen.cs
 msgid "Tippt auf einen Boss, um ihn zu bearbeiten."
@@ -2590,14 +3022,78 @@ msgid " {0} gespeicherte Bosse kann diese Version nicht lesen."
 msgstr " This version cannot read {0} saved bosses."
 
 #: MyBossesScreen.cs
+msgid "Angemeldet"
+msgstr "Signed in"
+
+#: MyBossesScreen.cs
+msgid "Zum Hochladen anmelden"
+msgstr "Sign in to upload"
+
+#: MyBossesScreen.cs
+msgid "Abmelden"
+msgstr "Sign out"
+
+#: MyBossesScreen.cs
+#: UploadWindow.cs
+#: MenuHUD.cs
+msgid "Anmelden"
+msgstr "Sign in"
+
+#: MyBossesScreen.cs
+msgid "Nur online. Antippen holt ihn auf dieses Gerät."
+msgstr "Only online. Tap to get it onto this device."
+
+#: MyBossesScreen.cs
+#: UploadWindow.cs
+msgid "Offline nehmen"
+msgstr "Take offline"
+
+#: MyBossesScreen.cs
+#: CommunityScreen.cs
+msgid "„{0}“ wird geladen …"
+msgstr "Loading “{0}” …"
+
+#: MyBossesScreen.cs
+#: UploadWindow.cs
+#: CommunityScreen.cs
+msgid "Das ging nicht"
+msgstr "That did not work"
+
+#: MyBossesScreen.cs
+msgid "Nur auf diesem Gerät"
+msgstr "Only on this device"
+
+#: MyBossesScreen.cs
+msgid "Online, aber noch ohne die letzten Änderungen"
+msgstr "Online, but without the latest changes"
+
+#: MyBossesScreen.cs
+msgid "Online"
+msgstr "Online"
+
+#: MyBossesScreen.cs
 msgid "Kämpfen"
 msgstr "Fight"
+
+#: MyBossesScreen.cs
+msgid "Aktualisieren"
+msgstr "Update"
+
+#: MyBossesScreen.cs
+#: UploadWindow.cs
+msgid "Hochladen"
+msgstr "Upload"
 
 #: MyBossesScreen.cs
 msgid "Boss löschen?"
 msgstr "Delete boss?"
 
 #: MyBossesScreen.cs
+msgid "„{0}“ verschwindet von diesem Gerät, bleibt aber online."
+msgstr "“{0}” disappears from this device but stays online."
+
+#: MyBossesScreen.cs
+#: MyCardsScreen.cs
 msgid "„{0}“ ist danach für immer weg."
 msgstr "“{0}” will be gone forever."
 
@@ -2607,6 +3103,7 @@ msgid "Neuer Boss"
 msgstr "New boss"
 
 #: MyBossesScreen.cs
+#: MyCardsScreen.cs
 msgid "Leer anfangen"
 msgstr "Start empty"
 
@@ -2635,12 +3132,14 @@ msgid "Hieb"
 msgstr "Blow"
 
 #: MyBossesScreen.cs
+#: CardEditorScreen.cs
 #: MenuHUD.cs
 #: MainMenuScreen.uxml
 msgid "Meine Bosse"
 msgstr "My bosses"
 
 #: MyBossesScreen.cs
+#: CardEditorScreen.cs
 msgid "Bosse des Spiels"
 msgstr "Bosses of the game"
 
@@ -2677,18 +3176,6 @@ msgid "{0} übt noch: {1:F0} %"
 msgstr "{0} is still practising: {1:F0} %"
 
 #: PictureEditor.cs
-msgid "Hochkant"
-msgstr "Upright"
-
-#: PictureEditor.cs
-msgid "Breit"
-msgstr "Wide"
-
-#: PictureEditor.cs
-msgid "Zieh das Bild im Rahmen an die richtige Stelle."
-msgstr "Drag the picture in the frame to the right spot."
-
-#: PictureEditor.cs
 msgid "Ohne eigenes Bild bleibt das Bild des Bosses."
 msgstr "Without a picture of its own, it keeps the picture of the boss."
 
@@ -2699,6 +3186,18 @@ msgstr "Shows the picture of the template."
 #: PictureEditor.cs
 msgid "Noch kein Bild. Am besten passt eins im Hochformat."
 msgstr "No picture yet. An upright one fits best."
+
+#: PictureEditor.cs
+msgid "Hochkant"
+msgstr "Upright"
+
+#: PictureEditor.cs
+msgid "Breit"
+msgstr "Wide"
+
+#: PictureEditor.cs
+msgid "Zieh das Bild im Rahmen an die richtige Stelle."
+msgstr "Drag the picture in the frame to the right spot."
 
 #: PictureEditor.cs
 msgid "Anderes Bild"
@@ -2808,6 +3307,65 @@ msgstr "Take over an ability of another boss and change it."
 msgid "Vorlage"
 msgstr "Template"
 
+#: UploadWindow.cs
+msgid "Der Name darf höchstens {0} Zeichen haben und kein < oder > enthalten."
+msgstr "The name may have at most {0} characters and must not contain < or >."
+
+#: UploadWindow.cs
+msgid "Anmelden geht nur in der Web-Version des Spiels."
+msgstr "You can only sign in in the web version of the game."
+
+#: UploadWindow.cs
+msgid ""
+"Zum Hochladen braucht ihr ein Google-Konto. Zum Spielen nicht.\n"
+"\n"
+"Euer Name und eure Adresse bei Google werden niemandem gezeigt. Ihr denkt euch gleich einen eigenen Namen aus."
+msgstr "You need a Google account to upload. You don't need one to play.\n\nYour name and address at Google are not shown to anybody. You will make up a name of your own in a moment."
+
+#: UploadWindow.cs
+msgid "Mit Google anmelden"
+msgstr "Sign in with Google"
+
+#: UploadWindow.cs
+msgid "Boss hochladen"
+msgstr "Upload boss"
+
+#: UploadWindow.cs
+msgid "Danach kann jeder „{0}“ sehen, spielen und als Vorlage nehmen."
+msgstr "Afterwards everyone can see “{0}”, play against it and use it as a template."
+
+#: UploadWindow.cs
+msgid "Euer Name als Erfinder"
+msgstr "Your name as inventor"
+
+#: UploadWindow.cs
+msgid "Ladet nur Bilder und Texte hoch, die ihr selbst gemacht habt oder benutzen dürft."
+msgstr "Only upload pictures and texts that you made yourselves or are allowed to use."
+
+#: UploadWindow.cs
+msgid "Wird hochgeladen: {0:F0} %"
+msgstr "Uploading: {0:F0} %"
+
+#: UploadWindow.cs
+msgid "Nicht hochgeladen"
+msgstr "Not uploaded"
+
+#: UploadWindow.cs
+msgid "Hochgeladen"
+msgstr "Uploaded"
+
+#: UploadWindow.cs
+msgid "„{0}“ steht jetzt unter „Alle Bosse“."
+msgstr "“{0}” can now be found under “All bosses”."
+
+#: UploadWindow.cs
+msgid "Offline nehmen?"
+msgstr "Take offline?"
+
+#: UploadWindow.cs
+msgid "Danach kann niemand mehr „{0}“ spielen. Auf diesem Gerät gespeicherte Bosse bleiben."
+msgstr "Afterwards nobody can play “{0}” any more. Bosses saved on this device stay."
+
 #: BossInfoScreen.cs
 msgid "Besiegt: {0}"
 msgstr "Defeated: {0}"
@@ -2819,6 +3377,218 @@ msgstr "Not defeated yet"
 #: BossInfoScreen.cs
 msgid ", Leben für {0} Helden"
 msgstr ", health for {0} heroes"
+
+#: CardEditorScreen.cs
+msgid "Wirkungen"
+msgstr "Effects"
+
+#: CardEditorScreen.cs
+msgid "Sie gelten von oben nach unten."
+msgstr "They apply from top to bottom."
+
+#: CardEditorScreen.cs
+msgid "Ausdrucken"
+msgstr "Print"
+
+#: CardEditorScreen.cs
+msgid "Ein Blatt A4 mit Vorder- und Rückseite. Der QR-Code gehört nur zu dieser Karte."
+msgstr "One A4 sheet with front and back. The QR code belongs to this card only."
+
+#: CardEditorScreen.cs
+msgid "Beute"
+msgstr "Loot"
+
+#: CardEditorScreen.cs
+msgid "Gegenstand"
+msgstr "Item"
+
+#: CardEditorScreen.cs
+#: MyCardsScreen.cs
+msgid "Sterne"
+msgstr "Stars"
+
+#: CardEditorScreen.cs
+msgid "Nach dem Spielen"
+msgstr "After playing"
+
+#: CardEditorScreen.cs
+msgid "Auf den Ablagestapel"
+msgstr "Onto the discard pile"
+
+#: CardEditorScreen.cs
+msgid "Aus dem Kampf"
+msgstr "Out of the fight"
+
+#: CardEditorScreen.cs
+msgid "Ab Rang"
+msgstr "From rank"
+
+#: CardEditorScreen.cs
+msgid "Einsätze im Kampf"
+msgstr "Uses per fight"
+
+#: CardEditorScreen.cs
+msgid "Beliebig viele"
+msgstr "Unlimited"
+
+#: CardEditorScreen.cs
+msgid "Begrenzt"
+msgstr "Limited"
+
+#: CardEditorScreen.cs
+msgid "Einsätze je Held"
+msgstr "Uses per hero"
+
+#: CardEditorScreen.cs
+msgid "Wer darf ihn benutzen?"
+msgstr "Who may use it?"
+
+#: CardEditorScreen.cs
+msgid "Nur {0}"
+msgstr "{0} only"
+
+#: CardEditorScreen.cs
+msgid "Noch kein Bild. Am besten passt eins im Querformat."
+msgstr "No picture yet. A wide one fits best."
+
+#: CardEditorScreen.cs
+msgid "Zeigt eine Zeichnung des Spiels."
+msgstr "Shows a drawing of the game."
+
+#: CardEditorScreen.cs
+msgid "Auf der Karte"
+msgstr "On the card"
+
+#: CardEditorScreen.cs
+msgid "Zeichnung aus dem Spiel"
+msgstr "Drawing from the game"
+
+#: CardEditorScreen.cs
+msgid "Text auf der Karte"
+msgstr "Text on the card"
+
+#: CardEditorScreen.cs
+msgid "Aus den Wirkungen"
+msgstr "From the effects"
+
+#: CardEditorScreen.cs
+msgid "Eigener Text"
+msgstr "Own text"
+
+#: CardEditorScreen.cs
+msgid "Der Text ändert sich von selbst mit den Wirkungen."
+msgstr "The text changes by itself along with the effects."
+
+#: CardEditorScreen.cs
+msgid "Als PDF herunterladen"
+msgstr "Download as PDF"
+
+#: CardEditorScreen.cs
+msgid "Auf der Hand"
+msgstr "In your hand"
+
+#: CardEditorScreen.cs
+msgid "Gegen welchen Boss?"
+msgstr "Against which boss?"
+
+#: CardEditorScreen.cs
+msgid "Rang {0}, {1} Leben"
+msgstr "Rank {0}, {1} health"
+
+#: GameCards.cs
+#: VictoryView.cs
+msgid "Beute mit {0}"
+msgstr "Loot with {0}"
+
+#: GameCards.cs
+msgid "Gegenstände"
+msgstr "Items"
+
+#: GameCards.cs
+#: DeckScreen.cs
+#: VictoryView.cs
+msgid "1 Stern"
+msgstr "1 star"
+
+#: GameCards.cs
+#: DeckScreen.cs
+#: VictoryView.cs
+msgid "{0} Sternen"
+msgstr "{0} stars"
+
+#: GameCards.cs
+#: MainMenuScreen.uxml
+msgid "Meine Karten"
+msgstr "My cards"
+
+#: GameCards.cs
+msgid "Aus welcher Gruppe?"
+msgstr "From which group?"
+
+#: GameCards.cs
+msgid "1 Karte"
+msgstr "1 card"
+
+#: GameCards.cs
+msgid "{0} Karten"
+msgstr "{0} cards"
+
+#: GameCards.cs
+msgid "Welche Karte?"
+msgstr "Which card?"
+
+#: MyCardsScreen.cs
+msgid "Hier entstehen eure eigenen Beutekarten und Gegenstände."
+msgstr "This is where your own loot cards and items are made."
+
+#: MyCardsScreen.cs
+msgid "Tippt auf eine Karte, um sie zu bearbeiten."
+msgstr "Tap a card to edit it."
+
+#: MyCardsScreen.cs
+msgid " Spielen könnt ihr sie vorerst nur im Probekampf."
+msgstr " For now you can only play them in a trial fight."
+
+#: MyCardsScreen.cs
+msgid " {0} gespeicherte Karten kann diese Version nicht lesen."
+msgstr " This version cannot read {0} saved cards."
+
+#: MyCardsScreen.cs
+msgid "Karte löschen?"
+msgstr "Delete card?"
+
+#: MyCardsScreen.cs
+#: MainMenuScreen.uxml
+msgid "Neue Karte"
+msgstr "New card"
+
+#: MyCardsScreen.cs
+msgid "Ein einfacher Angriff. Alles andere baust du selbst."
+msgstr "A simple attack. You build everything else yourself."
+
+#: MyCardsScreen.cs
+msgid "Karte als Vorlage"
+msgstr "Card as template"
+
+#: MyCardsScreen.cs
+msgid "Eine Kopie einer bisherigen Karte, die du umbauen kannst."
+msgstr "A copy of an existing card that you can rebuild."
+
+#: MyCardsScreen.cs
+msgid "Zufällige Karte"
+msgstr "Random card"
+
+#: MyCardsScreen.cs
+msgid "Das Spiel denkt sich eine Karte aus. Du wählst nur die Sterne."
+msgstr "The game invents a card. You only choose the stars."
+
+#: MyCardsScreen.cs
+msgid "Je mehr Sterne, desto stärker die Karte."
+msgstr "The more stars, the stronger the card."
+
+#: MyCardsScreen.cs
+msgid "Karte erfinden"
+msgstr "Invent card"
 
 #: ChanceTable.cs
 msgid "Rang {0}"
@@ -2836,6 +3606,47 @@ msgstr "Very hard"
 msgid "Gut machbar"
 msgstr "Manageable"
 
+#: CommunityScreen.cs
+msgid "Boss oder Name suchen"
+msgstr "Search boss or name"
+
+#: CommunityScreen.cs
+msgid "Bosse werden geladen …"
+msgstr "Loading bosses …"
+
+#: CommunityScreen.cs
+msgid "Noch einmal versuchen"
+msgstr "Try again"
+
+#: CommunityScreen.cs
+msgid "Tippt auf einen Boss, um gegen ihn zu kämpfen."
+msgstr "Tap a boss to fight it."
+
+#: CommunityScreen.cs
+msgid "Dazu gibt es keinen Boss."
+msgstr "There is no such boss."
+
+#: CommunityScreen.cs
+msgid "Hier ist noch niemand. Baut im Monster-Editor den ersten Boss und ladet ihn hoch."
+msgstr "Nobody is here yet. Build the first boss in the monster editor and upload it."
+
+#: CommunityScreen.cs
+#: MainMenuScreen.uxml
+msgid "Weitere Bosse"
+msgstr "More bosses"
+
+#: CommunityScreen.cs
+msgid "{0} Leben, von dir"
+msgstr "{0} health, by you"
+
+#: CommunityScreen.cs
+msgid "{0} Leben, von {1}"
+msgstr "{0} health, by {1}"
+
+#: CommunityScreen.cs
+msgid "Als Vorlage nehmen"
+msgstr "Use as template"
+
 #: DeckScreen.cs
 msgid "Tippt auf Karten, um sie einzupacken oder herauszunehmen. Von der Beute bis Rang {0} darf jeder Held 1 Karte pro Stern mitnehmen."
 msgstr "Tap cards to pack them or take them out. From the loot up to rank {0}, every hero may take 1 card per star."
@@ -2851,16 +3662,6 @@ msgstr "Action cards: {0}"
 #: DeckScreen.cs
 msgid "Beute mit {0}: höchstens 1 Karte"
 msgstr "Loot with {0}: at most 1 card"
-
-#: DeckScreen.cs
-#: VictoryView.cs
-msgid "1 Stern"
-msgstr "1 star"
-
-#: DeckScreen.cs
-#: VictoryView.cs
-msgid "{0} Sternen"
-msgstr "{0} stars"
 
 #: DeckScreen.cs
 msgid "{0} im Deck"
@@ -3049,8 +3850,8 @@ msgid "Der Server für Online-Lobbys ist noch nicht eingerichtet."
 msgstr "The server for online lobbies has not been set up yet."
 
 #: MenuHUD.cs
-msgid "Eigene Bosse gibt es nur auf diesem Gerät. Die anderen in der Lobby haben sie noch nicht."
-msgstr "Your own bosses only exist on this device. The others in the lobby don't have them yet."
+msgid "Gegen selbst gebaute Bosse geht das noch nicht. In der Lobby könnt ihr gegen die Bosse des Spiels kämpfen."
+msgstr "That is not possible against your own bosses yet. In the lobby you can fight the bosses of the game."
 
 #: MenuHUD.cs
 msgid "Nehmt zuerst Platz am Tisch."
@@ -3071,6 +3872,16 @@ msgstr "Unknown boss"
 #: MenuHUD.cs
 msgid "Die anderen spielen eine neuere Version des Spiels. Lade die Seite neu."
 msgstr "The others are playing a newer version of the game. Reload the page."
+
+#: MenuHUD.cs
+#: OverviewScreen.cs
+#: MainMenuScreen.uxml
+msgid "Alle Bosse"
+msgstr "All bosses"
+
+#: MenuHUD.cs
+msgid "Die Anmeldung hat nicht geklappt. Versucht es noch einmal."
+msgstr "Signing in did not work. Try again."
 
 #: MenuHUD.cs
 msgid "Nehmt zuerst Platz am Tisch. „{0}“ merkt sich eure Helden für das nächste Mal."
@@ -3101,8 +3912,16 @@ msgid "Gruppe anlegen"
 msgstr "Create group"
 
 #: OverviewScreen.cs
+msgid "Von Spielern gebaut"
+msgstr "Built by players"
+
+#: OverviewScreen.cs
 msgid "Monster-Editor"
 msgstr "Monster editor"
+
+#: OverviewScreen.cs
+msgid "Karten-Editor"
+msgstr "Card editor"
 
 #: OverviewScreen.cs
 msgid "Kampagnen-Editor"
@@ -3313,10 +4132,6 @@ msgstr "Every hero may put 1 of these cards into their deck."
 #: VictoryView.cs
 msgid "Jeder Held darf 1 Karte pro Stern in sein Deck nehmen."
 msgstr "Every hero may put 1 card per star into their deck."
-
-#: VictoryView.cs
-msgid "Beute mit {0}"
-msgstr "Loot with {0}"
 
 #: VictoryView.cs
 msgid "Neue Gegenstände der Gruppe"
@@ -4243,6 +5058,91 @@ msgid "Schilde mit Zeichen"
 msgstr "Shields with a mark"
 
 #: BossWords
+msgctxt "Mode"
+msgid "Nummer der Runde"
+msgstr "Number of the round"
+
+#: BossWords
+msgctxt "Mode"
+msgid "Angriff des Bosses auf dich"
+msgstr "Attack of the boss on you"
+
+#: BossWords
+msgctxt "TargetMode"
+msgid "dich"
+msgstr "you"
+
+#: BossWords
+msgctxt "TargetMode"
+msgid "einen Helden deiner Wahl"
+msgstr "a hero of your choice"
+
+#: BossWords
+msgctxt "TargetMode"
+msgid "zwei Helden deiner Wahl"
+msgstr "two heroes of your choice"
+
+#: BossWords
+msgctxt "TargetMode"
+msgid "alle Helden"
+msgstr "all heroes"
+
+#: BossWords
+msgctxt "TargetMode"
+msgid "denselben Helden"
+msgstr "the same hero"
+
+#: BossWords
+msgctxt "CardKind"
+msgid "einem Angriff"
+msgstr "an attack"
+
+#: BossWords
+msgctxt "CardKind"
+msgid "einem Schutz"
+msgstr "a protection"
+
+#: BossWords
+msgctxt "CardCondition"
+msgid "die Zahl deiner Leben"
+msgstr "your health"
+
+#: BossWords
+msgctxt "CardCondition"
+msgid "der Schaden des Angriffs davor"
+msgstr "the damage of the attack before"
+
+#: BossWords
+msgctxt "Ward"
+msgid "eine Zeit-Fähigkeit gegen dich"
+msgstr "an hourglass ability against you"
+
+#: BossWords
+msgctxt "Ward"
+msgid "den Lebensverlust eines Helden"
+msgstr "the loss of a hero's health"
+
+#: BossWords
+msgctxt "SpecialRule"
+msgid "zeigt nur den Text"
+msgstr "only shows the text"
+
+#: BossWords
+msgctxt "SpecialRule"
+msgid "ordnet die obersten 3 Karten des Stapels"
+msgstr "sorts the top 3 cards of the pile"
+
+#: BossWords
+msgctxt "SpecialRule"
+msgid "Karte vom Stapel aus den obersten 3 wählen"
+msgstr "choose a card from the top 3 of the pile"
+
+#: BossWords
+msgctxt "SpecialRule"
+msgid "Karte vom Stapel darf vom Ablagestapel kommen"
+msgstr "card from the pile may come from the discard pile"
+
+#: BossWords
 msgctxt "Feld"
 msgid "Ab Runde"
 msgstr "From round"
@@ -4586,6 +5486,51 @@ msgstr "Hint when defeated"
 msgctxt "Feld"
 msgid "Körperteil"
 msgstr "Body part"
+
+#: BossWords
+msgctxt "Feld"
+msgid "Ohne Effekt des Schilds"
+msgstr "Without the effect of the shield"
+
+#: BossWords
+msgctxt "Feld"
+msgid "Gift, wenn es zerbricht"
+msgstr "Poison if it breaks"
+
+#: BossWords
+msgctxt "Feld"
+msgid "Danach alle Giftmarker weg"
+msgstr "All poison tokens gone afterwards"
+
+#: BossWords
+msgctxt "Feld"
+msgid "Blitze darauf zählen nicht"
+msgstr "Lightning on them does not count"
+
+#: BossWords
+msgctxt "Feld"
+msgid "Die App"
+msgstr "The app"
+
+#: BossWords
+msgctxt "Feld"
+msgid "Stärker um"
+msgstr "Stronger by"
+
+#: BossWords
+msgctxt "Feld"
+msgid "Weitere Aktionen"
+msgstr "More actions"
+
+#: BossWords
+msgctxt "Feld"
+msgid "Wird wiederholt"
+msgstr "Is repeated"
+
+#: BossWords
+msgctxt "Feld"
+msgid "Heilt so viel, wie der Angriff stark ist"
+msgstr "Heals as much as the attack is strong"
 
 #: BossWords
 msgctxt "Leer"
@@ -5134,6 +6079,230 @@ msgstr "Countdown"
 msgctxt "Satz"
 msgid "Countdown für {value}"
 msgstr "Countdown for {value}"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "{damageType}-Angriff {damage}"
+msgstr "{damageType} attack {damage}"
+
+#: BossBlocks
+msgid "Verstärkung"
+msgstr "Support"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "{damageType}-Verstärkung {damage}"
+msgstr "{damageType} support {damage}"
+
+#: BossBlocks
+msgid "Letzten Angriff wiederholen"
+msgstr "Repeat last attack"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Die zuletzt gespielte Karte mit einem Angriff wird wiederholt"
+msgstr "The last card played with an attack is repeated"
+
+#: BossBlocks
+msgid "Schutz und Leben"
+msgstr "Protection and health"
+
+#: BossBlocks
+msgid "Schutz"
+msgstr "Protection"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Schutz {protection} für {targetMode}"
+msgstr "Protection {protection} for {targetMode}"
+
+#: BossBlocks
+msgid "Leben zurück oder verlieren"
+msgstr "Regain or lose health"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "{healing} Leben für {targetMode}"
+msgstr "{healing} health for {targetMode}"
+
+#: BossBlocks
+msgid "Statusmarken entfernen"
+msgstr "Remove status tokens"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Bis zu {tokensToRemove} Statusmarken weniger für {targetMode}"
+msgstr "Up to {tokensToRemove} status tokens fewer for {targetMode}"
+
+#: BossBlocks
+msgid "Fluch entfernen"
+msgstr "Remove a curse"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Ein Held deiner Wahl verliert einen Fluch"
+msgstr "A hero of your choice loses a curse"
+
+#: BossBlocks
+msgid "Angriff auf sich nehmen"
+msgstr "Take an attack on yourself"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Du übernimmst den Angriff auf einen anderen Helden, dein eigener entfällt"
+msgstr "You take over the attack on another hero, your own is cancelled"
+
+#: BossBlocks
+msgid "Karte zum Aufheben"
+msgstr "Card to keep"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Lege diese Karte neben deinen Helden. Wirf sie ab, um {ward} zu verhindern"
+msgstr "Put this card next to your hero. Discard it to prevent {ward}"
+
+#: BossBlocks
+msgid "Karten und Aktionen"
+msgstr "Cards and actions"
+
+#: BossBlocks
+msgid "Karten ziehen oder zurücklegen"
+msgstr "Draw cards or put them back"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Karten ziehen: {cardsToDraw}, für {targetMode}"
+msgstr "Draw cards: {cardsToDraw}, for {targetMode}"
+
+#: BossBlocks
+msgid "Weitere Aktionen"
+msgstr "More actions"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Weitere Aktionen für dich: {additionalActions}"
+msgstr "More actions for you: {additionalActions}"
+
+#: BossBlocks
+msgid "Sofort an der Reihe"
+msgstr "A turn right away"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Sofort 1 Aktion für {targetMode}"
+msgstr "1 action right away for {targetMode}"
+
+#: BossBlocks
+msgid "Vom Stapel spielen"
+msgstr "Play from the pile"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Oberste Karten des Nachziehstapels sofort spielen: {cards}, für {targetMode}"
+msgstr "Play the top cards of the draw pile right away: {cards}, for {targetMode}"
+
+#: BossBlocks
+msgid "Nächste Karten"
+msgstr "Next cards"
+
+#: BossBlocks
+msgid "Eigener nächster Angriff"
+msgstr "Your next attack"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Dein nächster Angriff macht {boost} Schaden mehr"
+msgstr "Your next attack deals {boost} more damage"
+
+#: BossBlocks
+msgid "Nächste gespielte Karte"
+msgstr "Next card played"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Nächste Karte mit {kind}[ ({damageType})]"
+msgstr "Next card with {kind}[ ({damageType})]"
+
+#: BossBlocks
+msgid "Boss schwächen"
+msgstr "Weaken the boss"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Nächste Runde: alle Angriffe des Bosses minus {amount}"
+msgstr "Next round: all attacks of the boss minus {amount}"
+
+#: BossBlocks
+msgid "Zusatzeffekt entfernen"
+msgstr "Remove extra effect"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Kein Zusatzeffekt beim Angriff auf {targetMode}"
+msgstr "No extra effect for the attack on {targetMode}"
+
+#: BossBlocks
+msgid "Zeit-Fähigkeit verhindern"
+msgstr "Prevent hourglass ability"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Die nächste Zeit-Fähigkeit des Bosses fällt aus"
+msgstr "The next hourglass ability of the boss is cancelled"
+
+#: BossBlocks
+msgid "Boss-Schild senken"
+msgstr "Lower a boss shield"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Ein Boss-Schild deiner Wahl minus {damage}"
+msgstr "A boss shield of your choice minus {damage}"
+
+#: BossBlocks
+msgid "Gift wirkt sofort"
+msgstr "Poison works right away"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Das Gift des Bosses wirkt sofort, Anzahl: {times}"
+msgstr "The boss's poison takes effect right away, times: {times}"
+
+#: BossBlocks
+msgid "Gift verstärken"
+msgstr "Strengthen poison"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Jeder Giftmarker des Bosses wirkt ab sofort um {damagePerToken} stärker"
+msgstr "From now on every poison token of the boss is {damagePerToken} stronger"
+
+#: BossBlocks
+msgid "Besonderes"
+msgstr "Special"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Das Folgende gilt nur, wenn {condition} mindestens {minimum} ist"
+msgstr "The following only applies if {condition} is at least {minimum}"
+
+#: BossBlocks
+msgid "Statusmarke nehmen"
+msgstr "Take a status token"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "Du nimmst dir 1 Statusmarke deiner Wahl"
+msgstr "You take 1 status token of your choice"
+
+#: BossBlocks
+msgid "Eigene Anweisung"
+msgstr "Own instruction"
+
+#: BossBlocks
+msgctxt "Satz"
+msgid "{description}"
+msgstr "{description}"
 
 #: BossFightScreen.uxml
 msgid "Tippt auf die Karten neben eurem Helden, um sie zu sehen."

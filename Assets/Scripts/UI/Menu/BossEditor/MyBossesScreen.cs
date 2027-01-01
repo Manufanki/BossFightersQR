@@ -17,30 +17,117 @@ public sealed class MyBossesScreen : MenuScreen
     private readonly Func<int> _getRank;
     private readonly Label _hint;
     private readonly VisualElement _list;
+    private readonly ICommunityService _service;
+    private readonly UploadWindow _upload;
+    private readonly Label _account;
+    private readonly Button _accountButton;
+    // What this person has uploaded, as soon as the server has answered.
+    private List<CommunityEntry> _online = new List<CommunityEntry>();
+    private bool _isShown;
 
-    public MyBossesScreen(VisualElement root, EditorSetup setup, EditorSheet sheet, Func<int> getRank, Action onBack, Action<CustomBoss> onEdit, Action<CustomBoss> onFight)
+    public MyBossesScreen(VisualElement root, EditorSetup setup, EditorSheet sheet, ICommunityService service, Func<int> getRank, Action onBack, Action<CustomBoss> onEdit, Action<CustomBoss> onFight)
         : base(root, "my-bosses-screen")
     {
         _setup = setup;
         _sheet = sheet;
+        _service = service;
+        _upload = new UploadWindow(service, setup, sheet, () =>
+        {
+            if (_isShown)
+                Refresh();
+        });
         _getRank = getRank;
         _onEdit = onEdit;
         _onFight = onFight;
         _hint = root.Q<Label>("my-bosses-hint");
         _list = root.Q("my-bosses-list");
+        _account = root.Q<Label>("account-text");
+        _accountButton = root.Q<Button>("account-button");
+        BindClick(_accountButton, ChangeAccount);
         BindClick(root.Q<Button>("my-bosses-back-button"), onBack);
         BindClick(root.Q<Button>("new-boss-button"), OpenNew);
     }
 
+    public override void SetActive(bool isActive)
+    {
+        base.SetActive(isActive);
+        _isShown = isActive;
+    }
+
     public void Refresh()
     {
+        ShowList();
+        if (!_service.IsSignedIn)
+            return;
+        _service.List(string.Empty, true, 0, reply =>
+        {
+            // Without an answer the list shows what this device remembers.
+            if (!_isShown || reply.error.Length > 0 || !_service.IsSignedIn)
+                return;
+            UploadWindow.RememberName(reply.author);
+            _online = reply.bosses;
+            ShowList();
+        });
+    }
+
+    // After signing in the players go on with the boss they wanted to upload.
+    public void ContinueUpload(string bossId)
+    {
+        if (_setup.Store.Find(bossId) is CustomBoss boss)
+            _upload.Open(boss);
+    }
+
+    private void ChangeAccount()
+    {
+        if (!_service.IsSignedIn)
+        {
+            _upload.AskToSignIn();
+            return;
+        }
+        _service.SignOut();
+        _online.Clear();
+        ShowList();
+    }
+
+    private void ShowList()
+    {
         List<CustomBoss> bosses = _setup.Store.Bosses.ToList();
-        _hint.text = bosses.Count == 0 ? Texts.Get("Hier entstehen eure eigenen Bosse. Sie bleiben auf diesem Gerät gespeichert.") : Texts.Get("Tippt auf einen Boss, um ihn zu bearbeiten.");
+        _hint.text = bosses.Count == 0 && _online.Count == 0 ? Texts.Get("Hier entstehen eure eigenen Bosse. Sie bleiben auf diesem Gerät, bis ihr sie hochladet.") : Texts.Get("Tippt auf einen Boss, um ihn zu bearbeiten.");
         if (_setup.Store.Unreadable > 0)
             _hint.text += Texts.Format($" {_setup.Store.Unreadable} gespeicherte Bosse kann diese Version nicht lesen.");
+        _account.text = _service.IsSignedIn ? Texts.Get("Angemeldet") : Texts.Get("Zum Hochladen anmelden");
+        _accountButton.text = _service.IsSignedIn ? Texts.Get("Abmelden") : Texts.Get("Anmelden");
         _list.Clear();
         foreach (CustomBoss boss in bosses)
             _list.Add(CreateCard(boss));
+        foreach (CommunityEntry entry in _online.Where(entry => _setup.Store.Find(entry.LocalId) == null))
+            _list.Add(CreateOnlineCard(entry));
+    }
+
+    // A boss from another device of this person.
+    private VisualElement CreateOnlineCard(CommunityEntry entry)
+    {
+        VisualElement box = EditorParts.Box("my-boss");
+        var card = new BannerCard(entry.name, _setup.Templates.FirstOrDefault(boss => boss.name == entry.template)?.banner, () => Fetch(entry)) { name = "online-boss-card" };
+        box.Add(card.WithStar(entry.rank));
+        EditorParts.Text(box, "my-boss-state", Texts.Get("Nur online. Antippen holt ihn auf dieses Gerät."));
+        EditorParts.Button(EditorParts.Box("my-boss-buttons", box), Texts.Get("Offline nehmen"), "ed-button", () => _upload.AskToRemove(entry), "my-boss-remove").AddToClassList("ed-button--danger");
+        return box;
+    }
+
+    private void Fetch(CommunityEntry entry)
+    {
+        _hint.text = Texts.Format($"„{entry.name}“ wird geladen …");
+        BossLoader.Load(_service, entry, (loaded, error) =>
+        {
+            if (!_isShown)
+                return;
+            if (loaded != null && _setup.Store.Find(entry.LocalId) == null)
+                _setup.Store.Add(loaded.Boss, loaded.ReadPicture, entry.LocalId);
+            ShowList();
+            if (loaded == null)
+                _sheet.Message(Texts.Get("Das ging nicht"), CommunityErrors.Describe(error));
+        });
     }
 
     private VisualElement CreateCard(CustomBoss boss)
@@ -48,14 +135,22 @@ public sealed class MyBossesScreen : MenuScreen
         VisualElement entry = EditorParts.Box("my-boss");
         var card = new BannerCard(string.IsNullOrWhiteSpace(boss.Data.bossName) ? Texts.Get("Ohne Namen") : boss.Data.bossName, _setup.Pictures.GetBanner(boss), () => _onEdit(boss)) { name = "my-boss-card" };
         entry.Add(card.WithStar(boss.Data.rank));
+        CommunityEntry online = _online.Find(other => other.LocalId == boss.Id);
+        bool isOnline = boss.Online.changed.Length > 0 || online != null;
+        bool isNew = boss.Online.changed != boss.Changed;
+        EditorParts.Text(entry, "my-boss-state", !isOnline ? Texts.Get("Nur auf diesem Gerät") : isNew ? Texts.Get("Online, aber noch ohne die letzten Änderungen") : Texts.Get("Online"));
         VisualElement buttons = EditorParts.Box("my-boss-buttons", entry);
         EditorParts.Button(buttons, Texts.Get("Kämpfen"), "ed-button", () => Fight(boss), "my-boss-fight");
+        if (!isOnline || isNew)
+            EditorParts.Button(buttons, isOnline ? Texts.Get("Aktualisieren") : Texts.Get("Hochladen"), "ed-button", () => _upload.Open(boss), "my-boss-upload");
+        else if (online != null)
+            EditorParts.Button(buttons, Texts.Get("Offline nehmen"), "ed-button", () => _upload.AskToRemove(online), "my-boss-remove");
         EditorParts.Button(buttons, Texts.Get("Kopieren"), "ed-button", () =>
         {
             _setup.Store.Copy(boss);
             Refresh();
         }, "my-boss-copy");
-        EditorParts.Button(buttons, Texts.Get("Löschen"), "ed-button", () => _sheet.Ask(Texts.Get("Boss löschen?"), Texts.Format($"„{boss.Data.bossName}“ ist danach für immer weg."), Texts.Get("Löschen"), () =>
+        EditorParts.Button(buttons, Texts.Get("Löschen"), "ed-button", () => _sheet.Ask(Texts.Get("Boss löschen?"), isOnline ? Texts.Format($"„{boss.Data.bossName}“ verschwindet von diesem Gerät, bleibt aber online.") : Texts.Format($"„{boss.Data.bossName}“ ist danach für immer weg."), Texts.Get("Löschen"), () =>
         {
             _setup.Store.Delete(boss);
             Refresh();

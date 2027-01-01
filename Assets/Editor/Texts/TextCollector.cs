@@ -29,7 +29,7 @@ public sealed class TextCollector
                 Add(entry, Shorten(path));
         foreach ((string context, string text) in BossWords.Sources)
             Add(context, text, "BossWords");
-        foreach ((string context, string text) in BossBlocks.All.SelectMany(block => block.Sources))
+        foreach ((string context, string text) in BossBlocks.All.Concat(CardBlocks.All).SelectMany(block => block.Sources))
             Add(context, text, "BossBlocks");
     }
 

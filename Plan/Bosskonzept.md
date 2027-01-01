@@ -67,9 +67,22 @@ Menü, „Monster-Editor“: eigene Bosse anlegen (leer, aus einer Vorlage oder 
 - **Speichern** (`Game/Bosses`): `BossStore` legt jeden Boss als Datei auf dem Gerät ab, `BossPictures` schneidet hochgeladene Bilder zu. `BossDraft` speichert von selbst und merkt sich Schritte zum Rückgängigmachen.
 - **Vorschau:** `FightPreview` zeigt den echten Kampfbildschirm in einer eigenen Textur.
 - **Zufall und Ziel:** `BossGenerator` erfindet Bosse, `BossBalancer` stellt die Leben mit Probekämpfen ein.
-- Eigene Bosse bringen weder Rang noch Beute. Online gibt es sie noch nicht, weil die anderen Geräte sie nicht kennen.
+- Eigene Bosse bringen weder Rang noch Beute. In Online-Lobbys gibt es sie noch nicht, weil die anderen Geräte sie nicht kennen.
+- **Alle Bosse** (`Game/Community`, `CommunityScreen`, `UploadWindow`): Bosse hochladen und die der anderen spielen. `ICommunityService` ist der Server, in Tests ein Ersatz im Speicher. Regeln und Einrichtung: `Tools/CommunityServer/README.md`.
 
 Die Eingaben entstehen aus den Feldern der Klassen. Ein neuer Baustein braucht nur eine Zeile in `BossBlocks` und Namen in `BossWords`; ein Test meldet, was fehlt.
+
+## Der Karten-Editor im Spiel
+
+Menü, „Karten-Editor“: eigene Beutekarten (1 bis 10 Sterne) und Gegenstände anlegen, leer, aus einer Vorlage oder zufällig. Code: `Assets/Scripts/UI/Menu/CardEditor`.
+
+- **Bausteine:** `CardBlocks` nennt jede Kartenwirkung mit Kennung und Satz, `CardWords` schreibt daraus den Kartentext, `CardCheck` findet Fehler. Format, Eingaben, Bildzuschnitt und Rückgängig (`EditorDraft`) teilt er sich mit dem Boss-Editor.
+- **Speichern** (`Game/Cards`): `CardStore` legt jede Karte als Datei auf dem Gerät ab. `CardPictures` zeigt das hochgeladene Bild oder eine Zeichnung des Spiels.
+- **Zufall:** `CardGenerator` verteilt Punkte auf zwei Wirkungen, mehr Sterne geben mehr Punkte.
+- **Spielen:** vorerst nur im Probekampf (`FightRequest.TestCard`). Eine Beutekarte liegt dort gleich auf der Hand des ersten Helden, ein Gegenstand auf dem Tisch. Decks und Truhe kennen eigene Karten nicht, das kommt mit den Kampagnen.
+- **Ausdrucken:** `CardPrinter` zeichnet die Karte groß auf einer unsichtbaren Fläche, `CardPdf` schreibt daraus ein Blatt A4 mit Vorder- und Rückseite zum Falten (63 × 88 mm). Der QR-Code (`CustomCard.Code`, auch `qrId`) entsteht aus der Kennung der Karte und ist so lang wie die der gedruckten Karten. Rückseite: `Tools/BossArt/print_back.py`.
+
+Eine neue Kartenwirkung braucht eine Zeile in `CardBlocks`; ein Test meldet, was fehlt.
 
 ## Eine neue Idee einbauen
 

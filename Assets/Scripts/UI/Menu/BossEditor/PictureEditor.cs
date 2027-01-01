@@ -1,45 +1,86 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// Uploads one picture and chooses the two parts of it that the game shows: upright and wide.
+// One place for a picture, e.g. a boss in one of its states.
+public sealed class PictureSlot
+{
+    // Null without a picture.
+    public BossPicture Picture;
+    public string Hint;
+    // The parts the game shows: where, how large and where it is used.
+    public IReadOnlyList<(PictureCut Cut, Vector2Int Size, string Caption)> Frames;
+    // Puts the bytes of an uploaded picture in its place.
+    public Action<byte[]> OnUploaded;
+    public Action OnRemoved;
+}
+
+// Uploads a picture and chooses the parts of it that the game shows.
 public sealed class PictureEditor
 {
-    private readonly EditorTools _tools;
+    private readonly EditorDraft _draft;
+    private readonly EditorSheet _sheet;
+    private readonly Func<string, Texture2D> _getOriginal;
+    private readonly Action _refresh;
 
-    public PictureEditor(EditorTools tools) => _tools = tools;
+    public PictureEditor(EditorDraft draft, EditorSheet sheet, Func<string, Texture2D> getOriginal, Action refresh)
+    {
+        _draft = draft;
+        _sheet = sheet;
+        _getOriginal = getOriginal;
+        _refresh = refresh;
+    }
 
     // For the boss itself, or for one of its states.
-    public void Add(VisualElement parent, string form)
+    public static void AddFor(EditorTools tools, VisualElement parent, string form)
     {
-        CustomBoss boss = _tools.Draft.Boss;
+        CustomBoss boss = tools.Draft.Boss;
         BossPicture picture = boss.FindPicture(form);
-        bool isUploaded = picture != null && picture.file.Length > 0;
+        new PictureEditor(tools.Draft, tools.Sheet, tools.Pictures.GetOriginal, tools.Refresh).Add(parent, new PictureSlot
+        {
+            Picture = picture,
+            Hint = form.Length > 0 ? Texts.Get("Ohne eigenes Bild bleibt das Bild des Bosses.")
+                : picture != null ? Texts.Get("Zeigt das Bild der Vorlage.") : Texts.Get("Noch kein Bild. Am besten passt eins im Hochformat."),
+            Frames = picture == null ? null : new[] { (picture.upright, BossPictures.Upright, Texts.Get("Hochkant")), (picture.wide, BossPictures.Wide, Texts.Get("Breit")) },
+            OnUploaded = bytes =>
+            {
+                boss.Pictures.RemoveAll(other => other.form == form);
+                boss.Pictures.Add(new BossPicture { form = form, file = tools.Draft.AddPicture(bytes) });
+            },
+            OnRemoved = () => boss.Pictures.Remove(picture)
+        });
+    }
+
+    // Returns the row of buttons, for further ones.
+    public VisualElement Add(VisualElement parent, PictureSlot slot)
+    {
+        bool isUploaded = slot.Picture != null && slot.Picture.file.Length > 0;
         if (isUploaded)
         {
-            Texture2D original = _tools.Pictures.GetOriginal(picture.file);
+            Texture2D original = _getOriginal(slot.Picture.file);
             if (original != null)
             {
                 VisualElement frames = EditorParts.Box("ed-frames", parent);
-                AddFrame(frames, original, picture.upright, BossPictures.Upright, Texts.Get("Hochkant"));
-                AddFrame(frames, original, picture.wide, BossPictures.Wide, Texts.Get("Breit"));
+                foreach ((PictureCut cut, Vector2Int size, string caption) in slot.Frames)
+                    AddFrame(frames, original, cut, size, caption);
                 EditorParts.Text(parent, "ed-hint", Texts.Get("Zieh das Bild im Rahmen an die richtige Stelle."));
             }
         }
         else
         {
-            EditorParts.Text(parent, "ed-hint", form.Length > 0 ? Texts.Get("Ohne eigenes Bild bleibt das Bild des Bosses.")
-                : picture != null ? Texts.Get("Zeigt das Bild der Vorlage.") : Texts.Get("Noch kein Bild. Am besten passt eins im Hochformat."));
+            EditorParts.Text(parent, "ed-hint", slot.Hint);
         }
 
         VisualElement buttons = EditorParts.Box("ed-buttons", parent);
-        EditorParts.Button(buttons, isUploaded ? Texts.Get("Anderes Bild") : Texts.Get("Bild hochladen"), "ed-button", () => Upload(buttons, form), "upload-picture-button");
-        if (picture != null)
+        EditorParts.Button(buttons, isUploaded ? Texts.Get("Anderes Bild") : Texts.Get("Bild hochladen"), "ed-button", () => Upload(buttons, slot), "upload-picture-button");
+        if (slot.Picture != null)
             EditorParts.Button(buttons, Texts.Get("Bild entfernen"), "ed-button", () =>
             {
-                boss.Pictures.Remove(picture);
+                slot.OnRemoved();
                 Finish();
             }, "remove-picture-button");
+        return buttons;
     }
 
     private void AddFrame(VisualElement parent, Texture2D original, PictureCut cut, Vector2Int size, string caption)
@@ -47,7 +88,7 @@ public sealed class PictureEditor
         VisualElement column = EditorParts.Box("ed-frame-column", parent);
         EditorParts.Text(column, "ed-caption", caption);
         VisualElement frame = EditorParts.Box("ed-frame", column);
-        frame.AddToClassList(size.y > size.x ? "ed-frame--upright" : "ed-frame--wide");
+        frame.AddToClassList(size.y > size.x ? "ed-frame--upright" : size.x < 2 * size.y ? "ed-frame--card" : "ed-frame--wide");
         VisualElement image = EditorParts.Box("ed-frame-image", frame);
         image.pickingMode = PickingMode.Ignore;
         image.style.backgroundImage = new StyleBackground(original);
@@ -77,7 +118,7 @@ public sealed class PictureEditor
             cut.x = Shift(cut.x, move.deltaPosition.x / frame.contentRect.width * part.width, 1 - part.width);
             cut.y = Shift(cut.y, move.deltaPosition.y / frame.contentRect.height * part.height, 1 - part.height);
             Show();
-            _tools.Draft.Touch();
+            _draft.Touch();
             move.StopPropagation();
         });
         var zoom = new Slider(1, 3) { value = cut.zoom };
@@ -86,7 +127,7 @@ public sealed class PictureEditor
         {
             cut.zoom = change.newValue;
             Show();
-            _tools.Draft.Touch();
+            _draft.Touch();
         });
         column.Add(zoom);
         Show();
@@ -95,24 +136,24 @@ public sealed class PictureEditor
     // The picture follows the finger. There is nothing to shift where it fits exactly.
     private static float Shift(float position, float way, float room) => room <= 0.0001f ? position : Mathf.Clamp01(position - way / room);
 
-    private void Upload(VisualElement owner, string form)
+    private void Upload(VisualElement owner, PictureSlot slot)
     {
         if (!ImagePicker.IsAvailable)
         {
-            _tools.Sheet.Message(Texts.Get("Bild hochladen"), Texts.Get("Bilder lassen sich nur in der Web-Version hochladen."));
+            _sheet.Message(Texts.Get("Bild hochladen"), Texts.Get("Bilder lassen sich nur in der Web-Version hochladen."));
             return;
         }
         ImagePicker.Open();
         owner.schedule.Execute(() =>
         {
             if (ImagePicker.Current == ImagePicker.State.Ready)
-                Use(ImagePicker.Take(), form);
+                Use(ImagePicker.Take(), slot);
             else if (ImagePicker.Current == ImagePicker.State.Failed)
                 ShowFailure();
         }).Every(100).Until(() => ImagePicker.Current != ImagePicker.State.Waiting);
     }
 
-    public void Use(byte[] bytes, string form)
+    private void Use(byte[] bytes, PictureSlot slot)
     {
         Texture2D test = BossPictures.Decode(bytes);
         if (test == null)
@@ -121,17 +162,15 @@ public sealed class PictureEditor
             return;
         }
         UnityEngine.Object.Destroy(test);
-        CustomBoss boss = _tools.Draft.Boss;
-        boss.Pictures.RemoveAll(picture => picture.form == form);
-        boss.Pictures.Add(new BossPicture { form = form, file = _tools.Draft.AddPicture(bytes) });
+        slot.OnUploaded(bytes);
         Finish();
     }
 
-    private void ShowFailure() => _tools.Sheet.Message(Texts.Get("Bild hochladen"), Texts.Get("Dieses Bild kann das Spiel nicht lesen. Versuch es mit einem JPG oder PNG."));
+    private void ShowFailure() => _sheet.Message(Texts.Get("Bild hochladen"), Texts.Get("Dieses Bild kann das Spiel nicht lesen. Versuch es mit einem JPG oder PNG."));
 
     private void Finish()
     {
-        _tools.Draft.Touch();
-        _tools.Refresh();
+        _draft.Touch();
+        _refresh();
     }
 }

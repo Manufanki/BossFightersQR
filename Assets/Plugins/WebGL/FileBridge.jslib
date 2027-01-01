@@ -62,6 +62,19 @@ var FileBridge = {
     files.state = files.NONE;
   },
 
+  // Downloads a file made by the game. Names and bytes are copied, because the memory is used again.
+  BFFile_Save: function (name, type, bytes, size) {
+    var file = new Blob([HEAPU8.slice(bytes, bytes + size)], { type: UTF8ToString(type) });
+    var address = URL.createObjectURL(file);
+    var link = document.createElement('a');
+    link.href = address;
+    link.download = UTF8ToString(name);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(address); }, 60000);
+  },
+
   // Browsers only keep what was written to their database.
   BFFile_Keep: function () {
     FS.syncfs(false, function (error) { if (error) console.warn('Files could not be kept: ' + error); });

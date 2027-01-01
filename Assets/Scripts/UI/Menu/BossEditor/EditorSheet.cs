@@ -10,6 +10,8 @@ public sealed class EditorChoice
     public string Text;
     public string Detail;
     public string Group;
+    // Only found by the search, never shown.
+    public string Keywords;
     public string Art;
     public Texture2D Picture;
     public bool IsChosen;
@@ -118,7 +120,7 @@ public sealed class EditorSheet : UiView
     {
         list.Clear();
         string group = null;
-        foreach (EditorChoice choice in choices.Where(choice => Contains(choice.Text, search) || Contains(choice.Detail, search) || Contains(choice.Group, search)))
+        foreach (EditorChoice choice in choices.Where(choice => Contains(choice.Text, search) || Contains(choice.Detail, search) || Contains(choice.Group, search) || Contains(choice.Keywords, search)))
         {
             if (!string.IsNullOrEmpty(choice.Group) && choice.Group != group)
                 EditorParts.Text(list, "ed-group", choice.Group);

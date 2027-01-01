@@ -40,6 +40,8 @@ public sealed class BossBlock
             trigger.triggerName = Texts.Get("Neue Fähigkeit");
             trigger.showEffects = true;
         }
+        if (part is CardEffect effect)
+            CardBlocks.Prepare(effect);
         return part;
     }
 

@@ -105,6 +105,18 @@ public class TextTests
         Assert.That(string.Join("\n", GetBosses(original).SelectMany(BossTexts.GetAll)), Is.EqualTo(before), "The assets were changed.");
     }
 
+    [Test]
+    public void GeneratedCardTextsAreEnglish()
+    {
+        UseEnglish();
+        Assert.That(CardWords.Describe(new AttackCardEffect { damageType = DamageType.Melee, damage = Fixed(3) }), Is.EqualTo("Melee attack 3."));
+        Assert.That(CardWords.Describe(new HealCardEffect { healing = Fixed(2), targetMode = TargetMode.AllPlayers }), Is.EqualTo("All heroes each regain 2 health."));
+        Assert.That(CardWords.Describe(new DrawCardEffect { cardsToDraw = Fixed(1), targetMode = TargetMode.OnePlayer }), Is.EqualTo("A hero of your choice draws 1 card."));
+        Assert.That(CardWords.Describe(new DrawCardEffect { cardsToDraw = Fixed(-2), targetMode = TargetMode.ActivePlayer }), Is.EqualTo("You put 2 hand cards onto the draw pile."));
+    }
+
+    private static EffectValue Fixed(int number) => new EffectValue { constant = number };
+
     private static List<BossData> GetBosses(CampaignLibrary library) =>
         library.campaigns.SelectMany(campaign => campaign.bosses).Select(entry => entry.boss).Where(boss => boss != null).ToList();
 }

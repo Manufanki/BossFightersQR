@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // A boss made by the players, with everything the editor needs to go on working on it.
@@ -11,6 +12,7 @@ public sealed class CustomBoss
         public string changed = string.Empty;
         public List<BossPicture> pictures = new List<BossPicture>();
         public string boss = string.Empty;
+        public OnlineCopy online = new OnlineCopy();
     }
 
     // Victories refer to the name of a boss, so it must not clash with a boss of the game.
@@ -21,6 +23,9 @@ public sealed class CustomBoss
     // The time of the last change, in a form that can be sorted.
     public string Changed { get; private set; } = string.Empty;
     public List<BossPicture> Pictures { get; private set; } = new List<BossPicture>();
+
+    // What the server has of this boss.
+    public OnlineCopy Online { get; private set; } = new OnlineCopy();
 
     public CustomBoss(string id, BossData data)
     {
@@ -38,7 +43,20 @@ public sealed class CustomBoss
 
     public void MarkChanged() => Changed = DateTime.UtcNow.ToString("s");
 
-    public string Write() => JsonUtility.ToJson(new Saved { changed = Changed, pictures = Pictures, boss = BossFormat.Write(Data) });
+    public string Write() => JsonUtility.ToJson(new Saved { changed = Changed, pictures = Pictures, boss = BossFormat.Write(Data), online = Online });
+
+    // The same for the server, where the pictures have other names.
+    public string WriteForServer(IReadOnlyDictionary<string, string> files) => JsonUtility.ToJson(new Saved
+    {
+        changed = Changed,
+        pictures = UsedPictures.Select(picture => picture.WithFile(picture.file.Length > 0 ? files[picture.file] : string.Empty)).ToList(),
+        boss = BossFormat.Write(Data)
+    });
+
+    // Pictures of states that were deleted stay in the list, so the deletion can be undone.
+    public IEnumerable<BossPicture> UsedPictures => Pictures.Where(picture =>
+        picture.form.Length == 0 && (picture.file.Length > 0 || picture.template.Length > 0)
+        || picture.file.Length > 0 && Data.forms.Any(form => form.name == picture.form));
 
     // Throws a FormatException or an ArgumentException if the text is broken.
     public void Read(string text)
@@ -47,6 +65,15 @@ public sealed class CustomBoss
         BossFormat.Read(saved.boss, Data);
         Changed = saved.changed;
         Pictures = saved.pictures;
+        Online = saved.online;
+    }
+
+    // Undoing a change does not undo an upload.
+    public void ReadEarlier(string text)
+    {
+        OnlineCopy online = Online;
+        Read(text);
+        Online = online;
     }
 }
 
@@ -61,6 +88,25 @@ public class BossPicture
     public string template = string.Empty;
     public PictureCut upright = new PictureCut();
     public PictureCut wide = new PictureCut();
+
+    public BossPicture WithFile(string name) => new BossPicture { form = form, file = name, template = template, upright = upright, wide = wide };
+}
+
+// The version of a boss that everybody can play.
+[Serializable]
+public class OnlineCopy
+{
+    // The time of the last change that was uploaded, or empty.
+    public string changed = string.Empty;
+    // Pictures that are already there, by their names here and there.
+    public List<OnlineFile> files = new List<OnlineFile>();
+}
+
+[Serializable]
+public class OnlineFile
+{
+    public string here = string.Empty;
+    public string there = string.Empty;
 }
 
 // Zoom 1 shows as much as fits into the frame. The position goes from 0 to 1, left to right and top to bottom.

@@ -9,11 +9,11 @@ using UnityEngine.UIElements;
 // a tap opens the choice for it.
 public sealed class BlockEditor
 {
-    private readonly BossDraft _draft;
+    private readonly EditorDraft _draft;
     private readonly EditorSheet _sheet;
     private readonly FieldEditor _fields;
 
-    public BlockEditor(BossDraft draft, EditorSheet sheet, FieldEditor fields)
+    public BlockEditor(EditorDraft draft, EditorSheet sheet, FieldEditor fields)
     {
         _draft = draft;
         _sheet = sheet;
@@ -29,12 +29,12 @@ public sealed class BlockEditor
         EditorParts.Picture(head, "ed-block-art", block.Art);
         VisualElement sentence = EditorParts.Box("ed-sentence", head);
         var target = new FieldTarget(part, refresh);
-        foreach (SentencePart piece in BossWords.GetSentence(part, _draft.Data))
+        foreach (SentencePart piece in BossWords.GetSentence(part, _fields.Boss))
             AddPiece(sentence, target, piece);
         foreach (FieldInfo field in block.Extras.Where(field => BossWords.HasLabel(field) && BossWords.IsUsed(part, field.Name)))
         {
             EditorParts.Text(sentence, "ed-extra", $"{BossWords.GetLabel(field)}:");
-            AddChip(sentence, target, field, BossWords.Describe(part, field, _draft.Data));
+            AddChip(sentence, target, field, BossWords.Describe(part, field, _fields.Boss));
         }
         AddInner(row, part, refresh);
         return head;
@@ -55,7 +55,7 @@ public sealed class BlockEditor
     private void AddChip(VisualElement sentence, FieldTarget target, FieldInfo field, string text)
     {
         Button chip = EditorParts.Button(sentence, text, "ed-chip", () => _fields.Open(target, field), $"chip-{field.Name}");
-        bool isNumber = field.FieldType == typeof(int) || field.FieldType == typeof(float) || field.FieldType == typeof(BossEffectValue);
+        bool isNumber = field.FieldType == typeof(int) || field.FieldType == typeof(float) || field.FieldType == typeof(BossEffectValue) || field.FieldType == typeof(EffectValue);
         chip.EnableInClassList("ed-chip--number", isNumber);
         chip.EnableInClassList("ed-chip--missing", text == BossWords.GetName(StatusEffectType.None));
     }

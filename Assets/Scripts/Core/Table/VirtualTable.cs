@@ -55,6 +55,9 @@ public sealed class VirtualTable : ICardTable
         DrawUp();
     }
 
+    // Before the fight: the hero starts with this card. It counts for the hand limit.
+    public void PutInHand(Player player, CardData card) => this[player].Hand.Add(card);
+
     public static int GetHandLimit(Player player) =>
         player.HasKnownCards ? player.HandLimit : Math.Max(0, DefaultHandLimit - player.HandLimitReduction);
 
