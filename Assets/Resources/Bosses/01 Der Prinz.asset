@@ -36,6 +36,9 @@ MonoBehaviour:
   banner: {fileID: 2800000, guid: a12b7ef7b0f64adcb300b1ef8f77fdf9, type: 3}
   backdrop: {fileID: 2800000, guid: 2a435bba635e4a32adb803ac95191450, type: 3}
   fightPicture: {fileID: 2800000, guid: 130d32d2e04f4e098ce04e8521118bca, type: 3}
+  fightFigure: {fileID: 2800000, guid: 277d00835f54ef2bf2cb9ca29b911620, type: 3}
+  bannerFigure: {fileID: 2800000, guid: 226f91c9587b01bf33bc0e9bad8c2f46, type: 3}
+  bannerBackdrop: {fileID: 2800000, guid: bce6bcdb3011a516b2946ecd2393c41c, type: 3}
   legend: "Er war einmal ein sch\xF6ner Prinz. Dann kam ein Kuss dazwischen, der
     gr\xFCndlich schiefging. Jetzt sitzt er als riesige Kr\xF6te auf seinem Thron
     und nimmt jedem \xFCbel, der ihn schief ansieht."

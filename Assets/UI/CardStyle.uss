@@ -296,6 +296,9 @@
 
 .hand-open .fight-area { bottom: 268px; }
 .hand-open .hero { scale: 0.9; }
+/* With their cards, neighbours need more room than the low screen has. */
+.hand-open .heroes-crowded .hero { scale: 0.7; }
+.wide.hand-open .heroes-crowded .hero { scale: 0.54; }
 
 .hand-header {
     flex-direction: row;
@@ -431,10 +434,10 @@
 /* Phones held sideways: the hand stands between the heroes at the left and the shields. */
 .phone-landscape.hand-open .fight-area { bottom: 0; }
 .phone-landscape.hand-open #turn-banner { visibility: hidden; }
-.phone-landscape.hand-open .hero { scale: 0.74; }
+.phone-landscape.hand-open .hero, .phone-landscape.hand-open .heroes-crowded .hero { scale: 0.74; }
 
 .phone-landscape .hand-panel {
-    left: 94px;
+    left: 112px;
     right: 354px;
     bottom: 86px;
     border-width: 3px;

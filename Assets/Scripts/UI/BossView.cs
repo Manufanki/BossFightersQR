@@ -5,9 +5,10 @@ using UnityEngine.UIElements;
 public sealed class BossView : HudView
 {
     private readonly HitClock _hits;
-    private readonly BossHealthBar _bar;
+    private readonly HealthBar _bar;
     private readonly VisualElement _barElement;
     private readonly Label _hpLabel;
+    private readonly VisualElement _numbers;
     private int _shownHP;
     private readonly VisualElement _poison;
     private readonly Label _poisonLabel;
@@ -18,7 +19,8 @@ public sealed class BossView : HudView
         BossController boss = session.Boss;
         _hpLabel = root.Q<Label>("hp-label");
         _barElement = root.Q("boss-health-bar");
-        _bar = new BossHealthBar(_barElement);
+        _bar = new HealthBar(_barElement);
+        _numbers = root.Q("boss-numbers");
         _poison = root.Q("boss-poison");
         _poisonLabel = root.Q<Label>("poison-label");
 
@@ -34,6 +36,7 @@ public sealed class BossView : HudView
         Bind(() => boss.OnPoisonTokensChanged += ShowPoison, () => boss.OnPoisonTokensChanged -= ShowPoison);
         Bind(() => boss.OnSecretsChanged += ShowHP, () => boss.OnSecretsChanged -= ShowHP);
         Bind(() => _bar.Reset(GetShare(boss.CurrentHP, boss.MaxHP)), _bar.Dispose);
+        Bind(() => { }, _numbers.Clear);
         _shownHP = boss.CurrentHP;
         ShowHP();
         ShowPoison(boss.PoisonTokens);
@@ -45,9 +48,10 @@ public sealed class BossView : HudView
             element.style.backgroundImage = new StyleBackground(picture);
     }
 
-    // Number and bar change when the attack hits.
+    // The number pops up when the attack hits; the bar follows.
     private void HandleHPChanged(int hp, int maxHP) => _bar.Change(GetShare(hp, maxHP), _hits.Delay, () =>
     {
+        ChangeNumber.Show(_numbers, hp - _shownHP);
         _shownHP = hp;
         ShowHP();
     });

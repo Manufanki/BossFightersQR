@@ -448,6 +448,46 @@ public class VirtualCardTests
         Assert.That(HeroDeck.Build(old, all, 0).Count, Is.EqualTo(20));
     }
 
+    // Ranks 2 and 3 are new: their loot and items, but nothing the group already had.
+    [Test]
+    public void AHigherRankBringsNewLootToChooseFrom()
+    {
+        CardData Loot(string name, int stars)
+        {
+            CardData card = Attack(name);
+            card.lootStars = stars;
+            return card;
+        }
+        CardData item = Item("Trank");
+        item.fromRank = 2;
+        CardData[] cards = { Loot("C", 3), Loot("B", 2), Loot("A", 2), Loot("Alt", 1), Loot("Später", 4), item, Attack("Aktion") };
+        var members = new[] { new PartyMember(), new PartyMember() };
+        int saves = 0;
+        var loot = new VictoryLoot(cards, 1, 3, members, _ => saves++);
+
+        Assert.That(loot.Cards.Select(card => card.name), Is.EqualTo(new[] { "A", "B", "C" }));
+        Assert.That(loot.Stars, Is.EqualTo(new[] { 2, 3 }));
+        Assert.That(loot.Items, Is.EqualTo(new[] { item }));
+        Assert.That(loot.CanChoose, Is.True);
+
+        Assert.That(loot.Choose(members[0], loot.Cards[0]), Is.True);
+        Assert.That(loot.Choose(members[1], loot.Cards[0]), Is.False, "There is only one copy.");
+        Assert.That(loot.Choose(members[0], loot.Cards[1]), Is.True);
+        Assert.That(members[0].loot, Is.EqualTo(new[] { "B" }), "Only one card per star.");
+        Assert.That(loot.Choose(members[0], cards[3]), Is.False, "This card is not new.");
+        Assert.That(loot.CountChosen(members[0]), Is.EqualTo(1));
+        Assert.That(saves, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void WithoutANewRankThereIsNoLoot()
+    {
+        CardData card = Attack("A");
+        card.lootStars = 1;
+        Assert.That(new VictoryLoot(new[] { card }, 1, 1, null, null).IsEmpty, Is.True);
+        Assert.That(new VictoryLoot(new[] { card }, 0, 1, null, null).CanChoose, Is.False, "Printed cards are chosen from the box.");
+    }
+
     // Online every player decides for themselves.
     [Test]
     public void HeroesWithPrintedCardsPlayAtTheSameTable()

@@ -136,7 +136,7 @@ public class BossWidgetSceneTests
     private IEnumerator CheckLayout(string name)
     {
         yield return Wait();
-        string[] others = { "boss-health-bar", "camera-panel", "melee-shield-icon", "magic-shield-icon", "hero", "round-panel", "boss-health", "boss-poison", "report-defeat-button", "settings-button" };
+        string[] others = { "boss-health-bar", "camera-panel", "melee-shield-icon", "magic-shield-icon", "hero", "hero-hand", "round-panel", "boss-health", "boss-poison", "report-defeat-button", "settings-button" };
         VisualElement[] widgets = Root.Query(className: "boss-widget").ToList().Where(widget => widget.resolvedStyle.display == DisplayStyle.Flex).ToArray();
         Assert.That(widgets, Is.Not.Empty);
         Rect screen = Root.worldBound;

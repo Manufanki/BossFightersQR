@@ -62,7 +62,13 @@
     border-top-color: rgb(238, 92, 116);
 }
 
-/* What the last hit took away. BossHealthBar moves the left edge first, then the right one. */
+.health-bar-fill--growing {
+    transition-property: width;
+    transition-duration: 0.6s;
+    transition-timing-function: ease-in-out;
+}
+
+/* What the last hit took away. HealthBar moves the left edge first, then the right one. */
 .health-bar-loss {
     position: absolute;
     top: 0;
@@ -162,6 +168,48 @@
     margin-left: -17px;
     margin-top: -17px;
     background-image: url("Art/attack-plus.png");
+}
+
+/* Lost health and healing as a large number above the boss. ChangeNumber sets the classes. */
+.boss-numbers {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 21%;
+    height: 0;
+    align-items: center;
+}
+
+.change-number {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 120px;
+    opacity: 0;
+    scale: 0.2;
+    -unity-text-align: middle-center;
+    -unity-text-outline-width: 4px;
+    -unity-text-outline-color: rgb(255, 255, 255);
+    text-shadow: 3px 5px 6px rgba(0, 0, 0, 0.9);
+}
+
+.change-number--damage { color: rgb(226, 24, 44); }
+.change-number--healing { color: rgb(38, 176, 62); }
+
+.change-number--shown {
+    opacity: 1;
+    scale: 1;
+    transition-property: scale, opacity;
+    transition-duration: 0.35s, 0.1s;
+    transition-timing-function: ease-out-back, linear;
+}
+
+.change-number--gone {
+    opacity: 0;
+    translate: 0 -60px;
+    transition-property: translate, opacity;
+    transition-duration: 0.5s;
+    transition-timing-function: ease-in;
 }
 
 /* Form, parts and counters of the boss, between the heroes at the sides */
@@ -708,20 +756,105 @@
     white-space: nowrap;
 }
 
+/* The health of the hero, a small bar like that of the boss */
 .hero-vitals {
     position: absolute;
-    left: -4px;
-    right: -4px;
-    bottom: -4px;
-    min-height: 24px;
+    left: -6px;
+    right: -6px;
+    bottom: -5px;
+    height: 24px;
     margin: 0;
     padding: 0;
-    font-size: 12px;
-    color: rgb(255, 255, 255);
-    background-color: rgba(120, 24, 40, 0.92);
-    border-width: 1px;
-    border-color: rgb(214, 96, 110);
+    background-color: rgb(22, 21, 14);
+    border-width: 2px;
+    border-color: rgb(158, 150, 142);
     border-radius: 8px;
+    overflow: hidden;
+}
+
+.hero-vitals .health-bar-fill { border-top-width: 3px; }
+
+.hero-health-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: rgb(255, 255, 255);
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(14, 20, 18);
+    -unity-text-align: middle-center;
+}
+
+/* Lost health and healing of the hero, over the portrait */
+.hero-numbers {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 0;
+    align-items: center;
+}
+
+.hero-numbers .change-number { font-size: 54px; -unity-text-outline-width: 2.5px; }
+
+/* The hand beside the attack. On both sides it is at the upper end, where there is more room. */
+.hero-hand {
+    position: absolute;
+    left: -48px;
+    top: 14px;
+    width: 48px;
+    height: 72px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    transition-property: scale;
+    transition-duration: 0.1s;
+}
+
+.hero-hand:active { scale: 0.9; }
+
+.hero-seat-4 .hero-hand, .hero-seat-5 .hero-hand, .hero-seat-6 .hero-hand { left: auto; right: -48px; }
+
+/* On wide screens three heroes need the whole height, so the hand stands at the corner towards the boss and
+   towards the middle of the screen, and the tokens move aside. */
+.wide .hero-hand { left: 0; top: -40px; height: 48px; }
+.wide .hero-seat-0 .hero-hand { left: -48px; top: 14px; height: 72px; }
+.wide .hero-seat-3 .hero-hand, .wide .hero-seat-6 .hero-hand { left: auto; right: 0; }
+.wide .hero-seat-4 .hero-hand, .wide .hero-seat-5 .hero-hand { left: 0; right: auto; }
+.wide .hero-tokens { padding-left: 50px; }
+.wide .hero-seat-0 .hero-tokens { padding-left: 0; }
+.wide .hero-seat-3 .hero-tokens, .wide .hero-seat-6 .hero-tokens { padding-left: 0; padding-right: 50px; }
+
+.wide .banner { padding: 8px 150px; }
+
+.hero-hand-icon {
+    width: 46px;
+    height: 37px;
+    background-image: url("Art/hand-cards.png");
+    background-size: contain;
+}
+
+.hero-hand-count {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 4px;
+    margin: 0;
+    padding: 0;
+    font-size: 24px;
+    color: rgb(255, 255, 255);
+    -unity-text-outline-width: 2px;
+    -unity-text-outline-color: rgb(20, 14, 12);
+    -unity-text-align: middle-center;
 }
 
 /* Round and boss health in the lower corners */

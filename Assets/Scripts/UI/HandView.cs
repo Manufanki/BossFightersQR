@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine.UIElements;
 
 // The virtual cards of one hero: hand, draw pile and the items of the group. It opens with a tap on
-// a hero, follows the hero whose turn it is and stays open until it is minimized.
+// the cards beside a hero, follows the hero whose turn it is and stays open until it is minimized.
 public sealed class HandView : HudView
 {
     private const string OpenClass = "hand-open";
@@ -21,7 +21,7 @@ public sealed class HandView : HudView
     private readonly Label _obstacle;
     private readonly Button _playButton;
 
-    // The hero whose tile was tapped, until the next turn. Null: the hero whose turn it is.
+    // The hero whose cards were tapped, until the next turn. Null: the hero whose turn it is.
     private Player _viewed;
     private bool _isOpen;
     private int _shownOwn;

@@ -316,6 +316,9 @@ public class MenuSceneTests
         // Every hero on their own, because the container of the heroes covers the whole screen.
         AssertFits(_root.Q("player-row").Children().Concat(new[] { "camera-panel", "melee-shield-icon", "magic-shield-icon",
             "round-panel", "report-defeat-button", "boss-health", "settings-button" }.Select(name => _root.Q(name))).ToArray());
+        AssertFits(_root.Query("hero-hand").ToList().Concat(new[] { "round-panel", "report-defeat-button", "boss-health",
+            "settings-button" }.Select(name => _root.Q(name))).ToArray());
+        Assert.That(_root.Q("hero-hand").Q<Label>().text, Is.EqualTo(session.Players[0].HandLimit.ToString()));
     }
 
     [UnityTest]
@@ -372,15 +375,18 @@ public class MenuSceneTests
     }
 
     [UnityTest]
-    public IEnumerator TheHandOpensWithATapOnTheHero()
+    public IEnumerator TheHandOpensWithATapOnTheCardsBesideTheHero()
     {
         yield return StartVirtualFight(2);
         GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
         Player first = session.Players[0], second = session.Players[1];
         yield return ReachAction(session);
-        Assert.That(IsVisible("hand-panel"), Is.False);
-
         yield return TapHero(1);
+        Assert.That(IsVisible("hand-panel"), Is.False, "A tap on the hero only chooses them.");
+        Assert.That(_root.Query("hero-hand").ToList().Select(hand => hand.Q<Label>().text),
+            Is.EqualTo(session.Players.Select(player => session.Table[player].Hand.Count.ToString())));
+
+        yield return TapHand(1);
         Assert.That(IsVisible("hand-panel"), Is.True);
         Assert.That(_root.Q<Label>("hand-title").text, Does.StartWith(second.DisplayName));
         Assert.That(Tiles("hand-cards").Select(tile => tile.Card), Is.EqualTo(session.Table[second].Hand));
@@ -390,7 +396,7 @@ public class MenuSceneTests
         yield return Click("hand-minimize-button");
         Assert.That(IsVisible("hand-panel"), Is.False);
 
-        yield return TapHero(0);
+        yield return TapHand(0);
         Assert.That(_root.Q<Label>("draw-pile-count").text, Is.EqualTo(session.Table[first].DrawPile.Count.ToString()));
         CardView playable = Tiles("hand-cards").First(tile => session.Table.FindObstacle(tile.Card) == null);
         yield return Click(playable);
@@ -398,6 +404,70 @@ public class MenuSceneTests
         yield return Click("card-popup-play");
         Assert.That(IsVisible("card-popup"), Is.False);
         Assert.That(session.Table[first].Hand, Has.None.SameAs(playable.Card));
+        Assert.That(_root.Q("hero-hand").Q<Label>().text, Is.EqualTo(session.Table[first].Hand.Count.ToString()));
+    }
+
+    // The boss falls, the chest appears, and the heroes take their new cards out of it.
+    [UnityTest]
+    public IEnumerator AVictoryBringsAChestWithNewCards(
+        [Values("390x844", "360x640", "844x390", "1024x768")] string size, [Values] bool virtualCards)
+    {
+        int[] parts = size.Split('x').Select(int.Parse).ToArray();
+        var groups = new GroupStore();
+        HeroGroup group = groups.Create();
+        Party party = SeatHeroes(3);
+        group.members = party.Members.ToList();
+        groups.Save();
+        CardData[] cards = Resources.LoadAll<CardData>("Cards");
+        GameScenes.OpenFight(new FightRequest
+        {
+            Party = party,
+            GroupId = group.id,
+            HeroCards = new HeroCardRegistry(Resources.LoadAll<HeroCardData>("HeroCards")),
+            Decks = virtualCards ? party.Members.Select(member => (IReadOnlyList<CardData>)HeroDeck.Build(member, cards, 0)).ToList() : null,
+            Boss = Resources.Load<BossData>("Bosses/01 Der Prinz")
+        });
+        yield return null;
+        yield return WaitForScene(GameScenes.Fight);
+        Object.FindAnyObjectByType<PanelRenderer>().panelSettings.targetTexture = new RenderTexture(parts[0], parts[1], 24);
+        GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
+        yield return Wait(5);
+        session.Boss.LoseHP(session.Boss.CurrentHP);
+        Assert.That(session.Outcome, Is.EqualTo(GameOutcome.Victory));
+        Assert.That(new GroupStore().Find(group.id).rank, Is.EqualTo(1));
+
+        for (float end = Time.realtimeSinceStartup + 10; !IsVisible("loot-window") && Time.realtimeSinceStartup < end;)
+            yield return null;
+        // It falls from above and bounces.
+        for (float end = Time.realtimeSinceStartup + 5; _root.Q("loot-chest-picture").resolvedStyle.translate.y != 0 && Time.realtimeSinceStartup < end;)
+            yield return null;
+        AssertOnScreen(_root.Q("loot-title"), "loot-title");
+        AssertOnScreen(_root.Q("loot-chest-picture"), "loot-chest-picture");
+        AssertOnScreen(_root.Q("loot-hint"), "loot-hint");
+        yield return Click("loot-chest");
+        for (float end = Time.realtimeSinceStartup + 5; !IsVisible("loot-content") && Time.realtimeSinceStartup < end;)
+            yield return null;
+        yield return new WaitForSecondsRealtime(1.5f);
+
+        List<CardView> tiles = Tiles("loot-cards");
+        Assert.That(tiles.Count(tile => tile.Card.lootStars == 1), Is.EqualTo(5));
+        Assert.That(tiles.Select(tile => tile.ClassListContains("card--in-chest")), Has.None.True);
+        AssertOnScreen(_root.Q("loot-done-button"), "loot-done-button");
+        Assert.That(_root.Q("loot-scroll").worldBound.height, Is.GreaterThan(150), "Not even one card is visible.");
+        Assert.That(IsVisible("loot-heroes"), Is.EqualTo(virtualCards));
+        if (!virtualCards)
+            yield break;
+
+        AssertFits("loot-title", "loot-text", "loot-heroes", "loot-scroll", "loot-done-button");
+        yield return Click(tiles[1]);
+        Assert.That(tiles[1].IsSelected, Is.True);
+        yield return Click(_root.Q("loot-heroes")[1]);
+        Assert.That(tiles[1].IsSelected, Is.False, "It belongs to the first hero.");
+        yield return Click(tiles[1]);
+        yield return Click(tiles[2]);
+        List<PartyMember> saved = new GroupStore().Find(group.id).members;
+        Assert.That(saved[0].loot, Is.EqualTo(new[] { tiles[1].Card.name }));
+        Assert.That(saved[1].loot, Is.EqualTo(new[] { tiles[2].Card.name }));
     }
 
     [UnityTest]
@@ -406,7 +476,7 @@ public class MenuSceneTests
         yield return StartVirtualFight(2);
         GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
         yield return ReachAction(session);
-        yield return TapHero(0);
+        yield return TapHand(0);
         yield return Click("skip-action-button");
         yield return Wait(3);
         Assert.That(session.CurrentPlayer, Is.SameAs(session.Players[1]));
@@ -457,10 +527,11 @@ public class MenuSceneTests
         yield return Wait(5);
         GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
         yield return ReachAction(session);
-        yield return TapHero(0);
+        yield return TapHand(0);
         yield return Wait(5);
         AssertFits("hand-panel", "melee-shield-icon", "magic-shield-icon", "report-defeat-button", "settings-button");
         AssertFits("draw-pile", "discard-count", "hand-cards", "hand-minimize-button", "hand-actions");
+        AssertFits(_root.Query("hero-hand").ToList().Append(_root.Q("hand-panel")).ToArray());
         foreach (string name in new[] { "draw-pile", "discard-count", "hand-cards", "hand-minimize-button", "hand-actions" })
             AssertInside(_root.Q("hand-panel"), _root.Q(name));
         foreach (CardView tile in Tiles("hand-cards"))
@@ -644,6 +715,8 @@ public class MenuSceneTests
         }
         yield return null;
     }
+
+    private IEnumerator TapHand(int index) => Click(_root.Query("hero-hand").AtIndex(index));
 
     private void AssertFits(params string[] names) => AssertFits(names.Select(name => _root.Q(name)).ToArray());
 

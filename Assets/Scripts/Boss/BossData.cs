@@ -30,6 +30,12 @@ public class BossData : ScriptableObject
     public Texture2D backdrop;
     [Tooltip("Upright picture of the boss, shown during the fight. Without it, the backdrop is used.")]
     public Texture2D fightPicture;
+    [Tooltip("The boss alone, exactly where the fight picture has it. It falls out of the picture when the boss is defeated. Without it, the whole picture falls.")]
+    public Texture2D fightFigure;
+    [Tooltip("The same for the banner.")]
+    public Texture2D bannerFigure;
+    [Tooltip("The banner without the boss.")]
+    public Texture2D bannerBackdrop;
     [TextArea(3, 10)] public string legend;
     [TextArea(3, 10)] public string tips;
     [TextArea(3, 10)] public string abilities;

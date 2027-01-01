@@ -11,6 +11,12 @@
     bottom: 77px;
 }
 
+.boss-defeated .boss-slot {
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.5s;
+}
+
 .wide .boss-slot--below-name { align-items: flex-start; }
 .wide .boss-slot--corner { left: 120px; bottom: 24px; }
 

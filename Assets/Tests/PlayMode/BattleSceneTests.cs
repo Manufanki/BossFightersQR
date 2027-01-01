@@ -89,7 +89,13 @@ public class BattleSceneTests
         // The number changes when the last blow lands.
         yield return new WaitForSecondsRealtime(1);
         Assert.That(_root.Q<Label>("hp-label").text, Is.EqualTo("0"));
+        Assert.That(_root.Q("message-popup").resolvedStyle.visibility, Is.EqualTo(Visibility.Hidden), "The boss falls first.");
+        yield return new WaitForSecondsRealtime(2);
+        Assert.That(_root.Q("boss-figures").ClassListContains("boss-figures--gone"), Is.True);
+        yield return new WaitForSecondsRealtime(3);
         Assert.That(IsVisible("message-popup"), Is.True);
+        Assert.That(_root.Q("message-popup").resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
+        Assert.That(IsVisible("loot-window"), Is.False, "Without a group there is no loot.");
         Assert.That(IsVisible("turn-banner"), Is.False);
 
         Click(_root.Q<Button>("close-message-popup-button"));
@@ -156,8 +162,49 @@ public class BattleSceneTests
         Assert.That(loss.layout.width, Is.EqualTo(0).Within(1));
 
         boss.Heal(boss.MaxHP);
-        yield return new WaitForSecondsRealtime(0.5f);
+        yield return new WaitForSecondsRealtime(0.2f);
+        Assert.That(fill.layout.width, Is.EqualTo(full * share).Within(1), "The bar grew before the number was shown.");
+        yield return new WaitForSecondsRealtime(1.5f);
         Assert.That(fill.layout.width, Is.EqualTo(full).Within(1));
+    }
+
+    // Red for lost health, green for healing, over the boss and over the hero.
+    [UnityTest]
+    public IEnumerator EveryChangeOfHealthPopsUpAsANumber()
+    {
+        BossController boss = _session.Boss;
+        _session.Heroes.SetAutomatic(true);
+        Player player = _session.Players[0];
+        yield return null;
+        VisualElement hero = _root.Q("hero"), fill = hero.Q(className: "health-bar-fill");
+        float full = hero.Q("hero-vitals").contentRect.width;
+
+        boss.LoseHP(7);
+        _session.Heroes.Damage(player, 6);
+        yield return new WaitForSecondsRealtime(0.5f);
+        foreach ((string layer, string text) in new[] { ("boss-numbers", "-7"), ("hero-numbers", "-6") })
+        {
+            Label number = _root.Q(layer).Q<Label>("change-number");
+            Assert.That(number.text, Is.EqualTo(text));
+            Assert.That(number.ClassListContains("change-number--damage"), Is.True);
+            Assert.That(number.resolvedStyle.opacity, Is.EqualTo(1).Within(0.05f));
+        }
+        Assert.That(fill.layout.width, Is.EqualTo(full).Within(1), "The bar shrinks after the number.");
+
+        yield return new WaitForSecondsRealtime(2);
+        Assert.That(_root.Q("boss-numbers").childCount + _root.Q("hero-numbers").childCount, Is.Zero);
+        Assert.That(fill.layout.width, Is.EqualTo(full * player.Health / player.MaxHealth).Within(1));
+
+        boss.Heal(3);
+        _session.Heroes.Heal(player, 2);
+        yield return null;
+        yield return null;
+        foreach ((string layer, string text) in new[] { ("boss-numbers", "+3"), ("hero-numbers", "+2") })
+        {
+            Label number = _root.Q(layer).Q<Label>("change-number");
+            Assert.That(number.text, Is.EqualTo(text));
+            Assert.That(number.ClassListContains("change-number--healing"), Is.True);
+        }
     }
 
     [UnityTest]
@@ -292,7 +339,9 @@ public class BattleSceneTests
         Click(_root.Q<Button>("close-settings-button"));
         yield return null;
         Assert.That(IsVisible("settings-popup"), Is.False);
-        Assert.That(vitals.text, Is.EqualTo("25 / 25"));
+        Label health = vitals.Q<Label>();
+        Assert.That(health.text, Is.EqualTo("25 / 25"));
+        Assert.That(_root.Q("hero-numbers").childCount, Is.Zero, "A new starting health is no healing.");
 
         Click(vitals);
         yield return null;
@@ -303,7 +352,7 @@ public class BattleSceneTests
         yield return null;
         Assert.That(IsVisible("hero-editor-popup"), Is.False);
         Assert.That(player.Health, Is.EqualTo(24));
-        Assert.That(vitals.text, Is.EqualTo("24 / 25"));
+        Assert.That(health.text, Is.EqualTo("24 / 25"));
         VisualElement tokens = _root.Q("hero-tokens");
         Assert.That(tokens.childCount, Is.EqualTo(1));
         Assert.That(tokens[0].ClassListContains("art-status-poison"), Is.True);

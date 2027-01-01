@@ -91,6 +91,53 @@ public class OnlineTests
             Assert.That(lobby.State.Group.members.Select(member => member.loot.Count), Is.EqualTo(new[] { 1, 0 }));
     }
 
+    // The group had rank 2, so the chest of a boss with rank 3 has one star.
+    [Test]
+    public void EverybodyChoosesLootForTheirOwnHeroes()
+    {
+        PartyMember carl = Hero(5, "Carl", HeroType.Dwarf, ClassType.Rogue);
+        carl.usesPrintedCards = true;
+        OnlineLobby founder = Found(Hero(1, "Anna", HeroType.Elf, ClassType.Mage), Hero(4, "Ben", HeroType.Troll, ClassType.Warrior), carl);
+        OnlineLobby guest = Join("guest", founder.Code);
+        Send(guest, LobbyEntryKind.Claim, new LobbySeat { seat = 4 });
+        Send(founder, LobbyEntryKind.Start, new LobbyFightStart { boss = "Boss", bossRank = 3 });
+
+        CardData Loot(string name)
+        {
+            var card = ScriptableObject.CreateInstance<CardData>();
+            card.name = card.cardName = name;
+            card.lootStars = 3;
+            return card;
+        }
+        CardData[] cards = { Loot("A"), Loot("B") };
+        VictoryLoot Open(OnlineLobby lobby)
+        {
+            VictoryLoot loot = OnlineLoot.Create(cards, lobby, lobby.State.Fight);
+            lobby.Send(LobbyEntryKind.Finish, new LobbyFightEnd { fight = lobby.State.Fight.Id, isVictory = true });
+            return loot;
+        }
+        VictoryLoot annas = Open(founder), bens = Open(guest);
+        Assert.That(annas.Members.Select(member => member.name), Is.EqualTo(new[] { "Anna" }), "Carl takes printed cards from the box.");
+        Assert.That(bens.Members.Select(member => member.name), Is.EqualTo(new[] { "Ben" }));
+
+        // Both want the same card at once.
+        Assert.That(annas.Choose(annas.Members[0], cards[0]), Is.True);
+        Assert.That(bens.Choose(bens.Members[0], cards[0]), Is.True);
+        Wait();
+        annas.Update();
+        bens.Update();
+        Assert.That(annas.CountChosen(annas.Members[0]), Is.EqualTo(1));
+        Assert.That(bens.CountChosen(bens.Members[0]), Is.EqualTo(0), "Anna was faster.");
+        Assert.That(bens.Choose(bens.Members[0], cards[0]), Is.False);
+        Assert.That(bens.Choose(bens.Members[0], cards[1]), Is.True);
+        Wait();
+        foreach (OnlineLobby lobby in _lobbies)
+        {
+            Assert.That(lobby.State.Group.rank, Is.EqualTo(3));
+            Assert.That(lobby.State.Group.members.SelectMany(member => member.loot), Is.EqualTo(new[] { "A", "B" }));
+        }
+    }
+
     [Test]
     public void AnUnknownCodeIsReported()
     {
