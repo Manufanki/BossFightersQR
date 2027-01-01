@@ -62,7 +62,8 @@ public sealed class BossInfoScreen : MenuScreen
         BindClick(root.Q<Button>("start-fight-button"), () => onStart(_campaign, _boss, _difficulty));
     }
 
-    public void Refresh(CampaignData campaign, BossData boss)
+    // In a campaign of the players only the victories there count.
+    public void Refresh(CampaignData campaign, BossData boss, CampaignRun run = null, int stage = 0)
     {
         _campaign = campaign;
         _boss = boss;
@@ -74,7 +75,7 @@ public sealed class BossInfoScreen : MenuScreen
         _enrageRound.text = boss.enrageRound.ToString();
         SetVisible(_enrage, boss.enrageRound > 0);
 
-        Difficulty? victory = _groups.Active?.GetBestVictory(boss);
+        Difficulty? victory = run != null ? run.Progress.GetBestVictory(run.Plan.stages[stage]) : _groups.Active?.GetBestVictory(boss);
         _victory.text = victory.HasValue ? Texts.Format($"Besiegt: {HeroCatalog.GetName(victory.Value)}") : Texts.Get("Noch nicht besiegt");
 
         SetVisible(_victory, !isNew);

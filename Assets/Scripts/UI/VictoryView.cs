@@ -60,7 +60,10 @@ public sealed class VictoryView : HudView
         Bind(() => { }, _confetti.Dispose);
         Bind(() => { }, Stop);
         BindClick(_chest, OpenChest);
-        BindClick(root.Q<Button>("loot-done-button"), GameScenes.OpenMenu);
+        Button done = root.Q<Button>("loot-done-button");
+        BindClick(done, GameScenes.OpenMenu);
+        if (FightRequest.Current?.Run != null && !FightRequest.Current.IsTrial)
+            done.text = Texts.Get("Weiter mit der Geschichte");
         // Online the others choose at the same time.
         Bind(() => control.OnChanged += HandleOthers, () => control.OnChanged -= HandleOthers);
         Bind(() => session.OnGameEnded += HandleGameEnded, () => session.OnGameEnded -= HandleGameEnded);
@@ -169,6 +172,8 @@ public sealed class VictoryView : HudView
         _title.text = _loot.Cards.Count > 0 ? Texts.Get("Neue Beute!") : Texts.Get("Neue Gegenstände!");
         bool hasOneStar = _loot.Stars.Count == 1;
         _text.text = _loot.Cards.Count == 0 ? Texts.Get("Diese Gegenstände gehören ab jetzt eurer Gruppe.")
+            : _loot.CardsPerHero == 1 ? Texts.Get("Jeder Held darf 1 dieser Karten in sein Deck nehmen.")
+            : _loot.CardsPerHero > 1 ? Texts.Format($"Jeder Held darf {_loot.CardsPerHero} dieser Karten in sein Deck nehmen.")
             : !_loot.CanChoose ? Texts.Get("Diese Karten dürft ihr ab jetzt in eure Decks nehmen.")
             : hasOneStar ? Texts.Get("Jeder Held darf 1 dieser Karten in sein Deck nehmen.")
             : Texts.Get("Jeder Held darf 1 Karte pro Stern in sein Deck nehmen.");
@@ -245,7 +250,7 @@ public sealed class VictoryView : HudView
         foreach (HeroTab tab in _tabs)
         {
             int chosen = _loot.CountChosen(tab.Member);
-            tab.Show($"{chosen}/{_loot.Stars.Count}", chosen == _loot.Stars.Count, tab.Member == _member);
+            tab.Show($"{chosen}/{_loot.MostPerHero}", chosen == _loot.MostPerHero, tab.Member == _member);
         }
     }
 

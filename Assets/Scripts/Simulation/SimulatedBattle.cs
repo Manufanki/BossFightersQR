@@ -75,7 +75,8 @@ public sealed class SimulatedBattle
             Boss = setup.Boss,
             Difficulty = setup.Difficulty,
             Players = seats.Select(seat => seat.Player).ToList(),
-            Cards = library.All,
+            // Loot can also be made by players.
+            Cards = library.All.Union(loot.SelectMany(cards => cards)).ToList(),
             Curses = library.Curses,
             TrackHeroes = true,
             CardTable = _table,

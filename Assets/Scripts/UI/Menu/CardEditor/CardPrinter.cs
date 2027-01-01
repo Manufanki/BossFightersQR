@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -17,6 +18,12 @@ public sealed class CardPrinter : MonoBehaviour
     private PanelRenderer _renderer;
     private RenderTexture _texture;
     private VisualElement _root;
+    // One after the other on the same panel.
+    private readonly Queue<CustomCard> _waiting = new Queue<CustomCard>();
+    private readonly List<CardPdf.Picture> _fronts = new List<CardPdf.Picture>();
+    private readonly List<string> _codes = new List<string>();
+    private CardPictures _pictures;
+    private bool _isSheet;
     private CustomCard _card;
     private Texture2D _picture;
     private Action<byte[]> _onDone;
@@ -62,15 +69,32 @@ public sealed class CardPrinter : MonoBehaviour
     }
 
     // Takes a few frames. A second request while one is running replaces it.
-    public void Print(CustomCard card, CardPictures pictures, Action<byte[]> onDone)
+    public void Print(CustomCard card, CardPictures pictures, Action<byte[]> onDone) => Print(new[] { card }, pictures, false, onDone);
+
+    // All cards on as few sheets as possible.
+    public void PrintSheets(IReadOnlyList<CustomCard> cards, CardPictures pictures, Action<byte[]> onDone) => Print(cards, pictures, true, onDone);
+
+    private void Print(IReadOnlyList<CustomCard> cards, CardPictures pictures, bool isSheet, Action<byte[]> onDone)
     {
         Clean();
-        _card = card;
-        _picture = pictures.CreateForPrint(card);
+        foreach (CustomCard card in cards)
+            _waiting.Enqueue(card);
+        _pictures = pictures;
+        _isSheet = isSheet;
         _onDone = onDone;
         _texture = new RenderTexture(Width, Height, 24);
         GetComponent<PanelRenderer>().panelSettings.targetTexture = _texture;
+        TakeNext();
         gameObject.SetActive(true);
+    }
+
+    private void TakeNext()
+    {
+        if (_picture != null)
+            Destroy(_picture);
+        _card = _waiting.Dequeue();
+        _picture = _pictures.CreateForPrint(_card);
+        _text = null;
     }
 
     private void Update()
@@ -91,10 +115,18 @@ public sealed class CardPrinter : MonoBehaviour
         if (--_framesLeft > 0)
             return;
 
-        var back = Resources.Load<TextAsset>("Print/card-back");
-        byte[] pdf = CardPdf.Write(new CardPdf.Picture { Jpeg = ReadTexture(), Width = Width, Height = Height },
-            new CardPdf.Picture { Jpeg = back.bytes, Width = Width, Height = Height }, _card.Code);
-        Resources.UnloadAsset(back);
+        _fronts.Add(new CardPdf.Picture { Jpeg = ReadTexture(), Width = Width, Height = Height });
+        _codes.Add(_card.Code);
+        if (_waiting.Count > 0)
+        {
+            TakeNext();
+            return;
+        }
+
+        var file = Resources.Load<TextAsset>("Print/card-back");
+        var back = new CardPdf.Picture { Jpeg = file.bytes, Width = Width, Height = Height };
+        byte[] pdf = _isSheet ? CardPdf.WriteSheets(_fronts, _codes, back) : CardPdf.Write(_fronts[0], back, _codes[0]);
+        Resources.UnloadAsset(file);
         Action<byte[]> onDone = _onDone;
         Clean();
         gameObject.SetActive(false);
@@ -137,6 +169,10 @@ public sealed class CardPrinter : MonoBehaviour
     private void Clean()
     {
         _root?.Clear();
+        _waiting.Clear();
+        _fronts.Clear();
+        _codes.Clear();
+        _pictures = null;
         _text = null;
         _card = null;
         _onDone = null;

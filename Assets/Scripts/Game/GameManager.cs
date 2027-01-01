@@ -55,7 +55,7 @@ public class GameManager : MonoBehaviour
     private VirtualTable CreateTable(FightRequest request, IReadOnlyList<CardData> cards, IRandom random)
     {
         CardData test = request.TestCard;
-        var table = new VirtualTable(players, request.Decks, test != null && test.isItem ? cards.Append(test).ToList() : cards, request.Rank, random);
+        var table = new VirtualTable(players, request.Decks, test != null && test.isItem ? cards.Append(test).ToList() : cards, request.Rank, random, request.Run?.Items);
         if (test != null && !test.isItem)
             table.PutInHand(table.Seats[0].Player, test);
         return table;
@@ -83,7 +83,7 @@ public class GameManager : MonoBehaviour
         foreach (Player player in players.Where(player => !player.HasKnownCards))
             player.SetMaxHealth(Settings.GetStartHealth(player.PlayerNumber));
 
-        IReadOnlyList<CardData> cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
+        IReadOnlyList<CardData> cards = request?.Run != null ? request.Run.AllCards : cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
         var random = new SystemRandom();
         var session = new GameSession(new GameSetup
         {
@@ -127,9 +127,16 @@ public class GameManager : MonoBehaviour
 
     private void RecordVictory(FightRequest request, IReadOnlyList<CardData> cards)
     {
+        request.IsWon = true;
         // A random monster is gone after the next one, so nobody has to remember the victory.
         if (request.IsTrial || QuickMonster.Is(request.Boss))
             return;
+
+        if (request.Run != null)
+        {
+            Loot = request.Run.RecordVictory(request.Stage, request.Difficulty, UsesVirtualCards);
+            return;
+        }
 
         var groups = new GroupStore();
         HeroGroup group = groups.Find(request.GroupId);

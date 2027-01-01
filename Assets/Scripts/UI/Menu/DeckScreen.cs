@@ -7,7 +7,8 @@ using UnityEngine.UIElements;
 // or takes it out; the rules are in HeroDeck.
 public sealed class DeckScreen : MenuScreen
 {
-    private readonly IReadOnlyList<CardData> _cards;
+    private readonly IReadOnlyList<CardData> _usualCards;
+    private IReadOnlyList<CardData> _cards;
     private readonly Action _save;
     private readonly VisualElement _heroes;
     private readonly Label _hint;
@@ -28,7 +29,7 @@ public sealed class DeckScreen : MenuScreen
 
     public DeckScreen(VisualElement root, IReadOnlyList<CardData> cards, Action save, Action openSettings) : base(root, "deck-screen")
     {
-        _cards = cards;
+        _usualCards = _cards = cards;
         _save = save;
         _heroes = root.Q("deck-heroes");
         _hint = root.Q<Label>("deck-hint");
@@ -43,16 +44,19 @@ public sealed class DeckScreen : MenuScreen
     }
 
     // onStart gets one deck per hero, in the order of the party. In an online lobby the players only
-    // change one of their own.
+    // change one of their own. In a campaign the loot is what the heroes found there.
     public void Refresh(IReadOnlyList<PartyMember> party, int rank, Action onBack, Action<IReadOnlyList<IReadOnlyList<CardData>>> onStart,
-        PartyMember only = null)
+        PartyMember only = null, IReadOnlyList<CardData> foundCards = null)
     {
+        _cards = foundCards ?? _usualCards;
         _party = party;
         _shown = only != null ? new[] { only } : party;
         _rank = rank;
         _onBack = onBack;
         _onStart = onStart;
-        _hint.text = rank > 0
+        _hint.text = foundCards != null
+            ? Texts.Get("Tippt auf Karten, um sie einzupacken oder herauszunehmen. Von der Beute dieser Kampagne darf jeder Held 1 Karte pro Stern mitnehmen.")
+            : rank > 0
             ? Texts.Format($"Tippt auf Karten, um sie einzupacken oder herauszunehmen. Von der Beute bis Rang {rank} darf jeder Held 1 Karte pro Stern mitnehmen.")
             : Texts.Get("Tippt auf Karten, um sie einzupacken oder herauszunehmen. Beute gibt es ab Rang 1 der Gruppe.");
         BuildTabs();
@@ -81,7 +85,8 @@ public sealed class DeckScreen : MenuScreen
         AddSection(Texts.Format($"Aktionskarten: {GameText.GetName(member.hero)}"), actions.Where(card => card.heroType != HeroType.All));
         AddSection(Texts.Format($"Aktionskarten: {GameText.GetName(member.heroClass)}"), actions.Where(card => card.heroType == HeroType.All));
         for (int stars = 1; stars <= _rank; stars++)
-            AddSection(Texts.Format($"Beute mit {(stars == 1 ? Texts.Get("1 Stern") : Texts.Format($"{stars} Sternen"))}: höchstens 1 Karte"), HeroDeck.GetLoot(_cards, stars));
+            if (HeroDeck.GetLoot(_cards, stars).Count > 0)
+                AddSection(Texts.Format($"Beute mit {(stars == 1 ? Texts.Get("1 Stern") : Texts.Format($"{stars} Sternen"))}: höchstens 1 Karte"), HeroDeck.GetLoot(_cards, stars));
         ShowChoice();
     }
 

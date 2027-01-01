@@ -10,6 +10,8 @@ public sealed class CardEditorSetup
     public IReadOnlyList<CardData> Cards;
     public Func<IReadOnlyList<BossData>> GetBosses;
     public CardPrinter Printer;
+    // The campaigns that need this card, for a warning.
+    public Func<string, IEnumerable<CustomCampaign>> FindCampaigns;
     public Action OnBack;
     public Action<CustomCard, BossData> OnTrial;
 }

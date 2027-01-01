@@ -26,6 +26,7 @@ public sealed class CardStore
         });
     }
 
+    public CustomCard FindByName(string name) => _cards.Find(card => card.Data.name == name);
     public CustomCard Find(CardData data) => data == null ? null : _cards.Find(card => card.Data.name == data.name);
 
     // The card belongs to the players from now on, with its own file.
@@ -33,6 +34,18 @@ public sealed class CardStore
     {
         var card = new CustomCard(Guid.NewGuid().ToString("N"), data) { Picture = picture ?? new BossPicture(), HasOwnText = hasOwnText };
         _cards.Add(card);
+        Save(card);
+        return card;
+    }
+
+    // A card from the server with its picture becomes a new card of this device.
+    public CustomCard Add(CustomCard loaded, Func<string, byte[]> readPicture)
+    {
+        var data = ScriptableObject.CreateInstance<CardData>();
+        BossFormat.Read(BossFormat.Write(loaded.Data), data);
+        CustomCard card = Add(data, loaded.Picture.WithFile(string.Empty), loaded.HasOwnText);
+        if (loaded.Picture.file.Length > 0)
+            card.Picture.file = AddPicture(card, readPicture(loaded.Picture.file) ?? Array.Empty<byte>());
         Save(card);
         return card;
     }

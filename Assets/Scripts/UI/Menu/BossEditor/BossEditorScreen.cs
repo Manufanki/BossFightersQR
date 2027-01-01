@@ -14,6 +14,8 @@ public sealed class EditorSetup
     public Func<IReadOnlyList<PartyMember>> GetMembers;
     public FightPreview Preview;
     public MonsterBuilder Builder;
+    // The campaigns that need this boss, for a warning.
+    public Func<string, IEnumerable<CustomCampaign>> FindCampaigns;
     public Action OnBack;
     public Action<CustomBoss, Difficulty> OnTrial;
 }

@@ -68,7 +68,7 @@ public sealed class MyBossesScreen : MenuScreen
             // Without an answer the list shows what this device remembers.
             if (!_isShown || reply.error.Length > 0 || !_service.IsSignedIn)
                 return;
-            UploadWindow.RememberName(reply.author);
+            UploadDialog.RememberName(reply.author);
             _online = reply.bosses;
             ShowList();
         });
@@ -154,12 +154,19 @@ public sealed class MyBossesScreen : MenuScreen
             _setup.Store.Copy(boss);
             Refresh();
         }, "my-boss-copy");
-        EditorParts.Button(buttons, Texts.Get("Löschen"), "ed-button", () => _sheet.Ask(Texts.Get("Boss löschen?"), isOnline ? Texts.Format($"„{boss.Data.bossName}“ verschwindet von diesem Gerät, bleibt aber online.") : Texts.Format($"„{boss.Data.bossName}“ ist danach für immer weg."), Texts.Get("Löschen"), () =>
+        EditorParts.Button(buttons, Texts.Get("Löschen"), "ed-button", () => _sheet.Ask(Texts.Get("Boss löschen?"), (isOnline ? Texts.Format($"„{boss.Data.bossName}“ verschwindet von diesem Gerät, bleibt aber online.") : Texts.Format($"„{boss.Data.bossName}“ ist danach für immer weg.")) + DescribeUse(_setup.FindCampaigns(boss.Data.name)), Texts.Get("Löschen"), () =>
         {
             _setup.Store.Delete(boss);
             Refresh();
         }), "my-boss-delete").AddToClassList("ed-button--danger");
         return entry;
+    }
+
+    // Empty if no campaign misses it.
+    public static string DescribeUse(IEnumerable<CustomCampaign> campaigns)
+    {
+        string[] titles = campaigns.Select(campaign => $"„{campaign.Plan.title}“").ToArray();
+        return titles.Length == 0 ? string.Empty : Texts.Format($"\n\nDiese Kampagnen brauchen danach einen Ersatz: {string.Join(", ", titles)}");
     }
 
     private void Fight(CustomBoss boss)

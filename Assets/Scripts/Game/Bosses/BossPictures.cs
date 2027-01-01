@@ -81,6 +81,30 @@ public sealed class BossPictures : IDisposable
         }
     }
 
+    // The boss alone and its place, for stories. An uploaded picture is both in one and comes as the place.
+    public StoryImage GetParts(CustomBoss boss, bool isWide, bool withFigure)
+    {
+        BossPicture picture = boss.FindPicture(string.Empty);
+        if (picture == null)
+            return default;
+        if (picture.file.Length > 0)
+            return new StoryImage { Scene = isWide ? Cut(picture.file, picture.wide, Wide) : Cut(picture.file, picture.upright, Upright) };
+        MonsterLook monster = MonsterLook.Read(picture.monster);
+        if (monster == null)
+            return _findTemplate(picture.template) is BossData template ? GetParts(template, isWide) : default;
+        StoryImage parts = GetScene(monster) is BossData scene ? GetParts(scene, isWide) : default;
+        parts.Figure = !withFigure ? null : isWide ? Draw(boss, "figure-wide", monster, () => MonsterPainter.DrawWide(monster, null)) : Draw(boss, "figure", monster, () => MonsterPainter.DrawUpright(monster, null));
+        return parts;
+    }
+
+    public static StoryImage GetParts(BossData boss, bool isWide)
+    {
+        bool isSplit = isWide ? boss.bannerFigure != null && boss.bannerBackdrop != null : boss.fightFigure != null && boss.backdrop != null;
+        if (!isSplit)
+            return new StoryImage { Scene = isWide ? boss.banner : boss.fightPicture != null ? boss.fightPicture : boss.backdrop };
+        return isWide ? new StoryImage { Scene = boss.bannerBackdrop, Figure = boss.bannerFigure } : new StoryImage { Scene = boss.backdrop, Figure = boss.fightFigure };
+    }
+
     private Texture2D DrawFight(CustomBoss boss, string form, MonsterLook monster) =>
         Draw(boss, "fight " + form, monster, () => MonsterPainter.DrawUpright(monster, GetScene(monster)?.backdrop));
 

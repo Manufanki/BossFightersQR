@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-// Talks to the database and the picture store of the players' bosses. It outlives the scenes, so
+// Talks to the database and the picture store of the players' bosses and campaigns. It outlives the scenes, so
 // an upload goes on when a fight starts.
 public sealed class CommunityServer : MonoBehaviour, ICommunityService
 {
@@ -71,6 +71,15 @@ public sealed class CommunityServer : MonoBehaviour, ICommunityService
 
     public void Remove(string id, Action<CommunityReply> onReply) => StartCoroutine(Call("boss_remove", new BossRequest { p_id = id }, Fail, reply => Finish(reply, onReply)));
 
+    public void ListCampaigns(string search, bool onlyMine, int offset, Action<CampaignList> onReply) => StartCoroutine(Call("campaign_list",
+        new ListRequest { p_search = search, p_only_mine = onlyMine, p_offset = offset, p_count = PageSize }, error => new CampaignList { error = error }, onReply));
+
+    public void ReadCampaign(string id, Action<CommunityReply> onReply) => StartCoroutine(Call("campaign_read", new BossRequest { p_id = id }, Fail, onReply));
+
+    public void PublishCampaign(CampaignUpload campaign, Action<CommunityReply> onReply) => StartCoroutine(Call("campaign_publish", campaign, Fail, reply => Finish(reply, onReply)));
+
+    public void RemoveCampaign(string id, Action<CommunityReply> onReply) => StartCoroutine(Call("campaign_remove", new BossRequest { p_id = id }, Fail, reply => Finish(reply, onReply)));
+
     public void UploadPicture(string path, byte[] jpeg, Action<string> onReply) => StartCoroutine(Upload(path, jpeg, onReply));
     public void DownloadPicture(string path, Action<byte[]> onReply) => StartCoroutine(Download(path, onReply));
 
@@ -94,7 +103,7 @@ public sealed class CommunityServer : MonoBehaviour, ICommunityService
                 Debug.LogWarning("[CommunityServer] The answer is not readable.");
             }
         }
-        onReply(reply ?? fail(web.Code == 401 || web.Code == 403 ? CommunityErrors.SignIn : web.IsRefused ? "refused" : CommunityErrors.NoConnection));
+        onReply(reply ?? fail(web.Code == 401 || web.Code == 403 ? CommunityErrors.SignIn : web.Code == 404 ? CommunityErrors.NotReady : web.IsRefused ? "refused" : CommunityErrors.NoConnection));
     }
 
     // The database knows which files nobody needs any longer, but only the picture store can delete them.

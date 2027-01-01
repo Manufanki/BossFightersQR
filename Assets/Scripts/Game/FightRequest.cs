@@ -36,6 +36,15 @@ public sealed class FightRequest
     // the table.
     public CardData TestCard;
 
+    // A stage of a campaign of the players. It decides about rank, decks and loot.
+    public CampaignRun Run;
+    public int Stage;
+    public bool IsWon;
+
+    // Where the campaign editor goes on after trying out a boss.
+    public CampaignPlace Place;
+    public bool IsStageTrial;
+
     // Static fields survive entering Play Mode without a domain reload.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset() => Current = null;

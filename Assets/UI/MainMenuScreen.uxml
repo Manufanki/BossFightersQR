@@ -6,6 +6,7 @@
     <Style src="CardStyle.uss"/>
     <Style src="BossWidgetStyle.uss"/>
     <Style src="BossEditorStyle.uss"/>
+    <Style src="CampaignStyle.uss"/>
     <ui:Template name="SettingsWindow" src="SettingsWindow.uxml"/>
     <ui:VisualElement name="menu-root" class="menu-root art-wood">
         <ui:VisualElement name="table-screen" class="screen" style="display: none;">
@@ -340,6 +341,93 @@
                 <ui:ScrollView name="card-editor-preview" horizontal-scroller-visibility="Hidden" class="ed-pane ed-preview"/>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="my-campaigns-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="my-campaigns-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label text="Meine Kampagnen" class="screen-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="header-spacer"/>
+            </ui:VisualElement>
+            <ui:Label name="my-campaigns-hint" class="group-hint"/>
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="my-campaigns-list" class="banner-row"/>
+            </ui:ScrollView>
+            <ui:VisualElement class="account-row">
+                <ui:Label name="campaigns-account-text" class="account-text"/>
+                <ui:Button name="campaigns-account-button" class="ed-button"/>
+            </ui:VisualElement>
+            <ui:Button name="new-campaign-button" text="Neue Kampagne" class="group-text-button new-group-button"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="community-campaigns-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="community-campaigns-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label text="Alle Kampagnen" class="screen-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="header-spacer"/>
+            </ui:VisualElement>
+            <ui:TextField name="community-campaigns-search" class="ed-input community-search"/>
+            <ui:Label name="community-campaigns-hint" class="group-hint"/>
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="community-campaigns-list" class="banner-row"/>
+                <ui:Button name="community-campaigns-more-button" text="Weitere Kampagnen" class="ed-wide-button community-more"/>
+            </ui:ScrollView>
+        </ui:VisualElement>
+        <ui:VisualElement name="campaign-editor-screen" class="screen ed-screen ce-screen" style="display: none;">
+            <ui:VisualElement class="ed-header">
+                <ui:Button name="campaign-editor-back-button" class="icon-button art-button-back ed-back"/>
+                <ui:VisualElement class="ed-title">
+                    <ui:Label name="campaign-editor-name" class="ed-name"/>
+                    <ui:Label name="campaign-editor-saved" class="ed-saved"/>
+                </ui:VisualElement>
+                <ui:Button name="campaign-editor-undo-button" class="ed-icon">
+                    <ui:VisualElement picking-mode="Ignore" class="ed-icon-art art-icon-undo"/>
+                </ui:Button>
+                <ui:Button name="campaign-editor-redo-button" class="ed-icon">
+                    <ui:VisualElement picking-mode="Ignore" class="ed-icon-art art-icon-redo"/>
+                </ui:Button>
+                <ui:Button name="campaign-editor-play-button" class="ed-icon ed-trial">
+                    <ui:VisualElement picking-mode="Ignore" class="ed-icon-art art-icon-play"/>
+                    <ui:Label text="Ab hier spielen" picking-mode="Ignore" class="ed-trial-text"/>
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="campaign-editor-tabs" class="ed-tabs ce-tabs"/>
+            <ui:VisualElement name="campaign-editor-body" class="ed-body">
+                <ui:ScrollView name="campaign-editor-list" horizontal-scroller-visibility="Hidden" class="ed-pane ed-list"/>
+                <ui:VisualElement class="ed-pane ed-form">
+                    <ui:VisualElement name="campaign-stage-tabs" class="ed-tabs ce-stage-tabs"/>
+                    <ui:ScrollView name="campaign-editor-form" horizontal-scroller-visibility="Hidden" class="ce-form"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="campaign-editor-preview" class="ed-pane ed-preview"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="campaign-map-screen" class="screen" style="display: none;">
+            <ui:VisualElement name="map-backdrop" picking-mode="Ignore" class="backdrop"/>
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="map-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label name="map-star" class="star header-star"/>
+                    <ui:VisualElement class="header-lines">
+                        <ui:Label name="map-title" class="screen-title map-title"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="map-settings-button" class="icon-button art-button-settings"/>
+            </ui:VisualElement>
+            <ui:Label name="map-hint" class="map-hint"/>
+            <ui:ScrollView name="map-scroll" horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="map-way" class="map-way"/>
+            </ui:ScrollView>
+            <ui:VisualElement class="map-footer">
+                <ui:VisualElement class="map-buttons">
+                    <ui:Button name="map-intro-button" text="Einleitung noch einmal" class="ed-button"/>
+                    <ui:Button name="map-print-button" text="Karten drucken" class="ed-button"/>
+                    <ui:Button name="map-table-button" text="Helden am Tisch" class="ed-button"/>
+                </ui:VisualElement>
+                <ui:Button name="map-next-button" class="icon-button art-button-next"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="story-screen" class="screen" style="display: none;"/>
         <ui:VisualElement name="editor-sheet" class="settings-popup" style="display: none;">
             <ui:VisualElement class="settings-popup-content ed-sheet">
                 <ui:Label name="editor-sheet-title" class="settings-title"/>

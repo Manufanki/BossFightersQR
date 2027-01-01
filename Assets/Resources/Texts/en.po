@@ -369,6 +369,7 @@ msgstr "New ability"
 #: FightTab.cs
 #: GeneralTab.cs
 #: ReactionsTab.cs
+#: CampaignGeneralPage.cs
 #: CardEditorScreen.cs
 msgid "Name"
 msgstr "Name"
@@ -1607,11 +1608,70 @@ msgid "Möchtest du Karten abwerfen, um neue zu ziehen?"
 msgstr "Do you want to discard cards to draw new ones?"
 
 #: BossStore.cs
+#: CampaignStore.cs
 #: CardStore.cs
 #: MyBossesScreen.cs
+#: CommunityCampaignsScreen.cs
+#: MyCampaignsScreen.cs
+#: StageBossPage.cs
 #: CommunityScreen.cs
 msgid "{0} (Kopie)"
 msgstr "{0} (copy)"
+
+#: CampaignCheck.cs
+msgid "Die Kampagne braucht einen Namen."
+msgstr "The campaign needs a name."
+
+#: CampaignCheck.cs
+#: CampaignEditorScreen.cs
+msgid "Die Kampagne braucht mindestens eine Etappe."
+msgstr "The campaign needs at least one stage."
+
+#: CampaignCheck.cs
+msgid "Die Etappe hat keinen Titel."
+msgstr "The stage has no title."
+
+#: CampaignCheck.cs
+msgid "Eine Seite der Story hat keinen Text."
+msgstr "A page of the story has no text."
+
+#: CampaignCheck.cs
+msgid "Das Monster fehlt."
+msgstr "The monster is missing."
+
+#: CampaignCheck.cs
+#: StageBossPage.cs
+msgid "Das Monster wurde gelöscht."
+msgstr "The monster was deleted."
+
+#: CampaignCheck.cs
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#: CampaignCheck.cs
+msgid "Das Monster ist schwächer als die Helden an dieser Stelle."
+msgstr "The monster is weaker than the heroes at this point."
+
+#: CampaignCheck.cs
+msgid "Die Beute fehlt."
+msgstr "The loot is missing."
+
+#: CampaignCheck.cs
+msgid "Eine Karte der Truhe wurde gelöscht."
+msgstr "A card of the chest was deleted."
+
+#: CampaignCheck.cs
+msgid "„{0}“ liegt schon in einer früheren Truhe. Jede Karte gibt es nur einmal."
+msgstr "“{0}” is already in an earlier chest. Every card exists only once."
+
+#: CampaignCheck.cs
+msgid "Für {0} Helden braucht die Truhe mindestens {1} Karten."
+msgstr "For {0} heroes the chest needs at least {1} cards."
+
+#: CampaignInventor.cs
+#: MyCampaignsScreen.cs
+msgid "Zufällige Kampagne"
+msgstr "Random campaign"
 
 #: CardGenerator.cs
 msgid "{0}{1}"
@@ -1787,12 +1847,80 @@ msgid "Dieser Boss braucht eine neuere Version des Spiels. Ladet die Seite neu."
 msgstr "This boss needs a newer version of the game. Reload the page."
 
 #: ICommunityService.cs
+msgid "Der Server ist dafür noch nicht eingerichtet."
+msgstr "The server is not set up for this yet."
+
+#: ICommunityService.cs
 msgid "Der Server hat den Boss nicht angenommen."
 msgstr "The server did not accept the boss."
+
+#: ICommunityService.cs
+msgid "Diese Kampagne gibt es nicht mehr."
+msgstr "This campaign no longer exists."
+
+#: ICommunityService.cs
+msgid "Die Kampagne ist zu groß. Entfernt ein paar Etappen oder Bilder."
+msgstr "The campaign is too large. Remove some stages or pictures."
+
+#: ICommunityService.cs
+msgid "Mehr als 10 Kampagnen pro Person gehen nicht. Nehmt zuerst eine andere offline."
+msgstr "More than 10 campaigns per person are not possible. Take another one offline first."
+
+#: ICommunityService.cs
+msgid "Diese Kampagne braucht eine neuere Version des Spiels. Ladet die Seite neu."
+msgstr "This campaign needs a newer version of the game. Reload the page."
+
+#: ICommunityService.cs
+msgid "Der Server hat die Kampagne nicht angenommen."
+msgstr "The server did not accept the campaign."
 
 #: GroupStore.cs
 msgid "Gruppe {0}"
 msgstr "Group {0}"
+
+#: MonsterLook.cs
+msgid "Wiese"
+msgstr "Meadow"
+
+#: MonsterLook.cs
+msgid "Sumpf"
+msgstr "Swamp"
+
+#: MonsterLook.cs
+msgid "Ruinen"
+msgstr "Ruins"
+
+#: MonsterLook.cs
+msgid "Dorf am Abend"
+msgstr "Village in the evening"
+
+#: MonsterLook.cs
+msgid "Berge"
+msgstr "Mountains"
+
+#: MonsterLook.cs
+msgid "Bergwald"
+msgstr "Mountain forest"
+
+#: MonsterLook.cs
+msgid "Meer"
+msgstr "Sea"
+
+#: MonsterLook.cs
+msgid "Vulkan"
+msgstr "Volcano"
+
+#: MonsterLook.cs
+msgid "Stollen"
+msgstr "Mine"
+
+#: MonsterLook.cs
+msgid "Keller"
+msgstr "Cellar"
+
+#: MonsterLook.cs
+msgid "Hexenwald"
+msgstr "Witch forest"
 
 #: BossGenerator.cs
 msgid "Das Schild zerbricht, aber etwas bleibt an dir hängen."
@@ -2312,6 +2440,7 @@ msgid "Benutzen"
 msgstr "Use"
 
 #: HandView.cs
+#: MyCampaignsScreen.cs
 #: BossFightScreen.uxml
 msgid "Spielen"
 msgstr "Play"
@@ -2373,6 +2502,7 @@ msgid "Analyse"
 msgstr "Analysis"
 
 #: AnalysisTab.cs
+#: CampaignCheckPage.cs
 msgid "Prüfung"
 msgstr "Check"
 
@@ -2381,10 +2511,12 @@ msgid "Alles vollständig. Der Boss ist bereit für den Kampf."
 msgstr "Everything is complete. The boss is ready for the fight."
 
 #: AnalysisTab.cs
+#: CampaignCheckPage.cs
 msgid "Das fehlt noch. Ein Tipp führt zur Stelle."
 msgstr "This is still missing. Tap an entry to jump to it."
 
 #: AnalysisTab.cs
+#: MenuHUD.Campaigns.cs
 #: MenuHUD.cs
 msgid "Wer kämpft?"
 msgstr "Who is fighting?"
@@ -2557,6 +2689,7 @@ msgstr "Move down"
 #: BlockEditor.cs
 #: EditorTab.cs
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
 msgid "Kopieren"
 msgstr "Copy"
 
@@ -2567,16 +2700,21 @@ msgstr "Remove"
 
 #: BossEditorScreen.cs
 #: MyBossesScreen.cs
+#: CampaignEditorScreen.cs
+#: CampaignMapScreen.cs
+#: MyCampaignsScreen.cs
 #: CardEditorScreen.cs
 msgid "Ohne Namen"
 msgstr "Unnamed"
 
 #: BossEditorScreen.cs
+#: CampaignEditorScreen.cs
 #: CardEditorScreen.cs
 msgid "Gespeichert"
 msgstr "Saved"
 
 #: BossEditorScreen.cs
+#: CampaignEditorScreen.cs
 #: CardEditorScreen.cs
 msgid "Speichert …"
 msgstr "Saving …"
@@ -2584,21 +2722,27 @@ msgstr "Saving …"
 #: BossEditorScreen.cs
 #: MyBossesScreen.cs
 #: UploadWindow.cs
+#: CampaignEditorScreen.cs
+#: CampaignUploadWindow.cs
+#: MyCampaignsScreen.cs
 #: CardEditorScreen.cs
 msgid "Noch nicht bereit"
 msgstr "Not ready yet"
 
 #: BossEditorScreen.cs
+#: CampaignEditorScreen.cs
 msgid "Zur Stelle springen"
 msgstr "Jump to it"
 
 #: BossEditorScreen.cs
+#: StageBossPage.cs
 #: MainMenuScreen.uxml
 msgid "Probekampf"
 msgstr "Trial fight"
 
 #: BossEditorScreen.cs
 #: FightTab.cs
+#: StageBossPage.cs
 msgid "{0} Leben"
 msgstr "{0} health"
 
@@ -2683,6 +2827,8 @@ msgstr "Search"
 #: EditorTab.cs
 #: FightTab.cs
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
+#: StoryEditor.cs
 #: MyCardsScreen.cs
 #: GroupScreen.cs
 msgid "Löschen"
@@ -2965,6 +3111,7 @@ msgid "Trotzdem löschen"
 msgstr "Delete anyway"
 
 #: GeneralTab.cs
+#: CampaignEditorScreen.cs
 msgid "Allgemein"
 msgstr "General"
 
@@ -2973,6 +3120,7 @@ msgid "Steckbrief"
 msgstr "Profile"
 
 #: GeneralTab.cs
+#: StageBossPage.cs
 #: GroupScreen.cs
 #: LobbyScreen.cs
 msgid "Rang"
@@ -3099,19 +3247,24 @@ msgid " {0} gespeicherte Bosse kann diese Version nicht lesen."
 msgstr " This version cannot read {0} saved bosses."
 
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
 msgid "Angemeldet"
 msgstr "Signed in"
 
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
 msgid "Zum Hochladen anmelden"
 msgstr "Sign in to upload"
 
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
 msgid "Abmelden"
 msgstr "Sign out"
 
 #: MyBossesScreen.cs
-#: UploadWindow.cs
+#: UploadDialog.cs
+#: MenuHUD.Campaigns.cs
+#: MyCampaignsScreen.cs
 #: MenuHUD.cs
 msgid "Anmelden"
 msgstr "Sign in"
@@ -3122,16 +3275,25 @@ msgstr "Only online. Tap to get it onto this device."
 
 #: MyBossesScreen.cs
 #: UploadWindow.cs
+#: CampaignUploadWindow.cs
+#: MyCampaignsScreen.cs
 msgid "Offline nehmen"
 msgstr "Take offline"
 
 #: MyBossesScreen.cs
+#: CommunityCampaignsScreen.cs
+#: MyCampaignsScreen.cs
+#: StageBossPage.cs
 #: CommunityScreen.cs
 msgid "„{0}“ wird geladen …"
 msgstr "Loading “{0}” …"
 
 #: MyBossesScreen.cs
 #: UploadWindow.cs
+#: CampaignUploadWindow.cs
+#: CommunityCampaignsScreen.cs
+#: MenuHUD.Campaigns.cs
+#: MyCampaignsScreen.cs
 #: CommunityScreen.cs
 msgid "Das ging nicht"
 msgstr "That did not work"
@@ -3141,10 +3303,12 @@ msgid "Nur auf diesem Gerät"
 msgstr "Only on this device"
 
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
 msgid "Online, aber noch ohne die letzten Änderungen"
 msgstr "Online, but without the latest changes"
 
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
 msgid "Online"
 msgstr "Online"
 
@@ -3153,11 +3317,13 @@ msgid "Kämpfen"
 msgstr "Fight"
 
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
 msgid "Aktualisieren"
 msgstr "Update"
 
 #: MyBossesScreen.cs
-#: UploadWindow.cs
+#: UploadDialog.cs
+#: MyCampaignsScreen.cs
 msgid "Hochladen"
 msgstr "Upload"
 
@@ -3166,13 +3332,25 @@ msgid "Boss löschen?"
 msgstr "Delete boss?"
 
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
 msgid "„{0}“ verschwindet von diesem Gerät, bleibt aber online."
 msgstr "“{0}” disappears from this device but stays online."
 
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
 #: MyCardsScreen.cs
 msgid "„{0}“ ist danach für immer weg."
 msgstr "“{0}” will be gone forever."
+
+#: MyBossesScreen.cs
+msgid ""
+"\n"
+"\n"
+"Diese Kampagnen brauchen danach einen Ersatz: {0}"
+msgstr ""
+"\n"
+"\n"
+"These campaigns will then need a replacement: {0}"
 
 #: MyBossesScreen.cs
 #: MainMenuScreen.uxml
@@ -3180,6 +3358,7 @@ msgid "Neuer Boss"
 msgstr "New boss"
 
 #: MyBossesScreen.cs
+#: MyCampaignsScreen.cs
 #: MyCardsScreen.cs
 msgid "Leer anfangen"
 msgstr "Start empty"
@@ -3209,6 +3388,7 @@ msgid "Hieb"
 msgstr "Blow"
 
 #: MyBossesScreen.cs
+#: StoryPictureEditor.cs
 #: CardEditorScreen.cs
 #: MenuHUD.cs
 #: MainMenuScreen.uxml
@@ -3216,11 +3396,14 @@ msgid "Meine Bosse"
 msgstr "My bosses"
 
 #: MyBossesScreen.cs
+#: StageBossPage.cs
+#: StoryPictureEditor.cs
 #: CardEditorScreen.cs
 msgid "Bosse des Spiels"
 msgstr "Bosses of the game"
 
 #: MyBossesScreen.cs
+#: StageBossPage.cs
 msgid "Welcher Boss?"
 msgstr "Which boss?"
 
@@ -3245,10 +3428,12 @@ msgid "Je höher der Rang, desto stärker der Boss. Zwei Helden mit einem Rang d
 msgstr "The higher the rank, the stronger the boss. Two heroes one rank below win about every second fight."
 
 #: MyBossesScreen.cs
+#: StageBossPage.cs
 msgid "Boss erfinden"
 msgstr "Invent boss"
 
 #: MyBossesScreen.cs
+#: StageBossPage.cs
 #: QuickGameScreen.cs
 msgid "{0} übt noch: {1:F0} %"
 msgstr "{0} is still practising: {1:F0} %"
@@ -3270,10 +3455,12 @@ msgid "Noch kein Bild. Baut ein Monster oder ladet ein Bild im Hochformat hoch."
 msgstr "No picture yet. Build a monster or upload an upright picture."
 
 #: PictureEditor.cs
+#: StoryPictureEditor.cs
 msgid "Hochkant"
 msgstr "Upright"
 
 #: PictureEditor.cs
+#: StoryPictureEditor.cs
 msgid "Breit"
 msgstr "Wide"
 
@@ -3378,6 +3565,7 @@ msgid "Neue Reaktion"
 msgstr "New reaction"
 
 #: ReactionsTab.cs
+#: StageBossPage.cs
 msgid "Neu bauen"
 msgstr "Build from scratch"
 
@@ -3397,15 +3585,11 @@ msgstr "Take over an ability of another boss and change it."
 msgid "Vorlage"
 msgstr "Template"
 
-#: UploadWindow.cs
-msgid "Der Name darf höchstens {0} Zeichen haben und kein < oder > enthalten."
-msgstr "The name may have at most {0} characters and must not contain < or >."
-
-#: UploadWindow.cs
+#: UploadDialog.cs
 msgid "Anmelden geht nur in der Web-Version des Spiels."
 msgstr "You can only sign in in the web version of the game."
 
-#: UploadWindow.cs
+#: UploadDialog.cs
 msgid ""
 "Zum Hochladen braucht ihr ein Google-Konto. Zum Spielen nicht.\n"
 "\n"
@@ -3415,9 +3599,33 @@ msgstr ""
 "\n"
 "Your name and address at Google are not shown to anybody. You will make up a name of your own in a moment."
 
-#: UploadWindow.cs
+#: UploadDialog.cs
 msgid "Mit Google anmelden"
 msgstr "Sign in with Google"
+
+#: UploadDialog.cs
+msgid "Euer Name als Erfinder"
+msgstr "Your name as inventor"
+
+#: UploadDialog.cs
+msgid "Ladet nur Bilder und Texte hoch, die ihr selbst gemacht habt oder benutzen dürft."
+msgstr "Only upload pictures and texts that you made yourselves or are allowed to use."
+
+#: UploadDialog.cs
+msgid "Wird hochgeladen: {0:F0} %"
+msgstr "Uploading: {0:F0} %"
+
+#: UploadDialog.cs
+msgid "Nicht hochgeladen"
+msgstr "Not uploaded"
+
+#: UploadDialog.cs
+msgid "Hochgeladen"
+msgstr "Uploaded"
+
+#: UploadWindow.cs
+msgid "Der Name darf höchstens {0} Zeichen haben und kein < oder > enthalten."
+msgstr "The name may have at most {0} characters and must not contain < or >."
 
 #: UploadWindow.cs
 msgid "Boss hochladen"
@@ -3428,30 +3636,11 @@ msgid "Danach kann jeder „{0}“ sehen, spielen und als Vorlage nehmen."
 msgstr "Afterwards everyone can see “{0}”, play against it and use it as a template."
 
 #: UploadWindow.cs
-msgid "Euer Name als Erfinder"
-msgstr "Your name as inventor"
-
-#: UploadWindow.cs
-msgid "Ladet nur Bilder und Texte hoch, die ihr selbst gemacht habt oder benutzen dürft."
-msgstr "Only upload pictures and texts that you made yourselves or are allowed to use."
-
-#: UploadWindow.cs
-msgid "Wird hochgeladen: {0:F0} %"
-msgstr "Uploading: {0:F0} %"
-
-#: UploadWindow.cs
-msgid "Nicht hochgeladen"
-msgstr "Not uploaded"
-
-#: UploadWindow.cs
-msgid "Hochgeladen"
-msgstr "Uploaded"
-
-#: UploadWindow.cs
 msgid "„{0}“ steht jetzt unter „Alle Bosse“."
 msgstr "“{0}” can now be found under “All bosses”."
 
 #: UploadWindow.cs
+#: CampaignUploadWindow.cs
 msgid "Offline nehmen?"
 msgstr "Take offline?"
 
@@ -3471,6 +3660,667 @@ msgstr "Not defeated yet"
 msgid ", Leben für {0} Helden"
 msgstr ", health for {0} heroes"
 
+#: CampaignCheckPage.cs
+msgid "Alles vollständig. Die Kampagne ist bereit."
+msgstr "Everything is complete. The campaign is ready."
+
+#: CampaignCheckPage.cs
+msgid "Hinweise"
+msgstr "Hints"
+
+#: CampaignCheckPage.cs
+msgid "Damit lässt sich spielen, aber vielleicht geht es noch besser."
+msgstr "You can play with this, but maybe it can be even better."
+
+#: CampaignCheckPage.cs
+msgid "Siegchancen"
+msgstr "Chances to win"
+
+#: CampaignCheckPage.cs
+msgid "Zwei beliebige Helden mit dem Rang und der Beute, die sie an dieser Stelle haben. Fordernd sind etwa 50 %."
+msgstr "Any two heroes with the rank and the loot they have at this point. About 50 % is challenging."
+
+#: CampaignCheckPage.cs
+#: CampaignUploadWindow.cs
+#: MyCampaignsScreen.cs
+msgid "Etappe {0}: {1}"
+msgstr "Stage {0}: {1}"
+
+#: CampaignEditorScreen.cs
+#: MyCampaignsScreen.cs
+msgid "Etappen"
+msgstr "Stages"
+
+#: CampaignEditorScreen.cs
+msgid "Prüfen"
+msgstr "Check"
+
+#: CampaignEditorScreen.cs
+msgid "Story"
+msgstr "Story"
+
+#: CampaignEditorScreen.cs
+#: OverviewScreen.cs
+msgid "Monster"
+msgstr "Monster"
+
+#: CampaignEditorScreen.cs
+#: CampaignGeneralPage.cs
+#: CardEditorScreen.cs
+msgid "Beute"
+msgstr "Loot"
+
+#: CampaignEditorScreen.cs
+#: StoryEditor.cs
+#: StoryPictureView.cs
+msgid "Einleitung"
+msgstr "Introduction"
+
+#: CampaignEditorScreen.cs
+msgid "Noch keine Story"
+msgstr "No story yet"
+
+#: CampaignEditorScreen.cs
+#: StageBossPage.cs
+msgid "Noch kein Monster"
+msgstr "No monster yet"
+
+#: CampaignEditorScreen.cs
+msgid "{0}, Rang {1}"
+msgstr "{0}, rank {1}"
+
+#: CampaignEditorScreen.cs
+#: StoryPictureView.cs
+msgid "Ende"
+msgstr "End"
+
+#: CampaignEditorScreen.cs
+msgid "Beute fehlt"
+msgstr "No loot"
+
+#: CampaignEditorScreen.cs
+msgid "+ Neue Etappe"
+msgstr "+ New stage"
+
+#: CampaignEditorScreen.cs
+msgid "1 Seite Story"
+msgstr "1 page of story"
+
+#: CampaignEditorScreen.cs
+msgid "{0} Seiten Story"
+msgstr "{0} pages of story"
+
+#: CampaignEditorScreen.cs
+msgid "Jede Etappe ist ein Kampf mit einer kleinen Story davor und danach und einer Truhe voller Beute. Wählt links eine Etappe."
+msgstr "Every stage is a fight with a little story before and after it and a chest full of loot. Choose a stage on the left."
+
+#: CampaignEditorScreen.cs
+msgid "Nach dem Sieg sind die Helden auf Rang {0}."
+msgstr "After the victory the heroes have rank {0}."
+
+#: CampaignEditorScreen.cs
+msgid "Etappe {0} von {1}. {2}"
+msgstr "Stage {0} of {1}. {2}"
+
+#: CampaignEditorSetup.cs
+#: MainMenuScreen.uxml
+msgid "Karten drucken"
+msgstr "Print cards"
+
+#: CampaignEditorSetup.cs
+msgid "In dieser Kampagne liegen nur Karten des Spiels. Die nehmt ihr aus der Schachtel."
+msgstr "This campaign only has cards of the game. Take them from the box."
+
+#: CampaignGeneralPage.cs
+msgid "Titel und Bild"
+msgstr "Title and picture"
+
+#: CampaignGeneralPage.cs
+msgid "Beschreibung"
+msgstr "Description"
+
+#: CampaignGeneralPage.cs
+#: BossBlocks
+msgid "Helden"
+msgstr "Heroes"
+
+#: CampaignGeneralPage.cs
+msgid "Rang am Anfang"
+msgstr "Rank at the start"
+
+#: CampaignGeneralPage.cs
+msgid "Jede Gruppe spielt die Kampagne mit eigenem Rang und eigener Beute. Der Rang steigt mit jedem Monster."
+msgstr "Every group plays the campaign with its own rank and its own loot. The rank rises with every monster."
+
+#: CampaignGeneralPage.cs
+msgid "Karten je Held und Truhe"
+msgstr "Cards per hero and chest"
+
+#: CampaignGeneralPage.cs
+msgid "Alle Karten der Kampagne drucken"
+msgstr "Print all cards of the campaign"
+
+#: CampaignGeneralPage.cs
+msgid "Druckt eure eigenen Karten, vier auf ein Blatt A4. Karten des Spiels nehmt ihr aus der Schachtel."
+msgstr "Prints your own cards, four on a sheet of A4. Take cards of the game from the box."
+
+#: CampaignMapScreen.cs
+msgid "Zur Probe. Der Spielstand eurer Gruppe ändert sich nicht."
+msgstr "Just a trial. The progress of your group does not change."
+
+#: CampaignMapScreen.cs
+msgid "Geschafft! Ihr habt die Kampagne gewonnen."
+msgstr "Done! You have won the campaign."
+
+#: CampaignUploadWindow.cs
+msgid "Der Name darf kein < oder > enthalten."
+msgstr "The name must not contain < or >."
+
+#: CampaignUploadWindow.cs
+msgid "Kampagne hochladen"
+msgstr "Upload campaign"
+
+#: CampaignUploadWindow.cs
+msgid "Danach kann jeder „{0}“ sehen, spielen und als Vorlage nehmen. Monster, eigene Karten und Bilder reisen mit."
+msgstr "After that everybody can see and play “{0}” and use it as a template. Monsters, own cards and pictures go along."
+
+#: CampaignUploadWindow.cs
+msgid "„{0}“ steht jetzt unter „Alle Kampagnen“."
+msgstr "“{0}” is now listed under “All campaigns”."
+
+#: CampaignUploadWindow.cs
+msgid "Danach kann niemand mehr „{0}“ spielen. Auf diesem Gerät gespeicherte Kampagnen bleiben."
+msgstr "After that nobody can play “{0}” any more. Campaigns saved on this device stay."
+
+#: CommunityCampaignsScreen.cs
+msgid "Kampagne oder Name suchen"
+msgstr "Search for a campaign or name"
+
+#: CommunityCampaignsScreen.cs
+msgid "Kampagnen werden geladen …"
+msgstr "Loading campaigns …"
+
+#: CommunityCampaignsScreen.cs
+#: CommunityScreen.cs
+msgid "Noch einmal versuchen"
+msgstr "Try again"
+
+#: CommunityCampaignsScreen.cs
+msgid "Tippt auf eine Kampagne, um sie zu spielen."
+msgstr "Tap a campaign to play it."
+
+#: CommunityCampaignsScreen.cs
+msgid "Dazu gibt es keine Kampagne."
+msgstr "There is no campaign for this."
+
+#: CommunityCampaignsScreen.cs
+msgid "Hier ist noch nichts. Baut in der Werkstatt die erste Kampagne und ladet sie hoch."
+msgstr "Nothing is here yet. Build the first campaign in the workshop and upload it."
+
+#: CommunityCampaignsScreen.cs
+#: MainMenuScreen.uxml
+msgid "Weitere Kampagnen"
+msgstr "More campaigns"
+
+#: CommunityCampaignsScreen.cs
+msgid "{0} bis Rang {1}, von dir"
+msgstr "{0} up to rank {1}, by you"
+
+#: CommunityCampaignsScreen.cs
+msgid "{0} bis Rang {1}, von {2}"
+msgstr "{0} up to rank {1}, by {2}"
+
+#: CommunityCampaignsScreen.cs
+#: CommunityScreen.cs
+msgid "Als Vorlage nehmen"
+msgstr "Use as template"
+
+#: MenuHUD.Campaigns.cs
+msgid "Geschafft!"
+msgstr "Done!"
+
+#: MenuHUD.Campaigns.cs
+msgid "Etappe {0} von {1}"
+msgstr "Stage {0} of {1}"
+
+#: MenuHUD.Campaigns.cs
+msgid "Die Kampagne wird geladen …"
+msgstr "Loading the campaign …"
+
+#: MenuHUD.Campaigns.cs
+#: MenuHUD.cs
+#: MainMenuScreen.uxml
+msgid "Online spielen"
+msgstr "Play online"
+
+#: MenuHUD.Campaigns.cs
+msgid "Kampagnen von Spielern gehen online noch nicht. In der Lobby könnt ihr gegen die Bosse des Spiels kämpfen."
+msgstr "Campaigns of players do not work online yet. In the lobby you can fight the bosses of the game."
+
+#: MenuHUD.Campaigns.cs
+#: MenuHUD.cs
+msgid "Nehmt zuerst Platz am Tisch. „{0}“ merkt sich eure Helden für das nächste Mal."
+msgstr "First take your seats at the table. “{0}” remembers your heroes for next time."
+
+#: MenuHUD.Campaigns.cs
+#: MenuHUD.cs
+msgid "Die Anmeldung hat nicht geklappt. Versucht es noch einmal."
+msgstr "Signing in did not work. Try again."
+
+#: MyCampaignsScreen.cs
+msgid "Hier entstehen eure eigenen Kampagnen. Sie bleiben auf diesem Gerät, bis ihr sie hochladet."
+msgstr "This is where your own campaigns are made. They stay on this device until you upload them."
+
+#: MyCampaignsScreen.cs
+msgid "Tippt auf eine Kampagne, um sie zu bearbeiten."
+msgstr "Tap a campaign to edit it."
+
+#: MyCampaignsScreen.cs
+msgid " {0} gespeicherte Kampagnen kann diese Version nicht lesen."
+msgstr " This version cannot read {0} saved campaigns."
+
+#: MyCampaignsScreen.cs
+msgid "1 Etappe"
+msgstr "1 stage"
+
+#: MyCampaignsScreen.cs
+msgid "{0} Etappen"
+msgstr "{0} stages"
+
+#: MyCampaignsScreen.cs
+msgid ", 1 eigene Karte"
+msgstr ", 1 own card"
+
+#: MyCampaignsScreen.cs
+msgid ", {0} eigene Karten"
+msgstr ", {0} own cards"
+
+#: MyCampaignsScreen.cs
+msgid "Bearbeiten"
+msgstr "Edit"
+
+#: MyCampaignsScreen.cs
+msgid "Kampagne löschen?"
+msgstr "Delete campaign?"
+
+#: MyCampaignsScreen.cs
+msgid "Monster und eigene Karten bleiben in der Werkstatt."
+msgstr "Monsters and own cards stay in the workshop."
+
+#: MyCampaignsScreen.cs
+msgid "Nur online. Antippen holt sie auf dieses Gerät."
+msgstr "Only online. Tap to get it onto this device."
+
+#: MyCampaignsScreen.cs
+#: MainMenuScreen.uxml
+msgid "Neue Kampagne"
+msgstr "New campaign"
+
+#: MyCampaignsScreen.cs
+msgid "Eine Etappe ohne Monster. Alles andere baust du selbst."
+msgstr "One stage without a monster. You build everything else yourself."
+
+#: MyCampaignsScreen.cs
+msgid "Kampagne als Vorlage"
+msgstr "Campaign as a template"
+
+#: MyCampaignsScreen.cs
+msgid "Eine Kopie einer bisherigen Kampagne zum Umbauen."
+msgstr "A copy of an existing campaign to change."
+
+#: MyCampaignsScreen.cs
+msgid "Du wählst die Zahl der Etappen und den Rang am Ende. Monster und Beute kommen aus dem Zufall, die Story schreibst du."
+msgstr "You choose the number of stages and the rank at the end. Monsters and loot are random, you write the story."
+
+#: MyCampaignsScreen.cs
+#: MainMenuScreen.uxml
+msgid "Meine Kampagnen"
+msgstr "My campaigns"
+
+#: MyCampaignsScreen.cs
+msgid "Kampagnen des Spiels"
+msgstr "Campaigns of the game"
+
+#: MyCampaignsScreen.cs
+msgid "Welche Kampagne?"
+msgstr "Which campaign?"
+
+#: MyCampaignsScreen.cs
+msgid "Rang am Ende"
+msgstr "Rank at the end"
+
+#: MyCampaignsScreen.cs
+msgid "Die Monster werden von Etappe zu Etappe stärker. Jede Truhe bekommt 4 Karten, eine davon ist neu erfunden."
+msgstr "The monsters get stronger from stage to stage. Every chest gets 4 cards, one of them is newly invented."
+
+#: MyCampaignsScreen.cs
+msgid "Kampagne erfinden"
+msgstr "Invent campaign"
+
+#: MyCampaignsScreen.cs
+msgid "Monster {0} von {1} übt noch: {2:F0} %"
+msgstr "Monster {0} of {1} is still practising: {2:F0} %"
+
+#: StageBossPage.cs
+msgid "Monster wählen"
+msgstr "Choose a monster"
+
+#: StageBossPage.cs
+msgid "Anderes Monster"
+msgstr "Another monster"
+
+#: StageBossPage.cs
+msgid "Zufallsmonster"
+msgstr "Random monster"
+
+#: StageBossPage.cs
+msgid "Rang wählen, wie beim Schnellen Spiel"
+msgstr "Choose a rank, as in the quick game"
+
+#: StageBossPage.cs
+msgid "Öffnet den Monster-Editor und kommt hierher zurück"
+msgstr "Opens the monster editor and comes back here"
+
+#: StageBossPage.cs
+msgid "Aus „Meine Bosse“"
+msgstr "From “My bosses”"
+
+#: StageBossPage.cs
+msgid "1 eigener Boss"
+msgstr "1 own boss"
+
+#: StageBossPage.cs
+msgid "{0} eigene Bosse"
+msgstr "{0} own bosses"
+
+#: StageBossPage.cs
+msgid "Aus „Alle Bosse“"
+msgstr "From “All bosses”"
+
+#: StageBossPage.cs
+msgid "Bosse des Spiels und Bosse anderer Spieler"
+msgstr "Bosses of the game and of other players"
+
+#: StageBossPage.cs
+msgid "Wut ab Runde {0}"
+msgstr "Enraged from round {0}"
+
+#: StageBossPage.cs
+msgid "Im Monster-Editor bearbeiten"
+msgstr "Edit in the monster editor"
+
+#: StageBossPage.cs
+msgid "Als Kopie bearbeiten"
+msgstr "Edit as a copy"
+
+#: StageBossPage.cs
+msgid "Die Helden üben …"
+msgstr "The heroes practise …"
+
+#: StageBossPage.cs
+msgid "Duo gewinnt {0:F0} %"
+msgstr "Duo wins {0:F0} %"
+
+#: StageBossPage.cs
+#: CardEditorScreen.cs
+msgid "Rang {0}, {1} Leben"
+msgstr "Rank {0}, {1} health"
+
+#: StageBossPage.cs
+msgid "Von anderen Spielern"
+msgstr "By other players"
+
+#: StageBossPage.cs
+msgid "Kommt als Kopie zu „Meine Bosse“"
+msgstr "Is copied to “My bosses”"
+
+#: StageBossPage.cs
+#: CommunityScreen.cs
+msgid "Boss oder Name suchen"
+msgstr "Search boss or name"
+
+#: StageBossPage.cs
+#: CommunityScreen.cs
+msgid "Bosse werden geladen …"
+msgstr "Loading bosses …"
+
+#: StageBossPage.cs
+#: CommunityScreen.cs
+msgid "Dazu gibt es keinen Boss."
+msgstr "There is no such boss."
+
+#: StageBossPage.cs
+msgid "Rang {0}, {1} Leben, von {2}"
+msgstr "Rank {0}, {1} health, by {2}"
+
+#: StageBossPage.cs
+msgid "An dieser Stelle haben die Helden Rang {0}. Ein Rang darüber ist fordernd."
+msgstr "At this point the heroes have rank {0}. One rank above is challenging."
+
+#: StageLootPage.cs
+msgid "In der Truhe"
+msgstr "In the chest"
+
+#: StageLootPage.cs
+msgid "Nach der letzten Etappe ist die Geschichte zu Ende. Die Truhe darf leer bleiben."
+msgstr "After the last stage the story is over. The chest may stay empty."
+
+#: StageLootPage.cs
+msgid "Nach dem Sieg nimmt jeder Held 1 dieser Karten in sein Deck."
+msgstr "After the victory every hero takes 1 of these cards into their deck."
+
+#: StageLootPage.cs
+msgid "Nach dem Sieg nimmt jeder Held {0} dieser Karten in sein Deck."
+msgstr "After the victory every hero takes {0} of these cards into their deck."
+
+#: StageLootPage.cs
+msgid "Eine eigene Karte wurde gelöscht."
+msgstr "One of your own cards was deleted."
+
+#: StageLootPage.cs
+msgid "Aus der Truhe nehmen"
+msgstr "Take out of the chest"
+
+#: StageLootPage.cs
+msgid "Tipp: Jede Karte gibt es nur einmal. Für {0} Helden braucht die Truhe mindestens {1} Karten."
+msgstr "Tip: Every card exists only once. For {0} heroes the chest needs at least {1} cards."
+
+#: StageLootPage.cs
+msgid "Karte hinzufügen"
+msgstr "Add a card"
+
+#: StageLootPage.cs
+msgid "Aus dem Spiel"
+msgstr "From the game"
+
+#: StageLootPage.cs
+msgid "Beutekarten und Gegenstände der Schachtel"
+msgstr "Loot cards and items of the box"
+
+#: StageLootPage.cs
+msgid "Aus „Meine Karten“"
+msgstr "From “My cards”"
+
+#: StageLootPage.cs
+msgid "Karten, die du schon gebaut hast"
+msgstr "Cards you have already built"
+
+#: StageLootPage.cs
+msgid "Neu designen"
+msgstr "Design a new one"
+
+#: StageLootPage.cs
+msgid "Öffnet den Karten-Editor und kommt hierher zurück"
+msgstr "Opens the card editor and comes back here"
+
+#: StageLootPage.cs
+#: MyCardsScreen.cs
+msgid "Zufällige Karte"
+msgstr "Random card"
+
+#: StageLootPage.cs
+msgid "Passt zum Rang des Monsters"
+msgstr "Fits the rank of the monster"
+
+#: StageLootPage.cs
+msgid "Schnell füllen"
+msgstr "Fill quickly"
+
+#: StageLootPage.cs
+msgid "Alle Karten mit {0}"
+msgstr "All cards with {0}"
+
+#: StageLootPage.cs
+msgid "Truhe leeren"
+msgstr "Empty the chest"
+
+#: StageLootPage.cs
+msgid "Eigene"
+msgstr "Own"
+
+#: StageLootPage.cs
+#: GameCards.cs
+#: MainMenuScreen.uxml
+msgid "Meine Karten"
+msgstr "My cards"
+
+#: StageLootPage.cs
+msgid "Alle eigenen Karten liegen schon in einer Truhe dieser Kampagne. Jede Karte gibt es nur einmal."
+msgstr "All own cards are already in a chest of this campaign. Every card exists only once."
+
+#: StageLootPage.cs
+#: GameCards.cs
+msgid "Welche Karte?"
+msgstr "Which card?"
+
+#: StageLootPage.cs
+msgid "Diese Karten liegen schon alle in einer Truhe dieser Kampagne."
+msgstr "All these cards are already in a chest of this campaign."
+
+#: StoryEditor.cs
+msgid "Diese Seiten sehen die Spieler, bevor die erste Etappe beginnt."
+msgstr "The players see these pages before the first stage begins."
+
+#: StoryEditor.cs
+msgid "Vor dem Kampf ({0})"
+msgstr "Before the fight ({0})"
+
+#: StoryEditor.cs
+msgid "Nach dem Sieg ({0})"
+msgstr "After the victory ({0})"
+
+#: StoryEditor.cs
+msgid "Etappe"
+msgstr "Stage"
+
+#: StoryEditor.cs
+msgid "Titel"
+msgstr "Title"
+
+#: StoryEditor.cs
+msgid "Etappe kopieren"
+msgstr "Copy stage"
+
+#: StoryEditor.cs
+msgid "Etappe löschen"
+msgstr "Delete stage"
+
+#: StoryEditor.cs
+msgid "Etappe löschen?"
+msgstr "Delete stage?"
+
+#: StoryEditor.cs
+msgid "Ihre Story und ihre Truhe verschwinden. Monster und eigene Karten bleiben in der Werkstatt."
+msgstr "Its story and its chest disappear. Monsters and own cards stay in the workshop."
+
+#: StoryEditor.cs
+msgid "Hier steht noch nichts. Ohne Story geht es direkt weiter."
+msgstr "Nothing is here yet. Without a story the game goes straight on."
+
+#: StoryEditor.cs
+msgid "+ Neue Seite"
+msgstr "+ New page"
+
+#: StoryEditor.cs
+msgid "Ansehen wie im Spiel"
+msgstr "Watch as in the game"
+
+#: StoryEditor.cs
+msgid "Seite {0}"
+msgstr "Page {0}"
+
+#: StoryEditor.cs
+msgid "Seite {0} von {1}"
+msgstr "Page {0} of {1}"
+
+#: StoryEditor.cs
+msgid "{0} von {1} Zeichen"
+msgstr "{0} of {1} characters"
+
+#: StoryPictureEditor.cs
+msgid "Figur: {0}"
+msgstr "Figure: {0}"
+
+#: StoryPictureEditor.cs
+msgid "Ort: {0}"
+msgstr "Place: {0}"
+
+#: StoryPictureEditor.cs
+msgid "Beim Monster"
+msgstr "At the monster"
+
+#: StoryPictureEditor.cs
+msgid "Unbekannt"
+msgstr "Unknown"
+
+#: StoryPictureEditor.cs
+msgid "Niemand"
+msgstr "Nobody"
+
+#: StoryPictureEditor.cs
+msgid "Das Monster"
+msgstr "The monster"
+
+#: StoryPictureEditor.cs
+msgid "Gelöscht"
+msgstr "Deleted"
+
+#: StoryPictureEditor.cs
+msgid "Der Ort ändert sich mit dem Monster."
+msgstr "The place changes with the monster."
+
+#: StoryPictureEditor.cs
+msgid "Wo ist das?"
+msgstr "Where is this?"
+
+#: StoryPictureEditor.cs
+msgid "Gegen das gekämpft wird"
+msgstr "The one to fight"
+
+#: StoryPictureEditor.cs
+msgid "Aus der letzten Etappe"
+msgstr "From the last stage"
+
+#: StoryPictureEditor.cs
+msgid "Wer ist zu sehen?"
+msgstr "Who is there?"
+
+#: StoryPictureView.cs
+msgid "Überspringen"
+msgstr "Skip"
+
+#: StoryPictureView.cs
+msgid "Etappe {0}"
+msgstr "Stage {0}"
+
+#: StoryPictureView.cs
+msgid "Nach dem Sieg"
+msgstr "After the victory"
+
+#: StoryPictureView.cs
+msgid "Der Weg zur nächsten Etappe ist frei."
+msgstr "The way to the next stage is open."
+
 #: CardEditorScreen.cs
 msgid "Wirkungen"
 msgstr "Effects"
@@ -3486,10 +4336,6 @@ msgstr "Print"
 #: CardEditorScreen.cs
 msgid "Ein Blatt A4 mit Vorder- und Rückseite. Der QR-Code gehört nur zu dieser Karte."
 msgstr "One A4 sheet with front and back. The QR code belongs to this card only."
-
-#: CardEditorScreen.cs
-msgid "Beute"
-msgstr "Loot"
 
 #: CardEditorScreen.cs
 msgid "Gegenstand"
@@ -3584,10 +4430,6 @@ msgstr "In your hand"
 msgid "Gegen welchen Boss?"
 msgstr "Against which boss?"
 
-#: CardEditorScreen.cs
-msgid "Rang {0}, {1} Leben"
-msgstr "Rank {0}, {1} health"
-
 #: GameCards.cs
 #: VictoryView.cs
 msgid "Beute mit {0}"
@@ -3610,11 +4452,6 @@ msgid "{0} Sternen"
 msgstr "{0} stars"
 
 #: GameCards.cs
-#: MainMenuScreen.uxml
-msgid "Meine Karten"
-msgstr "My cards"
-
-#: GameCards.cs
 msgid "Aus welcher Gruppe?"
 msgstr "From which group?"
 
@@ -3626,10 +4463,6 @@ msgstr "1 card"
 msgid "{0} Karten"
 msgstr "{0} cards"
 
-#: GameCards.cs
-msgid "Welche Karte?"
-msgstr "Which card?"
-
 #: MyCardsScreen.cs
 msgid "Hier entstehen eure eigenen Beutekarten und Gegenstände."
 msgstr "This is where your own loot cards and items are made."
@@ -3639,8 +4472,8 @@ msgid "Tippt auf eine Karte, um sie zu bearbeiten."
 msgstr "Tap a card to edit it."
 
 #: MyCardsScreen.cs
-msgid " Spielen könnt ihr sie vorerst nur im Probekampf."
-msgstr " For now you can only play them in a trial fight."
+msgid " Spielen könnt ihr sie im Probekampf und als Beute eurer Kampagnen."
+msgstr " You can play them in a trial fight and as loot of your campaigns."
 
 #: MyCardsScreen.cs
 msgid " {0} gespeicherte Karten kann diese Version nicht lesen."
@@ -3666,10 +4499,6 @@ msgstr "Card as template"
 #: MyCardsScreen.cs
 msgid "Eine Kopie einer bisherigen Karte, die du umbauen kannst."
 msgstr "A copy of an existing card that you can rebuild."
-
-#: MyCardsScreen.cs
-msgid "Zufällige Karte"
-msgstr "Random card"
 
 #: MyCardsScreen.cs
 msgid "Das Spiel denkt sich eine Karte aus. Du wählst nur die Sterne."
@@ -3700,24 +4529,8 @@ msgid "Gut machbar"
 msgstr "Manageable"
 
 #: CommunityScreen.cs
-msgid "Boss oder Name suchen"
-msgstr "Search boss or name"
-
-#: CommunityScreen.cs
-msgid "Bosse werden geladen …"
-msgstr "Loading bosses …"
-
-#: CommunityScreen.cs
-msgid "Noch einmal versuchen"
-msgstr "Try again"
-
-#: CommunityScreen.cs
 msgid "Tippt auf einen Boss, um gegen ihn zu kämpfen."
 msgstr "Tap a boss to fight it."
-
-#: CommunityScreen.cs
-msgid "Dazu gibt es keinen Boss."
-msgstr "There is no such boss."
 
 #: CommunityScreen.cs
 msgid "Hier ist noch niemand. Baut im Monster-Editor den ersten Boss und ladet ihn hoch."
@@ -3736,9 +4549,9 @@ msgstr "{0} health, by you"
 msgid "{0} Leben, von {1}"
 msgstr "{0} health, by {1}"
 
-#: CommunityScreen.cs
-msgid "Als Vorlage nehmen"
-msgstr "Use as template"
+#: DeckScreen.cs
+msgid "Tippt auf Karten, um sie einzupacken oder herauszunehmen. Von der Beute dieser Kampagne darf jeder Held 1 Karte pro Stern mitnehmen."
+msgstr "Tap cards to pack them or take them out. From the loot of this campaign, every hero may take 1 card per star."
 
 #: DeckScreen.cs
 msgid "Tippt auf Karten, um sie einzupacken oder herauszunehmen. Von der Beute bis Rang {0} darf jeder Held 1 Karte pro Stern mitnehmen."
@@ -3934,11 +4747,6 @@ msgid "Neuer Rang"
 msgstr "New rank"
 
 #: MenuHUD.cs
-#: MainMenuScreen.uxml
-msgid "Online spielen"
-msgstr "Play online"
-
-#: MenuHUD.cs
 msgid "Der Server für Online-Lobbys ist noch nicht eingerichtet."
 msgstr "The server for online lobbies has not been set up yet."
 
@@ -3983,16 +4791,12 @@ msgid "Alle Bosse"
 msgstr "All bosses"
 
 #: MenuHUD.cs
-msgid "Die Anmeldung hat nicht geklappt. Versucht es noch einmal."
-msgstr "Signing in did not work. Try again."
-
-#: MenuHUD.cs
-msgid "Nehmt zuerst Platz am Tisch. „{0}“ merkt sich eure Helden für das nächste Mal."
-msgstr "First take your seats at the table. “{0}” remembers your heroes for next time."
-
-#: MenuHUD.cs
 msgid "„{0}“ statt „{1}“"
 msgstr "“{0}” instead of “{1}”"
+
+#: MenuHUD.cs
+msgid "In „{0}“ haben die Helden jetzt Rang {1}."
+msgstr "In “{0}” the heroes now have rank {1}."
 
 #: MenuHUD.cs
 msgid "„{0}“ hat jetzt Rang {1}."
@@ -4023,20 +4827,24 @@ msgid "Von Spielern gebaut"
 msgstr "Built by players"
 
 #: OverviewScreen.cs
-msgid "Monster-Editor"
-msgstr "Monster editor"
-
-#: OverviewScreen.cs
-msgid "Karten-Editor"
-msgstr "Card editor"
-
-#: OverviewScreen.cs
-msgid "Kampagnen-Editor"
-msgstr "Campaign editor"
+#: MainMenuScreen.uxml
+msgid "Alle Kampagnen"
+msgstr "All campaigns"
 
 #: OverviewScreen.cs
 msgid "Werkstatt"
 msgstr "Workshop"
+
+#: OverviewScreen.cs
+#: BossBlocks
+#: SettingsWindow.uxml
+#: Boss: 03 Der Ätherdrache
+msgid "Karten"
+msgstr "Cards"
+
+#: OverviewScreen.cs
+msgid "Kampagnen"
+msgstr "Campaigns"
 
 #: OverviewScreen.cs
 msgid "Event"
@@ -4217,6 +5025,10 @@ msgid "{0}, führe 1 Aktion durch."
 msgstr "{0}, take 1 action."
 
 #: VictoryView.cs
+msgid "Weiter mit der Geschichte"
+msgstr "Continue the story"
+
+#: VictoryView.cs
 msgid "{0} ist in Runde {1} besiegt und hinterlässt euch eine Truhe."
 msgstr "{0} is defeated in round {1} and leaves you a chest."
 
@@ -4233,12 +5045,16 @@ msgid "Diese Gegenstände gehören ab jetzt eurer Gruppe."
 msgstr "These items now belong to your group."
 
 #: VictoryView.cs
-msgid "Diese Karten dürft ihr ab jetzt in eure Decks nehmen."
-msgstr "From now on you may put these cards into your decks."
-
-#: VictoryView.cs
 msgid "Jeder Held darf 1 dieser Karten in sein Deck nehmen."
 msgstr "Every hero may put 1 of these cards into their deck."
+
+#: VictoryView.cs
+msgid "Jeder Held darf {0} dieser Karten in sein Deck nehmen."
+msgstr "Every hero may take {0} of these cards into their deck."
+
+#: VictoryView.cs
+msgid "Diese Karten dürft ihr ab jetzt in eure Decks nehmen."
+msgstr "From now on you may put these cards into your decks."
 
 #: VictoryView.cs
 msgid "Jeder Held darf 1 Karte pro Stern in sein Deck nehmen."
@@ -5732,10 +6548,6 @@ msgid "{timing}[ {specificRound}] zu Beginn {phase}"
 msgstr "{phase} begins {timing}[ {specificRound}]"
 
 #: BossBlocks
-msgid "Helden"
-msgstr "Heroes"
-
-#: BossBlocks
 msgid "Held spielt eine Karte"
 msgstr "Hero plays a card"
 
@@ -5950,12 +6762,6 @@ msgstr "Status effect"
 msgctxt "Satz"
 msgid "{tokens} mal {statusEffect} für {targetMode}"
 msgstr "{tokens} × {statusEffect} for {targetMode}"
-
-#: BossBlocks
-#: SettingsWindow.uxml
-#: Boss: 03 Der Ätherdrache
-msgid "Karten"
-msgstr "Cards"
 
 #: BossBlocks
 msgctxt "Satz"
@@ -6521,6 +7327,18 @@ msgstr "Last monster"
 #: MainMenuScreen.uxml
 msgid "Monster rufen"
 msgstr "Summon a monster"
+
+#: MainMenuScreen.uxml
+msgid "Ab hier spielen"
+msgstr "Play from here"
+
+#: MainMenuScreen.uxml
+msgid "Einleitung noch einmal"
+msgstr "Introduction again"
+
+#: MainMenuScreen.uxml
+msgid "Helden am Tisch"
+msgstr "Heroes at the table"
 
 #: MainMenuScreen.uxml
 msgid "Würfeln"

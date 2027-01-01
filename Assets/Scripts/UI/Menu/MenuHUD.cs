@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 // Exactly one screen is visible; only a fight needs a group with heroes at the table. Views are
 // rebuilt whenever PanelRenderer reloads its UI tree.
 [RequireComponent(typeof(PanelRenderer))]
-public class MenuHUD : MonoBehaviour
+public partial class MenuHUD : MonoBehaviour
 {
     [SerializeField] private CampaignLibrary library;
     [SerializeField] private CardDatabase cardDatabase;
@@ -94,6 +94,7 @@ public class MenuHUD : MonoBehaviour
         _bossPictures = new BossPictures(_bossStore, FindStandardBoss);
         _cardStore = new CardStore();
         _cardPictures = new CardPictures(_cardStore, name => GameDeck.FirstOrDefault(card => card != null && card.name == name));
+        CreateCampaignStores();
         Party.OnChanged += SaveParty;
         _invitation = LobbyRunner.TakeInvitation();
         CommunityServer.Service.Return(HandleSignIn);
@@ -101,7 +102,13 @@ public class MenuHUD : MonoBehaviour
         // After a fight the group continues its campaign.
         _afterGroup = ShowOverview;
         FightRequest lastFight = FightRequest.Current;
-        if (lastFight?.TestCard != null)
+        // A boss or card that was opened from a campaign leads back there.
+        _place = lastFight?.Place;
+        if (lastFight != null && lastFight.IsStageTrial)
+            _showCurrent = () => ShowCampaignEditor(lastFight.Place);
+        else if (lastFight?.Run != null)
+            _showCurrent = () => ReturnToCampaign(lastFight);
+        else if (lastFight?.TestCard != null)
             _showCurrent = () => ReturnToCard(lastFight);
         else if (lastFight != null && CustomBoss.IsCustom(lastFight.Boss))
             _showCurrent = () => ReturnToCustomBoss(lastFight);
@@ -123,6 +130,7 @@ public class MenuHUD : MonoBehaviour
         ListenTo(null);
         _bossPictures.Dispose();
         _cardPictures.Dispose();
+        _storyPictures.Dispose();
         if (_cardPrinter != null)
             Destroy(_cardPrinter.gameObject);
         if (_fightPreview != null)
@@ -157,14 +165,15 @@ public class MenuHUD : MonoBehaviour
         var settings = new SettingsView(_root, _settings, CreatePlayers, onLanguage: ChangeLanguage);
         _popup = new MenuPopup(_root);
         IReadOnlyList<CardData> cards = GameDeck;
-        _overview = new OverviewScreen(_root, library, _groups, ShowGroupsOrLobby, OpenQuickGame, ShowBossList, ShowMyBosses, ShowMyCards, ShowCommunity);
+        _overview = new OverviewScreen(_root, library, _groups, ShowGroupsOrLobby, OpenQuickGame, ShowBossList, ShowMyBosses, ShowMyCards, ShowCommunity,
+            ShowMyCampaigns, OpenCommunityCampaigns, CreateBegunCampaigns);
         _groupList = new GroupListScreen(_root, _groups, () => _afterGroup(), ChooseGroup, EditGroup, JoinLobby);
         _group = new GroupScreen(_root, _groups, _heroCards, CreatePlayers, _popup, LeaveGroup, () => ShowTable(ShowGroup), OpenLobby, () => _afterGroup());
         _table = new TableScreen(_root, Party, () => Rank, _heroCards, new HeroCardStore(), new CardRegistry(cards), qrCodeReader,
             _popup, () => _afterTable());
         _bossList = new BossListScreen(_root, _groups, ShowOverview, ShowBossInfo, settings.Open);
         bool canAnalyze = cardDatabase != null && heroCardDatabase != null && referenceCards != null;
-        BossAnalysisView analysis = canAnalyze ? new BossAnalysisView(_root, GetSimulationCards, () => Party.Members, () => _groups.Active?.rank) : null;
+        BossAnalysisView analysis = canAnalyze ? new BossAnalysisView(_root, GetSimulationCards, () => Party.Members, () => _run != null ? _run.Rank : _groups.Active?.rank) : null;
         _bossInfo = new BossInfoScreen(_root, _groups, analysis, ShowBossList, StartFight);
         _decks = new DeckScreen(_root, cards, SaveDecks, settings.Open);
         _lobby = new LobbyScreen(_root, _popup, LeaveLobby, () => ShowTable(ShowLobby), ShowLobbyDeck, ShowOverview, OpenOnlineFight);
@@ -173,7 +182,7 @@ public class MenuHUD : MonoBehaviour
         var editor = new EditorSetup
         {
             Store = _bossStore, Pictures = _bossPictures, Templates = StandardBosses, GetCards = GetSimulationCards, GetMembers = () => Party.Members,
-            Preview = _fightPreview, Builder = _monsterBuilder, OnBack = ShowMyBosses, OnTrial = StartTrial
+            Preview = _fightPreview, Builder = _monsterBuilder, FindCampaigns = _campaignStore.FindUsers, OnBack = LeaveBossEditor, OnTrial = StartTrial
         };
         _quickGame = new QuickGameScreen(_root, GetSimulationCards, () => Rank, FindStandardBoss, ShowOverview, ShowQuickMonster);
         _myBosses = new MyBossesScreen(_root, editor, sheet, CommunityServer.Service, () => Rank, ShowOverview, ShowBossEditor, boss => ShowBossInfo(MyBossesCampaign, boss.Data));
@@ -181,11 +190,13 @@ public class MenuHUD : MonoBehaviour
         _community = new CommunityScreen(_root, CommunityServer.Service, _bossStore, sheet, _bossPictures, FindStandardBoss, ShowOverview, OpenCommunityBoss, ShowBossEditor);
         var cardEditor = new CardEditorSetup
         {
-            Store = _cardStore, Pictures = _cardPictures, Cards = cards, GetBosses = GetTrialBosses, Printer = _cardPrinter, OnBack = ShowMyCards, OnTrial = StartCardTrial
+            Store = _cardStore, Pictures = _cardPictures, Cards = cards, GetBosses = GetTrialBosses, Printer = _cardPrinter, FindCampaigns = _campaignStore.FindUsers, OnBack = LeaveCardEditor, OnTrial = StartCardTrial
         };
         _myCards = new MyCardsScreen(_root, cardEditor, sheet, ShowOverview, ShowCardEditor);
         _cardEditor = new CardEditorScreen(_root, cardEditor, sheet);
-        // The editor saves before its window closes for good.
+        UiView[] campaignViews = BuildCampaignViews(sheet, settings.Open);
+        // The editors save before their window closes for good.
+        _views.AddRange(campaignViews);
         _views.AddRange(new UiView[] { _quickGame, _myBosses, _community, _bossEditor, _myCards, _cardEditor, sheet, _monsterBuilder });
         if (analysis != null)
             _views.Add(analysis);
@@ -199,6 +210,13 @@ public class MenuHUD : MonoBehaviour
         _invitation = string.Empty;
         ShowSignIn();
 
+        // In a campaign the story comes first.
+        if (_run == null)
+            ShowRankNews();
+    }
+
+    private void ShowRankNews()
+    {
         if (_rankNews != null)
             _popup.ShowMessage(Texts.Get("Neuer Rang"), _rankNews);
         _rankNews = null;
@@ -229,7 +247,7 @@ public class MenuHUD : MonoBehaviour
 
     private IReadOnlyList<CardData> GameDeck => cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
 
-    private int Rank => _groups.Active?.rank ?? 0;
+    private int Rank => _run != null ? _run.Rank : _groups.Active?.rank ?? 0;
 
     private IReadOnlyList<Player> CreatePlayers() => Party.CreatePlayers(Rank, _heroCards);
 
@@ -421,7 +439,9 @@ public class MenuHUD : MonoBehaviour
 
     private void SaveDecks()
     {
-        if (_heardLobby != null)
+        if (_run != null)
+            _run.SaveDecks();
+        else if (_heardLobby != null)
             _heardLobby.Send(LobbyEntryKind.Hero, _lobbyDeck);
         else
             SaveParty();
@@ -488,6 +508,7 @@ public class MenuHUD : MonoBehaviour
 
     private void ShowOverview()
     {
+        LeaveCampaign();
         _showCurrent = ShowOverview;
         _overview.Refresh();
         ShowOnly(_overview);
@@ -495,6 +516,11 @@ public class MenuHUD : MonoBehaviour
 
     private void ShowBossList(CampaignData campaign)
     {
+        if (campaign == _runCampaign)
+        {
+            ShowMap();
+            return;
+        }
         if (campaign == _myBossesCampaign)
         {
             ShowMyBosses();
@@ -603,6 +629,11 @@ public class MenuHUD : MonoBehaviour
         _signIn = null;
         if (result == null)
             return;
+        if (result.Note.StartsWith(CampaignUploadWindow.NotePrefix))
+        {
+            ShowCampaignSignIn(result);
+            return;
+        }
         ShowMyBosses();
         if (!result.IsSignedIn)
             _popup.ShowMessage(Texts.Get("Anmelden"), Texts.Get("Die Anmeldung hat nicht geklappt. Versucht es noch einmal."));
@@ -612,6 +643,7 @@ public class MenuHUD : MonoBehaviour
 
     private void ShowMyBosses()
     {
+        _place = null;
         _showCurrent = ShowMyBosses;
         ShowOnly(_myBosses);
         _myBosses.Refresh();
@@ -626,6 +658,7 @@ public class MenuHUD : MonoBehaviour
 
     private void ShowMyCards()
     {
+        _place = null;
         _showCurrent = ShowMyCards;
         ShowOnly(_myCards);
         _myCards.Refresh();
@@ -691,7 +724,8 @@ public class MenuHUD : MonoBehaviour
             Boss = boss,
             Difficulty = difficulty,
             IsTrial = true,
-            TestCard = card
+            TestCard = card,
+            Place = _place
         });
     }
 
@@ -722,12 +756,18 @@ public class MenuHUD : MonoBehaviour
 
     private void ShowOnly(MenuScreen visible)
     {
-        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby, _quickGame, _myBosses, _community, _bossEditor, _myCards, _cardEditor })
+        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby, _quickGame, _myBosses, _community, _bossEditor, _myCards, _cardEditor, _map, _story, _myCampaigns, _communityCampaigns, _campaignEditor })
             screen.SetActive(screen == visible);
     }
 
     private void StartFight(CampaignData campaign, BossData boss, Difficulty difficulty)
     {
+        if (campaign == _runCampaign)
+        {
+            StartStage(difficulty);
+            return;
+        }
+
         if (_heardLobby != null)
         {
             StartOnlineFight(campaign, boss, difficulty);
@@ -775,16 +815,20 @@ public class MenuHUD : MonoBehaviour
     // Null if the fight did not raise the rank.
     private string DescribeNewRank(FightRequest fight)
     {
+        if (fight.Run != null)
+            return fight.IsTrial || fight.Run.Rank <= fight.Rank ? null : DescribeNewRank(fight.Run.Plan.title, fight.Party, fight.Rank, fight.Run.Rank, true);
         HeroGroup group = _groups.Find(fight.GroupId);
-        if (group == null || group.rank <= fight.Rank)
-            return null;
+        return group == null || group.rank <= fight.Rank ? null : DescribeNewRank(group.name, Party, fight.Rank, group.rank);
+    }
 
-        IEnumerable<string> newCards = Party.Members.SelectMany(member => new[]
+    private string DescribeNewRank(string name, Party party, int before, int now, bool isCampaign = false)
+    {
+        IEnumerable<string> newCards = party.Members.SelectMany(member => new[]
         {
-            (before: _heroCards.GetCard(member.hero, fight.Rank), now: _heroCards.GetCard(member.hero, group.rank)),
-            (before: _heroCards.GetCard(member.heroClass, fight.Rank), now: _heroCards.GetCard(member.heroClass, group.rank))
+            (before: _heroCards.GetCard(member.hero, before), now: _heroCards.GetCard(member.hero, now)),
+            (before: _heroCards.GetCard(member.heroClass, before), now: _heroCards.GetCard(member.heroClass, now))
         }).Where(change => change.now != change.before).Select(change => Texts.Format($"„{change.now.Title}“ statt „{change.before.Title}“")).Distinct();
         string swap = string.Join("\n", newCards);
-        return Texts.Format($"„{group.name}“ hat jetzt Rang {group.rank}.") + (swap.Length > 0 ? Texts.Format($"\n\nTauscht eure Karten:\n{swap}") : string.Empty);
+        return (isCampaign ? Texts.Format($"In „{name}“ haben die Helden jetzt Rang {now}.") : Texts.Format($"„{name}“ hat jetzt Rang {now}.")) + (swap.Length > 0 ? Texts.Format($"\n\nTauscht eure Karten:\n{swap}") : string.Empty);
     }
 }

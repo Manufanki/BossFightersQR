@@ -23,6 +23,14 @@ public sealed class MonsterLook
         "00 Mr Puppet", "01 Der Prinz", "02 Die Seelenjägerin", "03 Der Ätherdrache", "04 Der Steinriese", "05 Der dreiköpfige Oger", "06 Tentakoloss", "07 Magmaros", "08 Bombossa", "09 Jelly", "10 Madame Voodoo"
     };
 
+    // The same places for the players.
+    [TextSource] private static readonly string[] SceneNames =
+    {
+        "Wiese", "Sumpf", "Ruinen", "Dorf am Abend", "Berge", "Bergwald", "Meer", "Vulkan", "Stollen", "Keller", "Hexenwald"
+    };
+
+    public static string GetSceneName(string scene) => System.Array.IndexOf(Scenes, scene) is int index && index >= 0 ? Texts.Get(SceneNames[index]) : string.Empty;
+
     private readonly int[] _parts = new int[SlotCount];
 
     public int Skin;
