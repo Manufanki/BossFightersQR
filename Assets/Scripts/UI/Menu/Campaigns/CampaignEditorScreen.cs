@@ -206,7 +206,7 @@ public sealed class CampaignEditorScreen : MenuScreen
             CampaignStage stage = plan.stages[i];
             BossData boss = _tools.Content.FindBoss(stage);
             EditorParts.Box("ce-way", list);
-            Button item = AddItem(list, $"{i + 1}. {(string.IsNullOrWhiteSpace(stage.title) ? Texts.Get("Ohne Namen") : stage.title)}", boss == null ? Texts.Get("Noch kein Monster") : Texts.Format($"{boss.bossName}, Grad {boss.rank}"), i,
+            Button item = AddItem(list, $"{i + 1}. {(string.IsNullOrWhiteSpace(stage.title) ? Texts.Get("Ohne Namen") : stage.title)}", boss == null ? Texts.Get("Noch kein Monster") : Texts.Format($"{boss.bossName}, Rang {boss.rank}"), i,
                 new StoryPictureView(new StoryImage { Scene = _tools.Content.GetBanner(stage) }));
             item.name = "campaign-stage-item";
             VisualElement chips = EditorParts.Box("ce-chips", item.Q(className: "ed-item-text"));

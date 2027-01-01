@@ -185,7 +185,7 @@ public sealed class MyCampaignsScreen : MenuScreen
     {
         new EditorChoice { Text = Texts.Get("Leer anfangen"), Detail = Texts.Get("Eine Etappe ohne Monster. Alles andere baust du selbst."), Art = "art-effect-special", OnChosen = () => _onEdit(_setup.Store.Add(CreateEmpty())) },
         new EditorChoice { Text = Texts.Get("Kampagne als Vorlage"), Detail = Texts.Get("Eine Kopie einer bisherigen Kampagne zum Umbauen."), Art = "art-icon-copy", OnChosen = OpenTemplates },
-        new EditorChoice { Text = Texts.Get("Zufällige Kampagne"), Detail = Texts.Get("Du wählst die Zahl der Etappen und den Grad am Ende. Monster und Beute kommen aus dem Zufall, die Story schreibst du."), Art = "art-effect-repeat", OnChosen = OpenRandom }
+        new EditorChoice { Text = Texts.Get("Zufällige Kampagne"), Detail = Texts.Get("Du wählst die Zahl der Etappen und den Rang am Ende. Monster und Beute kommen aus dem Zufall, die Story schreibst du."), Art = "art-effect-repeat", OnChosen = OpenRandom }
     });
 
     public static CampaignPlan CreateEmpty()
@@ -233,7 +233,7 @@ public sealed class MyCampaignsScreen : MenuScreen
         _sheet.Open(Texts.Get("Zufällige Kampagne"), content =>
         {
             EditorParts.Number(content, Texts.Get("Etappen"), stages, 1, MostRandomStages, true, chosen => stages = (int)chosen);
-            EditorParts.Number(content, Texts.Get("Grad am Ende"), rank, 1, HeroGroup.MaxRank, true, chosen => rank = (int)chosen);
+            EditorParts.Number(content, Texts.Get("Rang am Ende"), rank, 1, HeroGroup.MaxRank, true, chosen => rank = (int)chosen);
             EditorParts.Text(content, "ed-hint", Texts.Get("Die Monster werden von Etappe zu Etappe stärker. Jede Truhe bekommt 4 Karten, eine davon ist neu erfunden."));
             Label progress = EditorParts.Text(content, "ed-hint", string.Empty);
             Button start = null;

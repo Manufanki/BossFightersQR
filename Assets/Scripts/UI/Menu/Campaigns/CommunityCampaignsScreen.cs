@@ -110,7 +110,7 @@ public sealed class CommunityCampaignsScreen : MenuScreen
         card.name = "community-campaign-card";
         box.Add(card);
         string stages = MyCampaignsScreen.DescribeStages(entry.stages);
-        EditorParts.Text(box, "my-boss-state", entry.isMine ? Texts.Format($"{stages} bis Grad {entry.rank}, von dir") : Texts.Format($"{stages} bis Grad {entry.rank}, von {entry.author}")).enableRichText = false;
+        EditorParts.Text(box, "my-boss-state", entry.isMine ? Texts.Format($"{stages} bis Rang {entry.rank}, von dir") : Texts.Format($"{stages} bis Rang {entry.rank}, von {entry.author}")).enableRichText = false;
         if (!string.IsNullOrWhiteSpace(entry.description))
         {
             Label description = EditorParts.Text(box, "my-boss-state", entry.description);

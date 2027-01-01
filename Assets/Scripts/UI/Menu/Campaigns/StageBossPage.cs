@@ -24,7 +24,7 @@ public sealed class StageBossPage
             EditorParts.Text(panel, "ed-problem", Texts.Get("Das Monster wurde gelöscht."));
 
         VisualElement other = EditorParts.Panel(form, boss == null ? Texts.Get("Monster wählen") : Texts.Get("Anderes Monster"));
-        AddWay(other, Texts.Get("Zufallsmonster"), Texts.Get("Grad wählen, wie beim Schnellen Spiel"), "art-effect-repeat", Invent, "stage-random-boss");
+        AddWay(other, Texts.Get("Zufallsmonster"), Texts.Get("Rang wählen, wie beim Schnellen Spiel"), "art-effect-repeat", Invent, "stage-random-boss");
         AddWay(other, Texts.Get("Neu bauen"), Texts.Get("Öffnet den Monster-Editor und kommt hierher zurück"), "art-effect-special", () => Edit(_tools.Setup.Bosses.Add(MyBossesScreen.CreateEmpty())), "stage-new-boss");
         int own = _tools.Setup.Bosses.Bosses.Count();
         if (own > 0)
@@ -128,7 +128,7 @@ public sealed class StageBossPage
         Text = boss.Data.bossName, Detail = Describe(boss.Data), Art = "art-boss-editor", Picture = _tools.Setup.BossPictures.GetBanner(boss), IsChosen = boss.Data.name == _tools.Stage.boss, OnChosen = () => Choose(boss.Data.name)
     }).ToList());
 
-    private static string Describe(BossData boss) => Texts.Format($"Grad {boss.rank}, {boss.maxHP} Leben");
+    private static string Describe(BossData boss) => Texts.Format($"Rang {boss.rank}, {boss.maxHP} Leben");
 
     private void PickAny()
     {
@@ -160,7 +160,7 @@ public sealed class StageBossPage
                     return;
                 state.text = reply.error.Length > 0 ? CommunityErrors.Describe(reply.error) : reply.bosses.Count == 0 ? Texts.Get("Dazu gibt es keinen Boss.") : string.Empty;
                 foreach (CommunityEntry entry in reply.bosses)
-                    AddWay(list, entry.name, Texts.Format($"Grad {entry.rank}, {entry.health} Leben, von {entry.author}"), "art-community", () => Fetch(entry), "online-boss");
+                    AddWay(list, entry.name, Texts.Format($"Rang {entry.rank}, {entry.health} Leben, von {entry.author}"), "art-community", () => Fetch(entry), "online-boss");
             });
         }
         void Fetch(CommunityEntry entry)
@@ -197,8 +197,8 @@ public sealed class StageBossPage
         int rank = Mathf.Clamp(_tools.Content.GetRank(_tools.Place.Stage) + 1, 1, HeroGroup.MaxRank);
         _tools.Sheet.Open(Texts.Get("Zufallsmonster"), content =>
         {
-            EditorParts.Number(content, Texts.Get("Grad"), rank, 1, HeroGroup.MaxRank, true, chosen => rank = (int)chosen);
-            EditorParts.Text(content, "ed-hint", Texts.Format($"An dieser Stelle haben die Helden Rang {_tools.Content.GetRank(_tools.Place.Stage)}. Ein Grad darüber ist fordernd."));
+            EditorParts.Number(content, Texts.Get("Rang"), rank, 1, HeroGroup.MaxRank, true, chosen => rank = (int)chosen);
+            EditorParts.Text(content, "ed-hint", Texts.Format($"An dieser Stelle haben die Helden Rang {_tools.Content.GetRank(_tools.Place.Stage)}. Ein Rang darüber ist fordernd."));
             Label progress = EditorParts.Text(content, "ed-hint", string.Empty);
             Button start = null;
             start = EditorParts.Button(content, Texts.Get("Boss erfinden"), "ed-wide-button", () =>

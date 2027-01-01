@@ -44,7 +44,7 @@ public sealed class StageLootPage
         if (_tools.Setup.Cards.Cards.Any())
             StageBossPage.AddWay(add, Texts.Get("Aus „Meine Karten“"), Texts.Get("Karten, die du schon gebaut hast"), "art-card-editor", PickOwnCard, "chest-own-card");
         StageBossPage.AddWay(add, Texts.Get("Neu designen"), Texts.Get("Öffnet den Karten-Editor und kommt hierher zurück"), "art-effect-special", Design, "chest-new-card");
-        StageBossPage.AddWay(add, Texts.Get("Zufällige Karte"), Texts.Get("Passt zum Grad des Monsters"), "art-effect-repeat", Invent, "chest-random-card");
+        StageBossPage.AddWay(add, Texts.Get("Zufällige Karte"), Texts.Get("Passt zum Rang des Monsters"), "art-effect-repeat", Invent, "chest-random-card");
 
         VisualElement fill = EditorParts.Box("ed-buttons", EditorParts.Panel(form, Texts.Get("Schnell füllen")));
         EditorParts.Button(fill, Texts.Format($"Alle Karten mit {GameCards.GetStars(Stars)}"), "ed-button", Fill, "chest-fill");
