@@ -912,7 +912,12 @@
 
 .phone-landscape .defeat-button { left: 96px; }
 .phone-landscape .settings-button { right: 92px; }
-.phone-landscape .open-lobby-button { right: 92px; }
+/* Between the settings and the shields of the boss. */
+.phone-landscape .open-lobby-button {
+    right: 92px;
+    top: 91px;
+    height: 32px;
+}
 .phone-landscape .defeat-question { left: 96px; }
 .phone-landscape .round-panel { left: 100px; }
 .phone-landscape .boss-health { right: 100px; }

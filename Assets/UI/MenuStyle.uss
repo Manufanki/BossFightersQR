@@ -1003,6 +1003,13 @@
     max-width: 420px;
 }
 
+.wide .player-name-input.join-code-input {
+    position: relative;
+    left: 0;
+    bottom: 0;
+    width: auto;
+}
+
 .wide .group-column { width: 640px; }
 
 .wide .seat-1 { top: auto; bottom: 26px; }

@@ -238,7 +238,7 @@ public class MenuSceneTests
         AssertFits("group-button", "settings-button");
         yield return Click("group-button");
         yield return Wait(5);
-        AssertFits("group-list-back-button", "group-list-hint", "new-group-button");
+        AssertFits("group-list-back-button", "group-list-hint", "lobby-code-input", "join-lobby-button", "new-group-button");
         yield return Click("new-group-button");
         yield return Wait(5);
         AssertFits("group-back-button", "group-rank-star", "group-name-input", "group-rank-row", "delete-group-button", "group-next-button");
@@ -566,6 +566,7 @@ public class MenuSceneTests
         Assert.That(manager.Control.Controls(lisa), Is.True);
         Assert.That(manager.Control.Controls(ben), Is.False);
         Assert.That(IsVisible("open-lobby-button"), Is.True);
+        AssertFits("settings-button", "open-lobby-button");
 
         // Both confirm until somebody has to be chosen.
         for (int i = 0; i < 30 && !session.Dialogs.IsStartPlayerSelectionActive; i++)
