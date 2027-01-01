@@ -47,6 +47,9 @@ public struct BossEffectValue
 
     public BossValueSource First => new BossValueSource { mode = mode, constant = constant, min = min, max = max, name = name, mark = mark };
 
+    // True if it is nothing but a number.
+    public bool IsPlain => mode == Mode.Constant && operation == BossOperation.None && bonus == 0 && perDifficulty == 0;
+
     // True if the result cannot be known before evaluating.
     public bool IsRandom => mode == Mode.RandomRange || operation != BossOperation.None && second.mode == Mode.RandomRange;
 

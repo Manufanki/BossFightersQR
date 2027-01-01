@@ -102,8 +102,10 @@ public class BossData : ScriptableObject
 
     private void CheckWidgets(BossNames names)
     {
-        foreach (BossWidget widget in widgets)
+        for (int i = 0; i < widgets.Count; i++)
         {
+            BossWidget widget = widgets[i];
+            names.Enter(BossArea.Displays, i);
             if (widget == null)
             {
                 names.Report("Anzeigen", "Ein Eintrag ist leer.");
@@ -112,25 +114,35 @@ public class BossData : ScriptableObject
             names.Owner = string.IsNullOrEmpty(widget.title) ? "Anzeige" : widget.title;
             widget.Check(names);
         }
+        names.Enter(BossArea.Displays);
         // Displays with conditions may take turns in the same place.
         foreach (IGrouping<BossWidgetSlot, BossWidget> place in widgets.Where(widget => widget != null && widget.conditions.Count == 0).GroupBy(widget => widget.slot))
             if (place.Count() > GetRoom(place.Key))
-                names.Report("Anzeigen", $"Am Platz „{place.Key}“ ist nur Raum für {GetRoom(place.Key)}.");
+                names.Report("Anzeigen", $"Am Platz „{BossWords.GetName(place.Key)}“ ist nur Raum für {GetRoom(place.Key)}.");
     }
 
     // Mistakes in the data, e.g. an ability that refers to a part that does not exist.
     public List<string> FindProblems()
     {
         var names = new BossNames(this);
+        FindProblems(names);
+        return names.Problems;
+    }
+
+    public void FindProblems(BossNames names)
+    {
+        names.Enter(BossArea.Fight);
         if (!string.IsNullOrEmpty(startForm))
             names.CheckForm("Startzustand", startForm);
         foreach (BossPartData part in parts.Where(part => !string.IsNullOrEmpty(part.form)))
             names.CheckForm(part.name, part.form);
-        foreach (BossTrigger trigger in modularTriggers)
+        for (int i = 0; i < modularTriggers.Count; i++)
         {
+            BossTrigger trigger = modularTriggers[i];
+            names.Enter(BossArea.Reactions, i);
             if (trigger == null)
             {
-                names.Report("Fähigkeiten", "Ein Eintrag ist leer.");
+                names.Report("Reaktionen", "Ein Eintrag ist leer.");
                 continue;
             }
             names.Owner = trigger.triggerName;
@@ -143,6 +155,5 @@ public class BossData : ScriptableObject
                 names.Report(trigger.triggerName, "Ein Effekt oder eine Bedingung fehlt.");
         }
         CheckWidgets(names);
-        return names.Problems;
     }
 }

@@ -42,6 +42,10 @@ public static class Program
             case "ranks":
                 RankTable.Run(library, bosses, int.Parse(Option("repeats", "3")), seed, Option("out", "results"));
                 return 0;
+            case "format":
+                return Checks.RunFormat(bosses);
+            case "generate":
+                return Checks.RunGenerated(library, int.Parse(Option("bosses", "22")), seed, args.Contains("--show"));
             case "random":
                 return Checks.RunRandom(library, AllParties(), int.Parse(Option("bosses", "2000")), seed);
             case "check":
@@ -59,6 +63,8 @@ public static class Program
                 Console.WriteLine("dotnet run -c Release -- sweep [--boss 1,2] [--fights 100] [--out results] [--loot results/loot.csv]");
                 Console.WriteLine("dotnet run -c Release -- fight --boss 1 [--players 2] [--tactic defensiv|ausgewogen|aggressiv] [--difficulty Advanced] [--seed 1]");
                 Console.WriteLine("dotnet run -c Release -- check");
+                Console.WriteLine("dotnet run -c Release -- format [--boss 1,2]");
+                Console.WriteLine("dotnet run -c Release -- generate [--bosses 22] [--show]");
                 Console.WriteLine("dotnet run -c Release -- random [--bosses 2000]");
                 Console.WriteLine("dotnet run -c Release -- virtual [--fights 40]");
                 Console.WriteLine("dotnet run -c Release -- online [--fights 20]");

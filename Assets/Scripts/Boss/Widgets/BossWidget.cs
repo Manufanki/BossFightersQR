@@ -46,7 +46,7 @@ public abstract class BossWidget
     public virtual void Check(BossNames names)
     {
         if (!Slots.Contains(slot))
-            names.Report(names.Owner, $"Die Anzeige passt nicht an den Platz „{slot}“.");
+            names.Report(names.Owner, $"Die Anzeige passt nicht an den Platz „{BossWords.GetName(slot)}“.");
         CheckValue(names, hintValue);
         foreach (BossCondition condition in conditions)
         {

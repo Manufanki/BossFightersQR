@@ -177,11 +177,11 @@ public class BossBuildingBlockTests
         using var game = Fight(triggers, new[] { Heal, Attack(DamageType.Melee, 1) });
         game.StartActionPhase();
         game.Play(0);
-        Assert.That((game.Boss.GetVariable("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((2, 0)));
+        Assert.That((game.Boss.GetVariable("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((2m, 0)));
         game.Play(0);
-        Assert.That((game.Boss.GetVariable("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((4, 1)));
+        Assert.That((game.Boss.GetVariable("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((4m, 1)));
         game.Play(1);
-        Assert.That((game.Boss.GetVariable("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((0, 11)));
+        Assert.That((game.Boss.GetVariable("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((0m, 11)));
     }
 
     [Test]
@@ -191,11 +191,11 @@ public class BossBuildingBlockTests
             new BossDamagePlayersEffect { targetMode = BossTargetMode.ActivePlayer, damage = new BossEffectValue { mode = BossEffectValue.Mode.Variable, name = "Zorn" } });
         using var game = Fight(new[] { hit }, new[] { Attack(DamageType.True, 1) });
         game.StartActionPhase();
-        int before = game.Player(0).Health;
+        int before = game.Player(1).Health;
         game.Play(0);
-        Assert.That(game.Player(0).Health, Is.EqualTo(before - 2));
+        Assert.That(game.Player(1).Health, Is.EqualTo(before - 2));
         game.Play(0);
-        Assert.That(game.Player(0).Health, Is.EqualTo(before - 6));
+        Assert.That(game.Player(1).Health, Is.EqualTo(before - 6));
     }
 
     [Test]
@@ -318,6 +318,7 @@ public class BossBuildingBlockTests
         public Player ActiveHero => null;
         public int Round { get; set; }
         public IRandom Random => null;
+        public decimal GetVariable(string variable) => 0;
     }
 
     [TestCase(TriggerLimit.None, 4)]

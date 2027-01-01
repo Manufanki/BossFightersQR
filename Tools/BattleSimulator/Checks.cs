@@ -9,6 +9,50 @@ public static class Checks
 {
     // Random taps with virtual cards against every boss at every rank: no fight may get stuck and no
     // card may get lost.
+    // Saves and loads every boss and shows its abilities in words.
+    public static int RunFormat(IEnumerable<BossData> bosses)
+    {
+        int problems = 0;
+        foreach (BossData boss in bosses)
+        {
+            string text = BossFormat.Write(boss);
+            string again = BossFormat.Write(BossFormat.Read(text));
+            bool isSame = text == again;
+            problems += isSame ? 0 : 1;
+            Console.WriteLine($"# {boss.bossName}: {text.Length} letters, {(isSame ? "same after loading" : "DIFFERENT after loading")}");
+            Console.WriteLine(BossWords.DescribeAbilities(boss));
+            Console.WriteLine();
+        }
+        return problems;
+    }
+
+    // Bosses from the editor: each must be free of mistakes, survive saving and be winnable once its
+    // health is balanced for the group that is allowed to fight it.
+    public static int RunGenerated(SimulationCards cards, int bosses, int seed, bool isShown)
+    {
+        int problems = 0;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < bosses; i++)
+        {
+            int rank = i % (HeroGroup.MaxRank + 1);
+            BossData boss = BossGenerator.Create(new SystemRandom(seed + i), rank);
+            foreach (BossProblem problem in BossCheck.Run(boss))
+            {
+                problems++;
+                Console.WriteLine($"{boss.bossName}: {problem.Text}");
+            }
+            string text = BossFormat.Write(boss);
+            problems += text == BossFormat.Write(BossFormat.Read(text)) ? 0 : 1;
+            var balancer = new BossBalancer(cards, new AnalysisSetup { Boss = boss }, Math.Max(0, rank - 1), 0.55f);
+            balancer.Run(60);
+            Console.WriteLine($"{rank,2} {boss.bossName,-26} {boss.maxHP,3} -> {balancer.Health,3} health, {balancer.WinRate:P0}{(balancer.IsReached ? "" : " NOT REACHED")}");
+            if (isShown)
+                Console.WriteLine(boss.abilities + "\n");
+        }
+        Console.WriteLine($"{bosses} bosses in {watch.Elapsed.TotalSeconds:F1} s, {problems} problems");
+        return problems;
+    }
+
     public static int RunVirtual(ProjectFiles project, int fights, int seed)
     {
         CardData[] cards = project.Cards.All.Where(card => card != project.Cards.Pass).ToArray();
