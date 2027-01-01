@@ -81,7 +81,7 @@ public class MenuSceneTests
             Assert.That(_root.Query<Label>().ToList().Select(label => label.text), Does.Contain("Settings").And.Not.Contain("Einstellungen").And.Not.Contain(german));
             yield return Click(_root.Q("overview-list").Q<BannerCard>());
             yield return Click(_root.Q("boss-list").Q<BannerCard>());
-            Assert.That(_root.Q<Label>("legend-text").text, Does.Contain("training ground"));
+            Assert.That(_root.Q<Label>("legend-text").text, Does.Contain("training arena"));
         }
         finally
         {
