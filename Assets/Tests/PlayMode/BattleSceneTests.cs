@@ -18,6 +18,7 @@ public class BattleSceneTests
     private int _savedHealth;
     private bool _savedPicture;
     private bool _savedMessages;
+    private bool _savedVirtualCards;
 
     [UnitySetUp]
     public IEnumerator LoadScene()
@@ -27,8 +28,10 @@ public class BattleSceneTests
         _savedHealth = settings.GetStartHealth(1);
         _savedPicture = settings.ShowCameraPicture;
         _savedMessages = settings.OnlyNecessaryMessages;
+        _savedVirtualCards = settings.VirtualCards;
         settings.ShowCameraPicture = true;
         settings.OnlyNecessaryMessages = false;
+        settings.VirtualCards = false;
         settings.TrackHeroes = false;
         settings.SetStartHealth(1, Player.DefaultMaxHealth);
 
@@ -57,6 +60,7 @@ public class BattleSceneTests
         settings.SetStartHealth(1, _savedHealth);
         settings.ShowCameraPicture = _savedPicture;
         settings.OnlyNecessaryMessages = _savedMessages;
+        settings.VirtualCards = _savedVirtualCards;
         Object.Destroy(FightRequest.Current?.Boss);
         FightRequest.Current = null;
     }

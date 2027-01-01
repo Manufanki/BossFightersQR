@@ -35,6 +35,7 @@ public partial class BossEditorSceneTests
         _progress = PlayerPrefs.GetString(CampaignProgressStore.Key, string.Empty);
         PlayerPrefs.DeleteKey(CampaignProgressStore.Key);
         _usedVirtualCards = new GameSettings().VirtualCards;
+        new GameSettings().VirtualCards = false;
         FightRequest.Current = null;
         SceneManager.sceneLoaded += KeepCameraOff;
         yield return SceneManager.LoadSceneAsync(GameScenes.Menu);
