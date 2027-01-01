@@ -201,6 +201,7 @@ MonoBehaviour:
     damageToBoss: 0
     form: Zottel
     startsDefeated: 0
+  variables: []
   modularTriggers:
   - rid: 1000
   - rid: 1001
@@ -465,9 +466,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1016
       type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
       data:
@@ -485,9 +495,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1018
       type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
       data:
@@ -506,9 +525,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1020
       type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
       data:
@@ -531,9 +559,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1023
       type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
       data:
@@ -548,9 +585,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         duration: 1
     - rid: 1025
       type: {class: BossAttackDownEffect, ns: , asm: BossFighters.Core}
@@ -561,9 +607,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         duration: 1
     - rid: 1026
       type: {class: BossAttackDownEffect, ns: , asm: BossFighters.Core}
@@ -574,9 +629,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         duration: 1
     - rid: 1027
       type: {class: BossAttackDownEffect, ns: , asm: BossFighters.Core}
@@ -587,9 +651,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         duration: 1
     - rid: 1028
       type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
@@ -616,9 +689,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1031
       type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
       data:
@@ -644,9 +726,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1034
       type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
       data:
@@ -672,9 +763,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1037
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -688,9 +788,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1038
       type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
       data:
@@ -716,9 +825,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1041
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -732,9 +850,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1042
       type: {class: BossRoundCondition, ns: , asm: BossFighters.Core}
       data:
@@ -757,9 +884,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         duration: 0
     - rid: 1045
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
@@ -774,9 +910,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1046
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -790,9 +935,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1047
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -806,9 +960,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1048
       type: {class: BossPartsWidget, ns: , asm: BossFighters.Core}
       data:
@@ -822,11 +985,19 @@ MonoBehaviour:
           constant: 0
           min: 0
           max: 0
-          name:
+          name: 
           mark: 0
-          multiplier: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         conditions: []
         parts:
         - part: "Kopf Sapper"

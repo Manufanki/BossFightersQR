@@ -174,7 +174,7 @@ public class BossDataEditor : Editor
             case BossHitReactionTrigger _: return "Fires immediately after a single hit that meets the threshold.";
             case BossDefeatedTrigger _: return "Fires once at 0 HP. The fight goes on if an effect gives the boss new health.";
             case BossHeroHurtTrigger _: return "Fires for every hero who is hurt by a planned attack. The hero is the Active Player of the effects.";
-            case BossCounterTrigger _: return "Fires when the counter rises from below to at least this value.";
+            case BossVariableTrigger _: return "Fires when the variable reaches this value from below or from above. Yes counts as 1, No as 0.";
             default: return null;
         }
     }

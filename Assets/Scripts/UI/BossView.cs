@@ -12,6 +12,8 @@ public sealed class BossView : HudView
     private int _shownHP;
     private readonly VisualElement _poison;
     private readonly Label _poisonLabel;
+    private readonly VisualElement _picture;
+    private readonly VisualElement _widePicture;
 
     public BossView(VisualElement root, GameSession session, HitClock hits) : base(session)
     {
@@ -24,12 +26,11 @@ public sealed class BossView : HudView
         _poison = root.Q("boss-poison");
         _poisonLabel = root.Q<Label>("poison-label");
 
-        if (boss.Data != null)
-        {
-            ShowPicture(root.Q("fight-picture"), boss.Data.fightPicture != null ? boss.Data.fightPicture : boss.Data.backdrop);
-            // USS shows this one instead on wide screens.
-            ShowPicture(root.Q("fight-picture-wide"), boss.Data.banner);
-        }
+        _picture = root.Q("fight-picture");
+        // USS shows this one instead on wide screens.
+        _widePicture = root.Q("fight-picture-wide");
+        ShowPictures();
+        Bind(() => boss.OnFormEntered += HandleFormEntered, () => boss.OnFormEntered -= HandleFormEntered);
 
         root.Q<Label>("boss-name").text = boss.BossName;
         Bind(() => boss.OnHPChanged += HandleHPChanged, () => boss.OnHPChanged -= HandleHPChanged);
@@ -40,6 +41,19 @@ public sealed class BossView : HudView
         _shownHP = boss.CurrentHP;
         ShowHP();
         ShowPoison(boss.PoisonTokens);
+    }
+
+    private void HandleFormEntered(string form) => ShowPictures();
+
+    // A state of the boss may look different.
+    private void ShowPictures()
+    {
+        BossData data = Session.Boss.Data;
+        if (data == null)
+            return;
+        BossFormData form = Session.Boss.Form;
+        ShowPicture(_picture, form?.fightPicture != null ? form.fightPicture : data.fightPicture != null ? data.fightPicture : data.backdrop);
+        ShowPicture(_widePicture, form?.banner != null ? form.banner : data.banner);
     }
 
     private static void ShowPicture(VisualElement element, Texture2D picture)

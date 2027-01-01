@@ -10,6 +10,8 @@ public sealed class BossWidgetState : IBossState
     public int Round => _session.Round;
     public IRandom Random { get; } = new NoRandom();
 
+    public decimal GetVariable(string variable) => Boss.GetVariable(variable);
+
     public BossWidgetState(GameSession session) => _session = session;
 
     private sealed class NoRandom : IRandom

@@ -1,9 +1,15 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 // German names of everything the messages of a fight mention.
 public static class GameText
 {
+    private static readonly CultureInfo German = new CultureInfo("") { NumberFormat = { NumberDecimalSeparator = ",", NegativeSign = "-" } };
+
+    // Without needless decimals, e.g. "1,5" or "3".
+    public static string GetNumber(decimal value) => value.ToString("0.##", German);
+
     public static string GetName(HeroType hero)
     {
         switch (hero)

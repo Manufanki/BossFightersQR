@@ -92,6 +92,15 @@ MonoBehaviour:
   forms: []
   startForm: 
   parts: []
+  variables:
+  - name: "Z\xFCndschnur"
+    type: 0
+    start: 0
+    hasLimits: 1
+    min: 0
+    max: 99
+    reset: 0
+    isHidden: 0
   modularTriggers:
   - rid: 1000
   - rid: 1001
@@ -182,7 +191,7 @@ MonoBehaviour:
         phase: 4
         oneShot: 0
     - rid: 1005
-      type: {class: BossCounterTrigger, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: Bumm!
         popupText: "Die Bombe explodiert. Bombossa zieht sofort die n\xE4chste aus
@@ -196,7 +205,7 @@ MonoBehaviour:
         - rid: 1018
         - rid: 1019
         - rid: 1020
-        counter: "Z\xFCndschnur"
+        variable: "Z\xFCndschnur"
         direction: 1
         reaches: 0
     - rid: 1006
@@ -252,9 +261,9 @@ MonoBehaviour:
         filterStatus: 1
         mark: Bombe
     - rid: 1010
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: "Z\xFCndschnur"
+        variable: "Z\xFCndschnur"
         change: 2
         amount:
           mode: 0
@@ -262,9 +271,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1011
       type: {class: BossActiveHeroMarkedCondition, ns: , asm: BossFighters.Core}
       data:
@@ -277,15 +295,67 @@ MonoBehaviour:
         filterStatus: 1
         mark: Bombe
     - rid: 1013
-      type: {class: BossCounterCondition, ns: , asm: BossFighters.Core}
+      type: {class: BossCompareCondition, ns: , asm: BossFighters.Core}
       data:
-        counter: "Z\xFCndschnur"
-        atLeast: 2
-        atMost: 999
+        value:
+          mode: 6
+          constant: 0
+          min: 0
+          max: 0
+          name: "Z\xFCndschnur"
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
+          perDifficulty: 0
+          rounding: 0
+        comparison: 3
+        other:
+          mode: 0
+          constant: 2
+          min: 0
+          max: 0
+          name: 
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
+          perDifficulty: 0
+          rounding: 0
+        upTo:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+          name: 
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
+          perDifficulty: 0
+          rounding: 0
     - rid: 1014
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: "Z\xFCndschnur"
+        variable: "Z\xFCndschnur"
         change: 1
         amount:
           mode: 0
@@ -293,13 +363,22 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1015
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: "Z\xFCndschnur"
+        variable: "Z\xFCndschnur"
         change: 0
         amount:
           mode: 0
@@ -307,13 +386,22 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1016
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: "Z\xFCndschnur"
+        variable: "Z\xFCndschnur"
         change: 1
         amount:
           mode: 0
@@ -321,9 +409,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1017
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -336,9 +433,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 0
     - rid: 1018
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
@@ -352,14 +458,23 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 0
     - rid: 1019
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: "Z\xFCndschnur"
+        variable: "Z\xFCndschnur"
         change: 2
         amount:
           mode: 0
@@ -367,9 +482,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1020
       type: {class: BossMarkHeroEffect, ns: , asm: BossFighters.Core}
       data:
@@ -389,9 +513,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 0
     - rid: 1022
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
@@ -406,9 +539,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1023
       type: {class: BossAttackUpEffect, ns: , asm: BossFighters.Core}
       data:
@@ -419,14 +561,23 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         duration: 0
     - rid: 1024
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: "Z\xFCndschnur"
+        variable: "Z\xFCndschnur"
         change: 2
         amount:
           mode: 0
@@ -434,9 +585,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1025
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -450,6 +610,15 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0

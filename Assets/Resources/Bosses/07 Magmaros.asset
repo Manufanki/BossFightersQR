@@ -118,6 +118,7 @@ MonoBehaviour:
     damageToBoss: 0
     form: 
     startsDefeated: 0
+  variables: []
   modularTriggers:
   - rid: 1000
   - rid: 1001
@@ -286,9 +287,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1011
       type: {class: BossAttackUpEffect, ns: , asm: BossFighters.Core}
       data:
@@ -299,9 +309,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         duration: 0
     - rid: 1012
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
@@ -316,9 +335,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1013
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -331,9 +359,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 5
     - rid: 1014
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
@@ -347,9 +384,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 0
     - rid: 1015
       type: {class: BossWeakenHeroesEffect, ns: , asm: BossFighters.Core}
@@ -363,9 +409,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1016
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -379,9 +434,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1017
       type: {class: BossPartCountCondition, ns: , asm: BossFighters.Core}
       data:
@@ -396,9 +460,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1019
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -412,9 +485,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1020
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -428,6 +510,15 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0

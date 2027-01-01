@@ -127,6 +127,15 @@ MonoBehaviour:
     damageToBoss: 0
     form: In der Luft
     startsDefeated: 0
+  variables:
+  - name: Startet in
+    type: 0
+    start: 0
+    hasLimits: 1
+    min: 0
+    max: 99
+    reset: 0
+    isHidden: 0
   modularTriggers:
   - rid: 1000
   - rid: 1001
@@ -175,7 +184,7 @@ MonoBehaviour:
         fromCount: 1
         toCount: 0
     - rid: 1002
-      type: {class: BossCounterTrigger, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableTrigger, ns: , asm: BossFighters.Core}
       data:
         triggerName: Abheben
         popupText: Der Drache breitet die Schwingen aus. Er greift sofort an und
@@ -190,7 +199,7 @@ MonoBehaviour:
         - rid: 1016
         - rid: 1017
         - rid: 1018
-        counter: Startet in
+        variable: Startet in
         direction: 1
         reaches: 0
     - rid: 1003
@@ -278,9 +287,9 @@ MonoBehaviour:
       data:
         form: Am Boden
     - rid: 1010
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: Startet in
+        variable: Startet in
         change: 2
         amount:
           mode: 3
@@ -288,9 +297,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 2
+          mark: 0
+          operation: 3
+          second:
+            mode: 0
+            constant: 2
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 1
           perDifficulty: 0
+          rounding: 0
     - rid: 1011
       type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
       data:
@@ -302,9 +320,9 @@ MonoBehaviour:
         fromPercent: 34
         toPercent: 100
     - rid: 1013
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: Startet in
+        variable: Startet in
         change: 1
         amount:
           mode: 0
@@ -312,9 +330,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1014
       type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
       data:
@@ -344,17 +371,26 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1019
       type: {class: BossEnterFormEffect, ns: , asm: BossFighters.Core}
       data:
         form: Am Boden
     - rid: 1020
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: Startet in
+        variable: Startet in
         change: 2
         amount:
           mode: 0
@@ -362,9 +398,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1021
       type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
       data:
@@ -382,9 +427,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 1
     - rid: 1023
       type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
@@ -403,9 +457,18 @@ MonoBehaviour:
           min: 4
           max: 6
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 0
     - rid: 1025
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
@@ -420,9 +483,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1026
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -435,9 +507,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 0
     - rid: 1027
       type: {class: BossStatusPlayersEffect, ns: , asm: BossFighters.Core}
@@ -452,9 +533,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1028
       type: {class: BossBarWidget, ns: , asm: BossFighters.Core}
       data:
@@ -468,11 +558,19 @@ MonoBehaviour:
           constant: 0
           min: 0
           max: 0
-          name:
+          name: 
           mark: 0
-          multiplier: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         conditions:
         - rid: 1030
         value:
@@ -482,9 +580,17 @@ MonoBehaviour:
           max: 0
           name: "Landung"
           mark: 0
-          multiplier: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         max: 0
     - rid: 1029
       type: {class: BossCountdownWidget, ns: , asm: BossFighters.Core}
@@ -499,11 +605,19 @@ MonoBehaviour:
           constant: 0
           min: 0
           max: 0
-          name:
+          name: 
           mark: 0
-          multiplier: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         conditions:
         - rid: 1031
         - rid: 1032
@@ -514,9 +628,17 @@ MonoBehaviour:
           max: 0
           name: "Startet in"
           mark: 0
-          multiplier: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1030
       type: {class: BossFormCondition, ns: , asm: BossFighters.Core}
       data:
@@ -528,8 +650,60 @@ MonoBehaviour:
         form: "Am Boden"
         isNot: 0
     - rid: 1032
-      type: {class: BossCounterCondition, ns: , asm: BossFighters.Core}
+      type: {class: BossCompareCondition, ns: , asm: BossFighters.Core}
       data:
-        counter: Startet in
-        atLeast: 1
-        atMost: 999
+        value:
+          mode: 6
+          constant: 0
+          min: 0
+          max: 0
+          name: Startet in
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
+          perDifficulty: 0
+          rounding: 0
+        comparison: 3
+        other:
+          mode: 0
+          constant: 1
+          min: 0
+          max: 0
+          name: 
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
+          perDifficulty: 0
+          rounding: 0
+        upTo:
+          mode: 0
+          constant: 3
+          min: 0
+          max: 0
+          name: 
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
+          perDifficulty: 0
+          rounding: 0

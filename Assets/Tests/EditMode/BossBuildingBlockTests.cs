@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
-// The building blocks for boss abilities: forms, parts, marks, counters, conditions and the
+// The building blocks for boss abilities: forms, parts, marks, variables, conditions and the
 // effects that use them.
 public class BossBuildingBlockTests
 {
@@ -162,26 +162,115 @@ public class BossBuildingBlockTests
         Assert.That(game.Boss.GetShield(ShieldType.Magic), Is.EqualTo(5));
     }
 
-    // Counters, marks on heroes and conditions
+    // Variables, marks on heroes and conditions
 
     [Test]
-    public void ACounterSetsOffAnAbilityInBothDirections()
+    public void AVariableSetsOffAnAbilityInBothDirections()
     {
         BossTrigger[] triggers =
         {
-            With(new BossCardPlayedTrigger { kind = BossCardKind.Healing }, new BossCounterEffect { counter = "Ladung", amount = Value(2) }),
-            With(new BossCardPlayedTrigger { kind = BossCardKind.Attack }, new BossCounterEffect { counter = "Ladung", change = BossCounterChange.Subtract, amount = Value(4) }),
-            With(new BossCounterTrigger { counter = "Ladung", reaches = 4 }, new BossPoisonEffect { tokens = Value(1) }),
-            With(new BossCounterTrigger { counter = "Ladung", direction = BossCounterDirection.Falls, reaches = 0 }, new BossPoisonEffect { tokens = Value(10) })
+            With(new BossCardPlayedTrigger { kind = BossCardKind.Healing }, new BossVariableEffect { variable = "Ladung", amount = Value(2) }),
+            With(new BossCardPlayedTrigger { kind = BossCardKind.Attack }, new BossVariableEffect { variable = "Ladung", change = BossVariableChange.Subtract, amount = Value(4) }),
+            With(new BossVariableTrigger { variable = "Ladung", reaches = 4 }, new BossPoisonEffect { tokens = Value(1) }),
+            With(new BossVariableTrigger { variable = "Ladung", direction = BossVariableDirection.Falls, reaches = 0 }, new BossPoisonEffect { tokens = Value(10) })
         };
         using var game = Fight(triggers, new[] { Heal, Attack(DamageType.Melee, 1) });
         game.StartActionPhase();
         game.Play(0);
-        Assert.That((game.Boss.GetCounter("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((2, 0)));
+        Assert.That((game.Boss.GetVariable("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((2, 0)));
         game.Play(0);
-        Assert.That((game.Boss.GetCounter("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((4, 1)));
+        Assert.That((game.Boss.GetVariable("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((4, 1)));
         game.Play(1);
-        Assert.That((game.Boss.GetCounter("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((0, 11)));
+        Assert.That((game.Boss.GetVariable("Ladung"), game.Boss.PoisonTokens), Is.EqualTo((0, 11)));
+    }
+
+    [Test]
+    public void AnAbilityUsesWhatItHasJustCounted()
+    {
+        BossTrigger hit = Hit(new BossVariableEffect { variable = "Zorn", amount = Value(2) },
+            new BossDamagePlayersEffect { targetMode = BossTargetMode.ActivePlayer, damage = new BossEffectValue { mode = BossEffectValue.Mode.Variable, name = "Zorn" } });
+        using var game = Fight(new[] { hit }, new[] { Attack(DamageType.True, 1) });
+        game.StartActionPhase();
+        int before = game.Player(0).Health;
+        game.Play(0);
+        Assert.That(game.Player(0).Health, Is.EqualTo(before - 2));
+        game.Play(0);
+        Assert.That(game.Player(0).Health, Is.EqualTo(before - 6));
+    }
+
+    [Test]
+    public void VariablesKeepTheirTypeAndTheirLimits()
+    {
+        using var game = Fight(null, null, boss =>
+        {
+            boss.variables.Add(new BossVariableData { name = "Zorn", start = 2, hasLimits = true, min = 0, max = 5 });
+            boss.variables.Add(new BossVariableData { name = "Hitze", type = BossVariableType.Decimal, start = 1.5f });
+            boss.variables.Add(new BossVariableData { name = "Wach", type = BossVariableType.YesNo, start = 1 });
+        });
+        BossController fighter = game.Boss;
+        Assert.That((fighter.GetVariable("Zorn"), fighter.GetVariable("Hitze"), fighter.GetVariable("Wach")), Is.EqualTo((2m, 1.5m, 1m)));
+        fighter.SetVariable("Zorn", 9);
+        fighter.SetVariable("Hitze", 10m / 3);
+        fighter.SetVariable("Wach", 7);
+        Assert.That((fighter.GetVariable("Zorn"), fighter.GetVariable("Hitze"), fighter.GetVariable("Wach")), Is.EqualTo((5m, 3.33m, 1m)));
+        fighter.SetVariable("Zorn", -4);
+        Assert.That(fighter.GetVariable("Zorn"), Is.Zero);
+    }
+
+    [TestCase(BossVariableChange.Add, 7.5)]
+    [TestCase(BossVariableChange.Subtract, 2.5)]
+    [TestCase(BossVariableChange.Multiply, 12.5)]
+    [TestCase(BossVariableChange.Divide, 2)]
+    [TestCase(BossVariableChange.SetTo, 2.5)]
+    [TestCase(BossVariableChange.Toggle, 0)]
+    public void VariablesCanBeCalculatedWith(BossVariableChange change, double expected)
+    {
+        BossTrigger hit = Hit(new BossVariableEffect { variable = "Hitze", change = change, amount = new BossEffectValue { constant = 2.5f } });
+        using var game = Fight(new[] { hit }, new[] { Attack(DamageType.True, 1) },
+            boss => boss.variables.Add(new BossVariableData { name = "Hitze", type = BossVariableType.Decimal, start = 5 }));
+        game.StartActionPhase();
+        game.Play(0);
+        Assert.That(game.Boss.GetVariable("Hitze"), Is.EqualTo((decimal)expected));
+    }
+
+    [TestCase(BossComparison.Equal, 3, true)]
+    [TestCase(BossComparison.NotEqual, 3, false)]
+    [TestCase(BossComparison.Greater, 3, false)]
+    [TestCase(BossComparison.Greater, 2, true)]
+    [TestCase(BossComparison.AtLeast, 3, true)]
+    [TestCase(BossComparison.Less, 3, false)]
+    [TestCase(BossComparison.AtMost, 3, true)]
+    [TestCase(BossComparison.Between, 1, true)]
+    [TestCase(BossComparison.Between, 5, false)]
+    public void VariablesCanBeCompared(BossComparison comparison, int other, bool expected)
+    {
+        using var game = Fight(null, null, boss => boss.variables.Add(new BossVariableData { name = "Zorn", start = 3 }));
+        var condition = new BossCompareCondition { comparison = comparison, other = Value(other), upTo = Value(4) };
+        condition.value.name = "Zorn";
+        Assert.That(condition.IsMet(new BossWidgetState(game.Game)), Is.EqualTo(expected));
+    }
+
+    [TestCase(BossRounding.Down, 2)]
+    [TestCase(BossRounding.Up, 3)]
+    [TestCase(BossRounding.Nearest, 3)]
+    public void AValueCalculatesWithTwoNumbersAndIsRounded(BossRounding rounding, int expected)
+    {
+        using var game = Fight(null, null, boss => boss.variables.Add(new BossVariableData { name = "Zorn", start = 5 }));
+        var half = new BossEffectValue
+        {
+            mode = BossEffectValue.Mode.Variable, name = "Zorn", operation = BossOperation.DividedBy,
+            second = new BossValueSource { constant = 2 }, rounding = rounding
+        };
+        Assert.That(half.Evaluate(new BossWidgetState(game.Game)), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AVariableMayStartAgainEveryRound()
+    {
+        using var game = Fight(null, null, boss => boss.variables.Add(new BossVariableData { name = "Zorn", start = 1, reset = BossVariableReset.EveryRound }));
+        game.Boss.SetVariable("Zorn", 4);
+        game.Boss.ResetShields(2);
+        Assert.That(game.Boss.GetVariable("Zorn"), Is.EqualTo(1m));
     }
 
     [Test]

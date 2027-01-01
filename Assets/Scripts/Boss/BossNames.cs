@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// Finds names of forms and parts that nothing in the boss data has.
+// Finds names of forms, parts and variables that nothing in the boss data has.
 public sealed class BossNames
 {
     private readonly BossData _boss;
@@ -23,12 +23,14 @@ public sealed class BossNames
     public void CheckForm(string owner, string form)
     {
         if (!string.IsNullOrEmpty(form) && _boss.FindForm(form) == null)
-            Report(owner, $"Die Form „{form}“ fehlt.");
+            Report(owner, $"Der Zustand „{form}“ fehlt.");
     }
 
-    public void CheckCounter(string counter)
+    public void CheckVariable(string variable)
     {
-        if (string.IsNullOrEmpty(counter))
-            Report(Owner, "Der Zähler hat keinen Namen.");
+        if (string.IsNullOrEmpty(variable))
+            Report(Owner, "Es ist keine Variable gewählt.");
+        else if (_boss.FindVariable(variable) == null)
+            Report(Owner, $"Die Variable „{variable}“ fehlt.");
     }
 }

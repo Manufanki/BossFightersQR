@@ -3,7 +3,11 @@ using System;
 // The few parts of Unity the rules mention.
 namespace UnityEngine
 {
-    public class ScriptableObject { public string name; }
+    public class ScriptableObject
+    {
+        public string name;
+        public static T CreateInstance<T>() where T : ScriptableObject, new() => new T();
+    }
     public class Texture2D { }
 
     [AttributeUsage(AttributeTargets.All)] public sealed class SerializeField : Attribute { }

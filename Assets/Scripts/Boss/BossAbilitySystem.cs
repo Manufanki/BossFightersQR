@@ -42,7 +42,7 @@ public class BossAbilitySystem
         _boss.OnFormEntered += form => Raise(new FormEnteredEvent(form));
         _boss.OnPartHit += part => Raise(new PartHitEvent(part.Name));
         _boss.OnPartDefeated += part => Raise(new PartDefeatedEvent(part.Name));
-        _boss.OnCounterChanged += (counter, before, now) => Raise(new CounterChangedEvent(counter, before, now));
+        _boss.OnVariableChanged += (variable, before, now) => Raise(new VariableChangedEvent(variable, before, now));
     }
 
     // The next recurring ability does not happen.
@@ -119,6 +119,7 @@ public class BossAbilitySystem
         private readonly string _title;
         private readonly BossSymbol _symbol;
         private readonly HashSet<Player> _protected;
+        private readonly Dictionary<string, decimal> _expected = new Dictionary<string, decimal>();
         private readonly Dictionary<BossTargetMode, BossTargets> _targets = new Dictionary<BossTargetMode, BossTargets>();
 
         public BossController Boss => _system._boss;
@@ -141,6 +142,21 @@ public class BossAbilitySystem
         public void Protect(Player player) => _protected.Add(player);
         public bool IsProtected(Player player) => _protected.Contains(player);
         public IBossEffectContext ForHero(Player hero) => new EffectContext(_system, hero, _title, _symbol, _protected);
+
+        public decimal GetVariable(string variable) =>
+            _expected.TryGetValue(variable ?? string.Empty, out decimal value) ? value : Boss.GetVariable(variable);
+
+        public void ExpectVariable(string variable, decimal value)
+        {
+            if (!string.IsNullOrEmpty(variable))
+                _expected[variable] = value;
+        }
+
+        public void SetVariable(string variable, decimal value)
+        {
+            _expected.Remove(variable ?? string.Empty);
+            Boss.SetVariable(variable, value);
+        }
 
         public int Evaluate(BossEffectValue value) => value.Evaluate(this);
 

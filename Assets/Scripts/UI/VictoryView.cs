@@ -104,6 +104,15 @@ public sealed class VictoryView : HudView
         if (boss == null)
             return;
 
+        // The figures belong to the usual pictures. A state with its own picture falls as a whole.
+        BossFormData form = Session.Boss.Form;
+        if (form != null && (form.fightPicture != null || form.banner != null))
+        {
+            Split("", form.fightPicture != null ? form.fightPicture : boss.fightPicture, boss.backdrop);
+            Split("-wide", form.banner != null ? form.banner : boss.banner, boss.backdrop);
+            return;
+        }
+
         Texture2D fight = boss.fightPicture != null ? boss.fightPicture : boss.backdrop;
         Split("", boss.fightFigure != null ? boss.fightFigure : fight, boss.backdrop);
         bool isSplit = boss.bannerFigure != null && boss.bannerBackdrop != null;

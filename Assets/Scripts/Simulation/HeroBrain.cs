@@ -31,6 +31,11 @@ public sealed class HeroBrain
         public Player ActiveHero { get; set; }
         public int Round => Game.Round;
         public IRandom Random => Rolls;
+
+        // What the earlier effects of the ability in question will have changed.
+        public readonly Dictionary<string, decimal> Expected = new Dictionary<string, decimal>();
+        public decimal GetVariable(string variable) =>
+            Expected.TryGetValue(variable ?? string.Empty, out decimal value) ? value : Boss.GetVariable(variable);
     }
 
     public HeroBrain(GameSession game, SimulatedTable table, HeroTactic tactic, IRandom random)
@@ -49,7 +54,7 @@ public sealed class HeroBrain
         foreach (BossTrigger trigger in Boss.Data.modularTriggers)
             if (trigger is BossRoundTrigger)
                 foreach (BossEffect effect in trigger.effects)
-                    if (effect is BossHealEffect heal && heal.amount.mode == source)
+                    if (effect is BossHealEffect heal && (heal.amount.mode == source || heal.amount.operation != BossOperation.None && heal.amount.second.mode == source))
                         return true;
         return false;
     }
@@ -312,9 +317,17 @@ public sealed class HeroBrain
         float cost = 0;
         _state.ActiveHero = seat.Player;
         foreach (BossTrigger trigger in Boss.Data.modularTriggers)
-            if (fires(trigger) && trigger.AreConditionsMet(_state))
-                foreach (BossEffect effect in trigger.effects)
-                    cost += Cost(seat, effect);
+        {
+            if (!fires(trigger) || !trigger.AreConditionsMet(_state))
+                continue;
+            foreach (BossEffect effect in trigger.effects)
+            {
+                cost += Cost(seat, effect);
+                if (effect is BossVariableEffect change && !string.IsNullOrEmpty(change.variable))
+                    _state.Expected[change.variable] = change.GetResult(_state, BossNumber.From(Average(change.amount)));
+            }
+            _state.Expected.Clear();
+        }
         return cost;
     }
 
@@ -349,21 +362,21 @@ public sealed class HeroBrain
                 return Average(up.amount) * Math.Max(0.3f, _tactic.Protection) * (up.targetMode == BossTargetMode.ActivePlayer ? 1 : _table.Seats.Count);
             case BossThreatenEffect or BossMarkHeroEffect:
                 return 3;
-            // A counter that sets the damage of another ability hurts for the rest of the fight.
-            case BossCounterEffect { change: BossCounterChange.Add } counter when IsDamage(counter.counter):
-                return Average(counter.amount) * RoundsLeft * _table.Seats.Count * Math.Max(0.4f, _tactic.Healing);
-            case BossCardsEffect or BossWeakenHeroesEffect or BossCounterEffect:
+            // A variable that sets the damage of another ability hurts for the rest of the fight.
+            case BossVariableEffect { change: BossVariableChange.Add } change when IsDamage(change.variable):
+                return Average(change.amount) * RoundsLeft * _table.Seats.Count * Math.Max(0.4f, _tactic.Healing);
+            case BossCardsEffect or BossWeakenHeroesEffect or BossVariableEffect:
                 return 1.2f;
             default:
                 return 0;
         }
     }
 
-    private bool IsDamage(string counter)
+    private bool IsDamage(string variable)
     {
         foreach (BossTrigger trigger in Boss.Data.modularTriggers)
             foreach (BossEffect effect in trigger.effects)
-                if (effect is BossDamagePlayersEffect { damage: { mode: BossEffectValue.Mode.Counter } } damage && damage.damage.name == counter)
+                if (effect is BossDamagePlayersEffect damage && damage.damage.Uses(BossEffectValue.Mode.Variable, variable))
                     return true;
         return false;
     }
@@ -383,9 +396,17 @@ public sealed class HeroBrain
         return cost / seat.Deck.Length;
     }
 
-    private float Average(BossEffectValue value) => value.IsRandom
-        ? (value.min + value.max) / 2f * Math.Max(1, value.multiplier) + value.bonus
-        : value.Evaluate(_state);
+    private float Average(BossEffectValue value)
+    {
+        if (!value.IsRandom)
+            return value.Evaluate(_state);
+        // The middle of every random source, without using up a random number of the fight.
+        float result = (float)value.Combine(Middle(value.First), value.operation == BossOperation.None ? 0 : Middle(value.second)) + value.bonus;
+        return result + value.perDifficulty * (Boss.Difficulty - Difficulty.Advanced);
+    }
+
+    private decimal Middle(BossValueSource source) =>
+        source.mode == BossEffectValue.Mode.RandomRange ? (source.min + source.max) / 2m : source.Get(_state);
 
     // How good it is to play this card right now.
     public float Score(SimulatedSeat seat, CardData card)

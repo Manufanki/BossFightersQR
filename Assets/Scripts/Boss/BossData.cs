@@ -52,11 +52,14 @@ public class BossData : ScriptableObject
     [Tooltip("Heads, tentacles, servants: everything with its own health.")]
     public List<BossPartData> parts = new List<BossPartData>();
 
+    [Tooltip("What the boss remembers during the fight.")]
+    public List<BossVariableData> variables = new List<BossVariableData>();
+
     [Header("Modular Abilities")]
     [SerializeReference] public List<BossTrigger> modularTriggers = new List<BossTrigger>();
 
     [Header("Displays")]
-    [Tooltip("What the fight screen shows of this boss. Counters and parts without a display are listed below its name.")]
+    [Tooltip("What the fight screen shows of this boss. Variables and parts without a display are listed below its name.")]
     [SerializeReference] public List<BossWidget> widgets = new List<BossWidget>();
 
     // How many displays fit into a place, also on a phone.
@@ -73,6 +76,7 @@ public class BossData : ScriptableObject
         : value;
 
     public BossFormData FindForm(string formName) => forms.Find(form => form.name == formName);
+    public BossVariableData FindVariable(string variableName) => variables.Find(variable => variable.name == variableName);
     public BossPartData FindPart(string partName) => parts.Find(part => part.name == partName);
 
     // Every status effect the heroes may receive, i.e. the tokens the players need to have ready.
@@ -119,7 +123,7 @@ public class BossData : ScriptableObject
     {
         var names = new BossNames(this);
         if (!string.IsNullOrEmpty(startForm))
-            names.CheckForm("Startform", startForm);
+            names.CheckForm("Startzustand", startForm);
         foreach (BossPartData part in parts.Where(part => !string.IsNullOrEmpty(part.form)))
             names.CheckForm(part.name, part.form);
         foreach (BossTrigger trigger in modularTriggers)
