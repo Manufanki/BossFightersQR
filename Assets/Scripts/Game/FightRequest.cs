@@ -20,6 +20,10 @@ public sealed class FightRequest
     // The virtual deck of every member of the party, or null if the heroes play with printed cards.
     public IReadOnlyList<IReadOnlyList<CardData>> Decks;
 
+    // Only if several devices play together. The lobby then knows party, rank and decks.
+    public OnlineLobby Lobby;
+    public LobbyFight OnlineFight;
+
     public CampaignData Campaign;
     public BossData Boss;
     public Difficulty Difficulty;

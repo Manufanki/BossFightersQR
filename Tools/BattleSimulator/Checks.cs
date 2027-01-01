@@ -41,6 +41,38 @@ public static class Checks
         return problems.IsEmpty ? 0 : 1;
     }
 
+    // Two to four devices with a slow connection, lost answers and reloaded pages play together online:
+    // all of them must always show the same fight.
+    public static int RunOnline(ProjectFiles project, int fights, int seed)
+    {
+        CardData[] cards = project.Cards.All.Where(card => card != project.Cards.Pass).ToArray();
+        var parties = Program.AllParties();
+        var problems = new ConcurrentBag<string>();
+        var moves = new ConcurrentBag<int>();
+        Parallel.ForEach(project.Bosses.SelectMany(boss => Enumerable.Range(0, fights).Select(number => (boss, number))), fight =>
+        {
+            int fightSeed = seed * 1000 + fight.number + fight.boss.rank * 100000;
+            (HeroType hero, ClassType heroClass)[] party = parties[fightSeed * 7 % parties.Count];
+            try
+            {
+                var bot = new OnlineFightBot(fight.boss, party.Select(member => new PartyMember { hero = member.hero, heroClass = member.heroClass }).ToList(),
+                    cards, project.Cards.HeroCards, project.Cards.Curses, fight.number % 11, fightSeed);
+                bot.Play();
+                moves.Add(bot.Moves);
+                foreach (string problem in bot.Problems)
+                    problems.Add($"{fight.boss.bossName}, seed {fight.number}: {problem}");
+            }
+            catch (Exception exception)
+            {
+                problems.Add($"{fight.boss.bossName}, seed {fight.number}: {exception}");
+            }
+        });
+        foreach (string problem in problems.Distinct().Take(20))
+            Console.WriteLine(problem);
+        Console.WriteLine($"{project.Bosses.Count * fights} online fights, {moves.Count(count => count > 0)} finished with {moves.Where(count => count > 0).DefaultIfEmpty().Average():F0} moves each, {problems.Count} problems");
+        return problems.IsEmpty ? 0 : 1;
+    }
+
     public static int Run(ProjectFiles project, List<(HeroType, ClassType)[]> parties)
     {
         SimulationCards library = project.Cards;

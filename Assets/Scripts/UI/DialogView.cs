@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
@@ -18,7 +19,7 @@ public sealed class DialogView : HudView
     private readonly VisualElement _messageSymbol;
     private readonly Label _nextCardHint;
 
-    public DialogView(VisualElement root, GameSession session) : base(session)
+    public DialogView(VisualElement root, GameSession session, IFightControl control) : base(session, control)
     {
         _phasePopup = root.Q<VisualElement>("phase-popup");
         _phaseTitle = root.Q<Label>("phase-popup-title");
@@ -33,12 +34,10 @@ public sealed class DialogView : HudView
         _phaseSymbol = root.Q("phase-popup-symbol");
         _messageSymbol = root.Q("message-popup-symbol");
         _nextCardHint = root.Q<Label>("next-card-hint");
-        if (session.Table != null)
-            _nextCardHint.text = "oder spielt die nächste Karte";
 
         GameDialogs dialogs = session.Dialogs;
-        Bind(() => _closePhaseButton.clicked += session.DismissPhasePopup, () => _closePhaseButton.clicked -= session.DismissPhasePopup);
-        Bind(() => _closeMessageButton.clicked += session.DismissMessagePopup, () => _closeMessageButton.clicked -= session.DismissMessagePopup);
+        BindClick(_closePhaseButton, () => Control.Submit(FightMove.Of(FightAction.DismissPhase)));
+        BindClick(_closeMessageButton, () => Control.Submit(FightMove.Of(FightAction.DismissMessage)));
         Bind(() => dialogs.OnPhasePopupRequested += ShowPhase, () => dialogs.OnPhasePopupRequested -= ShowPhase);
         Bind(() => dialogs.OnPhasePopupDismissed += HidePhase, () => dialogs.OnPhasePopupDismissed -= HidePhase);
         Bind(() => dialogs.OnMessagePopupRequested += ShowMessage, () => dialogs.OnMessagePopupRequested -= ShowMessage);
@@ -47,6 +46,21 @@ public sealed class DialogView : HudView
 
         Wiggle(_closePhaseButton);
         Wiggle(_closeMessageButton);
+
+        if (control.IsOnline)
+        {
+            Player decides = dialogs.DecidingHero;
+            bool mayDecide = MayDecide;
+            Action refreshOwner = () =>
+            {
+                bool hasChanged = dialogs.IsChoosing && decides == dialogs.DecidingHero && mayDecide != MayDecide;
+                decides = dialogs.DecidingHero;
+                mayDecide = MayDecide;
+                if (hasChanged)
+                    ShowMessage(dialogs.ActiveMessageTitle, dialogs.ActiveMessageText);
+            };
+            Bind(() => control.OnChanged += refreshOwner, () => control.OnChanged -= refreshOwner);
+        }
 
         if (dialogs.HasActivePhasePopup)
             ShowPhase(dialogs.ActivePopupPhase, dialogs.ActivePopupText);
@@ -104,9 +118,20 @@ public sealed class DialogView : HudView
         _messageTitle.text = title;
         _messageText.text = message;
         ShowSymbol(_messageSymbol, Session.Dialogs.ActiveSymbol);
-        SetVisible(_nextCardHint, Session.Dialogs.CanContinueWithCard);
+        ShowHint();
         ShowOptions(Session.Dialogs.ActiveOptions);
         SetVisible(_messagePopup, true);
+    }
+
+    private void ShowHint()
+    {
+        string hint = string.Empty;
+        if (Session.Dialogs.IsChoosing && !MayDecide)
+            hint = $"{Session.Dialogs.DecidingHero.DisplayName} entscheidet ...";
+        else if (Session.Dialogs.CanContinueWithCard && Control.Controls(Session.CurrentPlayer))
+            hint = Session.UsesVirtualCards(Session.CurrentPlayer) ? "oder spielt die nächste Karte" : "oder zeigt die nächste Karte";
+        _nextCardHint.text = hint;
+        SetVisible(_nextCardHint, hint.Length > 0);
     }
 
     // A question has one button per answer instead of the check mark.
@@ -115,10 +140,13 @@ public sealed class DialogView : HudView
         SetVisible(_closeMessageButton, options.Count == 0);
         SetVisible(_messageOptions, options.Count > 0);
         _messageOptions.Clear();
+        if (!MayDecide)
+            return;
+
         for (int i = 0; i < options.Count; i++)
         {
             int index = i;
-            var button = new Button(() => Session.ChooseOption(index)) { name = "message-popup-option", text = options[i] };
+            var button = new Button(() => Control.Submit(FightMove.Of(FightAction.ChooseOption, index))) { name = "message-popup-option", text = options[i] };
             button.AddToClassList("message-option");
             _messageOptions.Add(button);
         }

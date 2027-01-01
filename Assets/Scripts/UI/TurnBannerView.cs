@@ -10,7 +10,7 @@ public sealed class TurnBannerView : HudView
     private readonly Label _handHint;
     private readonly Button _menuButton;
 
-    public TurnBannerView(VisualElement root, GameSession session) : base(session)
+    public TurnBannerView(VisualElement root, GameSession session, IFightControl control) : base(session, control)
     {
         _banner = root.Q("turn-banner");
         _title = root.Q<Label>("turn-title");
@@ -29,6 +29,8 @@ public sealed class TurnBannerView : HudView
         Bind(() => dialogs.OnPhasePopupRequested += refreshPhase, () => dialogs.OnPhasePopupRequested -= refreshPhase);
         Bind(() => dialogs.OnMessagePopupRequested += refreshMessage, () => dialogs.OnMessagePopupRequested -= refreshMessage);
         Bind(() => dialogs.OnPlayerSelectionChanged += refresh, () => dialogs.OnPlayerSelectionChanged -= refresh);
+        Bind(() => dialogs.OnCardSelectionChanged += Refresh, () => dialogs.OnCardSelectionChanged -= Refresh);
+        Bind(() => control.OnChanged += Refresh, () => control.OnChanged -= Refresh);
         Bind(() => dialogs.OnShieldSelectionChanged += refresh, () => dialogs.OnShieldSelectionChanged -= refresh);
         Refresh();
     }
@@ -42,19 +44,23 @@ public sealed class TurnBannerView : HudView
         SetVisible(_banner, text.Length > 0);
         SetVisible(_menuButton, Session.IsGameOver);
         // Only useful while the hand is closed, see CardStyle.uss.
-        _handHint.EnableInClassList("turn-hint--needed", Session.Table != null && Session.CanScanCard);
+        _handHint.EnableInClassList("turn-hint--needed", Session.CanScanCard && Session.UsesVirtualCards(Session.CurrentPlayer) && Control.Controls(Session.CurrentPlayer));
     }
 
     private string Describe()
     {
         if (Session.IsGameOver)
             return Session.Outcome == GameOutcome.Victory ? $"Sieg in Runde {Session.Round}!" : $"Niederlage in Runde {Session.Round}";
+        if (!MayDecide && (Session.Dialogs.IsSelectingPlayer || Session.Dialogs.IsSelectingShield || Session.Dialogs.ActiveCardSelection != null))
+            return $"{Session.Dialogs.DecidingHero.DisplayName} wählt aus ...";
         if (Session.Dialogs.IsSelectingPlayer)
             return Session.Dialogs.SelectionPrompt ?? "Tippt auf einen Helden.";
         if (Session.Dialogs.IsSelectingShield)
             return Session.Dialogs.SelectionPrompt ?? "Tippt auf einen Schild.";
         if (Session.CurrentPhase != GamePhase.Action || Session.CurrentPlayer == null)
             return string.Empty;
+        if (!Control.Controls(Session.CurrentPlayer))
+            return $"{Session.CurrentPlayer.DisplayName} ist am Zug.";
         return Session.Table is { MustPlayFromPile: true }
             ? $"{Session.CurrentPlayer.DisplayName}, spiele vom Nachziehstapel."
             : $"{Session.CurrentPlayer.DisplayName}, führe 1 Aktion durch.";

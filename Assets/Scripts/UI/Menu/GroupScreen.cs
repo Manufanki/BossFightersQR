@@ -18,7 +18,7 @@ public sealed class GroupScreen : MenuScreen
 
     // The players are those of the active group, with the cards of its rank.
     public GroupScreen(VisualElement root, GroupStore groups, HeroCardRegistry cards, Func<IReadOnlyList<Player>> getPlayers, MenuPopup popup,
-        Action onBack, Action onTable, Action onNext) : base(root, "group-screen")
+        Action onBack, Action onTable, Action onOnline, Action onNext) : base(root, "group-screen")
     {
         _groups = groups;
         _cards = cards;
@@ -37,6 +37,7 @@ public sealed class GroupScreen : MenuScreen
 
         BindClick(root.Q<Button>("group-back-button"), () => Leave(onBack));
         BindClick(root.Q<Button>("group-table-button"), () => Leave(onTable));
+        BindClick(root.Q<Button>("group-online-button"), () => Leave(onOnline));
         BindClick(root.Q<Button>("group-next-button"), () => Leave(onNext));
         BindClick(root.Q<Button>("delete-group-button"), () => popup.Show("Gruppe löschen?",
             $"„{_group.name}“ wird mit Rang und besiegten Bossen gelöscht. Das lässt sich nicht rückgängig machen.",
