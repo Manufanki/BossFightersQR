@@ -20,6 +20,7 @@ public sealed class DeckScreen : MenuScreen
     private readonly List<HeroTab> _tabs = new List<HeroTab>();
 
     private IReadOnlyList<PartyMember> _party = new PartyMember[0];
+    private IReadOnlyList<PartyMember> _shown = new PartyMember[0];
     private PartyMember _member;
     private int _rank;
     private Action _onBack;
@@ -41,10 +42,13 @@ public sealed class DeckScreen : MenuScreen
         BindClick(_startButton, Start);
     }
 
-    // onStart gets one deck per hero, in the order of the party.
-    public void Refresh(IReadOnlyList<PartyMember> party, int rank, Action onBack, Action<IReadOnlyList<IReadOnlyList<CardData>>> onStart)
+    // onStart gets one deck per hero, in the order of the party. In an online lobby the players only
+    // change one of their own.
+    public void Refresh(IReadOnlyList<PartyMember> party, int rank, Action onBack, Action<IReadOnlyList<IReadOnlyList<CardData>>> onStart,
+        PartyMember only = null)
     {
         _party = party;
+        _shown = only != null ? new[] { only } : party;
         _rank = rank;
         _onBack = onBack;
         _onStart = onStart;
@@ -52,14 +56,14 @@ public sealed class DeckScreen : MenuScreen
             ? $"Tippt auf Karten, um sie einzupacken oder herauszunehmen. Von der Beute bis Rang {rank} darf jeder Held 1 Karte pro Stern mitnehmen."
             : "Tippt auf Karten, um sie einzupacken oder herauszunehmen. Beute gibt es ab Rang 1 der Gruppe.";
         BuildTabs();
-        Show(party.Contains(_member) ? _member : party[0]);
+        Show(_shown.Contains(_member) ? _member : _shown[0]);
     }
 
     private void BuildTabs()
     {
         _heroes.Clear();
         _tabs.Clear();
-        foreach (PartyMember member in _party)
+        foreach (PartyMember member in _shown)
         {
             var tab = new HeroTab(member, () => Show(member));
             _heroes.Add(tab);
@@ -131,14 +135,14 @@ public sealed class DeckScreen : MenuScreen
         _startButton.EnableInClassList("icon-button--inactive", unready.Count > 0);
     }
 
-    private List<PartyMember> GetUnready() => _party.Where(member => !HeroDeck.IsBigEnough(HeroDeck.Build(member, _cards, _rank))).ToList();
+    private List<PartyMember> GetUnready() => _shown.Where(member => !HeroDeck.IsBigEnough(HeroDeck.Build(member, _cards, _rank))).ToList();
 
     // Shows the first deck that is too small instead of starting.
     private void Start()
     {
         List<PartyMember> unready = GetUnready();
         if (unready.Count == 0)
-            _onStart(_party.Select(member => (IReadOnlyList<CardData>)HeroDeck.Build(member, _cards, _rank)).ToList());
+            _onStart(_shown.Select(member => (IReadOnlyList<CardData>)HeroDeck.Build(member, _cards, _rank)).ToList());
         else if (!unready.Contains(_member))
             Show(unready[0]);
     }

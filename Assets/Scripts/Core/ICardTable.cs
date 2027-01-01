@@ -6,6 +6,9 @@ public interface ICardTable
     // the chosen player, otherwise the table chooses.
     bool LetsPlayersChoose { get; }
 
+    // False for a hero with printed cards among others with virtual ones: their player moves the cards.
+    bool MovesCardsOf(Player player);
+
     // Negative: cards go back from the hand to the draw pile.
     void DrawByCard(Player player, Player previousTarget, TargetMode mode, int count);
 

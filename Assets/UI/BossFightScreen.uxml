@@ -100,6 +100,8 @@
         </ui:VisualElement>
         <ui:Button name="report-defeat-button" class="icon-button defeat-button art-give-up"/>
         <ui:Label name="defeat-question" text="Kampf wirklich aufgeben? Tippt noch einmal auf den Schädel." picking-mode="Ignore" class="defeat-question" style="display: none;"/>
+        <ui:Button name="open-lobby-button" text="Lobby" class="open-lobby-button" style="display: none;"/>
+        <ui:Label name="online-status" picking-mode="Ignore" class="online-status" style="display: none;"/>
         <ui:Button name="settings-button" class="icon-button settings-button art-button-settings"/>
         <ui:VisualElement name="card-test-row" class="card-test-row" style="display: none;">
             <ui:TextField name="card-id-input" label="Card ID" class="card-id-input"/>

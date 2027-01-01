@@ -4,6 +4,7 @@
     "references": [
         "BossFighters.Core",
         "BossFighters.Game",
+        "BossFighters.Tests.PlayMode",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

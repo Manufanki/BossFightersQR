@@ -1,0 +1,26 @@
+# Supabase pauses a free project that nobody used for a week. Asking for a lobby that does not
+# exist is enough to use the database and changes nothing.
+name: Keep the lobby server awake
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask for a lobby
+        run: |
+          for i in 1 2 3; do
+            curl --fail --silent --show-error --max-time 30 --retry 3 \
+              "https://tbzswtgodsfpdcfauhlr.supabase.co/rest/v1/rpc/lobby_read" \
+              -H "apikey: sb_publishable_UTqF3HP8t4NqRlm5vKR3oQ_ZUlbn3p-" \
+              -H "Content-Type: application/json" \
+              -d '{"p_code":"------","p_secret":"keep-awake-keep-awake-keep-awake-keep-awake","p_after":0}'
+            echo
+          done

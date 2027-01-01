@@ -11,7 +11,7 @@ public sealed class GroupListScreen : MenuScreen
     private readonly Label _hint;
     private readonly VisualElement _list;
 
-    public GroupListScreen(VisualElement root, GroupStore groups, Action onBack, Action<HeroGroup> onChoose, Action<HeroGroup> onEdit)
+    public GroupListScreen(VisualElement root, GroupStore groups, Action onBack, Action<HeroGroup> onChoose, Action<HeroGroup> onEdit, Action<string> onJoin)
         : base(root, "group-list-screen")
     {
         _groups = groups;
@@ -20,6 +20,14 @@ public sealed class GroupListScreen : MenuScreen
         _hint = root.Q<Label>("group-list-hint");
         _list = root.Q("group-list");
         BindClick(root.Q<Button>("group-list-back-button"), onBack);
+        TextField code = root.Q<TextField>("lobby-code-input");
+        code.textEdition.placeholder = "Code der Lobby";
+        code.value = string.Empty;
+        BindClick(root.Q<Button>("join-lobby-button"), () =>
+        {
+            if (OnlineLobby.CleanCode(code.text).Length > 0)
+                onJoin(code.text);
+        });
         BindClick(root.Q<Button>("new-group-button"), () => onEdit(groups.Create()));
     }
 

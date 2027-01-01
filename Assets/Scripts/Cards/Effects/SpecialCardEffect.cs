@@ -26,7 +26,7 @@ public class SpecialCardEffect : CardEffect
         ICardTable table = context.Heroes.CardTable;
         string message = string.IsNullOrWhiteSpace(description) ? "Führt den Spezialeffekt der Karte aus." : description;
         // Virtual cards show what happens.
-        if (table is { LetsPlayersChoose: true })
+        if (table is { LetsPlayersChoose: true } && table.MovesCardsOf(context.Player))
             context.Announce(message, () => table.PrepareSpecial(context.Player, rule));
         else
         {

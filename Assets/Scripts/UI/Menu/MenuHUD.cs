@@ -37,6 +37,13 @@ public class MenuHUD : MonoBehaviour
     private BossListScreen _bossList;
     private BossInfoScreen _bossInfo;
     private DeckScreen _decks;
+    private LobbyScreen _lobby;
+    private string _invitation;
+
+    // Null unless the group plays online, see LobbyRunner.
+    private OnlineLobby _heardLobby;
+    private PartyMember _lobbyDeck;
+    private bool _isLoadingParty;
     private MenuPopup _popup;
 
     // Shows the current screen again after a UI reload.
@@ -62,6 +69,7 @@ public class MenuHUD : MonoBehaviour
         OldSaveImport.Run(_groups, library.campaigns.SelectMany(campaign => campaign.bosses).Select(entry => entry.boss).Distinct());
         SeatActiveGroup();
         Party.OnChanged += SaveParty;
+        _invitation = LobbyRunner.TakeInvitation();
 
         // After a fight the group continues its campaign.
         _afterGroup = ShowOverview;
@@ -70,13 +78,19 @@ public class MenuHUD : MonoBehaviour
             _showCurrent = () => ShowBossList(lastFight.Campaign);
         else
             _showCurrent = ShowOverview;
-        if (lastFight != null)
+        if (LobbyRunner.Current != null)
+            _showCurrent = ShowLobby;
+        else if (lastFight != null)
             _rankNews = DescribeNewRank(lastFight);
 
         _panelRenderer.RegisterUIReloadCallback(HandleUIReload);
     }
 
-    private void OnDestroy() => _panelRenderer.UnregisterUIReloadCallback(HandleUIReload);
+    private void OnDestroy()
+    {
+        _panelRenderer.UnregisterUIReloadCallback(HandleUIReload);
+        ListenTo(null);
+    }
 
     private void HandleUIReload(PanelRenderer panelRenderer, VisualElement root, int version)
     {
@@ -105,20 +119,27 @@ public class MenuHUD : MonoBehaviour
         var settings = new SettingsView(_root, _settings, CreatePlayers);
         _popup = new MenuPopup(_root);
         IReadOnlyList<CardData> cards = cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
-        _overview = new OverviewScreen(_root, library, _groups, () => ShowGroups(ShowOverview), ShowBossList);
-        _groupList = new GroupListScreen(_root, _groups, () => _afterGroup(), ChooseGroup, EditGroup);
-        _group = new GroupScreen(_root, _groups, _heroCards, CreatePlayers, _popup, LeaveGroup, () => ShowTable(ShowGroup), () => _afterGroup());
+        _overview = new OverviewScreen(_root, library, _groups, ShowGroupsOrLobby, ShowBossList);
+        _groupList = new GroupListScreen(_root, _groups, () => _afterGroup(), ChooseGroup, EditGroup, JoinLobby);
+        _group = new GroupScreen(_root, _groups, _heroCards, CreatePlayers, _popup, LeaveGroup, () => ShowTable(ShowGroup), OpenLobby, () => _afterGroup());
         _table = new TableScreen(_root, Party, () => Rank, _heroCards, new HeroCardStore(), new CardRegistry(cards), qrCodeReader,
             _popup, () => _afterTable());
         _bossList = new BossListScreen(_root, _groups, ShowOverview, ShowBossInfo, settings.Open);
         bool canAnalyze = cardDatabase != null && heroCardDatabase != null && referenceCards != null;
         BossAnalysisView analysis = canAnalyze ? new BossAnalysisView(_root, GetSimulationCards, () => Party.Members, () => _groups.Active?.rank) : null;
         _bossInfo = new BossInfoScreen(_root, _groups, analysis, ShowBossList, StartFight);
-        _decks = new DeckScreen(_root, cards, SaveParty, settings.Open);
+        _decks = new DeckScreen(_root, cards, SaveDecks, settings.Open);
+        _lobby = new LobbyScreen(_root, _popup, LeaveLobby, () => ShowTable(ShowLobby), ShowLobbyDeck, ShowOverview, OpenOnlineFight);
         if (analysis != null)
             _views.Add(analysis);
-        _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader, _settings), _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks });
-        _showCurrent();
+        _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader, _settings), _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby });
+        if (_invitation.Length > 0)
+            JoinLobby(_invitation);
+        else if (LobbyRunner.Current != null)
+            ListenTo(LobbyRunner.Current);
+        else
+            _showCurrent();
+        _invitation = string.Empty;
 
         if (_rankNews != null)
             _popup.ShowMessage("Neuer Rang", _rankNews);
@@ -145,6 +166,13 @@ public class MenuHUD : MonoBehaviour
     // A hero who was picked up keeps their old seat until they sit down again or are discarded.
     private void SaveParty()
     {
+        if (_heardLobby != null)
+        {
+            if (Party.Draft.IsEmpty)
+                SendParty();
+            return;
+        }
+
         if (_groups.Active == null || !Party.Draft.IsEmpty)
             return;
 
@@ -196,6 +224,190 @@ public class MenuHUD : MonoBehaviour
         ShowOnly(_table);
     }
 
+    private void ListenTo(OnlineLobby lobby)
+    {
+        if (_heardLobby != null)
+            _heardLobby.OnChanged -= HandleLobbyChanged;
+        _heardLobby = lobby;
+        Party.CanPickUp = lobby == null ? (Func<PartyMember, bool>)null : member => lobby.State.CanChange(member.seat, lobby.Member);
+        if (lobby == null)
+            return;
+
+        lobby.OnChanged += HandleLobbyChanged;
+        HandleLobbyChanged();
+        if (lobby.State.Fight == null || LobbyRunner.OpenedFight == lobby.State.Fight.Id)
+            _showCurrent();
+    }
+
+    // The group may have a lobby from an earlier evening.
+    private void OpenLobby()
+    {
+        if (!CanPlayOnline())
+            return;
+
+        HeroGroup group = _groups.Active;
+        _showCurrent = ShowLobby;
+        ListenTo(string.IsNullOrEmpty(group.lobbyCode) ? LobbyRunner.Found(group) : LobbyRunner.Join(group.lobbyCode));
+    }
+
+    private void JoinLobby(string code)
+    {
+        if (!CanPlayOnline())
+        {
+            _showCurrent();
+            return;
+        }
+        _showCurrent = ShowLobby;
+        ListenTo(LobbyRunner.Join(code));
+    }
+
+    private bool CanPlayOnline()
+    {
+        if (!LobbyRunner.IsAvailable)
+            _popup.ShowMessage("Online spielen", "Der Server für Online-Lobbys ist noch nicht eingerichtet.");
+        return LobbyRunner.IsAvailable;
+    }
+
+    // The group stays on this device and remembers the lobby, unless it no longer exists.
+    private void LeaveLobby()
+    {
+        HeroGroup lost = _heardLobby.Error == LobbyErrors.UnknownCode ? _groups.Groups.FirstOrDefault(group => group.lobbyCode == _heardLobby.Code) : null;
+        if (lost != null)
+        {
+            lost.lobbyCode = string.Empty;
+            _groups.Save();
+        }
+        ListenTo(null);
+        LobbyRunner.Leave();
+        SeatActiveGroup();
+        ShowGroups(ShowOverview);
+    }
+
+    // Everything else in the menu works with the active group, so it becomes a copy of the online one.
+    private void HandleLobbyChanged()
+    {
+        OnlineLobby lobby = _heardLobby;
+        if (lobby.IsOpen)
+        {
+            _groups.Mirror(lobby.State.Group, lobby.Code);
+            // A half-entered hero must not get lost, and our own changes are newer until they are sent.
+            if (Party.Draft.IsEmpty && !Party.ChosenSeat.HasValue && !lobby.IsSending)
+                LoadLobbyParty();
+            if (lobby.State.Fight != null && LobbyRunner.OpenedFight != lobby.State.Fight.Id)
+            {
+                OpenOnlineFight();
+                return;
+            }
+        }
+        if (_lobby != null && _showCurrent == ShowLobby)
+            _lobby.Refresh(lobby);
+    }
+
+    private void LoadLobbyParty()
+    {
+        _isLoadingParty = true;
+        Party.Load(_heardLobby.State.Group.members.Select(member => member.Copy()));
+        _isLoadingParty = false;
+    }
+
+    // Tells the others which heroes sat down, changed or left.
+    private void SendParty()
+    {
+        if (_isLoadingParty)
+            return;
+
+        IReadOnlyList<PartyMember> online = _heardLobby.State.Group.members;
+        foreach (PartyMember member in online.Where(member => Party.GetMember(member.seat) == null))
+            _heardLobby.Send(LobbyEntryKind.Remove, new LobbySeat { seat = member.seat });
+        foreach (PartyMember member in Party.Members.Where(member => !member.IsSameAs(online.FirstOrDefault(other => other.seat == member.seat))))
+            _heardLobby.Send(LobbyEntryKind.Hero, member);
+    }
+
+    private void ShowGroupsOrLobby()
+    {
+        if (_heardLobby != null)
+            ShowLobby();
+        else
+            ShowGroups(ShowOverview);
+    }
+
+    private void ShowLobby()
+    {
+        _showCurrent = ShowLobby;
+        _lobby.Refresh(_heardLobby);
+        ShowOnly(_lobby);
+    }
+
+    private void ShowLobbyDeck(PartyMember hero)
+    {
+        List<PartyMember> party = _heardLobby.State.Group.members.Select(member => member.Copy()).ToList();
+        _lobbyDeck = party.Find(member => member.seat == hero.seat);
+        _showCurrent = () => ShowLobbyDeck(hero);
+        _decks.Refresh(party, Rank, ShowLobby, decks => ShowLobby(), _lobbyDeck);
+        ShowOnly(_decks);
+    }
+
+    private void SaveDecks()
+    {
+        if (_heardLobby != null)
+            _heardLobby.Send(LobbyEntryKind.Hero, _lobbyDeck);
+        else
+            SaveParty();
+    }
+
+    private void StartOnlineFight(CampaignData campaign, BossData boss, Difficulty difficulty)
+    {
+        if (Party.IsEmpty)
+        {
+            ShowTable(ShowLobby);
+            _popup.ShowMessage("Wer kämpft?", "Nehmt zuerst Platz am Tisch.");
+            return;
+        }
+
+        PartyMember unready = Party.Members.FirstOrDefault(member => !member.usesPrintedCards && !HeroDeck.IsBigEnough(HeroDeck.Build(member, cardDatabase.Cards, Rank)));
+        ShowLobby();
+        if (unready != null)
+        {
+            _popup.ShowMessage("Deck zu klein", $"{(string.IsNullOrWhiteSpace(unready.name) ? GameText.GetName(unready.hero, unready.heroClass) : unready.name)} braucht mindestens {HeroDeck.SmallestDeck} Karten.");
+            return;
+        }
+        _heardLobby.Send(LobbyEntryKind.Start, new LobbyFightStart
+        {
+            boss = boss.name,
+            bossRank = boss.rank,
+            campaign = campaign.name,
+            difficulty = difficulty,
+            seed = UnityEngine.Random.Range(1, int.MaxValue),
+            onlyNecessaryMessages = _settings.OnlyNecessaryMessages
+        });
+    }
+
+    private void OpenOnlineFight()
+    {
+        LobbyFight fight = _heardLobby.State.Fight;
+        LobbyRunner.OpenedFight = fight.Id;
+        CampaignData campaign = library.campaigns.FirstOrDefault(entry => entry.name == fight.Start.campaign);
+        BossData boss = library.campaigns.SelectMany(entry => entry.bosses).Select(entry => entry.boss).FirstOrDefault(entry => entry != null && entry.name == fight.Start.boss);
+        if (boss == null)
+        {
+            _popup.ShowMessage("Unbekannter Boss", "Die anderen spielen eine neuere Version des Spiels. Lade die Seite neu.");
+            return;
+        }
+
+        GameScenes.OpenFight(new FightRequest
+        {
+            Lobby = _heardLobby,
+            OnlineFight = fight,
+            Party = Party,
+            GroupId = _groups.Active?.id,
+            Rank = fight.Rank,
+            HeroCards = _heroCards,
+            Campaign = campaign,
+            Boss = boss,
+            Difficulty = fight.Start.difficulty
+        });
+    }
+
     private void ShowOverview()
     {
         _showCurrent = ShowOverview;
@@ -219,12 +431,18 @@ public class MenuHUD : MonoBehaviour
 
     private void ShowOnly(MenuScreen visible)
     {
-        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks })
+        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby })
             screen.SetActive(screen == visible);
     }
 
     private void StartFight(CampaignData campaign, BossData boss, Difficulty difficulty)
     {
+        if (_heardLobby != null)
+        {
+            StartOnlineFight(campaign, boss, difficulty);
+            return;
+        }
+
         if (Party.IsEmpty)
         {
             if (_groups.Active == null)

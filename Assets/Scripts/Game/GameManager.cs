@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -22,25 +23,42 @@ public class GameManager : MonoBehaviour
 
     private readonly ScannedCodeFilter _scannedCodes = new ScannedCodeFilter();
     private GameSession _session;
+    private IFightControl _control;
+    private Action _stopListening;
 
     public GameSettings Settings { get; } = new GameSettings();
 
     // Null if the heroes need no camera, because the scene has none or their cards are virtual.
-    public QRCodeReader QrCodeReader => UsesVirtualCards ? null : qrCodeReader;
+    public QRCodeReader QrCodeReader => NeedsCamera ? qrCodeReader : null;
 
     // What the last victory brought the group, or null.
     public VictoryLoot Loot { get; private set; }
 
+    private static OnlineLobby Lobby => FightRequest.Current?.Lobby;
     private static bool UsesVirtualCards => FightRequest.Current?.Decks != null;
+
+    // Online only the players of this device count.
+    private static bool NeedsCamera => Lobby == null
+        ? !UsesVirtualCards
+        : FightRequest.Current.OnlineFight.Members.Any(member => member.usesPrintedCards && Lobby.IsMine(member.seat));
 
     // Created on first access, so views may subscribe in their own Awake/OnEnable regardless of
     // script execution order. The fight itself begins in Start.
     public GameSession Session => _session ??= CreateSession();
 
+    // What the views use for everything the players do. An online fight catches up with the others
+    // before anybody sees it.
+    public IFightControl Control => _control ??= Lobby == null
+        ? new LocalFightControl(Session)
+        : new OnlineFight(Lobby, FightRequest.Current.OnlineFight, Session);
+
     private GameSession CreateSession()
     {
         // The menu decides who fights whom. Without it, the Inspector data is used.
         FightRequest request = FightRequest.Current;
+        if (request?.Lobby != null)
+            return CreateOnlineSession(request);
+
         if (request != null)
         {
             bossData = request.Boss;
@@ -80,6 +98,20 @@ public class GameManager : MonoBehaviour
         return session;
     }
 
+    // The lobby records the victory, see LobbyState.
+    private GameSession CreateOnlineSession(FightRequest request)
+    {
+        GameSession session = OnlineFightSetup.Create(request.OnlineFight, request.Boss, cardDatabase.Cards, referenceCards.Curses,
+            request.HeroCards, phaseInstructions, actionsPerPlayer);
+        players = session.Players.ToList();
+        session.OnGameEnded += outcome =>
+        {
+            if (outcome == GameOutcome.Victory)
+                Loot = OnlineLoot.Create(cardDatabase.Cards, request.Lobby, request.OnlineFight);
+        };
+        return session;
+    }
+
     // Virtual cards depend on tokens and health, so the app has to know them.
     private bool TracksHeroes => Settings.TrackHeroes || UsesVirtualCards;
 
@@ -93,12 +125,15 @@ public class GameManager : MonoBehaviour
         int oldRank = group.rank;
         group.RecordVictory(request.Boss, request.Difficulty);
         groups.Save();
-        Loot = new VictoryLoot(cards, oldRank, group.rank, UsesVirtualCards ? group.members : null, groups.Save);
+        Loot = new VictoryLoot(cards, oldRank, group.rank, UsesVirtualCards ? group.members : null, _ => groups.Save());
     }
 
     // Settings apply immediately, also in the middle of a fight.
     private void ApplySettings()
     {
+        if (Lobby != null)
+            return;
+
         Session.Heroes.SetAutomatic(TracksHeroes);
         Session.OnlyNecessaryMessages = Settings.OnlyNecessaryMessages;
         foreach (Player player in players.Where(player => !player.HasKnownCards))
@@ -119,33 +154,57 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        if (UsesVirtualCards)
+        if (!NeedsCamera)
         {
             // Before its Start, so nobody is asked for the camera.
             qrCodeReader.enabled = false;
             return;
         }
 
+        // An online fight starts as soon as somebody asks for it.
+        _ = Control;
         qrCodeReader.OnQRCodeScanned += HandleQRCodeScanned;
         qrCodeReader.OnCodeSeenWhilePaused += HandleCodeSeenWhilePaused;
-        Session.OnScanWindowUpdated += qrCodeReader.SetScanningEnabled;
+        Session.OnScanWindowUpdated += HandleScanWindowUpdated;
     }
 
     private void OnDestroy()
     {
         Settings.OnChanged -= ApplySettings;
+        _stopListening?.Invoke();
 
         if (qrCodeReader == null)
             return;
 
         qrCodeReader.OnQRCodeScanned -= HandleQRCodeScanned;
         qrCodeReader.OnCodeSeenWhilePaused -= HandleCodeSeenWhilePaused;
-        Session.OnScanWindowUpdated -= qrCodeReader.SetScanningEnabled;
+        Session.OnScanWindowUpdated -= HandleScanWindowUpdated;
     }
 
-    private void Start() => Session.Start();
+    private void Start()
+    {
+        if (Control is OnlineFight fight)
+        {
+            OnlineLobby lobby = Lobby;
+            lobby.OnChanged += fight.CatchUp;
+            _stopListening = () => lobby.OnChanged -= fight.CatchUp;
+            fight.CatchUp();
+        }
+        else
+            Session.Start();
+    }
 
-    private void Update() => Session.Tick();
+    // Online the moves of all players drive the fight.
+    private void Update()
+    {
+        if (!Control.IsOnline)
+            Session.Tick();
+    }
+
+    // Only the players of the hero whose turn it is show their card.
+    private bool IsWaitingForScan => Session.IsWaitingForCard && Control.Controls(Session.CurrentPlayer) && !Session.UsesVirtualCards(Session.CurrentPlayer);
+
+    private void HandleScanWindowUpdated(bool isWaiting) => qrCodeReader.SetScanningEnabled(isWaiting && IsWaitingForScan);
 
     private void HandleCodeSeenWhilePaused(string qrId) => _scannedCodes.KeepIfStillThere(qrId, Time.realtimeSinceStartup);
 
@@ -154,16 +213,17 @@ public class GameManager : MonoBehaviour
     {
         if (_scannedCodes.IsNew(qrId, Time.realtimeSinceStartup))
         {
-            if (Session.ContinueToNextCard())
+            if (Control.IsOnline ? IsWaitingForScan && Control.Submit(FightMove.Play(FightAction.ScanCard, qrId)) : Session.ContinueToNextCard())
             {
                 ScanSound.Play();
-                Session.UseCardByQrId(qrId);
+                if (!Control.IsOnline)
+                    Session.UseCardByQrId(qrId);
             }
             else
                 _scannedCodes.Forget();
         }
 
         // The reader stops after every code.
-        qrCodeReader.SetScanningEnabled(Session.IsWaitingForCard);
+        qrCodeReader.SetScanningEnabled(IsWaitingForScan);
     }
 }

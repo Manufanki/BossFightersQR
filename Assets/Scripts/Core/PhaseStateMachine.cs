@@ -30,10 +30,14 @@ public class PhaseStateMachine
         EnterCurrentPhase(session);
     }
 
-    public void Tick(GameSession session)
+    // Returns whether the next phase has begun.
+    public bool Tick(GameSession session)
     {
-        if (CurrentPhase.IsComplete)
-            Advance(session);
+        if (!CurrentPhase.IsComplete)
+            return false;
+
+        Advance(session);
+        return true;
     }
 
     private void Advance(GameSession session)

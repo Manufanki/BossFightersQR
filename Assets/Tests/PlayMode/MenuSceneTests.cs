@@ -36,6 +36,8 @@ public class MenuSceneTests
         new GameSettings().VirtualCards = _savedVirtualCards;
         SceneManager.sceneLoaded -= KeepCameraOff;
         FightRequest.Current = null;
+        LobbyRunner.Leave();
+        LobbyRunner.Service = null;
         for (int i = 0; i < SavedKeys.Length; i++)
         {
             PlayerPrefs.DeleteKey(SavedKeys[i]);
@@ -236,7 +238,7 @@ public class MenuSceneTests
         AssertFits("group-button", "settings-button");
         yield return Click("group-button");
         yield return Wait(5);
-        AssertFits("group-list-back-button", "group-list-hint", "new-group-button");
+        AssertFits("group-list-back-button", "group-list-hint", "lobby-code-input", "join-lobby-button", "new-group-button");
         yield return Click("new-group-button");
         yield return Wait(5);
         AssertFits("group-back-button", "group-rank-star", "group-name-input", "group-rank-row", "delete-group-button", "group-next-button");
@@ -578,6 +580,98 @@ public class MenuSceneTests
             party.TapSeat(seat);
         }
         return party;
+    }
+
+    // One device is the real menu, the other one only its connection to the lobby.
+    [UnityTest]
+    public IEnumerator PlayersOnTheirOwnDevicesOnlySeeTheirOwnCards()
+    {
+        var server = new FakeLobbyServer();
+        LobbyRunner.Service = server.Connect("this device");
+        IEnumerator WaitFor(System.Func<bool> isDone, OnlineLobby other = null)
+        {
+            for (float end = Time.realtimeSinceStartup + 10; Time.realtimeSinceStartup < end && !isDone();)
+            {
+                other?.Update(Time.realtimeSinceStartup);
+                server.Step();
+                yield return null;
+            }
+            Assert.That(isDone(), Is.True);
+            yield return null;
+        }
+
+        yield return Click("group-button");
+        yield return Click("new-group-button");
+        yield return Click("group-online-button");
+        Assert.That(IsVisible("lobby-screen"), Is.True);
+        yield return WaitFor(() => LobbyRunner.Current.IsOpen);
+        Assert.That(_root.Q<Label>("lobby-code").text, Is.EqualTo(LobbyRunner.Current.Code));
+        Assert.That(new GroupStore().Active.lobbyCode, Is.EqualTo(LobbyRunner.Current.Code));
+
+        yield return Click("lobby-table-button");
+        yield return SeatHero("Lisa", "Elf", "Magier", 1);
+        yield return WaitFor(() => LobbyRunner.Current.IsMine(1));
+        yield return Click("table-next-button");
+        Assert.That(IsVisible("lobby-screen"), Is.True);
+
+        // Ben joins with printed cards, then changes his mind.
+        OnlineLobby guest = OnlineLobby.Join(server.Connect("guest"), LobbyRunner.Current.Code);
+        yield return WaitFor(() => guest.IsOpen, guest);
+        guest.Send(LobbyEntryKind.Hero, new PartyMember { seat = 4, name = "Ben", hero = HeroType.Troll, heroClass = ClassType.Warrior });
+        yield return WaitFor(() => _root.Q("lobby-heroes").childCount == 2, guest);
+
+        yield return Click("lobby-deck-button");
+        Assert.That(_root.Q("deck-heroes").childCount, Is.EqualTo(1), "Nobody changes the deck of the others.");
+        yield return Click("deck-start-button");
+        yield return Click("lobby-next-button");
+        yield return Click(_root.Q("overview-list").Q<BannerCard>());
+        yield return Click(_root.Q("boss-list").Q<BannerCard>());
+        yield return Click("start-fight-button");
+        yield return WaitFor(() => LobbyRunner.OpenedFight > 0, guest);
+        yield return WaitForScene(GameScenes.Fight);
+
+        var manager = Object.FindAnyObjectByType<GameManager>();
+        GameSession session = manager.Session;
+        Player lisa = session.Players[0], ben = session.Players[1];
+        Assert.That(manager.QrCodeReader, Is.Null, "Lisa needs no camera.");
+        Assert.That(manager.Control.Controls(lisa), Is.True);
+        Assert.That(manager.Control.Controls(ben), Is.False);
+        Assert.That(IsVisible("open-lobby-button"), Is.True);
+        AssertFits("settings-button", "open-lobby-button");
+
+        // Both confirm until somebody has to be chosen.
+        for (int i = 0; i < 30 && !session.Dialogs.IsStartPlayerSelectionActive; i++)
+        {
+            int step = LobbyRunner.Current.State.Fight.Moves.Count;
+            Assert.That(manager.Control.Submit(FightMove.Of(session.Dialogs.HasActiveMessagePopup ? FightAction.DismissMessage : FightAction.DismissPhase)), Is.True);
+            yield return WaitFor(() => LobbyRunner.Current.State.Fight.Moves.Count > step, guest);
+        }
+        int moves = LobbyRunner.Current.State.Fight.Moves.Count;
+        guest.Send(LobbyEntryKind.Move, new FightMove { action = FightAction.ChoosePlayer, number = ben.PlayerNumber, step = moves, check = FightMove.GetCheck(session) });
+        yield return WaitFor(() => session.CurrentPlayer == ben, guest);
+        for (int i = 0; i < 30 && session.Dialogs.HasActiveMessagePopup; i++)
+        {
+            int step = LobbyRunner.Current.State.Fight.Moves.Count;
+            manager.Control.Submit(FightMove.Of(FightAction.DismissMessage));
+            yield return WaitFor(() => LobbyRunner.Current.State.Fight.Moves.Count > step, guest);
+        }
+
+        // It is Ben's turn, but the screen still shows the hand of Lisa.
+        Assert.That(_root.Q<Label>("turn-title").text, Is.EqualTo("Ben ist am Zug."));
+        Assert.That(IsVisible("hand-panel"), Is.True);
+        Assert.That(_root.Q<Label>("hand-title").text, Does.StartWith("Lisa"));
+        Assert.That(manager.Control.Submit(FightMove.Of(FightAction.SkipAction)), Is.False);
+        Assert.That(((OnlineFight)manager.Control).IsOutOfStep, Is.False);
+
+        // The way to the lobby and back to the same fight.
+        yield return Click("open-lobby-button");
+        yield return WaitForScene(GameScenes.Menu);
+        Assert.That(IsVisible("lobby-screen"), Is.True);
+        Assert.That(_root.Q<Button>("lobby-next-button").text, Is.EqualTo("Zum Kampf"));
+        yield return Click("lobby-next-button");
+        yield return WaitForScene(GameScenes.Fight);
+        GameSession again = Object.FindAnyObjectByType<GameManager>().Session;
+        Assert.That(FightMove.GetCheck(again), Is.EqualTo(FightMove.GetCheck(session)));
     }
 
     private IEnumerator StartVirtualFight(int heroes)

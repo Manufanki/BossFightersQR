@@ -8,7 +8,7 @@ public sealed class FightStatusView : HudView
     private readonly Label _question;
     private bool _isConfirming;
 
-    public FightStatusView(VisualElement root, GameSession session) : base(session)
+    public FightStatusView(VisualElement root, GameSession session, IFightControl control) : base(session, control)
     {
         _roundLabel = root.Q<Label>("round-label");
         _defeatButton = root.Q<Button>("report-defeat-button");
@@ -26,7 +26,7 @@ public sealed class FightStatusView : HudView
     {
         if (_isConfirming)
         {
-            Session.ReportDefeat();
+            Control.Submit(FightMove.Of(FightAction.GiveUp));
             return;
         }
 

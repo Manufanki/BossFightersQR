@@ -27,6 +27,10 @@ public class GameDialogs
     public string SelectionPrompt { get; private set; }
     public bool IsStartPlayerSelectionActive { get; set; }
 
+    // The hero who has to answer the open question or selection, or null if everybody may. Only
+    // matters if every player has their own screen.
+    public Player DecidingHero { get; private set; }
+
     // The cards a hero has to choose from, or null.
     public CardSelection ActiveCardSelection { get; private set; }
 
@@ -53,13 +57,14 @@ public class GameDialogs
     }
 
     public void RequestMessage(string title, string message, BossSymbol symbol = BossSymbol.None, bool canContinueWithCard = false) =>
-        Request(title, message, Array.Empty<string>(), symbol, canContinueWithCard);
+        Request(title, message, Array.Empty<string>(), symbol, canContinueWithCard, null);
 
-    public void RequestChoice(string title, string message, IReadOnlyList<string> options, BossSymbol symbol = BossSymbol.None) =>
-        Request(title, message, options, symbol, false);
+    public void RequestChoice(string title, string message, IReadOnlyList<string> options, BossSymbol symbol = BossSymbol.None,
+        Player hero = null) => Request(title, message, options, symbol, false, hero);
 
-    private void Request(string title, string message, IReadOnlyList<string> options, BossSymbol symbol, bool canContinueWithCard)
+    private void Request(string title, string message, IReadOnlyList<string> options, BossSymbol symbol, bool canContinueWithCard, Player hero)
     {
+        DecidingHero = hero;
         ActiveSymbol = symbol;
         CanContinueWithCard = canContinueWithCard;
         ActiveOptions = options;
@@ -92,6 +97,7 @@ public class GameDialogs
 
     public void BeginCardSelection(CardSelection selection)
     {
+        DecidingHero = selection.Player;
         ActiveCardSelection = selection;
         OnCardSelectionChanged?.Invoke();
     }
@@ -102,8 +108,9 @@ public class GameDialogs
         OnCardSelectionChanged?.Invoke();
     }
 
-    public void BeginPlayerSelection(string prompt = null)
+    public void BeginPlayerSelection(string prompt = null, Player hero = null)
     {
+        DecidingHero = hero;
         SelectionPrompt = prompt;
         IsSelectingPlayer = true;
         OnPlayerSelectionChanged?.Invoke(true);
@@ -115,8 +122,9 @@ public class GameDialogs
         OnPlayerSelectionChanged?.Invoke(false);
     }
 
-    public void BeginShieldSelection(string prompt = null)
+    public void BeginShieldSelection(string prompt = null, Player hero = null)
     {
+        DecidingHero = hero;
         SelectionPrompt = prompt;
         IsSelectingShield = true;
         OnShieldSelectionChanged?.Invoke(true);

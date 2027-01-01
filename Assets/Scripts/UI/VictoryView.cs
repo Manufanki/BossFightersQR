@@ -43,7 +43,7 @@ public sealed class VictoryView : HudView
     private PartyMember _member;
     private bool _isOpened;
 
-    public VictoryView(VisualElement root, GameSession session, HitClock hits, Func<VictoryLoot> getLoot) : base(session)
+    public VictoryView(VisualElement root, GameSession session, IFightControl control, HitClock hits, Func<VictoryLoot> getLoot) : base(session, control)
     {
         _root = root;
         _hits = hits;
@@ -61,6 +61,8 @@ public sealed class VictoryView : HudView
         Bind(() => { }, Stop);
         BindClick(_chest, OpenChest);
         BindClick(root.Q<Button>("loot-done-button"), GameScenes.OpenMenu);
+        // Online the others choose at the same time.
+        Bind(() => control.OnChanged += HandleOthers, () => control.OnChanged -= HandleOthers);
         Bind(() => session.OnGameEnded += HandleGameEnded, () => session.OnGameEnded -= HandleGameEnded);
 
         // After a UI reload only the result is left.
@@ -220,10 +222,16 @@ public sealed class VictoryView : HudView
             ShowChoice();
     }
 
+    private void HandleOthers()
+    {
+        _loot?.Update();
+        ShowChoice();
+    }
+
     private void ShowChoice()
     {
         foreach (CardView tile in _tiles)
-            tile.ShowOwner(_member, _loot.Members);
+            tile.ShowOwner(_member, _loot.Party);
         foreach (HeroTab tab in _tabs)
         {
             int chosen = _loot.CountChosen(tab.Member);

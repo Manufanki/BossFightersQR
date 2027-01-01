@@ -37,3 +37,19 @@ namespace UnityEngine
         public static void LogError(string message) => throw new InvalidOperationException(message);
     }
 }
+
+namespace UnityEngine
+{
+    public static class JsonUtility
+    {
+        private static readonly System.Text.Json.JsonSerializerOptions Options = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
+        public static string ToJson(object value) => System.Text.Json.JsonSerializer.Serialize(value, value.GetType(), Options);
+
+        // Unity reports broken text as an ArgumentException, too.
+        public static T FromJson<T>(string text)
+        {
+            try { return System.Text.Json.JsonSerializer.Deserialize<T>(text, Options); }
+            catch (System.Text.Json.JsonException exception) { throw new ArgumentException(exception.Message); }
+        }
+    }
+}

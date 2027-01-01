@@ -58,6 +58,10 @@
             <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
                 <ui:VisualElement name="group-list" class="group-column"/>
             </ui:ScrollView>
+            <ui:VisualElement class="join-row">
+                <ui:TextField name="lobby-code-input" max-length="12" class="player-name-input join-code-input"/>
+                <ui:Button name="join-lobby-button" text="Beitreten" class="group-text-button join-button"/>
+            </ui:VisualElement>
             <ui:Button name="new-group-button" text="Neue Gruppe" class="group-text-button new-group-button"/>
         </ui:VisualElement>
         <ui:VisualElement name="group-screen" class="screen" style="display: none;">
@@ -79,12 +83,42 @@
                         <ui:VisualElement name="group-heroes"/>
                         <ui:Button name="group-table-button" text="Plätze am Tisch" class="group-text-button"/>
                     </ui:VisualElement>
+                    <ui:VisualElement class="group-panel">
+                        <ui:Label text="Jeder spielt auf dem eigenen Gerät und sieht nur die eigenen Karten. Die anderen treten mit einem Link oder Code bei." class="group-note"/>
+                        <ui:Button name="group-online-button" text="Online spielen" class="group-text-button"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:ScrollView>
             <ui:VisualElement class="group-footer">
                 <ui:Button name="delete-group-button" text="Gruppe löschen" class="group-text-button group-delete"/>
                 <ui:Button name="group-next-button" class="icon-button art-button-next"/>
             </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="lobby-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="lobby-leave-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label name="lobby-rank-star" text="0" class="star header-star"/>
+                    <ui:Label name="lobby-name" class="screen-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="header-spacer"/>
+            </ui:VisualElement>
+            <ui:Label name="lobby-status" class="group-hint"/>
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="lobby-content" class="group-column">
+                    <ui:VisualElement class="group-panel lobby-invite">
+                        <ui:VisualElement class="group-text">
+                            <ui:Label text="Code der Lobby" class="group-note"/>
+                            <ui:Label name="lobby-code" class="lobby-code"/>
+                        </ui:VisualElement>
+                        <ui:Button name="lobby-invite-button" text="Link teilen" class="group-text-button"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="lobby-heroes"/>
+                    <ui:Button name="lobby-table-button" text="Plätze am Tisch" class="group-text-button lobby-table-button"/>
+                    <ui:VisualElement name="lobby-rank-row" class="group-panel"/>
+                </ui:VisualElement>
+            </ui:ScrollView>
+            <ui:Button name="lobby-next-button" text="Boss wählen" class="group-text-button new-group-button"/>
         </ui:VisualElement>
         <ui:VisualElement name="boss-list-screen" class="screen" style="display: none;">
             <ui:VisualElement name="boss-list-backdrop" picking-mode="Ignore" class="backdrop"/>

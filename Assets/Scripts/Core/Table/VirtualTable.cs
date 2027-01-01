@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// The cards of all heroes if they play with virtual cards: decks, hands, piles and items. Moves the
-// cards wherever the rules or an effect say so and asks the heroes when they have a choice.
+// The cards of all heroes who play with virtual cards: decks, hands, piles and items. Moves the
+// cards wherever the rules or an effect say so and asks the heroes when they have a choice. Heroes
+// with printed cards may sit at the same table; they are told what to do with their cards.
 public sealed class VirtualTable : ICardTable
 {
     public const int SlimeCards = 20;
@@ -18,6 +19,7 @@ public sealed class VirtualTable : ICardTable
     private GameSession _session;
     private SpecialRule _nextPile;
 
+    // Only the heroes with virtual cards.
     public IReadOnlyList<CardPiles> Seats { get; }
     public IReadOnlyList<CardData> Items { get; }
     public int SlimePile { get; private set; } = SlimeCards;
@@ -27,21 +29,22 @@ public sealed class VirtualTable : ICardTable
     public event Action OnChanged;
 
     public bool LetsPlayersChoose => true;
+    public bool MovesCardsOf(Player player) => player != null && _byPlayer.ContainsKey(player);
 
-    // One deck per player. The group owns the items of its rank.
+    // One deck per player, null for a hero with printed cards. The group owns the items of its rank.
     public VirtualTable(IReadOnlyList<Player> players, IReadOnlyList<IReadOnlyList<CardData>> decks, IReadOnlyCollection<CardData> cards, int rank, IRandom random)
     {
         _random = random;
-        Seats = players.Select((player, index) =>
+        Seats = players.Zip(decks, (player, deck) => (player, deck)).Where(seat => seat.deck != null).Select(seat =>
         {
-            var piles = new CardPiles { Player = player };
-            piles.DrawPile.AddRange(decks[index]);
+            var piles = new CardPiles { Player = seat.player };
+            piles.DrawPile.AddRange(seat.deck);
             CardPiles.Shuffle(piles.DrawPile, random);
             return piles;
         }).ToList();
         _byPlayer = Seats.ToDictionary(piles => piles.Player);
         Items = cards.Where(card => card != null && card.isItem && card.fromRank <= rank).OrderBy(card => card.fromRank).ThenBy(card => card.cardName, StringComparer.Ordinal).ToList();
-        _usesLeft = Items.Where(item => item.usesPerHero > 0).ToDictionary(item => item, item => item.usesPerHero * players.Count);
+        _usesLeft = Items.Where(item => item.usesPerHero > 0).ToDictionary(item => item, item => item.usesPerHero * Seats.Count);
         _slime = cards.FirstOrDefault(card => card != null && HasRule(card, SpecialRule.RecoverLostCards));
     }
 
@@ -62,7 +65,7 @@ public sealed class VirtualTable : ICardTable
     public int? GetUsesLeft(CardData item) => _usesLeft.TryGetValue(item, out int uses) ? uses : (int?)null;
 
     // What the current player has to do before anything else, or None.
-    public bool MustPlayFromPile => _session.CanScanCard && _session.IsNextCardFromPile;
+    public bool MustPlayFromPile => _session.CanScanCard && _session.IsNextCardFromPile && MovesCardsOf(_session.CurrentPlayer);
     public bool MustPlayRandomCard(Player player) =>
         player.GetTokens(StatusEffectType.Panic) > 0 || player.Curses.Any(curse => curse.ForcesRandomCard);
 
@@ -116,10 +119,13 @@ public sealed class VirtualTable : ICardTable
     public static bool HasRule(CardData card, SpecialRule rule) =>
         card.effects.Exists(effect => effect is SpecialCardEffect special && special.rule == rule);
 
+    // Somebody with printed cards shows them to the camera instead.
+    private bool ContinueToNextCard() => MovesCardsOf(_session.CurrentPlayer) && _session.ContinueToNextCard();
+
     // Taps of the current player. A message that only informs is confirmed by the next card.
     public bool PlayFromHand(CardData card)
     {
-        if (!_session.ContinueToNextCard())
+        if (!ContinueToNextCard())
             return false;
 
         CardPiles piles = this[_session.CurrentPlayer];
@@ -133,7 +139,7 @@ public sealed class VirtualTable : ICardTable
     // Panic and one of the curses leave the choice to chance.
     public bool PlayRandomCard()
     {
-        if (!_session.ContinueToNextCard() || _session.IsNextCardFromPile)
+        if (!ContinueToNextCard() || _session.IsNextCardFromPile)
             return false;
 
         Player player = _session.CurrentPlayer;
@@ -159,7 +165,7 @@ public sealed class VirtualTable : ICardTable
 
     public bool UseItem(CardData item)
     {
-        if (!_session.ContinueToNextCard() || !GetItems(_session.CurrentPlayer).Contains(item) || FindItemObstacle(item) != null)
+        if (!ContinueToNextCard() || !GetItems(_session.CurrentPlayer).Contains(item) || FindItemObstacle(item) != null)
             return false;
 
         if (_usesLeft.ContainsKey(item))
@@ -173,7 +179,7 @@ public sealed class VirtualTable : ICardTable
     // Uses up the action. There is always something to do except when only an attack is allowed.
     public bool SkipAction()
     {
-        if (!_session.ContinueToNextCard())
+        if (!ContinueToNextCard())
             return false;
 
         _nextPile = SpecialRule.None;
@@ -184,7 +190,7 @@ public sealed class VirtualTable : ICardTable
     // The effect that let the current player do this decides which card it is.
     public bool PlayFromPile()
     {
-        if (!_session.ContinueToNextCard() || !_session.IsNextCardFromPile)
+        if (!ContinueToNextCard() || !_session.IsNextCardFromPile)
             return false;
 
         CardPiles piles = this[_session.CurrentPlayer];
@@ -264,7 +270,7 @@ public sealed class VirtualTable : ICardTable
         {
             new ChoiceOption("Ablagestapel"),
             new ChoiceOption("Nachziehstapel", () => isTop = true)
-        }));
+        }) { Hero = piles.Player });
         _session.Enqueue(new CardSelectionStep(() => isTop ? null : new CardSelection
         {
             Player = piles.Player,
@@ -309,6 +315,9 @@ public sealed class VirtualTable : ICardTable
 
     public void PrepareSpecial(Player player, SpecialRule rule)
     {
+        if (!MovesCardsOf(player))
+            return;
+
         CardPiles piles = this[player];
         switch (rule)
         {
@@ -382,6 +391,16 @@ public sealed class VirtualTable : ICardTable
     // Negative: cards go back from the hand to the draw pile.
     public void Draw(Player player, int count)
     {
+        if (!MovesCardsOf(player))
+        {
+            // Everybody reads the message of the card, but only this player has to act.
+            if (count != 0)
+                _session.EnqueueNext(new MessagePopupStep(player.DisplayName, count > 0
+                    ? $"Ziehe {GameText.GetCards(count)} von deinem Stapel."
+                    : $"Lege {GameText.GetCards(-count)} aus der Hand oben auf deinen Nachziehstapel."));
+            return;
+        }
+
         CardPiles piles = this[player];
         if (count >= 0)
             piles.Draw(count, _random);
@@ -392,8 +411,12 @@ public sealed class VirtualTable : ICardTable
 
     void ICardTable.DrawByCard(Player player, Player previousTarget, TargetMode mode, int count) => Draw(player, count);
 
+    // The message of the boss already tells the players with printed cards what to do.
     public void MoveByBoss(Player player, BossCardAction action, int count)
     {
+        if (!MovesCardsOf(player))
+            return;
+
         CardPiles piles = this[player];
         switch (action)
         {
@@ -418,8 +441,12 @@ public sealed class VirtualTable : ICardTable
         Changed();
     }
 
+    // Printed slime comes from the box.
     public void GiveSlime(Player player, int count)
     {
+        if (!MovesCardsOf(player))
+            return;
+
         for (int i = 0; i < count && SlimePile > 0 && _slime != null; i++, SlimePile--)
             this[player].Hand.Add(_slime);
         Changed();
@@ -438,6 +465,9 @@ public sealed class VirtualTable : ICardTable
 
     public void BurnTop(Player player, bool isRemoved)
     {
+        if (!MovesCardsOf(player))
+            return;
+
         CardPiles piles = this[player];
         piles.MoveTop(isRemoved ? piles.Removed : piles.DiscardPile, _random);
         Changed();

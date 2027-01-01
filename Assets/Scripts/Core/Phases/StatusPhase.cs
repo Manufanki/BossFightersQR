@@ -36,10 +36,10 @@ public sealed class StatusPhase : PopupPhase
                     session.Table?.BurnTop(player, false);
                     session.Heroes.Damage(player, 2);
                 })
-            });
+            }) { Hero = player };
     }
 
-    private static string Reveal(GameSession session, Player player) => session.Table == null
+    private static string Reveal(GameSession session, Player player) => !session.UsesVirtualCards(player)
         ? $"{player.DisplayName}: Decke die oberste Karte deines Nachziehstapels auf"
         : $"{player.DisplayName}: Die oberste Karte deines Nachziehstapels ist „{session.Table.RevealTop(player)?.cardName ?? "keine"}“";
 }

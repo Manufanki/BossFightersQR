@@ -963,6 +963,33 @@
     height: 80px;
 }
 
+/* Only in an online fight */
+.open-lobby-button {
+    position: absolute;
+    right: 10px;
+    top: 94px;
+    width: 80px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    font-size: 17px;
+}
+
+.online-status {
+    position: absolute;
+    left: 100px;
+    right: 100px;
+    top: 90px;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 17px;
+    color: rgb(255, 255, 255);
+    background-color: rgba(120, 24, 40, 0.96);
+    border-radius: 10px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
 .card-test-row {
     position: absolute;
     left: 110px;
@@ -1018,6 +1045,12 @@
 
 .phone-landscape .defeat-button { left: 96px; }
 .phone-landscape .settings-button { right: 92px; }
+/* Between the settings and the shields of the boss. */
+.phone-landscape .open-lobby-button {
+    right: 92px;
+    top: 91px;
+    height: 32px;
+}
 .phone-landscape .defeat-question { left: 96px; }
 .phone-landscape .round-panel { left: 100px; }
 .phone-landscape .boss-health { right: 100px; }

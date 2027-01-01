@@ -6,7 +6,7 @@ public sealed class CardInputView : HudView
 {
     private readonly TextField _cardId;
 
-    public CardInputView(VisualElement root, GameSession session) : base(session)
+    public CardInputView(VisualElement root, GameSession session, IFightControl control) : base(session, control)
     {
         _cardId = root.Q<TextField>("card-id-input");
         Button playButton = root.Q<Button>("play-card-button");
@@ -17,7 +17,7 @@ public sealed class CardInputView : HudView
 
     private void PlayCard()
     {
-        if (Session.UseCardByQrId(_cardId.value))
+        if (Control.Submit(FightMove.Play(FightAction.ScanCard, _cardId.value)))
             _cardId.value = string.Empty;
     }
 

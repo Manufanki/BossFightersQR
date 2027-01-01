@@ -10,7 +10,7 @@ public sealed class PlayerRowView : HudView
     private readonly VisualElement _screen;
     private readonly List<PlayerPanelView> _panels = new List<PlayerPanelView>();
 
-    public PlayerRowView(VisualElement root, GameSession session, Action<Player> editHero, Action<Player> openHand) : base(session)
+    public PlayerRowView(VisualElement root, GameSession session, IFightControl control, Action<Player> editHero, Action<Player> openHand) : base(session, control)
     {
         VisualElement row = root.Q<VisualElement>("player-row");
         row.Clear();
@@ -18,7 +18,7 @@ public sealed class PlayerRowView : HudView
         foreach (Player player in session.Players)
         {
             var panel = new PlayerPanelView(player, player.Seat ?? row.childCount);
-            panel.OnClicked += session.HandlePlayerPanelClicked;
+            panel.OnClicked += HandleClick;
             panel.OnHandClicked += openHand;
             Bind(() => player.OnActionsChanged += panel.ShowActions, () => player.OnActionsChanged -= panel.ShowActions);
             panel.ShowActions(player);
@@ -58,8 +58,14 @@ public sealed class PlayerRowView : HudView
     private void ShowHandCounts()
     {
         foreach (PlayerPanelView panel in _panels)
-            panel.ShowHandCount(Session.Table != null ? Session.Table[panel.Player].Hand.Count
+            panel.ShowHandCount(Session.UsesVirtualCards(panel.Player) ? Session.Table[panel.Player].Hand.Count
                 : panel.Player.HasKnownCards ? panel.Player.HandLimit : (int?)null);
+    }
+
+    private void HandleClick(Player player)
+    {
+        if ((Session.Dialogs.IsSelectingPlayer || Session.Dialogs.IsStartPlayerSelectionActive) && MayDecide)
+            Control.Submit(FightMove.Of(FightAction.ChoosePlayer, player.PlayerNumber));
     }
 
     private void HandleAttackChanged(Player player, int damage) => ShowAttacks();
@@ -95,6 +101,6 @@ public sealed class PlayerRowView : HudView
     private void SetSelectable(bool selectable)
     {
         foreach (PlayerPanelView panel in _panels)
-            panel.SetSelectable(selectable);
+            panel.SetSelectable(selectable && MayDecide);
     }
 }
