@@ -216,6 +216,29 @@
                 <ui:Button name="deck-start-button" class="icon-button art-button-next"/>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="quick-game-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="quick-game-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label text="Schnelles Spiel" class="screen-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="header-spacer"/>
+            </ui:VisualElement>
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement class="group-column">
+                    <ui:VisualElement class="group-panel">
+                        <ui:Label text="Rang des Monsters" class="quick-caption"/>
+                        <ui:VisualElement name="quick-ranks" class="quick-ranks"/>
+                        <ui:Label name="quick-hint" class="group-note quick-hint"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="quick-last">
+                    <ui:Label text="Letztes Monster" class="section-title"/>
+                    <ui:VisualElement name="quick-last-monster" class="banner-row"/>
+                </ui:VisualElement>
+            </ui:ScrollView>
+            <ui:Button name="quick-game-start-button" text="Monster rufen" class="group-text-button new-group-button"/>
+        </ui:VisualElement>
         <ui:VisualElement name="my-bosses-screen" class="screen" style="display: none;">
             <ui:VisualElement class="screen-header">
                 <ui:Button name="my-bosses-back-button" class="icon-button art-button-back"/>

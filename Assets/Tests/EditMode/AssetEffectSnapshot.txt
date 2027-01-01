@@ -1,4 +1,3 @@
-Assets/Resources/Bosses/NewBoss.asset|BossRoundTrigger(BossAttackUpEffect),BossHealthTrigger(BossHealEffect),BossShieldBrokenTrigger(BossDamagePlayersEffect),BossHitReactionTrigger(BossDamagePlayersEffect)
 Assets/Resources/Cards/Classes/Druid/Antidot Druid.asset|RemoveStatusCardEffect,LightningCardEffect
 Assets/Resources/Cards/Classes/Druid/Blaudornstab Druid.asset|AttackCardEffect
 Assets/Resources/Cards/Classes/Druid/Krähenschwarm Druid.asset|AttackCardEffect

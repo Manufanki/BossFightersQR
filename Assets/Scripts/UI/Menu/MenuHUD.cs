@@ -40,6 +40,7 @@ public class MenuHUD : MonoBehaviour
     private BossInfoScreen _bossInfo;
     private DeckScreen _decks;
     private LobbyScreen _lobby;
+    private QuickGameScreen _quickGame;
     private MyBossesScreen _myBosses;
     private BossEditorScreen _bossEditor;
     private MonsterBuilder _monsterBuilder;
@@ -156,7 +157,7 @@ public class MenuHUD : MonoBehaviour
         var settings = new SettingsView(_root, _settings, CreatePlayers, onLanguage: ChangeLanguage);
         _popup = new MenuPopup(_root);
         IReadOnlyList<CardData> cards = GameDeck;
-        _overview = new OverviewScreen(_root, library, _groups, ShowGroupsOrLobby, ShowBossList, ShowMyBosses, ShowMyCards, ShowCommunity);
+        _overview = new OverviewScreen(_root, library, _groups, ShowGroupsOrLobby, OpenQuickGame, ShowBossList, ShowMyBosses, ShowMyCards, ShowCommunity);
         _groupList = new GroupListScreen(_root, _groups, () => _afterGroup(), ChooseGroup, EditGroup, JoinLobby);
         _group = new GroupScreen(_root, _groups, _heroCards, CreatePlayers, _popup, LeaveGroup, () => ShowTable(ShowGroup), OpenLobby, () => _afterGroup());
         _table = new TableScreen(_root, Party, () => Rank, _heroCards, new HeroCardStore(), new CardRegistry(cards), qrCodeReader,
@@ -174,6 +175,7 @@ public class MenuHUD : MonoBehaviour
             Store = _bossStore, Pictures = _bossPictures, Templates = StandardBosses, GetCards = GetSimulationCards, GetMembers = () => Party.Members,
             Preview = _fightPreview, Builder = _monsterBuilder, OnBack = ShowMyBosses, OnTrial = StartTrial
         };
+        _quickGame = new QuickGameScreen(_root, GetSimulationCards, () => Rank, FindStandardBoss, ShowOverview, ShowQuickMonster);
         _myBosses = new MyBossesScreen(_root, editor, sheet, CommunityServer.Service, () => Rank, ShowOverview, ShowBossEditor, boss => ShowBossInfo(MyBossesCampaign, boss.Data));
         _bossEditor = new BossEditorScreen(_root, editor, sheet);
         _community = new CommunityScreen(_root, CommunityServer.Service, _bossStore, sheet, _bossPictures, FindStandardBoss, ShowOverview, OpenCommunityBoss, ShowBossEditor);
@@ -184,7 +186,7 @@ public class MenuHUD : MonoBehaviour
         _myCards = new MyCardsScreen(_root, cardEditor, sheet, ShowOverview, ShowCardEditor);
         _cardEditor = new CardEditorScreen(_root, cardEditor, sheet);
         // The editor saves before its window closes for good.
-        _views.AddRange(new UiView[] { _myBosses, _community, _bossEditor, _myCards, _cardEditor, sheet, _monsterBuilder });
+        _views.AddRange(new UiView[] { _quickGame, _myBosses, _community, _bossEditor, _myCards, _cardEditor, sheet, _monsterBuilder });
         if (analysis != null)
             _views.Add(analysis);
         _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader, _settings), _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby });
@@ -208,8 +210,9 @@ public class MenuHUD : MonoBehaviour
         if (language == Texts.Language)
             return;
         GameLanguage.Choose(language);
-        // It refers to bosses in the old language.
+        // Both refer to bosses in the old language.
         FightRequest.Current = null;
+        QuickMonster.Forget();
         GameScenes.OpenMenu();
     }
 
@@ -497,6 +500,11 @@ public class MenuHUD : MonoBehaviour
             ShowMyBosses();
             return;
         }
+        if (campaign == QuickMonster.Current?.Campaign)
+        {
+            ShowQuickGame();
+            return;
+        }
         if (campaign.name == CommunityCampaignName)
         {
             ShowCommunity();
@@ -513,6 +521,24 @@ public class MenuHUD : MonoBehaviour
         _bossInfo.Refresh(campaign, boss);
         ShowOnly(_bossInfo);
     }
+
+    // The other devices of a lobby do not know the monster.
+    private void OpenQuickGame()
+    {
+        if (_heardLobby != null)
+            _popup.ShowMessage(Texts.Get("Schnelles Spiel"), Texts.Get("Online geht das noch nicht. In der Lobby könnt ihr gegen die Bosse des Spiels kämpfen."));
+        else
+            ShowQuickGame();
+    }
+
+    private void ShowQuickGame()
+    {
+        _showCurrent = ShowQuickGame;
+        _quickGame.Refresh();
+        ShowOnly(_quickGame);
+    }
+
+    private void ShowQuickMonster() => ShowBossInfo(QuickMonster.Current.Campaign, QuickMonster.Current.Boss);
 
     // The bosses of the players behave like one more campaign.
     private CampaignData _myBossesCampaign;
@@ -624,7 +650,9 @@ public class MenuHUD : MonoBehaviour
     private void ReturnToCustomBoss(FightRequest fight)
     {
         CustomBoss boss = _bossStore.Bosses.FirstOrDefault(entry => entry.Data.name == fight.Boss.name);
-        if (fight.Campaign != null && fight.Campaign.name == CommunityCampaignName)
+        if (QuickMonster.Is(fight.Boss))
+            ShowQuickGame();
+        else if (fight.Campaign != null && fight.Campaign.name == CommunityCampaignName)
             ShowCommunity();
         else if (fight.IsTrial && boss != null)
             ShowBossEditor(boss);
@@ -694,7 +722,7 @@ public class MenuHUD : MonoBehaviour
 
     private void ShowOnly(MenuScreen visible)
     {
-        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby, _myBosses, _community, _bossEditor, _myCards, _cardEditor })
+        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby, _quickGame, _myBosses, _community, _bossEditor, _myCards, _cardEditor })
             screen.SetActive(screen == visible);
     }
 

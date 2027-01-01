@@ -2189,7 +2189,6 @@ msgid "Die {0} Königin"
 msgstr "The {0} Queen"
 
 #: BossGenerator.cs
-#: Boss: NewBoss
 msgid "Prankenhieb"
 msgstr "Paw Swipe"
 
@@ -3250,6 +3249,7 @@ msgid "Boss erfinden"
 msgstr "Invent boss"
 
 #: MyBossesScreen.cs
+#: QuickGameScreen.cs
 msgid "{0} übt noch: {1:F0} %"
 msgstr "{0} is still practising: {1:F0} %"
 
@@ -3969,6 +3969,16 @@ msgstr "The others are playing a newer version of the game. Reload the page."
 #: MenuHUD.cs
 #: OverviewScreen.cs
 #: MainMenuScreen.uxml
+msgid "Schnelles Spiel"
+msgstr "Quick Game"
+
+#: MenuHUD.cs
+msgid "Online geht das noch nicht. In der Lobby könnt ihr gegen die Bosse des Spiels kämpfen."
+msgstr "This does not work online yet. In the lobby you can fight the bosses of the game."
+
+#: MenuHUD.cs
+#: OverviewScreen.cs
+#: MainMenuScreen.uxml
 msgid "Alle Bosse"
 msgstr "All bosses"
 
@@ -4005,6 +4015,10 @@ msgid "Gruppe anlegen"
 msgstr "Create group"
 
 #: OverviewScreen.cs
+msgid "Zufälliges Monster"
+msgstr "Random Monster"
+
+#: OverviewScreen.cs
 msgid "Von Spielern gebaut"
 msgstr "Built by players"
 
@@ -4035,6 +4049,10 @@ msgstr "Challenges"
 #: OverviewScreen.cs
 msgid "Kampagne"
 msgstr "Campaign"
+
+#: QuickGameScreen.cs
+msgid "Zwei Helden mit Rang {0} gewinnen etwa jeden zweiten Kampf."
+msgstr "Two heroes of rank {0} win about every second fight."
 
 #: TableScreen.cs
 msgid "Dein Name?"
@@ -6493,6 +6511,18 @@ msgid "Decks"
 msgstr "Decks"
 
 #: MainMenuScreen.uxml
+msgid "Rang des Monsters"
+msgstr "Rank of the monster"
+
+#: MainMenuScreen.uxml
+msgid "Letztes Monster"
+msgstr "Last monster"
+
+#: MainMenuScreen.uxml
+msgid "Monster rufen"
+msgstr "Summon a monster"
+
+#: MainMenuScreen.uxml
 msgid "Würfeln"
 msgstr "Roll"
 
@@ -7903,65 +7933,6 @@ msgstr "The shield cries out."
 msgid "Die Finger werden taub."
 msgstr "Your fingers go numb."
 
-#: Boss: NewBoss
-msgid "Peter"
-msgstr "Peter"
-
-#: Boss: NewBoss
-msgid "Peter wohnt im Wald neben der Übungsarena und verleiht sich gern als Gegner. Er hat nur ein Auge, aber damit sieht er jeden Fehler. Wer gegen ihn übt, sollte trotzdem genug Heiltränke einpacken."
-msgstr "Peter lives in the forest next to the training arena and likes to hire himself out as an opponent. He only has one eye, but it sees every mistake. Anyone training against him should still pack enough healing potions."
-
-#: Boss: NewBoss
-msgid "Konzentriert euch auf ein oder zwei Schilde, statt alle drei anzugreifen."
-msgstr "Concentrate on one or two shields instead of attacking all three."
-
-#: Boss: NewBoss
-msgid ""
-"Gift: Seine Angriffe vergiften euch, wenn ihr sie nicht ganz abwehrt.\n"
-"Gerade Runden: Sein Angriff steigt gewaltig.\n"
-"Nahkampfschild zerstört: Alle Helden erleiden Schaden in Höhe der Runde.\n"
-"Harter Treffer (ab 3 Schaden): Er schlägt mit 3 Schaden zurück.\n"
-"Höchstens 25 Leben: Er heilt sich einmal um 5."
-msgstr ""
-"Poison: His attacks poison you if you do not block them completely.\n"
-"Even rounds: His attack rises enormously.\n"
-"Melee shield destroyed: All heroes take damage equal to the round.\n"
-"Hard hit (3 damage or more): He strikes back with 3 damage.\n"
-"25 health or less: He heals 5 once."
-
-#: Boss: NewBoss
-msgid "Peter tobt"
-msgstr "Peter Rages"
-
-#: Boss: NewBoss
-msgid "In jeder geraden Runde steigt sein Angriff um 100."
-msgstr "In every even round his attack rises by 100."
-
-#: Boss: NewBoss
-#: Karte: Heiltrank
-msgid "Heiltrank"
-msgstr "Healing Potion"
-
-#: Boss: NewBoss
-msgid "Höchstens 25 Leben: Peter heilt sich um 5."
-msgstr "25 health or less: Peter heals 5."
-
-#: Boss: NewBoss
-msgid "Scherben"
-msgstr "Shards"
-
-#: Boss: NewBoss
-msgid "Sein Nahkampfschild ist zerstört. Alle Helden erleiden Schaden in Höhe der Runde."
-msgstr "His melee shield is destroyed. All heroes take damage equal to the round."
-
-#: Boss: NewBoss
-msgid "Gegenschlag"
-msgstr "Counterstrike"
-
-#: Boss: NewBoss
-msgid "Ein harter Treffer! Peter schlägt zurück."
-msgstr "A hard hit! Peter strikes back."
-
 #: Karte: Antidot Druid
 msgid "Antidot"
 msgstr "Antidote"
@@ -8649,6 +8620,10 @@ msgid ""
 msgstr ""
 "Scan the Lucky Charm as an action to play the top card of your draw pile. Lightning on the played card is ignored.\n"
 "You may use this item as often as you like."
+
+#: Karte: Heiltrank
+msgid "Heiltrank"
+msgstr "Healing Potion"
 
 #: Karte: Heiltrank
 msgid ""

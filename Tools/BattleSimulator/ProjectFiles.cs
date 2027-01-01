@@ -28,7 +28,7 @@ public sealed class ProjectFiles
     public ProjectFiles(string project)
     {
         _resources = Path.Combine(project, "Assets", "Resources");
-        Bosses = LoadAll<BossData>("Bosses").Where(boss => boss.attacks.Count > 0 && boss.name != "NewBoss").ToList();
+        Bosses = LoadAll<BossData>("Bosses").Where(boss => boss.attacks.Count > 0).ToList();
         Cards = new SimulationCards(LoadAll<CardData>("Cards"), LoadAll<HeroCardData>("HeroCards"), LoadAll<CurseCardData>("ReferenceCards"), new CardData());
     }
 }
