@@ -13,7 +13,7 @@ public class HealCardEffect : CardEffect
         if (context.Heroes.IsAutomatic)
         {
             targetMode.Affect(context, amount < 0 ? $"{-amount} Leben verlieren" : $"{amount} Leben zurück",
-                player => context.Heroes.Heal(player, amount));
+                amount < 0 ? Question.None : new Question(QuestionKind.Heal, amount), player => context.Heroes.Heal(player, amount));
             return;
         }
 

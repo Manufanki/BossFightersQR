@@ -28,6 +28,7 @@ public class ChoiceStep : IGameStep
 
     // The hero whose player answers, or null if everybody may.
     public Player Hero { get; set; }
+    public Question Question { get; set; }
 
     // If the question is no longer needed once it is its turn, otherwise runs instead.
     public ChoiceStep(string title, Func<string> createMessage, IReadOnlyList<ChoiceOption> options,
@@ -44,7 +45,7 @@ public class ChoiceStep : IGameStep
     {
         if (_isNeeded == null || _isNeeded())
         {
-            session.Dialogs.RequestChoice(_title, _createMessage(), _options.Select(option => option.Text).ToArray(), Symbol, Hero);
+            session.Dialogs.RequestChoice(_title, _createMessage(), _options.Select(option => option.Text).ToArray(), Symbol, Hero, Question);
             return;
         }
 

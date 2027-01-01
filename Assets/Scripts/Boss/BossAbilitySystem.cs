@@ -168,7 +168,7 @@ public class BossAbilitySystem
         }
 
         public void Tell(string message, Action onDismissed) => _system._interaction.Tell(_symbol, _title, message, onDismissed);
-        public void Ask(string question, IReadOnlyList<ChoiceOption> options) => _system._interaction.Ask(_symbol, _title, question, options);
+        public void Ask(string question, IReadOnlyList<ChoiceOption> options, Question about) => _system._interaction.Ask(_symbol, _title, question, options, about);
         public void ChooseHero(string prompt, Action<Player> onChosen) => _system._interaction.ChooseHero(_symbol, _title, prompt, onChosen);
         public void ExecutePlannedAttacks(bool planNewAttacks) => _system._interaction.ExecutePlannedAttacks(planNewAttacks);
     }

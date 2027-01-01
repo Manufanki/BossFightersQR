@@ -259,7 +259,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
                         prepared.Protect(holder);
                     }),
                     new ChoiceOption("Nein")
-                }) { Symbol = trigger.Symbol, Hero = holder });
+                }) { Symbol = trigger.Symbol, Hero = holder, Question = new Question(QuestionKind.PreventAbility, hero: holder) });
         _stepQueue.EnqueueNext(new ActionStep(prepared.Apply));
     }
 
@@ -277,7 +277,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
                 }),
                 new ChoiceOption("Nein", lose)
             },
-            () => FindHolder() != null, lose) { Hero = FindHolder() });
+            () => FindHolder() != null, lose) { Hero = FindHolder(), Question = new Question(QuestionKind.PreventLoss, amount, victim) });
     }
 
     // Ability of the mage.
@@ -474,11 +474,11 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             CanContinueWithCard = kind != CardMessage.Prompt
         });
 
-    void ICardInteraction.ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options) =>
-        Enqueue(new ChoiceStep(title, () => message, options) { Hero = CurrentPlayer });
+    void ICardInteraction.ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options, Question about) =>
+        Enqueue(new ChoiceStep(title, () => message, options) { Hero = CurrentPlayer, Question = about });
 
-    void ICardInteraction.SelectPlayer(string prompt, Action<Player> onSelected, Func<Player, bool> canSelect) =>
-        Enqueue(new PlayerSelectionStep(onSelected, canSelect, prompt) { Hero = CurrentPlayer });
+    void ICardInteraction.SelectPlayer(string prompt, Question about, Action<Player> onSelected, Func<Player, bool> canSelect) =>
+        Enqueue(new PlayerSelectionStep(onSelected, canSelect, prompt) { Hero = CurrentPlayer, Question = about });
 
     void ICardInteraction.SelectShield(string prompt, Action<ShieldType> onSelected) =>
         Enqueue(new ShieldSelectionStep(onSelected, prompt) { Hero = CurrentPlayer });
@@ -505,8 +505,8 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     void IBossInteraction.Tell(BossSymbol symbol, string title, string message, Action onDismissed) =>
         _stepQueue.EnqueueNext(new MessagePopupStep(title, message, onDismissed) { Symbol = symbol });
 
-    void IBossInteraction.Ask(BossSymbol symbol, string title, string question, IReadOnlyList<ChoiceOption> options) =>
-        _stepQueue.EnqueueNext(new ChoiceStep(title, () => question, options) { Symbol = symbol });
+    void IBossInteraction.Ask(BossSymbol symbol, string title, string question, IReadOnlyList<ChoiceOption> options, Question about) =>
+        _stepQueue.EnqueueNext(new ChoiceStep(title, () => question, options) { Symbol = symbol, Question = about });
 
     void IBossInteraction.ChooseHero(BossSymbol symbol, string title, string prompt, Action<Player> onChosen)
     {

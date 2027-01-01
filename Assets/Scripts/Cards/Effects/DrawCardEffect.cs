@@ -16,7 +16,7 @@ public class DrawCardEffect : CardEffect
             targetMode.Affect(context, count < 0
                     ? $"{GameText.GetCards(-count)} aus der Hand auf den Nachziehstapel legen"
                     : $"{GameText.GetCards(count)} ziehen",
-                player => table.DrawByCard(player, player, TargetMode.PreviousTarget, count));
+                Question.None, player => table.DrawByCard(player, player, TargetMode.PreviousTarget, count));
             return;
         }
 

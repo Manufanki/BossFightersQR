@@ -23,7 +23,7 @@ public class ConditionCardEffect : CardEffect
             return;
         }
 
-        context.Choose($"{context.Player.DisplayName}: Hast du {minimum} Lebenspunkte oder mehr?",
+        context.Choose($"{context.Player.DisplayName}: Hast du {minimum} Lebenspunkte oder mehr?", Question.None,
             new ChoiceOption("Ja"), new ChoiceOption("Nein", context.SkipRemainingEffects));
     }
 

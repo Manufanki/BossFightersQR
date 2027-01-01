@@ -17,7 +17,7 @@ public class PlayFromPileCardEffect : CardEffect
         }
 
         context.ChoosePlayer($"Wählt einen Helden. Er spielt nacheinander die obersten {GameText.GetCards(cards)} seines Nachziehstapels.",
-            target => Grant(context, target));
+            new Question(QuestionKind.PlayFromPile), target => Grant(context, target));
     }
 
     private string Describe() => cards == 1 ? "die Karte" : $"die {cards} Karten";

@@ -166,7 +166,7 @@ public sealed class CardResolution : IEffectContext
         });
     }
 
-    public void Choose(string question, params ChoiceOption[] options)
+    public void Choose(string question, Question about, params ChoiceOption[] options)
     {
         Log(question);
         _pending++;
@@ -174,15 +174,16 @@ public sealed class CardResolution : IEffectContext
         {
             option.OnChosen?.Invoke();
             Complete();
-        })).ToArray());
+        })).ToArray(), about);
     }
 
-    public void ChoosePlayer(string prompt, Action<Player> onChosen, Func<Player, bool> canChoose = null)
+    public void ChoosePlayer(string prompt, Question about, Action<Player> onChosen, Func<Player, bool> canChoose = null)
     {
         Log(prompt);
         _pending++;
         _interaction.ShowMessage(PopupTitle, prompt, CardMessage.Prompt);
-        _interaction.SelectPlayer(prompt, target =>
+        about.Card = _card;
+        _interaction.SelectPlayer(prompt, about, target =>
         {
             PreviousTarget = target;
             onChosen(target);

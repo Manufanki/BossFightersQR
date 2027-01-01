@@ -13,7 +13,7 @@ public class TakeTokenCardEffect : CardEffect
             return;
         }
 
-        context.Choose($"{context.Player.DisplayName}: Welche Statusmarke nimmst du dir?", Player.TokenTypes.Select(type =>
+        context.Choose($"{context.Player.DisplayName}: Welche Statusmarke nimmst du dir?", new Question(QuestionKind.TokenToTake, hero: context.Player) { Tokens = Player.TokenTypes }, Player.TokenTypes.Select(type =>
             new ChoiceOption(GameText.GetName(type), () => context.Heroes.AddTokens(context.Player, type, 1))).ToArray());
     }
 }

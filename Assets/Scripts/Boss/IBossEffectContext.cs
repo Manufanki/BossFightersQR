@@ -21,7 +21,7 @@ public interface IBossEffectContext : IBossState
 
     // The following steps happen right after the effect, in the order they are requested.
     void Tell(string message, Action onDismissed = null);
-    void Ask(string question, IReadOnlyList<ChoiceOption> options);
+    void Ask(string question, IReadOnlyList<ChoiceOption> options, Question about);
     void ChooseHero(string prompt, Action<Player> onChosen);
 
     // The planned attacks happen now instead of in the Attack phase.

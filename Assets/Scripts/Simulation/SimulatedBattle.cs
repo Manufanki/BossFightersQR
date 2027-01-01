@@ -190,7 +190,7 @@ public sealed class SimulatedBattle
             _game.HandlePlayerPanelClicked(_brain.ChooseStartPlayer());
         else if (dialogs.IsSelectingPlayer)
         {
-            _game.HandlePlayerPanelClicked(_brain.ChooseTarget(_title, _text));
+            _game.HandlePlayerPanelClicked(_brain.ChooseTarget(dialogs.ActiveQuestion));
             // Not everyone may be allowed, so somebody else has to do.
             while (dialogs.IsSelectingPlayer && !_game.IsGameOver && _refusals++ < 100)
                 _game.HandlePlayerPanelClicked(_brain.ChooseAnyone());
@@ -211,18 +211,18 @@ public sealed class SimulatedBattle
 
     private void Answer(GameDialogs dialogs)
     {
-        string question = dialogs.ActiveMessageText;
-        int answer = _brain.ChooseOption(dialogs.ActiveMessageTitle, question, dialogs.ActiveOptions);
-        Log?.Invoke($"      ? {dialogs.ActiveMessageTitle}: {question} -> {dialogs.ActiveOptions[answer]}");
-        if (dialogs.ActiveMessageTitle == "Feuer")
+        Question question = dialogs.ActiveQuestion;
+        int answer = _brain.ChooseOption(question, dialogs.ActiveOptions.Count);
+        Log?.Invoke($"      ? {dialogs.ActiveMessageTitle}: {dialogs.ActiveMessageText} -> {dialogs.ActiveOptions[answer]}");
+        if (question.Kind == QuestionKind.Fire)
         {
-            SimulatedSeat seat = _table.Seats.First(other => question.StartsWith(other.Player.DisplayName + ":", StringComparison.Ordinal));
+            SimulatedSeat seat = _table[question.Hero];
             _table.MoveTop(seat, answer == 0 ? seat.Removed : seat.DiscardPile);
         }
-        else if (answer == 0 && question.Contains("Die Attacke ist ganz abgewehrt"))
+        else if (answer == 0 && question.Kind == QuestionKind.DwarfAttack)
             _dwarfTurn = _game.CurrentPlayer;
         _game.ChooseOption(answer);
-        if (question.Contains("ablegen, "))
+        if (question.Kind is QuestionKind.PreventAbility or QuestionKind.PreventLoss)
             _table.DiscardUsedWards();
     }
 

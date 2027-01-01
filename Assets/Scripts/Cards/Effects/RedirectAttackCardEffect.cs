@@ -14,7 +14,7 @@ public class RedirectAttackCardEffect : CardEffect
             return;
         }
 
-        context.ChoosePlayer("Wählt den Helden, dessen Angriff du übernimmst. Der Angriff auf dich entfällt.",
+        context.ChoosePlayer("Wählt den Helden, dessen Angriff du übernimmst. Der Angriff auf dich entfällt.", new Question(QuestionKind.RedirectAttack),
             target => context.Boss.RedirectAttack(target, context.Player), IsThreatened);
     }
 }

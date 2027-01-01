@@ -25,7 +25,8 @@ public class BossDamagePlayersEffect : BossHeroEffect
         if (per == BossDamagePer.HandCard && context.Heroes.IsAutomatic)
             context.Ask($"{player.DisplayName}: Wie viele Handkarten hast du?",
                 Enumerable.Range(0, MostHandCards + 1).Select(count =>
-                    new ChoiceOption(count.ToString(), () => context.Heroes.Damage(player, amount * count))).ToArray());
+                    new ChoiceOption(count.ToString(), () => context.Heroes.Damage(player, amount * count))).ToArray(),
+                new Question(QuestionKind.HandCards, hero: player));
         else
             context.Heroes.Damage(player, amount * Count(player));
     }

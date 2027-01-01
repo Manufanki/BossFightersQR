@@ -10,6 +10,7 @@ public class PlayerSelectionStep : IGameStep
 
     // The hero whose player chooses, or null if everybody may.
     public Player Hero { get; set; }
+    public Question Question { get; set; }
 
     // Without canSelect every player may be chosen. The prompt is shown during the selection if
     // no message announced it.
@@ -22,7 +23,7 @@ public class PlayerSelectionStep : IGameStep
 
     public void Execute(GameSession session)
     {
-        session.Dialogs.BeginPlayerSelection(session.OnlyNecessaryMessages ? _prompt : null, Hero);
+        session.Dialogs.BeginPlayerSelection(session.OnlyNecessaryMessages ? _prompt : null, Hero, Question);
     }
 
     public bool CanSelect(Player player) => _canSelect == null || _canSelect(player);

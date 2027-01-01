@@ -31,11 +31,11 @@ public interface IEffectContext
     void Announce(string message, Action onAcknowledged = null);
 
     // Asks a question the players answer by tapping one of the options.
-    void Choose(string question, params ChoiceOption[] options);
+    void Choose(string question, Question about, params ChoiceOption[] options);
 
     // Shows the prompt, then waits for a player panel click and remembers the target.
     // canChoose limits the choice, e.g. to a second, different player.
-    void ChoosePlayer(string prompt, Action<Player> onChosen, Func<Player, bool> canChoose = null);
+    void ChoosePlayer(string prompt, Question about, Action<Player> onChosen, Func<Player, bool> canChoose = null);
 
     // Shows the prompt, then waits for a shield icon click.
     void ChooseShield(string prompt, Action<ShieldType> onChosen);

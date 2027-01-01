@@ -15,7 +15,7 @@ public class CleanseAttackCardEffect : CardEffect
             return;
         }
 
-        context.ChoosePlayer("Wählt einen Helden. Der Angriff auf ihn verliert seinen Zusatzeffekt, der Schaden bleibt.", target =>
+        context.ChoosePlayer("Wählt einen Helden. Der Angriff auf ihn verliert seinen Zusatzeffekt, der Schaden bleibt.", new Question(QuestionKind.CleanseAttack), target =>
         {
             context.Boss.RemovePlayerAttackStatusEffect(target);
             context.Log($"Cleanse: {target.DisplayName}'s boss attack loses its status effect.");

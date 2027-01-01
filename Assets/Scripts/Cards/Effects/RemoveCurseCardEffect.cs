@@ -19,7 +19,7 @@ public class RemoveCurseCardEffect : CardEffect
             return;
         }
 
-        context.ChoosePlayer("Wählt einen Helden, der einen Fluch verliert.", target => RemoveCurse(context, target),
+        context.ChoosePlayer("Wählt einen Helden, der einen Fluch verliert.", new Question(QuestionKind.RemoveCurse), target => RemoveCurse(context, target),
             player => player.Curses.Count > 0);
     }
 
@@ -31,7 +31,7 @@ public class RemoveCurseCardEffect : CardEffect
             return;
         }
 
-        context.Choose($"{target.DisplayName}: Welchen Fluch wirst du los?", target.Curses.Select(curse =>
+        context.Choose($"{target.DisplayName}: Welchen Fluch wirst du los?", new Question(QuestionKind.CurseToRemove, hero: target), target.Curses.Select(curse =>
             new ChoiceOption(curse.EffectText, () => context.Heroes.DiscardCurse(target, curse))).ToArray());
     }
 }

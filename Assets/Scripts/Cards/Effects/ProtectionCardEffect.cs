@@ -20,7 +20,7 @@ public class ProtectionCardEffect : CardEffect
             return;
         }
 
-        context.ChoosePlayer($"Schutz: Wählt einen Helden. Der Angriff auf ihn sinkt um {amount}.", target =>
+        context.ChoosePlayer($"Schutz: Wählt einen Helden. Der Angriff auf ihn sinkt um {amount}.", new Question(QuestionKind.Protect, amount), target =>
         {
             Protect(target);
             context.Log($"Protection: {target.DisplayName}'s boss attack is reduced by {amount}.");

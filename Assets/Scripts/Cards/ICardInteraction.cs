@@ -6,8 +6,8 @@ using System.Collections.Generic;
 public interface ICardInteraction
 {
     void ShowMessage(string title, string message, CardMessage kind, Action onDismissed = null);
-    void ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options);
-    void SelectPlayer(string prompt, Action<Player> onSelected, Func<Player, bool> canSelect = null);
+    void ShowChoice(string title, string message, IReadOnlyList<ChoiceOption> options, Question about);
+    void SelectPlayer(string prompt, Question about, Action<Player> onSelected, Func<Player, bool> canSelect = null);
     void SelectShield(string prompt, Action<ShieldType> onSelected);
 
     void GrantExtraActions(Player player, int count);

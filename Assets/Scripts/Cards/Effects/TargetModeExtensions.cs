@@ -13,7 +13,7 @@ public static class TargetModeExtensions
 
     // Lets the players choose the targets if necessary and runs the action for each of them.
     // consequence says what happens to each of them, e.g. "3 Leben zurück".
-    public static void Affect(this TargetMode mode, IEffectContext context, string consequence, Action<Player> apply)
+    public static void Affect(this TargetMode mode, IEffectContext context, string consequence, Question about, Action<Player> apply)
     {
         if (mode.TryReusePrevious(context, out Player previous))
         {
@@ -35,13 +35,14 @@ public static class TargetModeExtensions
                 break;
             default:
                 Player first = null;
-                context.ChoosePlayer($"Wählt einen Helden: {consequence}.", target =>
+                context.ChoosePlayer($"Wählt einen Helden: {consequence}.", about, target =>
                 {
                     first = target;
                     apply(target);
                 });
                 if (mode == TargetMode.TwoPlayers && context.Heroes.Players.Count > 1)
-                    context.ChoosePlayer($"Wählt einen weiteren Helden: {consequence}.", apply, target => target != first);
+                    context.ChoosePlayer($"Wählt einen weiteren Helden: {consequence}.",
+                        about.Kind == QuestionKind.Heal ? new Question(QuestionKind.HealAnother, about.Amount) : about, apply, target => target != first);
                 break;
         }
     }

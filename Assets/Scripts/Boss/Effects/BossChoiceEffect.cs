@@ -38,18 +38,19 @@ public class BossChoiceEffect : BossHeroEffect
     {
         if (count > 1 && options.Count == 2)
         {
+            bool costsHandCards = options[0].effects.Exists(effect => effect is BossCardsEffect cards && cards.action is BossCardAction.DiscardFromHand or BossCardAction.LoseFromHand);
             context.Ask($"{player.DisplayName}: Du entscheidest {count}-mal zwischen „{options[0].text}“ und „{options[1].text}“. Wie oft wählst du „{options[0].text}“?",
                 Enumerable.Range(0, count + 1).Select(first => new ChoiceOption(first.ToString(), () =>
                 {
                     Apply(context, options[0], first);
                     Apply(context, options[1], count - first);
-                })).ToArray());
+                })).ToArray(), new Question(costsHandCards ? QuestionKind.HandCardsOrElse : QuestionKind.Other, count, player));
             return;
         }
 
         for (int i = 0; i < count; i++)
             context.Ask($"{player.DisplayName}: {question}",
-                options.Select(option => new ChoiceOption(option.text, () => Apply(context, option, 1))).ToArray());
+                options.Select(option => new ChoiceOption(option.text, () => Apply(context, option, 1))).ToArray(), Question.None);
     }
 
     private static void Apply(IBossEffectContext context, BossChoiceOption option, int times)

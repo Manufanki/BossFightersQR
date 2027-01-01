@@ -17,6 +17,9 @@ public class GameDialogs
     public IReadOnlyList<string> ActiveOptions { get; private set; } = Array.Empty<string>();
     public BossSymbol ActiveSymbol { get; private set; }
 
+    // What the open choice or selection of a hero is about.
+    public Question ActiveQuestion { get; private set; } = Question.None;
+
     // True if the players may simply show the next card instead of confirming the message.
     public bool CanContinueWithCard { get; private set; }
     public bool IsChoosing => HasActiveMessagePopup && ActiveOptions.Count > 0;
@@ -57,13 +60,14 @@ public class GameDialogs
     }
 
     public void RequestMessage(string title, string message, BossSymbol symbol = BossSymbol.None, bool canContinueWithCard = false) =>
-        Request(title, message, Array.Empty<string>(), symbol, canContinueWithCard, null);
+        Request(title, message, Array.Empty<string>(), symbol, canContinueWithCard, null, Question.None);
 
     public void RequestChoice(string title, string message, IReadOnlyList<string> options, BossSymbol symbol = BossSymbol.None,
-        Player hero = null) => Request(title, message, options, symbol, false, hero);
+        Player hero = null, Question question = null) => Request(title, message, options, symbol, false, hero, question);
 
-    private void Request(string title, string message, IReadOnlyList<string> options, BossSymbol symbol, bool canContinueWithCard, Player hero)
+    private void Request(string title, string message, IReadOnlyList<string> options, BossSymbol symbol, bool canContinueWithCard, Player hero, Question question)
     {
+        ActiveQuestion = question ?? Question.None;
         DecidingHero = hero;
         ActiveSymbol = symbol;
         CanContinueWithCard = canContinueWithCard;
@@ -108,8 +112,9 @@ public class GameDialogs
         OnCardSelectionChanged?.Invoke();
     }
 
-    public void BeginPlayerSelection(string prompt = null, Player hero = null)
+    public void BeginPlayerSelection(string prompt = null, Player hero = null, Question question = null)
     {
+        ActiveQuestion = question ?? Question.None;
         DecidingHero = hero;
         SelectionPrompt = prompt;
         IsSelectingPlayer = true;

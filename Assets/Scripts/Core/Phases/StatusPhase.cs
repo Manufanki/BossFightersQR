@@ -36,7 +36,7 @@ public sealed class StatusPhase : PopupPhase
                     session.Table?.BurnTop(player, false);
                     session.Heroes.Damage(player, 2);
                 })
-            }) { Hero = player };
+            }) { Hero = player, Question = new Question(QuestionKind.Fire, hero: player) };
     }
 
     private static string Reveal(GameSession session, Player player) => !session.UsesVirtualCards(player)
