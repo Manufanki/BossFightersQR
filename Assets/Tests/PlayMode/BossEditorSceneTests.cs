@@ -155,6 +155,8 @@ public class BossEditorSceneTests
     {
         yield return OpenTemplate("Der Steinriese");
         yield return Click("editor-tab-reactions");
+        if (_root.Q("editor-preview").resolvedStyle.display == DisplayStyle.None)
+            yield return Click("editor-eye-button");
         yield return WaitSeconds(0.5f);
         GameSession session = Object.FindAnyObjectByType<FightPreview>().Session;
         BossTrigger first = Saved.Data.modularTriggers[0];

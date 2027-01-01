@@ -53,6 +53,8 @@ public sealed class FightPreview : MonoBehaviour
     {
         _renderer = GetComponent<PanelRenderer>();
         _panel = new ResponsivePanel(_renderer, new Vector2Int(540, 960), new Vector2Int(960, 440));
+        // The picture lies over the whole menu as an unseen layer. Without this it would swallow every tap.
+        _renderer.panelSettings.SetScreenToPanelSpaceFunction(_ => new Vector2(float.NaN, float.NaN));
         ShowSize();
         _renderer.RegisterUIReloadCallback(HandleUIReload);
     }
@@ -79,10 +81,19 @@ public sealed class FightPreview : MonoBehaviour
     private void Update()
     {
         _panel.Update();
-        if (!_isWaiting || _root == null)
+        if (!_isWaiting || _root == null || !IsVisible())
             return;
         _isWaiting = false;
         _restart?.Invoke();
+    }
+
+    // On phones the picture only shows after a tap on the eye. Until then there is no fight to run.
+    private bool IsVisible()
+    {
+        for (VisualElement element = _image; element != null; element = element.parent)
+            if (element.resolvedStyle.display == DisplayStyle.None)
+                return false;
+        return true;
     }
 
     // Puts the picture with its buttons into a page of the editor.

@@ -34,7 +34,7 @@ public static class BossGenerator
 
     private static readonly string[] Legends =
     {
-        "Niemand weiß, woher {0} kommt. Sicher ist nur: Wer diesen Ort betritt, bleibt nicht lange allein.",
+        "{0} war plötzlich da, und niemand weiß, woher. Sicher ist nur: Wer diesen Ort betritt, bleibt nicht lange allein.",
         "{0} schlief hundert Jahre. Dann hat jemand zu laut gelacht.",
         "Die Leute im Dorf nennen den Namen nur leise. {0} hat nämlich sehr gute Ohren."
     };
@@ -71,7 +71,7 @@ public static class BossGenerator
         boss.shieldRules.scalesWithHeroes = true;
         boss.shieldRules.markedShields = 1;
         boss.shieldRules.marks.Add(theme.Mark);
-        Add(boss, new BossMarkedShieldTrigger { mark = theme.Mark }, $"{GameText.GetName(theme.Status)}schild", "Das Schild zerbricht, aber etwas bleibt an dir hängen.",
+        Add(boss, new BossMarkedShieldTrigger { mark = theme.Mark }, GetShieldName(theme.Status), "Das Schild zerbricht, aber etwas bleibt an dir hängen.",
             Status(theme.Status, 1, BossTargetMode.ActivePlayer));
     }
 
@@ -209,6 +209,12 @@ public static class BossGenerator
         trigger.effects.AddRange(effects);
         boss.modularTriggers.Add(trigger);
         return trigger;
+    }
+
+    private static string GetShieldName(StatusEffectType type)
+    {
+        string name = GameText.GetName(type);
+        return name.EndsWith("ung") ? $"{name}sschild" : $"{name}schild";
     }
 
     private static BossEffectValue Number(float value) => new BossEffectValue { constant = value };
