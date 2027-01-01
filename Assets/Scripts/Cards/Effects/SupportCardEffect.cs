@@ -11,12 +11,12 @@ public class SupportCardEffect : CardEffect
     {
         if (!context.WasAttackPlayedThisRound(damageType) && !HeroAbilities.CanSupportWithoutAttack(context.Player))
         {
-            context.Report($"Wirkt nur, wenn in dieser Runde schon ein {GameText.GetPrefix(damageType)}angriff gespielt wurde.");
+            context.Report(Texts.Format($"Wirkt nur, wenn in dieser Runde schon ein {GameText.GetPrefix(damageType)}angriff gespielt wurde."));
             return;
         }
 
         int amount = context.Player.WeakenAttack(context.Evaluate(damage) + HeroAbilities.GetSupportBonus(context.Player, damageType));
-        context.Announce($"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden als Unterstützung.",
+        context.Announce(Texts.Format($"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden als Unterstützung."),
             () => context.Boss.TakeDamage(amount, damageType, source: DamageSource.Support));
     }
 }

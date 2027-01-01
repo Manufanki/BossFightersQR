@@ -5,6 +5,7 @@
         "BossFighters.Core",
         "BossFighters.Game",
         "BossFighters.Tests.PlayMode",
+        "BossFighters.Texts.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

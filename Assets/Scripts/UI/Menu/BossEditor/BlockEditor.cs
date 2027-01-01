@@ -68,26 +68,26 @@ public sealed class BlockEditor
             for (int i = 0; i < choice.options.Count; i++)
             {
                 BossChoiceOption option = choice.options[i];
-                VisualElement box = AddBranch(parent, $"Antwort {i + 1}", choice.options, i, refresh);
-                EditorParts.Input(EditorParts.Row(box, "Text"), option.text, false, text =>
+                VisualElement box = AddBranch(parent, Texts.Format($"Antwort {i + 1}"), choice.options, i, refresh);
+                EditorParts.Input(EditorParts.Row(box, Texts.Get("Text")), option.text, false, text =>
                 {
                     option.text = text;
                     _draft.Touch();
                 });
-                AddList(box, option.effects, "Wirkung", refresh);
+                AddList(box, option.effects, Texts.Get("Wirkung"), refresh);
             }
-            AddBranchButton(parent, "+ Antwort", () => choice.options.Add(new BossChoiceOption { text = $"Antwort {choice.options.Count + 1}" }), refresh);
+            AddBranchButton(parent, Texts.Get("+ Antwort"), () => choice.options.Add(new BossChoiceOption { text = Texts.Format($"Antwort {choice.options.Count + 1}") }), refresh);
         }
         else if (part is BossRandomEffect random)
         {
             for (int i = 0; i < random.outcomes.Count; i++)
             {
                 BossRandomOutcome outcome = random.outcomes[i];
-                VisualElement box = AddBranch(parent, $"Ausgang {i + 1}", random.outcomes, i, refresh);
+                VisualElement box = AddBranch(parent, Texts.Format($"Ausgang {i + 1}"), random.outcomes, i, refresh);
                 _fields.AddRows(box, new FieldTarget(outcome, refresh), "weight");
-                AddList(box, outcome.effects, "Wirkung", refresh);
+                AddList(box, outcome.effects, Texts.Get("Wirkung"), refresh);
             }
-            AddBranchButton(parent, "+ Ausgang", () => random.outcomes.Add(new BossRandomOutcome()), refresh);
+            AddBranchButton(parent, Texts.Get("+ Ausgang"), () => random.outcomes.Add(new BossRandomOutcome()), refresh);
         }
     }
 
@@ -143,11 +143,11 @@ public sealed class BlockEditor
 
         var choices = new List<EditorChoice>();
         if (index > 0)
-            choices.Add(new EditorChoice { Text = "Nach oben", Art = "art-icon-up", OnChosen = () => Move(index - 1) });
+            choices.Add(new EditorChoice { Text = Texts.Get("Nach oben"), Art = "art-icon-up", OnChosen = () => Move(index - 1) });
         if (index < parts.Count - 1)
-            choices.Add(new EditorChoice { Text = "Nach unten", Art = "art-icon-down", OnChosen = () => Move(index + 1) });
-        choices.Add(new EditorChoice { Text = "Kopieren", Art = "art-icon-copy", OnChosen = () => Change(() => parts.Insert(index + 1, BossFormat.Copy(parts[index]))) });
-        choices.Add(new EditorChoice { Text = "Entfernen", Art = "art-trash", OnChosen = () => Remove(parts, index, refresh) });
+            choices.Add(new EditorChoice { Text = Texts.Get("Nach unten"), Art = "art-icon-down", OnChosen = () => Move(index + 1) });
+        choices.Add(new EditorChoice { Text = Texts.Get("Kopieren"), Art = "art-icon-copy", OnChosen = () => Change(() => parts.Insert(index + 1, BossFormat.Copy(parts[index]))) });
+        choices.Add(new EditorChoice { Text = Texts.Get("Entfernen"), Art = "art-trash", OnChosen = () => Remove(parts, index, refresh) });
         _sheet.Pick(what, choices);
     }
 

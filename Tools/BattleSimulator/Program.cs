@@ -22,7 +22,8 @@ public static class Program
             return index >= 0 && index + 1 < args.Length ? args[index + 1] : fallback;
         }
 
-        var project = new ProjectFiles(Option("project", null) ?? FindProject());
+        string folder = Option("project", null) ?? FindProject();
+        var project = new ProjectFiles(folder);
         BossData[] bosses = Option("boss", null) is string chosen
             ? chosen.Split(',').Select(name => project.Bosses.Single(boss => boss.rank.ToString() == name || boss.name == name)).ToArray()
             : project.Bosses.ToArray();
@@ -32,6 +33,8 @@ public static class Program
 
         switch (args.FirstOrDefault())
         {
+            case "texts":
+                return UpdateTexts(folder, project, args.Contains("--check"));
             case "sweep":
                 Sweep.Run(library, bosses, AllParties(), fights, seed, Option("out", "results"), Option("loot", null));
                 return 0;
@@ -55,21 +58,48 @@ public static class Program
             case "online":
                 return Checks.RunOnline(project, int.Parse(Option("fights", "20")), seed);
             case "fight":
+                if (Option("language", "de") == "en")
+                {
+                    Texts.Use(Language.English, PoFile.Read(File.ReadAllText(Path.Combine(folder, TextCollector.English))));
+                    BossTexts.Translate(bosses[0]);
+                }
                 ShowFight(library, bosses[0], int.Parse(Option("players", "2")), Option("tactic", "ausgewogen"), Enum.Parse<Difficulty>(Option("difficulty", "Advanced")), seed);
                 return 0;
             default:
                 Console.WriteLine("dotnet run -c Release -- analyze --boss 4 [--players 2] [--difficulty Advanced] [--seconds 3]");
                 Console.WriteLine("dotnet run -c Release -- ranks [--boss 1,2] [--out results]");
                 Console.WriteLine("dotnet run -c Release -- sweep [--boss 1,2] [--fights 100] [--out results] [--loot results/loot.csv]");
-                Console.WriteLine("dotnet run -c Release -- fight --boss 1 [--players 2] [--tactic defensiv|ausgewogen|aggressiv] [--difficulty Advanced] [--seed 1]");
+                Console.WriteLine("dotnet run -c Release -- fight --boss 1 [--players 2] [--tactic defensiv|ausgewogen|aggressiv] [--difficulty Advanced] [--seed 1] [--language en]");
                 Console.WriteLine("dotnet run -c Release -- check");
                 Console.WriteLine("dotnet run -c Release -- format [--boss 1,2]");
                 Console.WriteLine("dotnet run -c Release -- generate [--bosses 22] [--show]");
                 Console.WriteLine("dotnet run -c Release -- random [--bosses 2000]");
                 Console.WriteLine("dotnet run -c Release -- virtual [--fights 40]");
                 Console.WriteLine("dotnet run -c Release -- online [--fights 20]");
+                Console.WriteLine("dotnet run -c Release -- texts [--check]");
                 return 1;
         }
+    }
+
+    // The same as the menu entry "Texte einsammeln" in Unity. With --check nothing is written.
+    private static int UpdateTexts(string folder, ProjectFiles project, bool onlyChecks)
+    {
+        var texts = new TextCollector(folder);
+        texts.AddCode();
+        texts.AddScreens();
+        project.AddTexts(texts);
+        string path = System.IO.Path.Combine(folder, TextCollector.English);
+        PoFile translation = PoFile.Read(System.IO.File.ReadAllText(path));
+        if (!onlyChecks)
+        {
+            translation = texts.Update(translation);
+            System.IO.File.WriteAllText(path, translation.Write());
+        }
+        List<string> problems = texts.FindProblems(translation);
+        foreach (string problem in problems)
+            Console.WriteLine(problem);
+        Console.WriteLine($"{translation.Entries.Count} texts, {problems.Count} problems");
+        return problems.Count == 0 ? 0 : 1;
     }
 
     // Every group of 2, 3 and 4 heroes. The box has every hero and every class once.

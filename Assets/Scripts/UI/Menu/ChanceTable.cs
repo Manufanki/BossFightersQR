@@ -30,7 +30,7 @@ public sealed class ChanceTable : VisualElement
         var row = new Row { Root = new VisualElement(), Bar = new VisualElement(), Before = new VisualElement(), Chance = new Label(), Verdict = new Label() };
         row.Root.AddToClassList("analysis-row");
 
-        var name = new Label($"Rang {rank}");
+        var name = new Label(Texts.Format($"Rang {rank}"));
         name.AddToClassList("analysis-rank");
         var track = new VisualElement();
         track.AddToClassList("analysis-track");
@@ -68,11 +68,11 @@ public sealed class ChanceTable : VisualElement
     {
         switch (verdict)
         {
-            case BossVerdict.Hopeless: return "Kaum machbar";
-            case BossVerdict.VeryHard: return "Sehr schwer";
-            case BossVerdict.Challenging: return "Fordernd";
-            case BossVerdict.Doable: return "Gut machbar";
-            default: return "Leicht";
+            case BossVerdict.Hopeless: return Texts.Get("Kaum machbar");
+            case BossVerdict.VeryHard: return Texts.Get("Sehr schwer");
+            case BossVerdict.Challenging: return Texts.Get("Fordernd");
+            case BossVerdict.Doable: return Texts.Get("Gut machbar");
+            default: return Texts.Get("Leicht");
         }
     }
 }

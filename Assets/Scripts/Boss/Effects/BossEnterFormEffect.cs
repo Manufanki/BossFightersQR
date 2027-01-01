@@ -11,8 +11,8 @@ public class BossEnterFormEffect : BossEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int health = context.Boss.Data.FindForm(form)?.maxHP ?? 0;
-        string text = string.IsNullOrEmpty(form) ? "Der Boss kehrt in seine normale Form zurück." : $"Der Boss ist jetzt: {form}.";
-        return new PreparedBossEffect(health > 0 ? $"{text} Er hat neue Leben." : text, false, () => context.Boss.EnterForm(form));
+        string text = string.IsNullOrEmpty(form) ? Texts.Get("Der Boss kehrt in seine normale Form zurück.") : Texts.Format($"Der Boss ist jetzt: {form}.");
+        return new PreparedBossEffect(health > 0 ? Texts.Format($"{text} Er hat neue Leben.") : text, false, () => context.Boss.EnterForm(form));
     }
 
     public override void Check(BossNames names) => names.CheckForm(form);

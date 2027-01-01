@@ -25,11 +25,11 @@ public sealed class CardView : Button
         AddToClassList("card");
         AddToClassList($"card--{GetColor(card)}");
         // Long texts get some of the space of the picture.
-        EnableInClassList("card--wordy", card.description != null && card.description.Length > 85);
+        EnableInClassList("card--wordy", card.Text != null && card.Text.Length > 85);
         if (sizeClass != null)
             AddToClassList(sizeClass);
 
-        var title = new Label(TightLines + card.cardName) { name = "card-name", pickingMode = PickingMode.Ignore };
+        var title = new Label(TightLines + card.Title) { name = "card-name", pickingMode = PickingMode.Ignore };
         title.AddToClassList("card-name");
         Add(title);
 
@@ -49,7 +49,7 @@ public sealed class CardView : Button
             element.Add(value);
         }
 
-        var text = new Label(TightLines + card.description) { pickingMode = PickingMode.Ignore };
+        var text = new Label(TightLines + card.Text) { pickingMode = PickingMode.Ignore };
         text.AddToClassList("card-text");
         Add(text);
 

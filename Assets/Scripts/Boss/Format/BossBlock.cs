@@ -11,28 +11,33 @@ public sealed class BossBlock
     // Stands for this kind in saved bosses, so it must never change.
     public string Id { get; }
     public Type Type { get; }
-    public string Group { get; }
-    public string Name { get; }
+    public string Group => Texts.Get(_group);
+    public string Name => Texts.Get(_name);
     // The USS class with its picture.
     public string Art { get; }
-    public string Sentence { get; }
+    public string Sentence => Texts.In("Satz", _sentence);
+
+    private readonly string _group, _name, _sentence;
 
     public BossBlock(string id, Type type, string group, string name, string art, string sentence)
     {
         Id = id;
         Type = type;
-        Group = group;
-        Name = name;
+        _group = group;
+        _name = name;
         Art = art;
-        Sentence = sentence;
+        _sentence = sentence;
     }
+
+    // For the translations: every text with its context.
+    public IEnumerable<(string Context, string Text)> Sources => new[] { (null, _group), (null, _name), ("Satz", _sentence) };
 
     public object Create()
     {
         object part = Activator.CreateInstance(Type);
         if (part is BossTrigger trigger)
         {
-            trigger.triggerName = "Neue Fähigkeit";
+            trigger.triggerName = Texts.Get("Neue Fähigkeit");
             trigger.showEffects = true;
         }
         return part;

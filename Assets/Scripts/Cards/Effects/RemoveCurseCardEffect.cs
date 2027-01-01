@@ -9,17 +9,17 @@ public class RemoveCurseCardEffect : CardEffect
     {
         if (!context.Heroes.IsAutomatic)
         {
-            context.Report("Lege 1 aktiven Fluch aus der Auslage eines Helden auf den Fluch-Ablagestapel.");
+            context.Report(Texts.Get("Lege 1 aktiven Fluch aus der Auslage eines Helden auf den Fluch-Ablagestapel."));
             return;
         }
 
         if (context.Heroes.Players.All(player => player.Curses.Count == 0))
         {
-            context.Report("Kein Held hat einen aktiven Fluch.");
+            context.Report(Texts.Get("Kein Held hat einen aktiven Fluch."));
             return;
         }
 
-        context.ChoosePlayer("Wählt einen Helden, der einen Fluch verliert.", new Question(QuestionKind.RemoveCurse), target => RemoveCurse(context, target),
+        context.ChoosePlayer(Texts.Get("Wählt einen Helden, der einen Fluch verliert."), new Question(QuestionKind.RemoveCurse), target => RemoveCurse(context, target),
             player => player.Curses.Count > 0);
     }
 
@@ -31,7 +31,7 @@ public class RemoveCurseCardEffect : CardEffect
             return;
         }
 
-        context.Choose($"{target.DisplayName}: Welchen Fluch wirst du los?", new Question(QuestionKind.CurseToRemove, hero: target), target.Curses.Select(curse =>
+        context.Choose(Texts.Format($"{target.DisplayName}: Welchen Fluch wirst du los?"), new Question(QuestionKind.CurseToRemove, hero: target), target.Curses.Select(curse =>
             new ChoiceOption(curse.EffectText, () => context.Heroes.DiscardCurse(target, curse))).ToArray());
     }
 }

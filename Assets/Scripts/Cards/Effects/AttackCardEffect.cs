@@ -16,8 +16,8 @@ public class AttackCardEffect : CardEffect
         int amount = context.Player.WeakenAttack(context.Evaluate(damage) + boost, damageType.IsAttack());
         bool ignoreShield = ignoresShieldEffect || HeroAbilities.IgnoresShieldEffect(context.Player);
         string message = boost > 0
-            ? $"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden (davon {boost} durch Verstärkung)."
-            : $"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden.";
+            ? Texts.Format($"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden (davon {boost} durch Verstärkung).")
+            : Texts.Format($"{context.Player.DisplayName}: {amount} {GameText.GetPrefix(damageType)}schaden.");
 
         context.Announce(message, () =>
         {

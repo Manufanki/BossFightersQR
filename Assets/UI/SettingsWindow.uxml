@@ -4,6 +4,13 @@
         <ui:VisualElement class="settings-popup-content">
             <ui:Label text="Einstellungen" class="settings-title"/>
             <ui:ScrollView name="settings-sections" class="settings-sections">
+                <ui:VisualElement name="language-section" class="settings-section">
+                    <ui:Label text="Sprache" class="settings-section-title"/>
+                    <ui:VisualElement class="settings-options">
+                        <ui:Button name="language-german-button" text="Deutsch" class="settings-option"/>
+                        <ui:Button name="language-english-button" text="English" class="settings-option"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
                 <ui:VisualElement name="cards-section" class="settings-section">
                     <ui:Label text="Karten" class="settings-section-title"/>
                     <ui:VisualElement class="settings-options">

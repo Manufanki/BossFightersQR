@@ -21,21 +21,21 @@ public sealed class PictureEditor
             if (original != null)
             {
                 VisualElement frames = EditorParts.Box("ed-frames", parent);
-                AddFrame(frames, original, picture.upright, BossPictures.Upright, "Hochkant");
-                AddFrame(frames, original, picture.wide, BossPictures.Wide, "Breit");
-                EditorParts.Text(parent, "ed-hint", "Zieh das Bild im Rahmen an die richtige Stelle.");
+                AddFrame(frames, original, picture.upright, BossPictures.Upright, Texts.Get("Hochkant"));
+                AddFrame(frames, original, picture.wide, BossPictures.Wide, Texts.Get("Breit"));
+                EditorParts.Text(parent, "ed-hint", Texts.Get("Zieh das Bild im Rahmen an die richtige Stelle."));
             }
         }
         else
         {
-            EditorParts.Text(parent, "ed-hint", form.Length > 0 ? "Ohne eigenes Bild bleibt das Bild des Bosses."
-                : picture != null ? "Zeigt das Bild der Vorlage." : "Noch kein Bild. Am besten passt eins im Hochformat.");
+            EditorParts.Text(parent, "ed-hint", form.Length > 0 ? Texts.Get("Ohne eigenes Bild bleibt das Bild des Bosses.")
+                : picture != null ? Texts.Get("Zeigt das Bild der Vorlage.") : Texts.Get("Noch kein Bild. Am besten passt eins im Hochformat."));
         }
 
         VisualElement buttons = EditorParts.Box("ed-buttons", parent);
-        EditorParts.Button(buttons, isUploaded ? "Anderes Bild" : "Bild hochladen", "ed-button", () => Upload(buttons, form), "upload-picture-button");
+        EditorParts.Button(buttons, isUploaded ? Texts.Get("Anderes Bild") : Texts.Get("Bild hochladen"), "ed-button", () => Upload(buttons, form), "upload-picture-button");
         if (picture != null)
-            EditorParts.Button(buttons, "Bild entfernen", "ed-button", () =>
+            EditorParts.Button(buttons, Texts.Get("Bild entfernen"), "ed-button", () =>
             {
                 boss.Pictures.Remove(picture);
                 Finish();
@@ -99,7 +99,7 @@ public sealed class PictureEditor
     {
         if (!ImagePicker.IsAvailable)
         {
-            _tools.Sheet.Message("Bild hochladen", "Bilder lassen sich nur in der Web-Version hochladen.");
+            _tools.Sheet.Message(Texts.Get("Bild hochladen"), Texts.Get("Bilder lassen sich nur in der Web-Version hochladen."));
             return;
         }
         ImagePicker.Open();
@@ -127,7 +127,7 @@ public sealed class PictureEditor
         Finish();
     }
 
-    private void ShowFailure() => _tools.Sheet.Message("Bild hochladen", "Dieses Bild kann das Spiel nicht lesen. Versuch es mit einem JPG oder PNG.");
+    private void ShowFailure() => _tools.Sheet.Message(Texts.Get("Bild hochladen"), Texts.Get("Dieses Bild kann das Spiel nicht lesen. Versuch es mit einem JPG oder PNG."));
 
     private void Finish()
     {

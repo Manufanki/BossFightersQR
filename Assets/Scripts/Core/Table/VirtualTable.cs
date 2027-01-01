@@ -76,37 +76,37 @@ public sealed class VirtualTable : ICardTable
     {
         Player player = _session.CurrentPlayer;
         if (!_session.CanScanCard && !_session.IsWaitingForCard)
-            return "Gerade ist keine Aktion möglich.";
+            return Texts.Get("Gerade ist keine Aktion möglich.");
         if (_session.IsNextCardFromPile)
-            return "Jetzt wird die oberste Karte des Nachziehstapels gespielt.";
+            return Texts.Get("Jetzt wird die oberste Karte des Nachziehstapels gespielt.");
         if (MustPlayRandomCard(player))
-            return "Du musst eine zufällige Handkarte spielen.";
+            return Texts.Get("Du musst eine zufällige Handkarte spielen.");
         return FindCardObstacle(player, card);
     }
 
     private string FindCardObstacle(Player player, CardData card)
     {
         if (_session.NextPlay.MustAttack && !card.Contains(CardKind.Attack))
-            return "Diese Aktion erlaubt nur eine Handkarte mit einem Angriff oder den Trinkschlauch.";
+            return Texts.Get("Diese Aktion erlaubt nur eine Handkarte mit einem Angriff oder den Trinkschlauch.");
 
         int others = this[player].Hand.Count - 1;
         if (MustDiscardFirst(player) && others < 1)
-            return "Dein Fluch verlangt, dass du zuvor eine andere Handkarte abwirfst.";
+            return Texts.Get("Dein Fluch verlangt, dass du zuvor eine andere Handkarte abwirfst.");
         if (PutsHandCardBack(card) && others < (MustDiscardFirst(player) ? 2 : 1))
-            return "Du brauchst eine weitere Handkarte, die du auf den Nachziehstapel legst.";
+            return Texts.Get("Du brauchst eine weitere Handkarte, die du auf den Nachziehstapel legst.");
         return null;
     }
 
     public string FindItemObstacle(CardData item)
     {
         if (!_session.CanScanCard && !_session.IsWaitingForCard)
-            return "Gerade ist keine Aktion möglich.";
+            return Texts.Get("Gerade ist keine Aktion möglich.");
         if (GetUsesLeft(item) == 0)
-            return "Davon ist nichts mehr übrig.";
+            return Texts.Get("Davon ist nichts mehr übrig.");
         if (_session.IsNextCardFromPile && !(_session.NextPlay.CanSortPile && HasRule(item, SpecialRule.SortTopThree)))
-            return "Jetzt wird die oberste Karte des Nachziehstapels gespielt.";
+            return Texts.Get("Jetzt wird die oberste Karte des Nachziehstapels gespielt.");
         if (_session.NextPlay.MustAttack && !IsWaterskin(item))
-            return "Diese Aktion erlaubt nur eine Handkarte mit einem Angriff oder den Trinkschlauch.";
+            return Texts.Get("Diese Aktion erlaubt nur eine Handkarte mit einem Angriff oder den Trinkschlauch.");
         return null;
     }
 
@@ -156,7 +156,7 @@ public sealed class VirtualTable : ICardTable
         piles.Hand.Remove(card);
         if (MustDiscardFirst(piles.Player))
         {
-            Ask(piles, "Fluch", "Wirf zuerst 1 andere Handkarte ab.", 1, 1, piles.DiscardPile);
+            Ask(piles, Texts.Get("Fluch"), Texts.Get("Wirf zuerst 1 andere Handkarte ab."), 1, 1, piles.DiscardPile);
             _session.Enqueue(new ActionStep(() => Play(piles, card)));
             return;
         }
@@ -228,8 +228,8 @@ public sealed class VirtualTable : ICardTable
         _session.Enqueue(new CardSelectionStep(() => new CardSelection
         {
             Player = piles.Player,
-            Title = "Oberste Karten des Nachziehstapels",
-            Text = "Welche Karte spielst du?",
+            Title = Texts.Get("Oberste Karten des Nachziehstapels"),
+            Text = Texts.Get("Welche Karte spielst du?"),
             Cards = seen.ToList(),
             OnChosen = chosen =>
             {
@@ -240,8 +240,8 @@ public sealed class VirtualTable : ICardTable
         _session.Enqueue(new CardSelectionStep(() => new CardSelection
         {
             Player = piles.Player,
-            Title = "Zurück auf den Nachziehstapel",
-            Text = "Welche Karten legst du oben auf den Stapel? Die zuerst gewählte liegt ganz oben. Alle anderen kommen nach unten.",
+            Title = Texts.Get("Zurück auf den Nachziehstapel"),
+            Text = Texts.Get("Welche Karten legst du oben auf den Stapel? Die zuerst gewählte liegt ganz oben. Alle anderen kommen nach unten."),
             Cards = seen.ToList(),
             Minimum = 0,
             Maximum = seen.Count,
@@ -266,16 +266,16 @@ public sealed class VirtualTable : ICardTable
 
         CardData card = null;
         bool isTop = false;
-        _session.Enqueue(new ChoiceStep("Ablagestapel oder Nachziehstapel?", () => $"{piles.Player.DisplayName}: Woher kommt die Karte, die du spielst?", new[]
+        _session.Enqueue(new ChoiceStep(Texts.Get("Ablagestapel oder Nachziehstapel?"), () => Texts.Format($"{piles.Player.DisplayName}: Woher kommt die Karte, die du spielst?"), new[]
         {
-            new ChoiceOption("Ablagestapel"),
-            new ChoiceOption("Nachziehstapel", () => isTop = true)
+            new ChoiceOption(Texts.Get("Ablagestapel")),
+            new ChoiceOption(Texts.Get("Nachziehstapel"), () => isTop = true)
         }) { Hero = piles.Player });
         _session.Enqueue(new CardSelectionStep(() => isTop ? null : new CardSelection
         {
             Player = piles.Player,
-            Title = "Ablagestapel",
-            Text = "Welche Karte spielst du?",
+            Title = Texts.Get("Ablagestapel"),
+            Text = Texts.Get("Welche Karte spielst du?"),
             Cards = piles.DiscardPile.ToList(),
             OnChosen = chosen =>
             {
@@ -335,8 +335,8 @@ public sealed class VirtualTable : ICardTable
                 _session.EnqueueNext(new CardSelectionStep(() => new CardSelection
                 {
                     Player = player,
-                    Title = "Oberste Karten des Nachziehstapels",
-                    Text = "Tippt die Karten in der Reihenfolge an, in der sie gezogen werden sollen. Die erste liegt ganz oben.",
+                    Title = Texts.Get("Oberste Karten des Nachziehstapels"),
+                    Text = Texts.Get("Tippt die Karten in der Reihenfolge an, in der sie gezogen werden sollen. Die erste liegt ganz oben."),
                     Cards = top,
                     Minimum = top.Count,
                     Maximum = top.Count,
@@ -345,7 +345,7 @@ public sealed class VirtualTable : ICardTable
                 }));
                 break;
             case SpecialRule.RecoverLostCards:
-                Ask(piles, "Verlorene Karten", "Welche 2 Karten kommen auf deinen Ablagestapel?", 2, 2, piles.DiscardPile, piles.Lost);
+                Ask(piles, Texts.Get("Verlorene Karten"), Texts.Get("Welche 2 Karten kommen auf deinen Ablagestapel?"), 2, 2, piles.DiscardPile, piles.Lost);
                 break;
         }
         Changed();
@@ -396,8 +396,8 @@ public sealed class VirtualTable : ICardTable
             // Everybody reads the message of the card, but only this player has to act.
             if (count != 0)
                 _session.EnqueueNext(new MessagePopupStep(player.DisplayName, count > 0
-                    ? $"Ziehe {GameText.GetCards(count)} von deinem Stapel."
-                    : $"Lege {GameText.GetCards(-count)} aus der Hand oben auf deinen Nachziehstapel."));
+                    ? Texts.Format($"Ziehe {GameText.GetCards(count)} von deinem Stapel.")
+                    : Texts.Format($"Lege {GameText.GetCards(-count)} aus der Hand oben auf deinen Nachziehstapel.")));
             return;
         }
 
@@ -405,7 +405,7 @@ public sealed class VirtualTable : ICardTable
         if (count >= 0)
             piles.Draw(count, _random);
         else
-            Ask(piles, "Zurück auf den Nachziehstapel", $"Lege {GameText.GetCards(-count)} aus der Hand oben auf deinen Nachziehstapel.", -count, -count, piles.DrawPile);
+            Ask(piles, Texts.Get("Zurück auf den Nachziehstapel"), Texts.Format($"Lege {GameText.GetCards(-count)} aus der Hand oben auf deinen Nachziehstapel."), -count, -count, piles.DrawPile);
         Changed();
     }
 
@@ -421,10 +421,10 @@ public sealed class VirtualTable : ICardTable
         switch (action)
         {
             case BossCardAction.DiscardFromHand:
-                Ask(piles, "Karten abwerfen", $"Wirf {GameText.GetCards(count)} ab.", count, count, piles.DiscardPile);
+                Ask(piles, Texts.Get("Karten abwerfen"), Texts.Format($"Wirf {GameText.GetCards(count)} ab."), count, count, piles.DiscardPile);
                 break;
             case BossCardAction.LoseFromHand:
-                Ask(piles, "Karten verlieren", $"Lege {GameText.GetCards(count)} auf den Stapel „Verloren“.", count, count, piles.Lost);
+                Ask(piles, Texts.Get("Karten verlieren"), Texts.Format($"Lege {GameText.GetCards(count)} auf den Stapel „Verloren“."), count, count, piles.Lost);
                 break;
             default:
                 for (int i = 0; i < count; i++)
@@ -489,9 +489,9 @@ public sealed class VirtualTable : ICardTable
             piles.DiscardPlayedCards();
             int limit = GetHandLimit(piles.Player), loose = piles.Hand.Count(card => card != _slime);
             int tooMany = Math.Min(loose, Math.Max(0, piles.Hand.Count - limit));
-            Ask(piles, "Handkarten abwerfen", tooMany > 0
-                    ? $"Dein Handkartenlimit ist {limit}. Wirf mindestens {GameText.GetCards(tooMany)} ab."
-                    : "Möchtest du Karten abwerfen, um neue zu ziehen?",
+            Ask(piles, Texts.Get("Handkarten abwerfen"), tooMany > 0
+                    ? Texts.Format($"Dein Handkartenlimit ist {limit}. Wirf mindestens {GameText.GetCards(tooMany)} ab.")
+                    : Texts.Get("Möchtest du Karten abwerfen, um neue zu ziehen?"),
                 tooMany, loose, piles.DiscardPile, canChoose: card => card != _slime);
         }
         Changed();

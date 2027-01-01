@@ -34,7 +34,7 @@ public class BossVariableData
     }
 
     public string Describe(decimal value) =>
-        type == BossVariableType.YesNo ? value != 0 ? "Ja" : "Nein" : GameText.GetNumber(value);
+        type == BossVariableType.YesNo ? value != 0 ? Texts.Get("Ja") : Texts.Get("Nein") : GameText.GetNumber(value);
 }
 
 // The numbers of variables have two decimals. Online every device calculates the fight on its

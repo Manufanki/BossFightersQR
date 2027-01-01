@@ -35,9 +35,9 @@ public sealed class MyBossesScreen : MenuScreen
     public void Refresh()
     {
         List<CustomBoss> bosses = _setup.Store.Bosses.ToList();
-        _hint.text = bosses.Count == 0 ? "Hier entstehen eure eigenen Bosse. Sie bleiben auf diesem Gerät gespeichert." : "Tippt auf einen Boss, um ihn zu bearbeiten.";
+        _hint.text = bosses.Count == 0 ? Texts.Get("Hier entstehen eure eigenen Bosse. Sie bleiben auf diesem Gerät gespeichert.") : Texts.Get("Tippt auf einen Boss, um ihn zu bearbeiten.");
         if (_setup.Store.Unreadable > 0)
-            _hint.text += $" {_setup.Store.Unreadable} gespeicherte Bosse kann diese Version nicht lesen.";
+            _hint.text += Texts.Format($" {_setup.Store.Unreadable} gespeicherte Bosse kann diese Version nicht lesen.");
         _list.Clear();
         foreach (CustomBoss boss in bosses)
             _list.Add(CreateCard(boss));
@@ -46,16 +46,16 @@ public sealed class MyBossesScreen : MenuScreen
     private VisualElement CreateCard(CustomBoss boss)
     {
         VisualElement entry = EditorParts.Box("my-boss");
-        var card = new BannerCard(string.IsNullOrWhiteSpace(boss.Data.bossName) ? "Ohne Namen" : boss.Data.bossName, _setup.Pictures.GetBanner(boss), () => _onEdit(boss)) { name = "my-boss-card" };
+        var card = new BannerCard(string.IsNullOrWhiteSpace(boss.Data.bossName) ? Texts.Get("Ohne Namen") : boss.Data.bossName, _setup.Pictures.GetBanner(boss), () => _onEdit(boss)) { name = "my-boss-card" };
         entry.Add(card.WithStar(boss.Data.rank));
         VisualElement buttons = EditorParts.Box("my-boss-buttons", entry);
-        EditorParts.Button(buttons, "Kämpfen", "ed-button", () => Fight(boss), "my-boss-fight");
-        EditorParts.Button(buttons, "Kopieren", "ed-button", () =>
+        EditorParts.Button(buttons, Texts.Get("Kämpfen"), "ed-button", () => Fight(boss), "my-boss-fight");
+        EditorParts.Button(buttons, Texts.Get("Kopieren"), "ed-button", () =>
         {
             _setup.Store.Copy(boss);
             Refresh();
         }, "my-boss-copy");
-        EditorParts.Button(buttons, "Löschen", "ed-button", () => _sheet.Ask("Boss löschen?", $"„{boss.Data.bossName}“ ist danach für immer weg.", "Löschen", () =>
+        EditorParts.Button(buttons, Texts.Get("Löschen"), "ed-button", () => _sheet.Ask(Texts.Get("Boss löschen?"), Texts.Format($"„{boss.Data.bossName}“ ist danach für immer weg."), Texts.Get("Löschen"), () =>
         {
             _setup.Store.Delete(boss);
             Refresh();
@@ -68,27 +68,27 @@ public sealed class MyBossesScreen : MenuScreen
         List<BossProblem> problems = BossCheck.Run(boss.Data);
         if (problems.Count > 0)
         {
-            _sheet.Message("Noch nicht bereit", string.Join("\n", problems.Select(problem => problem.Text)));
+            _sheet.Message(Texts.Get("Noch nicht bereit"), string.Join("\n", problems.Select(problem => problem.Text)));
             return;
         }
         _setup.Pictures.Apply(boss);
         _onFight(boss);
     }
 
-    private void OpenNew() => _sheet.Pick("Neuer Boss", new List<EditorChoice>
+    private void OpenNew() => _sheet.Pick(Texts.Get("Neuer Boss"), new List<EditorChoice>
     {
-        new EditorChoice { Text = "Leer anfangen", Detail = "50 Leben und ein einfacher Angriff. Alles andere baust du selbst.", Art = "art-effect-special", OnChosen = () => _onEdit(_setup.Store.Add(CreateEmpty())) },
-        new EditorChoice { Text = "Boss als Vorlage", Detail = "Eine Kopie eines bisherigen Bosses, die du umbauen kannst.", Art = "art-icon-copy", OnChosen = OpenTemplates },
-        new EditorChoice { Text = "Zufälliger Boss", Detail = "Das Spiel denkt sich einen Boss aus und stellt seine Leben mit Probekämpfen ein.", Art = "art-effect-repeat", OnChosen = OpenRandom }
+        new EditorChoice { Text = Texts.Get("Leer anfangen"), Detail = Texts.Get("50 Leben und ein einfacher Angriff. Alles andere baust du selbst."), Art = "art-effect-special", OnChosen = () => _onEdit(_setup.Store.Add(CreateEmpty())) },
+        new EditorChoice { Text = Texts.Get("Boss als Vorlage"), Detail = Texts.Get("Eine Kopie eines bisherigen Bosses, die du umbauen kannst."), Art = "art-icon-copy", OnChosen = OpenTemplates },
+        new EditorChoice { Text = Texts.Get("Zufälliger Boss"), Detail = Texts.Get("Das Spiel denkt sich einen Boss aus und stellt seine Leben mit Probekämpfen ein."), Art = "art-effect-repeat", OnChosen = OpenRandom }
     });
 
     public static BossData CreateEmpty()
     {
         var boss = ScriptableObject.CreateInstance<BossData>();
-        boss.bossName = "Neuer Boss";
+        boss.bossName = Texts.Get("Neuer Boss");
         boss.rank = 1;
         boss.healthForHeroes = 2;
-        boss.attacks.Add(new BossAttack { name = "Hieb", minDamage = 2, maxDamage = 4 });
+        boss.attacks.Add(new BossAttack { name = Texts.Get("Hieb"), minDamage = 2, maxDamage = 4 });
         return boss;
     }
 
@@ -96,34 +96,34 @@ public sealed class MyBossesScreen : MenuScreen
     {
         IEnumerable<EditorChoice> own = _setup.Store.Bosses.Select(boss => new EditorChoice
         {
-            Text = boss.Data.bossName, Detail = Describe(boss.Data), Group = "Meine Bosse", Art = "art-boss-editor", Picture = _setup.Pictures.GetBanner(boss), OnChosen = () => _onEdit(_setup.Store.Copy(boss))
+            Text = boss.Data.bossName, Detail = Describe(boss.Data), Group = Texts.Get("Meine Bosse"), Art = "art-boss-editor", Picture = _setup.Pictures.GetBanner(boss), OnChosen = () => _onEdit(_setup.Store.Copy(boss))
         });
         IEnumerable<EditorChoice> standard = _setup.Templates.Select(boss => new EditorChoice
         {
-            Text = boss.bossName, Detail = Describe(boss), Group = "Bosse des Spiels", Art = "art-skull", Picture = boss.banner,
+            Text = boss.bossName, Detail = Describe(boss), Group = Texts.Get("Bosse des Spiels"), Art = "art-skull", Picture = boss.banner,
             OnChosen = () =>
             {
                 BossData copy = BossFormat.Read(BossFormat.Write(boss));
-                copy.bossName = $"{boss.bossName} (Kopie)";
+                copy.bossName = Texts.Format($"{boss.bossName} (Kopie)");
                 _onEdit(_setup.Store.Add(copy, new[] { new BossPicture { template = boss.name } }));
             }
         });
-        _sheet.Pick("Welcher Boss?", standard.Concat(own).ToList());
+        _sheet.Pick(Texts.Get("Welcher Boss?"), standard.Concat(own).ToList());
     }
 
     private static string Describe(BossData boss) =>
-        $"Rang {boss.rank}, {boss.maxHP} Leben, {(boss.modularTriggers.Count == 1 ? "1 Reaktion" : $"{boss.modularTriggers.Count} Reaktionen")}";
+        Texts.Format($"Rang {boss.rank}, {boss.maxHP} Leben, {(boss.modularTriggers.Count == 1 ? Texts.Get("1 Reaktion") : Texts.Format($"{boss.modularTriggers.Count} Reaktionen"))}");
 
     private void OpenRandom()
     {
         int rank = Mathf.Clamp(_getRank() + 1, 1, HeroGroup.MaxRank);
-        _sheet.Open("Zufälliger Boss", content =>
+        _sheet.Open(Texts.Get("Zufälliger Boss"), content =>
         {
-            EditorParts.Number(content, "Rang des Bosses", rank, 1, HeroGroup.MaxRank, true, chosen => rank = (int)chosen);
-            EditorParts.Text(content, "ed-hint", "Je höher der Rang, desto stärker der Boss. Zwei Helden mit einem Rang darunter gewinnen etwa jeden zweiten Kampf.");
+            EditorParts.Number(content, Texts.Get("Rang des Bosses"), rank, 1, HeroGroup.MaxRank, true, chosen => rank = (int)chosen);
+            EditorParts.Text(content, "ed-hint", Texts.Get("Je höher der Rang, desto stärker der Boss. Zwei Helden mit einem Rang darunter gewinnen etwa jeden zweiten Kampf."));
             Label progress = EditorParts.Text(content, "ed-hint", string.Empty);
             Button start = null;
-            start = EditorParts.Button(content, "Boss erfinden", "ed-wide-button", () =>
+            start = EditorParts.Button(content, Texts.Get("Boss erfinden"), "ed-wide-button", () =>
             {
                 start.SetEnabled(false);
                 Invent(content, progress, rank);
@@ -145,7 +145,7 @@ public sealed class MyBossesScreen : MenuScreen
                 return;
             }
             balancer.Run(SecondsPerFrame);
-            progress.text = $"{boss.bossName} übt noch: {balancer.Progress * 100:F0} %";
+            progress.text = Texts.Format($"{boss.bossName} übt noch: {balancer.Progress * 100:F0} %");
             if (!balancer.IsComplete)
                 return;
             work.Pause();

@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 [RequireComponent(typeof(PanelRenderer))]
 public sealed class FightPreview : MonoBehaviour
 {
-    private static readonly (string Name, Vector2Int Size)[] Devices =
+    [TextSource] private static readonly (string Name, Vector2Int Size)[] Devices =
     {
         ("Handy", new Vector2Int(540, 960)), ("Quer", new Vector2Int(960, 440)), ("PC", new Vector2Int(1280, 720))
     };
@@ -108,7 +108,7 @@ public sealed class FightPreview : MonoBehaviour
         _device = device;
         if (hasChanged && _panel != null)
             ShowSize();
-        EditorParts.Options(parent, null, Devices.Select(device => device.Name).ToArray(), _device, chosen =>
+        EditorParts.Options(parent, null, Devices.Select(device => Texts.Get(device.Name)).ToArray(), _device, chosen =>
         {
             _device = chosen;
             _chosenDevice = chosen;
@@ -188,7 +188,7 @@ public sealed class FightPreview : MonoBehaviour
         {
             // Half-finished bosses are normal here; the check lists what is missing.
             Debug.Log($"[FightPreview] {exception}");
-            problem = "Der Boss ist noch nicht vollständig, darum fehlt die Vorschau.";
+            problem = Texts.Get("Der Boss ist noch nicht vollständig, darum fehlt die Vorschau.");
             StopFight();
         }
         if (_note != null)
@@ -259,7 +259,7 @@ public sealed class FightPreview : MonoBehaviour
                 Add(Session.Dialogs.ActiveOptions[i], () => Session.ChooseOption(index), "preview-option");
             }
         else if (Session.Dialogs.HasActiveMessagePopup && !Session.IsGameOver)
-            Add("Ausprobieren", Session.DismissMessagePopup, "preview-try");
-        Add("Von vorn", () => _isWaiting = true, "preview-restart");
+            Add(Texts.Get("Ausprobieren"), Session.DismissMessagePopup, "preview-try");
+        Add(Texts.Get("Von vorn"), () => _isWaiting = true, "preview-restart");
     }
 }

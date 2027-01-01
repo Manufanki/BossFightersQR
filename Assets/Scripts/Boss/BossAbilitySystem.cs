@@ -107,7 +107,7 @@ public class BossAbilitySystem
     {
         var context = new EffectContext(this, battleEvent.Hero, trigger.triggerName, trigger.Symbol);
         List<PreparedBossEffect> effects = (trigger.effects ?? new List<BossEffect>())
-            .Select(effect => effect?.Prepare(context) ?? new PreparedBossEffect("Diese Fähigkeit enthält einen leeren Effekt."))
+            .Select(effect => effect?.Prepare(context) ?? new PreparedBossEffect(Texts.Get("Diese Fähigkeit enthält einen leeren Effekt.")))
             .ToList();
         return new PreparedBossTrigger(trigger.popupText, effects, context.Protect, trigger.showEffects);
     }

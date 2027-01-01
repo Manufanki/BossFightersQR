@@ -15,12 +15,12 @@ public class ProtectionCardEffect : CardEffect
 
         if (targetMode.TryReusePrevious(context, out Player previous))
         {
-            context.Announce($"Schutz: Der Angriff auf {previous.DisplayName} sinkt um {amount}.",
+            context.Announce(Texts.Format($"Schutz: Der Angriff auf {previous.DisplayName} sinkt um {amount}."),
                 () => Protect(previous));
             return;
         }
 
-        context.ChoosePlayer($"Schutz: Wählt einen Helden. Der Angriff auf ihn sinkt um {amount}.", new Question(QuestionKind.Protect, amount), target =>
+        context.ChoosePlayer(Texts.Format($"Schutz: Wählt einen Helden. Der Angriff auf ihn sinkt um {amount}."), new Question(QuestionKind.Protect, amount), target =>
         {
             Protect(target);
             context.Log($"Protection: {target.DisplayName}'s boss attack is reduced by {amount}.");

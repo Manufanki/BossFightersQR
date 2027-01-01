@@ -18,10 +18,10 @@ public static class HeroCatalog
     {
         switch (difficulty)
         {
-            case Difficulty.Beginner: return "Anfänger";
-            case Difficulty.Professional: return "Profis";
-            case Difficulty.Insane: return "Wahnsinn";
-            default: return "Fortgeschrittene";
+            case Difficulty.Beginner: return Texts.Get("Anfänger");
+            case Difficulty.Professional: return Texts.Get("Profis");
+            case Difficulty.Insane: return Texts.Get("Wahnsinn");
+            default: return Texts.Get("Fortgeschrittene");
         }
     }
 }

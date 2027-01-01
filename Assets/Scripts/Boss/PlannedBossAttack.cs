@@ -23,10 +23,10 @@ public class PlannedBossAttack
     public string Describe()
     {
         if (Damage <= 0)
-            return $"{Target.DisplayName} hat den Angriff ganz abgewehrt.";
+            return Texts.Format($"{Target.DisplayName} hat den Angriff ganz abgewehrt.");
 
-        string status = StatusEffect != StatusEffectType.None ? $" und erhält {GameText.GetTokens(StatusTokens, StatusEffect)}." : ".";
-        return $"{Target.DisplayName} erleidet {Damage} Schaden{status}";
+        string status = StatusEffect != StatusEffectType.None ? Texts.Format($" und erhält {GameText.GetTokens(StatusTokens, StatusEffect)}.") : ".";
+        return Texts.Format($"{Target.DisplayName} erleidet {Damage} Schaden{status}");
     }
 
     // Protection effects reduce damage (floored at 0); at 0 the additional effect is lost too.

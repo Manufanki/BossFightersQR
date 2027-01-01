@@ -5,11 +5,12 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 
-// Bosses in German sentences: the names of all choices and fields, which fields matter right now,
+// Bosses in sentences: the names of all choices and fields, which fields matter right now,
 // and whole abilities as text.
 public static class BossWords
 {
-    private const string EmptyChoice = "bitte wählen";
+    private const string EmptyWord = "bitte wählen";
+    private static string EmptyChoice => Texts.Get("bitte wählen");
 
     private static readonly Dictionary<Enum, string> Choices = new Dictionary<Enum, string>
     {
@@ -38,7 +39,7 @@ public static class BossWords
         [BossTargetMode.TwoRandomPlayers] = "zwei zufällige Helden", [BossTargetMode.OtherPlayers] = "alle anderen Helden",
         [BossTargetMode.MostTokens] = "den Helden mit den meisten Markern", [BossTargetMode.MarkedPlayer] = "den Helden mit dem Zeichen", [BossTargetMode.UnmarkedPlayers] = "alle ohne das Zeichen",
         [BossHeroFilter.Everyone] = "alle davon", [BossHeroFilter.WithStatus] = "nur mit Statuseffekt", [BossHeroFilter.WithoutStatus] = "nur ohne Statuseffekt",
-        [StatusEffectType.None] = EmptyChoice, [StatusEffectType.Poison] = "Gift", [StatusEffectType.Panic] = "Panik", [StatusEffectType.Paralysis] = "Lähmung",
+        [StatusEffectType.None] = EmptyWord, [StatusEffectType.Poison] = "Gift", [StatusEffectType.Panic] = "Panik", [StatusEffectType.Paralysis] = "Lähmung",
         [StatusEffectType.Fire] = "Feuer", [StatusEffectType.Slime] = "Schleim", [StatusEffectType.Curse] = "Fluch",
         [BossDamagePer.Once] = "einmal", [BossDamagePer.HandCard] = "pro Handkarte", [BossDamagePer.PoisonToken] = "pro Giftmarker", [BossDamagePer.PanicToken] = "pro Panikmarker",
         [BossDamagePer.ParalysisToken] = "pro Lähmungsmarker", [BossDamagePer.FireToken] = "pro Feuermarker", [BossDamagePer.Curse] = "pro Fluch",
@@ -115,16 +116,23 @@ public static class BossWords
         ["BossEnterFormEffect.form"] = "Normal", ["BossPartData.form"] = "immer", ["BossData.startForm"] = "Normal"
     };
 
-    public static string GetName(Enum choice) => Choices.TryGetValue(choice, out string name) ? name : choice.ToString();
+    public static string GetName(Enum choice) => Choices.TryGetValue(choice, out string name) ? Texts.In(choice.GetType().Name, name) : choice.ToString();
     public static bool HasName(Enum choice) => Choices.ContainsKey(choice);
     public static string GetLabel(FieldInfo field) =>
-        Labels.TryGetValue(Key(field), out string label) || Labels.TryGetValue(field.Name, out label) ? label : field.Name;
+        Labels.TryGetValue(Key(field), out string label) || Labels.TryGetValue(field.Name, out label) ? Texts.In("Feld", label) : field.Name;
     public static bool HasLabel(FieldInfo field) => Labels.ContainsKey(Key(field)) || Labels.ContainsKey(field.Name);
 
     // Null if an empty name is a mistake.
-    public static string GetEmpty(FieldInfo field) => Empties.TryGetValue(Key(field), out string text) ? text : null;
-    public static string GetZero(FieldInfo field) => Zeros.TryGetValue(Key(field), out string text) ? text : null;
-    public static (string No, string Yes) GetAnswers(FieldInfo field) => Answers.TryGetValue(Key(field), out (string, string) words) ? words : ("nein", "ja");
+    public static string GetEmpty(FieldInfo field) => Empties.TryGetValue(Key(field), out string text) ? Texts.In("Leer", text) : null;
+    public static string GetZero(FieldInfo field) => Zeros.TryGetValue(Key(field), out string text) ? Texts.In("Null", text) : null;
+    public static (string No, string Yes) GetAnswers(FieldInfo field) => Answers.TryGetValue(Key(field), out (string No, string Yes) words) ? (Texts.In("Satz", words.No), Texts.In("Satz", words.Yes)) : (Texts.Get("nein"), Texts.Get("ja"));
+
+    // For the translations: every text of the lists above with its context.
+    public static IEnumerable<(string Context, string Text)> Sources => Choices.Select(choice => (choice.Key.GetType().Name, choice.Value))
+        .Concat(Labels.Values.Select(label => ("Feld", label)))
+        .Concat(Empties.Values.Select(text => ("Leer", text)))
+        .Concat(Zeros.Values.Select(text => ("Null", text)))
+        .Concat(Answers.Values.SelectMany(words => new[] { ("Satz", words.No), ("Satz", words.Yes) }));
 
     private static string Key(FieldInfo field) => $"{field.DeclaringType.Name}.{field.Name}";
 
@@ -203,7 +211,7 @@ public static class BossWords
             case int number: return number == 0 && GetZero(field) is string zero ? zero : number.ToString();
             case float number when owner is BossVariableTrigger trigger: return DescribeFor(trigger.variable, BossNumber.From(number), boss);
             case float number: return GameText.GetNumber(BossNumber.From(number));
-            case IList list: return list.Count == 0 ? "keine" : string.Join(", ", list.Cast<object>().Select(entry => entry is Enum choice ? GetName(choice) : entry?.ToString()));
+            case IList list: return list.Count == 0 ? Texts.Get("keine") : string.Join(", ", list.Cast<object>().Select(entry => entry is Enum choice ? GetName(choice) : entry?.ToString()));
             case string text when text.Length > 0: return text;
             default: return GetEmpty(field) ?? EmptyChoice;
         }
@@ -234,7 +242,7 @@ public static class BossWords
         if (value.bonus != 0)
             text += value.bonus > 0 ? $" + {value.bonus}" : $" - {-value.bonus}";
         if (value.perDifficulty != 0)
-            text += $" ({(value.perDifficulty > 0 ? "+" : string.Empty)}{value.perDifficulty} je Schwierigkeit)";
+            text += Texts.Format($" ({(value.perDifficulty > 0 ? "+" : string.Empty)}{value.perDifficulty} je Schwierigkeit)");
         return text;
     }
 
@@ -255,10 +263,10 @@ public static class BossWords
         switch (source.mode)
         {
             case BossEffectValue.Mode.Constant: return GameText.GetNumber(BossNumber.From(source.constant));
-            case BossEffectValue.Mode.RandomRange: return $"{Math.Min(source.min, source.max)} bis {Math.Max(source.min, source.max)}";
+            case BossEffectValue.Mode.RandomRange: return Texts.Format($"{Math.Min(source.min, source.max)} bis {Math.Max(source.min, source.max)}");
             case BossEffectValue.Mode.Variable: return string.IsNullOrEmpty(source.name) ? EmptyChoice : source.name;
-            case BossEffectValue.Mode.PartHealth: return string.IsNullOrEmpty(source.name) ? "Leben aller Körperteile" : $"Leben von {source.name}";
-            case BossEffectValue.Mode.MarkedShields: return $"Schilde mit {GetName(source.mark)}";
+            case BossEffectValue.Mode.PartHealth: return string.IsNullOrEmpty(source.name) ? Texts.Get("Leben aller Körperteile") : Texts.Format($"Leben von {source.name}");
+            case BossEffectValue.Mode.MarkedShields: return Texts.Format($"Schilde mit {GetName(source.mark)}");
             default: return GetName(source.mode);
         }
     }
@@ -266,37 +274,37 @@ public static class BossWords
     public static string Describe(object part, BossData boss)
     {
         if (part == null)
-            return "nichts";
+            return Texts.Get("nichts");
         var text = new StringBuilder(string.Concat(GetSentence(part, boss).Select(piece => piece.Text)));
         if (part is BossDamagePlayersEffect damage && damage.per != BossDamagePer.Once)
             text.Append(' ').Append(GetName(damage.per));
         if (part is BossHeroEffect hero && hero.filter != BossHeroFilter.Everyone)
-            text.Append($", {(hero.filter == BossHeroFilter.WithStatus ? "nur mit" : "nur ohne")} {GetName(hero.filterStatus)}");
+            text.Append(hero.filter == BossHeroFilter.WithStatus ? Texts.Format($", nur mit {GetName(hero.filterStatus)}") : Texts.Format($", nur ohne {GetName(hero.filterStatus)}"));
         if (part is BossCardPlayedTrigger card && card.fromCount > 1)
-            text.Append($", ab der {card.fromCount}. pro Runde");
+            text.Append(Texts.Format($", ab der {card.fromCount}. pro Runde"));
         if (part is BossRoundTrigger round && round.fromRound > 1 && round.timing != BossTriggerTiming.SpecificRound)
-            text.Append($", ab Runde {round.fromRound}");
+            text.Append(Texts.Format($", ab Runde {round.fromRound}"));
         if (part is BossRoundCondition cycle && cycle.cycle > 1)
-            text.Append($", jeweils die {cycle.position}. von {cycle.cycle}");
+            text.Append(Texts.Format($", jeweils die {cycle.position}. von {cycle.cycle}"));
         if (part is BossChoiceEffect choice)
-            text.Append($" ({string.Join(" oder ", choice.options.Select(option => $"{option.text}: {DescribeAll(option.effects, boss)}"))})");
+            text.Append($" ({string.Join(Texts.Get(" oder "), choice.options.Select(option => $"{option.text}: {DescribeAll(option.effects, boss)}"))})");
         if (part is BossRandomEffect random)
-            text.Append($" ({string.Join(" oder ", random.outcomes.Select(outcome => DescribeAll(outcome.effects, boss)))})");
+            text.Append($" ({string.Join(Texts.Get(" oder "), random.outcomes.Select(outcome => DescribeAll(outcome.effects, boss)))})");
         return text.ToString();
     }
 
     private static string DescribeAll(IEnumerable<BossEffect> effects, BossData boss)
     {
         string text = string.Join(", ", effects.Select(effect => Describe(effect, boss)));
-        return text.Length > 0 ? text : "nichts";
+        return text.Length > 0 ? text : Texts.Get("nichts");
     }
 
     // A whole ability, as in the rules of the game.
     public static string DescribeAbility(BossTrigger trigger, BossData boss)
     {
-        string text = $"Wenn {Describe(trigger, boss)}";
+        string text = Texts.Format($"Wenn {Describe(trigger, boss)}");
         if (trigger.conditions.Count > 0)
-            text += $", aber nur wenn {string.Join(" und ", trigger.conditions.Select(condition => Describe(condition, boss)))}";
+            text += Texts.Format($", aber nur wenn {string.Join(Texts.Get(" und "), trigger.conditions.Select(condition => Describe(condition, boss)))}");
         text += $": {DescribeAll(trigger.effects, boss)}.";
         bool isOnce = trigger.limit != TriggerLimit.None;
         return isOnce ? $"{text} ({GetName(trigger.limit)})" : text;

@@ -22,12 +22,12 @@ public class BossRandomEffect : BossEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         if (outcomes.Count == 0)
-            return new PreparedBossEffect("Es passiert nichts.", true);
+            return new PreparedBossEffect(Texts.Get("Es passiert nichts."), true);
 
         PreparedBossEffect[] effects = Draw(context.Random).effects.Where(effect => effect != null)
             .Select(effect => effect.Prepare(context)).ToArray();
         return new PreparedBossEffect(
-            effects.Length > 0 ? string.Join("\n", effects.Select(effect => effect.Description)) : "Es passiert nichts.", true,
+            effects.Length > 0 ? string.Join("\n", effects.Select(effect => effect.Description)) : Texts.Get("Es passiert nichts."), true,
             () =>
             {
                 foreach (PreparedBossEffect effect in effects)

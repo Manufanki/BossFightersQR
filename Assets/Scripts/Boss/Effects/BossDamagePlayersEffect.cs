@@ -16,14 +16,14 @@ public class BossDamagePlayersEffect : BossHeroEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int amount = context.Evaluate(damage);
-        return Prepare(context, who => $"{amount} Schaden{DescribePer()} für {who}.", damage.IsVariable, player => Hurt(context, player, amount));
+        return Prepare(context, who => Texts.Format($"{amount} Schaden{DescribePer()} für {who}."), damage.IsVariable, player => Hurt(context, player, amount));
     }
 
     private void Hurt(IBossEffectContext context, Player player, int amount)
     {
         // Hands are physical, so the players have to count them.
         if (per == BossDamagePer.HandCard && context.Heroes.IsAutomatic)
-            context.Ask($"{player.DisplayName}: Wie viele Handkarten hast du?",
+            context.Ask(Texts.Format($"{player.DisplayName}: Wie viele Handkarten hast du?"),
                 Enumerable.Range(0, MostHandCards + 1).Select(count =>
                     new ChoiceOption(count.ToString(), () => context.Heroes.Damage(player, amount * count))).ToArray(),
                 new Question(QuestionKind.HandCards, hero: player));
@@ -48,12 +48,12 @@ public class BossDamagePlayersEffect : BossHeroEffect
     {
         switch (per)
         {
-            case BossDamagePer.HandCard: return " pro Handkarte";
-            case BossDamagePer.PoisonToken: return " pro Giftmarker";
-            case BossDamagePer.PanicToken: return " pro Panikmarker";
-            case BossDamagePer.ParalysisToken: return " pro Lähmungsmarker";
-            case BossDamagePer.FireToken: return " pro Feuermarker";
-            case BossDamagePer.Curse: return " pro Fluch";
+            case BossDamagePer.HandCard: return Texts.Get(" pro Handkarte");
+            case BossDamagePer.PoisonToken: return Texts.Get(" pro Giftmarker");
+            case BossDamagePer.PanicToken: return Texts.Get(" pro Panikmarker");
+            case BossDamagePer.ParalysisToken: return Texts.Get(" pro Lähmungsmarker");
+            case BossDamagePer.FireToken: return Texts.Get(" pro Feuermarker");
+            case BossDamagePer.Curse: return Texts.Get(" pro Fluch");
             default: return string.Empty;
         }
     }

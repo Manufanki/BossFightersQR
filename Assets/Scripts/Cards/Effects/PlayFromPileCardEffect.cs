@@ -12,15 +12,15 @@ public class PlayFromPileCardEffect : CardEffect
     {
         if (targetMode == TargetMode.ActivePlayer)
         {
-            context.Report($"{context.Player.DisplayName}: Spiele jetzt {Describe()}.", () => Grant(context, context.Player));
+            context.Report(Texts.Format($"{context.Player.DisplayName}: Spiele jetzt {Describe()}."), () => Grant(context, context.Player));
             return;
         }
 
-        context.ChoosePlayer($"Wählt einen Helden. Er spielt nacheinander die obersten {GameText.GetCards(cards)} seines Nachziehstapels.",
+        context.ChoosePlayer(Texts.Format($"Wählt einen Helden. Er spielt nacheinander die obersten {GameText.GetCards(cards)} seines Nachziehstapels."),
             new Question(QuestionKind.PlayFromPile), target => Grant(context, target));
     }
 
-    private string Describe() => cards == 1 ? "die Karte" : $"die {cards} Karten";
+    private string Describe() => cards == 1 ? Texts.Get("die Karte") : Texts.Format($"die {cards} Karten");
 
     private void Grant(IEffectContext context, Player target)
     {

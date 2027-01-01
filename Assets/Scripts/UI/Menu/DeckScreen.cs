@@ -53,8 +53,8 @@ public sealed class DeckScreen : MenuScreen
         _onBack = onBack;
         _onStart = onStart;
         _hint.text = rank > 0
-            ? $"Tippt auf Karten, um sie einzupacken oder herauszunehmen. Von der Beute bis Rang {rank} darf jeder Held 1 Karte pro Stern mitnehmen."
-            : "Tippt auf Karten, um sie einzupacken oder herauszunehmen. Beute gibt es ab Rang 1 der Gruppe.";
+            ? Texts.Format($"Tippt auf Karten, um sie einzupacken oder herauszunehmen. Von der Beute bis Rang {rank} darf jeder Held 1 Karte pro Stern mitnehmen.")
+            : Texts.Get("Tippt auf Karten, um sie einzupacken oder herauszunehmen. Beute gibt es ab Rang 1 der Gruppe.");
         BuildTabs();
         Show(_shown.Contains(_member) ? _member : _shown[0]);
     }
@@ -78,10 +78,10 @@ public sealed class DeckScreen : MenuScreen
         _tiles.Clear();
         _scroll.scrollOffset = UnityEngine.Vector2.zero;
         List<CardData> actions = HeroDeck.GetActionCards(_cards, member);
-        AddSection($"Aktionskarten: {GameText.GetName(member.hero)}", actions.Where(card => card.heroType != HeroType.All));
-        AddSection($"Aktionskarten: {GameText.GetName(member.heroClass)}", actions.Where(card => card.heroType == HeroType.All));
+        AddSection(Texts.Format($"Aktionskarten: {GameText.GetName(member.hero)}"), actions.Where(card => card.heroType != HeroType.All));
+        AddSection(Texts.Format($"Aktionskarten: {GameText.GetName(member.heroClass)}"), actions.Where(card => card.heroType == HeroType.All));
         for (int stars = 1; stars <= _rank; stars++)
-            AddSection($"Beute mit {(stars == 1 ? "1 Stern" : $"{stars} Sternen")}: höchstens 1 Karte", HeroDeck.GetLoot(_cards, stars));
+            AddSection(Texts.Format($"Beute mit {(stars == 1 ? Texts.Get("1 Stern") : Texts.Format($"{stars} Sternen"))}: höchstens 1 Karte"), HeroDeck.GetLoot(_cards, stars));
         ShowChoice();
     }
 
@@ -126,12 +126,12 @@ public sealed class DeckScreen : MenuScreen
 
         int size = HeroDeck.Build(_member, _cards, _rank).Count;
         bool isBigEnough = size >= HeroDeck.SmallestDeck;
-        _count.text = $"{GameText.GetCards(size)} im Deck";
+        _count.text = Texts.Format($"{GameText.GetCards(size)} im Deck");
         _count.EnableInClassList("deck-count--small", !isBigEnough);
         List<PartyMember> unready = GetUnready();
-        _missing.text = !isBigEnough ? $"Mindestens {HeroDeck.SmallestDeck} Karten, es {(size == HeroDeck.SmallestDeck - 1 ? "fehlt" : "fehlen")} {HeroDeck.SmallestDeck - size}."
-            : unready.Count > 0 ? $"Zu kleine Decks: {string.Join(", ", unready.Select(HeroTab.GetShortName))}"
-            : "Alle Decks sind bereit.";
+        _missing.text = !isBigEnough ? Texts.Format($"Mindestens {HeroDeck.SmallestDeck} Karten, es {(size == HeroDeck.SmallestDeck - 1 ? Texts.Get("fehlt") : Texts.Get("fehlen"))} {HeroDeck.SmallestDeck - size}.")
+            : unready.Count > 0 ? Texts.Format($"Zu kleine Decks: {string.Join(", ", unready.Select(HeroTab.GetShortName))}")
+            : Texts.Get("Alle Decks sind bereit.");
         _startButton.EnableInClassList("icon-button--inactive", unready.Count > 0);
     }
 

@@ -9,8 +9,8 @@ public class WardCardEffect : CardEffect
     public override void Resolve(IEffectContext context)
     {
         context.Report(ward == Ward.RecurringAbility
-                ? "Lege diese Karte neben deine Heldenkarte. Trifft dich eine Zeit-Fähigkeit des Bosses, fragt die App, ob du sie einsetzt."
-                : "Lege diese Karte neben deine Heldenkarte. Verliert ein Held Leben, darfst du sie ablegen, um es zu verhindern.",
+                ? Texts.Get("Lege diese Karte neben deine Heldenkarte. Trifft dich eine Zeit-Fähigkeit des Bosses, fragt die App, ob du sie einsetzt.")
+                : Texts.Get("Lege diese Karte neben deine Heldenkarte. Verliert ein Held Leben, darfst du sie ablegen, um es zu verhindern."),
             () => context.Player.AddWard(ward));
     }
 }

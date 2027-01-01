@@ -8,7 +8,7 @@ public class WeakenNextAttacksCardEffect : CardEffect
 
     public override void Resolve(IEffectContext context)
     {
-        context.Announce($"In der nächsten Runde sinken alle Angriffe des Bosses um {amount}.",
+        context.Announce(Texts.Format($"In der nächsten Runde sinken alle Angriffe des Bosses um {amount}."),
             () => context.Boss.ReduceNextAttacks(amount));
     }
 }

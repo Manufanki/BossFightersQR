@@ -19,7 +19,7 @@ public sealed class PreparedBossTrigger
         _effects = effects;
         // Changes the players need not know about have no description.
         List<PreparedBossEffect> described = effects.Where(effect => !string.IsNullOrEmpty(effect.Description)).ToList();
-        Summary = described.Count > 0 ? Join(described) : "Es passiert nichts.";
+        Summary = described.Count > 0 ? Join(described) : Texts.Get("Es passiert nichts.");
 
         // A configured text cannot know what was rolled, so rolled results are added to it.
         Message = string.IsNullOrWhiteSpace(configuredText)

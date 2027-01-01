@@ -11,17 +11,17 @@ public class ExtraTurnCardEffect : CardEffect
     {
         if (targetMode == TargetMode.ActivePlayer)
         {
-            context.Announce($"{context.Player.DisplayName} führt sofort 1 weitere Aktion durch.",
+            context.Announce(Texts.Format($"{context.Player.DisplayName} führt sofort 1 weitere Aktion durch."),
                 () => context.GrantExtraActions(1));
             return;
         }
 
         if (targetMode.TryReusePrevious(context, out Player previous))
         {
-            context.Announce($"{previous.DisplayName} ist sofort an der Reihe.", () => context.GrantExtraTurn(previous));
+            context.Announce(Texts.Format($"{previous.DisplayName} ist sofort an der Reihe."), () => context.GrantExtraTurn(previous));
             return;
         }
 
-        context.ChoosePlayer("Wählt einen Helden, der sofort an der Reihe ist. Du darfst auch dich selbst wählen.", new Question(QuestionKind.ExtraTurn), target => context.GrantExtraTurn(target));
+        context.ChoosePlayer(Texts.Get("Wählt einen Helden, der sofort an der Reihe ist. Du darfst auch dich selbst wählen."), new Question(QuestionKind.ExtraTurn), target => context.GrantExtraTurn(target));
     }
 }

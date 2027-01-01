@@ -12,7 +12,7 @@ public sealed class FightTab : EditorTab
     private Section _section;
     private int _index;
 
-    public override string Title => "Kampf";
+    public override string Title => Texts.Get("Kampf");
     public override string Name => "fight";
     public override BossArea? Area => BossArea.Fight;
 
@@ -20,17 +20,17 @@ public sealed class FightTab : EditorTab
 
     public override void BuildList(VisualElement list)
     {
-        AddEntry(list, "Leben und Wut", $"{Boss.maxHP} Leben" + (Boss.enrageRound > 0 ? $", Wut ab Runde {Boss.enrageRound}" : string.Empty), "art-heart", Section.Health, 0);
+        AddEntry(list, Texts.Get("Leben und Wut"), Texts.Format($"{Boss.maxHP} Leben") + (Boss.enrageRound > 0 ? Texts.Format($", Wut ab Runde {Boss.enrageRound}") : string.Empty), "art-heart", Section.Health, 0);
         BossShieldSet shields = Boss.initialShields;
-        AddEntry(list, "Schilde", $"{shields.melee} / {shields.ranged} / {shields.magic}", "art-effect-protection", Section.Shields, 0);
-        AddGroup(list, "Angriffe", Section.Attacks, Boss.attacks, "art-claw", attack => attack.name, Describe,
-            () => new BossAttack { name = "Neuer Angriff", minDamage = 2, maxDamage = 4 });
-        AddGroup(list, "Variablen", Section.Variables, Boss.variables, "art-gem", variable => variable.name, Describe,
-            () => new BossVariableData { name = BossLinks.FindFreeName(Boss, BossLink.Variable, "Variable") });
-        AddGroup(list, "Zustände", Section.Forms, Boss.forms, "art-effect-turn", form => form.name, form => form.name == Boss.startForm ? "von Anfang an" : string.Empty,
-            () => new BossFormData { name = BossLinks.FindFreeName(Boss, BossLink.Form, "Zustand"), shields = Boss.initialShields });
-        AddGroup(list, "Körperteile", Section.Parts, Boss.parts, "art-skull", part => part.name, part => $"{part.health} Leben",
-            () => new BossPartData { name = BossLinks.FindFreeName(Boss, BossLink.Part, "Körperteil") });
+        AddEntry(list, Texts.Get("Schilde"), $"{shields.melee} / {shields.ranged} / {shields.magic}", "art-effect-protection", Section.Shields, 0);
+        AddGroup(list, Texts.Get("Angriffe"), Section.Attacks, Boss.attacks, "art-claw", attack => attack.name, Describe,
+            () => new BossAttack { name = Texts.Get("Neuer Angriff"), minDamage = 2, maxDamage = 4 });
+        AddGroup(list, Texts.Get("Variablen"), Section.Variables, Boss.variables, "art-gem", variable => variable.name, Describe,
+            () => new BossVariableData { name = BossLinks.FindFreeName(Boss, BossLink.Variable, Texts.Get("Variable")) });
+        AddGroup(list, Texts.Get("Zustände"), Section.Forms, Boss.forms, "art-effect-turn", form => form.name, form => form.name == Boss.startForm ? Texts.Get("von Anfang an") : string.Empty,
+            () => new BossFormData { name = BossLinks.FindFreeName(Boss, BossLink.Form, Texts.Get("Zustand")), shields = Boss.initialShields });
+        AddGroup(list, Texts.Get("Körperteile"), Section.Parts, Boss.parts, "art-skull", part => part.name, part => Texts.Format($"{part.health} Leben"),
+            () => new BossPartData { name = BossLinks.FindFreeName(Boss, BossLink.Part, Texts.Get("Körperteil")) });
     }
 
     private void AddEntry(VisualElement list, string title, string detail, string art, Section section, int index) =>
@@ -59,11 +59,11 @@ public sealed class FightTab : EditorTab
 
     private static string Describe(BossAttack attack)
     {
-        string damage = attack.minDamage == attack.maxDamage ? attack.minDamage.ToString() : $"{attack.minDamage} bis {attack.maxDamage}";
-        return $"{damage} Schaden" + (attack.statusEffect != StatusEffectType.None ? $", {attack.statusTokens} mal {BossWords.GetName(attack.statusEffect)}" : string.Empty);
+        string damage = attack.minDamage == attack.maxDamage ? attack.minDamage.ToString() : Texts.Format($"{attack.minDamage} bis {attack.maxDamage}");
+        return Texts.Format($"{damage} Schaden") + (attack.statusEffect != StatusEffectType.None ? Texts.Format($", {attack.statusTokens} mal {BossWords.GetName(attack.statusEffect)}") : string.Empty);
     }
 
-    private static string Describe(BossVariableData variable) => $"{BossWords.GetName(variable.type)}, Start {variable.Describe(variable.Start)}";
+    private static string Describe(BossVariableData variable) => Texts.Format($"{BossWords.GetName(variable.type)}, Start {variable.Describe(variable.Start)}");
 
     public override void BuildForm(VisualElement form)
     {
@@ -96,37 +96,37 @@ public sealed class FightTab : EditorTab
 
     private void BuildHealth(VisualElement form)
     {
-        VisualElement panel = EditorParts.Panel(form, "Leben", "Gilt für Fortgeschrittene.");
-        AddNumber(panel, "Leben", Boss.maxHP, 1, 999, value => Boss.maxHP = value);
-        EditorParts.Options(panel, "Gedacht für wie viele Helden", new[] { "alle", "1", "2", "3", "4" }, Boss.healthForHeroes, heroes =>
+        VisualElement panel = EditorParts.Panel(form, Texts.Get("Leben"), Texts.Get("Gilt für Fortgeschrittene."));
+        AddNumber(panel, Texts.Get("Leben"), Boss.maxHP, 1, 999, value => Boss.maxHP = value);
+        EditorParts.Options(panel, Texts.Get("Gedacht für wie viele Helden"), new[] { Texts.Get("alle"), "1", "2", "3", "4" }, Boss.healthForHeroes, heroes =>
         {
             Boss.healthForHeroes = heroes;
             Draft.Touch();
         });
-        EditorParts.Text(panel, "ed-hint", "Mit einer Heldenzahl wachsen die Leben bei größeren Gruppen mit.");
+        EditorParts.Text(panel, "ed-hint", Texts.Get("Mit einer Heldenzahl wachsen die Leben bei größeren Gruppen mit."));
 
-        VisualElement difficulty = EditorParts.Panel(form, "Schwierigkeitsgrade", "Leben in Prozent.");
+        VisualElement difficulty = EditorParts.Panel(form, Texts.Get("Schwierigkeitsgrade"), Texts.Get("Leben in Prozent."));
         foreach (System.Reflection.FieldInfo field in BossFormat.GetFields(typeof(DifficultyHealth)))
         {
             Difficulty level = Enum.GetValues(typeof(Difficulty)).Cast<Difficulty>().FirstOrDefault(entry => field.Name.StartsWith(entry.ToString(), StringComparison.OrdinalIgnoreCase));
             Tools.Fields.AddRow(difficulty, Target(Boss.difficultyHealth), field, HeroCatalog.GetName(level));
         }
-        AddNumber(difficulty, "Angriffe je Grad stärker um", Boss.attackPerDifficulty, 0, 20, value => Boss.attackPerDifficulty = value);
+        AddNumber(difficulty, Texts.Get("Angriffe je Grad stärker um"), Boss.attackPerDifficulty, 0, 20, value => Boss.attackPerDifficulty = value);
 
-        VisualElement rage = EditorParts.Panel(form, "Wut", "Ab dieser Runde werden alle Angriffe jede Runde stärker.");
-        AddNumber(rage, "Ab Runde (0 = nie)", Boss.enrageRound, 0, 30, value => Boss.enrageRound = value);
-        AddNumber(rage, "Stärker um", Boss.enrageAttack, 0, 30, value => Boss.enrageAttack = value);
+        VisualElement rage = EditorParts.Panel(form, Texts.Get("Wut"), Texts.Get("Ab dieser Runde werden alle Angriffe jede Runde stärker."));
+        AddNumber(rage, Texts.Get("Ab Runde (0 = nie)"), Boss.enrageRound, 0, 30, value => Boss.enrageRound = value);
+        AddNumber(rage, Texts.Get("Stärker um"), Boss.enrageAttack, 0, 30, value => Boss.enrageAttack = value);
 
-        VisualElement attacks = EditorParts.Panel(form, "Angriffe pro Runde");
-        AddChoice(attacks, "Der Boss plant", Boss.attackSelection, typeof(BossAttackSelection), chosen => Boss.attackSelection = (BossAttackSelection)chosen);
+        VisualElement attacks = EditorParts.Panel(form, Texts.Get("Angriffe pro Runde"));
+        AddChoice(attacks, Texts.Get("Der Boss plant"), Boss.attackSelection, typeof(BossAttackSelection), chosen => Boss.attackSelection = (BossAttackSelection)chosen);
         if (Boss.forms.Count > 0)
-            Tools.Fields.AddRow(attacks, Target(Boss), Target(Boss).Find("startForm"), "Beginnt im Zustand");
+            Tools.Fields.AddRow(attacks, Target(Boss), Target(Boss).Find("startForm"), Texts.Get("Beginnt im Zustand"));
     }
 
     private void BuildShields(VisualElement form)
     {
-        AddShieldSet(EditorParts.Panel(form, "Schilde", "So stark sind sie zu Beginn jeder Runde. 0 heißt: kein Schild."), Boss.initialShields, value => Boss.initialShields = value);
-        AddShieldRules(EditorParts.Panel(form, "Jede Runde anders"), Boss.shieldRules);
+        AddShieldSet(EditorParts.Panel(form, Texts.Get("Schilde"), Texts.Get("So stark sind sie zu Beginn jeder Runde. 0 heißt: kein Schild.")), Boss.initialShields, value => Boss.initialShields = value);
+        AddShieldRules(EditorParts.Panel(form, Texts.Get("Jede Runde anders")), Boss.shieldRules);
     }
 
     private void AddShieldSet(VisualElement panel, BossShieldSet shields, Action<BossShieldSet> write)
@@ -138,13 +138,13 @@ public sealed class FightTab : EditorTab
     private void AddShieldRules(VisualElement panel, BossShieldRules rules)
     {
         Tools.Fields.AddRows(panel, Target(rules), "scalesWithHeroes", "growthPerRound", "variation", "markedShields");
-        EditorParts.Text(panel, "ed-hint", "Was ein Zeichen bewirkt, legst du unter Reaktionen fest: „Schild mit Zeichen zerbricht“.");
+        EditorParts.Text(panel, "ed-hint", Texts.Get("Was ein Zeichen bewirkt, legst du unter Reaktionen fest: „Schild mit Zeichen zerbricht“."));
         Tools.Fields.AddRow(panel, Target(rules), Target(rules).Find("marks"));
     }
 
     private void BuildAttack(VisualElement form, List<BossAttack> attacks)
     {
-        AddAttack(EditorParts.Panel(form, "Angriff"), attacks[_index], Tools.Refresh);
+        AddAttack(EditorParts.Panel(form, Texts.Get("Angriff")), attacks[_index], Tools.Refresh);
         AddListButtons(form, attacks, _index, index => _index = index, BossFormat.Copy, delete => delete());
     }
 
@@ -159,7 +159,7 @@ public sealed class FightTab : EditorTab
 
     private void BuildVariable(VisualElement form, BossVariableData variable)
     {
-        VisualElement panel = EditorParts.Panel(form, "Variable", "Der Boss merkt sich damit etwas im Kampf. Reaktionen können sie ändern, abfragen und als Schaden nutzen.");
+        VisualElement panel = EditorParts.Panel(form, Texts.Get("Variable"), Texts.Get("Der Boss merkt sich damit etwas im Kampf. Reaktionen können sie ändern, abfragen und als Schaden nutzen."));
         AddName(panel, BossLink.Variable, variable.name, name => variable.name = name);
         Tools.Fields.AddRows(panel, Target(variable), "type", "start");
         if (variable.type != BossVariableType.YesNo)
@@ -172,24 +172,24 @@ public sealed class FightTab : EditorTab
 
     private void BuildState(VisualElement form, BossFormData state)
     {
-        VisualElement panel = EditorParts.Panel(form, "Zustand", "Eigene Regeln, solange der Zustand gilt. Eine Reaktion schaltet ihn mit „Zustand wechseln“ ein.");
+        VisualElement panel = EditorParts.Panel(form, Texts.Get("Zustand"), Texts.Get("Eigene Regeln, solange der Zustand gilt. Eine Reaktion schaltet ihn mit „Zustand wechseln“ ein."));
         AddName(panel, BossLink.Form, state.name, name =>
         {
             foreach (BossPicture picture in Draft.Boss.Pictures.Where(picture => picture.form == state.name))
                 picture.form = name;
             state.name = name;
         });
-        EditorParts.Options(panel, "Gilt von Anfang an", new[] { "nein", "ja" }, Boss.startForm == state.name ? 1 : 0, chosen =>
+        EditorParts.Options(panel, Texts.Get("Gilt von Anfang an"), new[] { Texts.Get("nein"), Texts.Get("ja") }, Boss.startForm == state.name ? 1 : 0, chosen =>
         {
             Boss.startForm = chosen == 1 ? state.name : string.Empty;
             Draft.Touch();
             Tools.Refresh();
         });
         Tools.Fields.AddRows(panel, Target(state), "maxHP", "attackBonus", "immuneTo");
-        AddShieldSet(EditorParts.Panel(form, "Schilde in diesem Zustand"), state.shields, value => state.shields = value);
-        AddShieldRules(EditorParts.Panel(form, "Jede Runde anders"), state.shieldRules);
-        AddStateAttacks(EditorParts.Panel(form, "Angriffe in diesem Zustand", "Ohne Eintrag bleiben die Angriffe des Bosses."), state);
-        _picture.Add(EditorParts.Panel(form, "Bild in diesem Zustand"), state.name);
+        AddShieldSet(EditorParts.Panel(form, Texts.Get("Schilde in diesem Zustand")), state.shields, value => state.shields = value);
+        AddShieldRules(EditorParts.Panel(form, Texts.Get("Jede Runde anders")), state.shieldRules);
+        AddStateAttacks(EditorParts.Panel(form, Texts.Get("Angriffe in diesem Zustand"), Texts.Get("Ohne Eintrag bleiben die Angriffe des Bosses.")), state);
+        _picture.Add(EditorParts.Panel(form, Texts.Get("Bild in diesem Zustand")), state.name);
         AddUses(form, BossLink.Form, state.name);
         AddListButtons(form, Boss.forms, _index, index => _index = index, part => Rename(BossFormat.Copy(part), BossLink.Form, part.name, (copy, name) => copy.name = name),
             delete => AskToDelete(BossLink.Form, state.name, () =>
@@ -204,19 +204,19 @@ public sealed class FightTab : EditorTab
     private void AddStateAttacks(VisualElement panel, BossFormData state)
     {
         foreach (BossAttack attack in state.attacks)
-            EditorParts.Choice(panel, attack.name, Describe(attack), () => Tools.Sheet.Open("Angriff", content =>
+            EditorParts.Choice(panel, attack.name, Describe(attack), () => Tools.Sheet.Open(Texts.Get("Angriff"), content =>
             {
                 AddAttack(content, attack, Tools.Sheet.Refresh);
-                EditorParts.Button(content, "Löschen", "ed-button", () =>
+                EditorParts.Button(content, Texts.Get("Löschen"), "ed-button", () =>
                 {
                     state.attacks.Remove(attack);
                     Draft.Touch();
                     Tools.Sheet.Close();
                 }).AddToClassList("ed-button--danger");
             }, Tools.Refresh));
-        EditorParts.Button(panel, "+ Angriff", "ed-add", () =>
+        EditorParts.Button(panel, Texts.Get("+ Angriff"), "ed-add", () =>
         {
-            state.attacks.Add(new BossAttack { name = "Neuer Angriff", minDamage = 2, maxDamage = 4 });
+            state.attacks.Add(new BossAttack { name = Texts.Get("Neuer Angriff"), minDamage = 2, maxDamage = 4 });
             Draft.Touch();
             Tools.Refresh();
         });
@@ -224,7 +224,7 @@ public sealed class FightTab : EditorTab
 
     private void BuildPart(VisualElement form, BossPartData part)
     {
-        VisualElement panel = EditorParts.Panel(form, "Körperteil", "Ein Kopf, ein Diener, ein Tentakel: alles mit eigenen Leben.");
+        VisualElement panel = EditorParts.Panel(form, Texts.Get("Körperteil"), Texts.Get("Ein Kopf, ein Diener, ein Tentakel: alles mit eigenen Leben."));
         AddName(panel, BossLink.Part, part.name, name => part.name = name);
         Tools.Fields.AddRows(panel, Target(part), "health", "rule", "weakness", "source", "otherDamage", "damageToBoss", "form", "startsDefeated");
         AddUses(form, BossLink.Part, part.name);
@@ -240,11 +240,11 @@ public sealed class FightTab : EditorTab
 
     // Everything that mentions the old name gets the new one.
     private void AddName(VisualElement panel, BossLink link, string name, Action<string> write) =>
-        EditorParts.NameInput(EditorParts.Row(panel, "Name"), name, wanted =>
+        EditorParts.NameInput(EditorParts.Row(panel, Texts.Get("Name")), name, wanted =>
         {
             if (BossLinks.GetNames(Boss, link).Contains(wanted))
             {
-                Tools.Sheet.Message("Name vergeben", $"„{wanted}“ gibt es schon.");
+                Tools.Sheet.Message(Texts.Get("Name vergeben"), Texts.Format($"„{wanted}“ gibt es schon."));
                 return false;
             }
             BossLinks.Rename(Boss, link, name, wanted);
@@ -257,7 +257,7 @@ public sealed class FightTab : EditorTab
     private void AddUses(VisualElement form, BossLink link, string name)
     {
         List<string> uses = BossLinks.FindUses(Boss, link, name);
-        EditorParts.Panel(form, "Benutzt von", uses.Count > 0 ? string.Join("\n", uses) : "Noch nirgends benutzt.");
+        EditorParts.Panel(form, Texts.Get("Benutzt von"), uses.Count > 0 ? string.Join("\n", uses) : Texts.Get("Noch nirgends benutzt."));
     }
 
     private void AskToDelete(BossLink link, string name, Action delete)
@@ -266,7 +266,7 @@ public sealed class FightTab : EditorTab
         if (uses.Count == 0)
             delete();
         else
-            Tools.Sheet.Ask($"„{name}“ löschen?", $"Wird noch benutzt von:\n{string.Join("\n", uses)}\n\nDort musst du danach etwas anderes wählen.", "Trotzdem löschen", delete);
+            Tools.Sheet.Ask(Texts.Format($"„{name}“ löschen?"), Texts.Format($"Wird noch benutzt von:\n{string.Join("\n", uses)}\n\nDort musst du danach etwas anderes wählen."), Texts.Get("Trotzdem löschen"), delete);
     }
 
     private void AddNumber(VisualElement panel, string caption, int value, int min, int max, Action<int> write) =>

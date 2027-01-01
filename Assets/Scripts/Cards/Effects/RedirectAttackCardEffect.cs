@@ -10,11 +10,11 @@ public class RedirectAttackCardEffect : CardEffect
         bool IsThreatened(Player other) => other != context.Player && context.Boss.GetPlannedAttack(other)?.Damage > 0;
         if (!context.Heroes.Players.Any(IsThreatened))
         {
-            context.Report("Kein anderer Held ist bedroht. Es passiert nichts.");
+            context.Report(Texts.Get("Kein anderer Held ist bedroht. Es passiert nichts."));
             return;
         }
 
-        context.ChoosePlayer("Wählt den Helden, dessen Angriff du übernimmst. Der Angriff auf dich entfällt.", new Question(QuestionKind.RedirectAttack),
+        context.ChoosePlayer(Texts.Get("Wählt den Helden, dessen Angriff du übernimmst. Der Angriff auf dich entfällt."), new Question(QuestionKind.RedirectAttack),
             target => context.Boss.RedirectAttack(target, context.Player), IsThreatened);
     }
 }

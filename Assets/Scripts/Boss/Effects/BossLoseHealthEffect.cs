@@ -9,7 +9,7 @@ public class BossLoseHealthEffect : BossEffect
     public override PreparedBossEffect Prepare(IBossEffectContext context)
     {
         int loss = context.Evaluate(amount);
-        return new PreparedBossEffect($"Der Boss verliert {loss} Leben.", amount.IsVariable, () => context.Boss.LoseHP(loss));
+        return new PreparedBossEffect(Texts.Format($"Der Boss verliert {loss} Leben."), amount.IsVariable, () => context.Boss.LoseHP(loss));
     }
 
     public override void Check(BossNames names) => amount.Check(names);

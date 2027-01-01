@@ -54,6 +54,7 @@ public class GameManager : MonoBehaviour
 
     private GameSession CreateSession()
     {
+        GameLanguage.Apply();
         // The menu decides who fights whom. Without it, the Inspector data is used.
         FightRequest request = FightRequest.Current;
         if (request?.Lobby != null)
