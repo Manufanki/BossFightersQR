@@ -5,7 +5,7 @@ using UnityEngine;
 
 // Runtime state and behaviour for a boss fight, initialized from a BossData asset.
 // Hero health is handled by HeroTracker; this class only tracks the boss itself and the
-// attacks it plans. Forms, parts, marks and counters are in BossController.Body.cs.
+// attacks it plans. Forms, parts, marks and variables are in BossController.Body.cs.
 public partial class BossController
 {
     private readonly IRandom _random;
@@ -92,6 +92,7 @@ public partial class BossController
 
         _round = round;
         _isPlanned = false;
+        ResetRoundVariables();
         RefillShields();
     }
 

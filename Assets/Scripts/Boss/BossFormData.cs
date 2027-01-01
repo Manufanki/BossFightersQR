@@ -18,4 +18,9 @@ public class BossFormData
     public int attackBonus;
     [Tooltip("Attacks of these types do nothing.")]
     public List<DamageType> immuneTo = new List<DamageType>();
+
+    [Tooltip("Shown during the fight while the boss is in this state. Empty: the picture of the boss.")]
+    public Texture2D fightPicture;
+    [Tooltip("The same for wide screens.")]
+    public Texture2D banner;
 }

@@ -8,4 +8,7 @@ public interface IBossState
     Player ActiveHero { get; }
     int Round { get; }
     IRandom Random { get; }
+
+    // While an ability is prepared, what its earlier effects will have changed already counts.
+    decimal GetVariable(string variable);
 }

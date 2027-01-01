@@ -58,12 +58,12 @@ public class BossWidgetSceneTests
     public IEnumerator TheStepsOfTheGiantLightUp()
     {
         yield return Open("04 Der Steinriese", "390x844");
-        Session.Boss.SetCounter("Steinling", 3);
+        Session.Boss.SetVariable("Steinling", 3);
         yield return Wait();
         Assert.That(Root.Query(className: "widget-step").ToList().Count, Is.EqualTo(10));
         Assert.That(Root.Query(className: "widget-step--reached").ToList().Count, Is.EqualTo(3));
         Assert.That(Root.Q<Label>(className: "boss-widget-hint").text, Is.EqualTo("Nächster Blitz: 4 Schaden"));
-        Assert.That(ChipTexts, Is.Empty, "The counter is not listed twice.");
+        Assert.That(ChipTexts, Is.Empty, "The variable is not listed twice.");
     }
 
     [UnityTest]
@@ -85,7 +85,7 @@ public class BossWidgetSceneTests
         yield return Open("03 Der Ätherdrache", "390x844");
         Assert.That((IsShown("boss-widget-bar"), IsShown("boss-widget-countdown")), Is.EqualTo((true, false)));
         Session.Boss.EnterForm("Am Boden");
-        Session.Boss.SetCounter("Startet in", 5);
+        Session.Boss.SetVariable("Startet in", 5);
         yield return Wait();
         Assert.That((IsShown("boss-widget-bar"), IsShown("boss-widget-countdown")), Is.EqualTo((false, true)));
     }
@@ -111,7 +111,7 @@ public class BossWidgetSceneTests
         if (boss.StartsWith("03"))
         {
             Session.Boss.EnterForm("Am Boden");
-            Session.Boss.SetCounter("Startet in", 5);
+            Session.Boss.SetVariable("Startet in", 5);
             Session.Boss.AddPoisonTokens(3);
             yield return CheckLayout($"{boss} {size} on the ground");
         }

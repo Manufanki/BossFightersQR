@@ -35,6 +35,11 @@ public static class RandomBoss
         boss.parts[0].name = "Kopf";
         boss.parts[0].health = random.Next(1, 20);
         boss.parts[0].form = "";
+        if (random.Next(2) == 0)
+        {
+            boss.variables.Add((BossVariableData)CreateObject(typeof(BossVariableData), random, 0));
+            boss.variables[0].name = "Zorn";
+        }
         for (int i = random.Next(0, 6); i > 0; i--)
             boss.modularTriggers.Add((BossTrigger)CreateObject(Pick(Kinds[typeof(BossTrigger)], random), random, 0));
         return boss;
@@ -71,6 +76,8 @@ public static class RandomBoss
             return random.Next(2) == 0;
         if (type == typeof(int))
             return random.Next(0, 6);
+        if (type == typeof(float))
+            return random.Next(0, 24) / 4f;
         if (type.IsEnum)
             return Pick(Enum.GetValues(type).Cast<object>().ToArray(), random);
         if (type.IsGenericType)

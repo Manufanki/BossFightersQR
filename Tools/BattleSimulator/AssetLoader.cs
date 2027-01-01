@@ -56,6 +56,8 @@ public static class AssetLoader
             return Text(node) == "1";
         if (type == typeof(int))
             return Number(Text(node));
+        if (type == typeof(float))
+            return float.TryParse(Text(node), NumberStyles.Float, CultureInfo.InvariantCulture, out float number) ? number : 0;
         if (type.IsEnum)
             return Enum.ToObject(type, Number(Text(node)));
 

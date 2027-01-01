@@ -6,6 +6,10 @@ public interface IBossEffectContext : IBossState
 {
     int Evaluate(BossEffectValue value);
 
+    // The variable will have this value once the ability happens. The following effects see it.
+    void ExpectVariable(string variable, decimal value);
+    void SetVariable(string variable, decimal value);
+
     // The affected heroes. Rolled once per mode and shared by all effects of the same trigger.
     BossTargets GetTargets(BossTargetMode mode);
 

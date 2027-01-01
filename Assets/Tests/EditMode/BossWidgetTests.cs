@@ -24,7 +24,7 @@ public class BossWidgetTests
         return new GameFixture(playerCount: 2, cards: cards, trackHeroes: true, configure: boss => EditorUtility.CopySerialized(source, boss));
     }
 
-    private static BossEffectValue Counter(string name) => new BossEffectValue { mode = BossEffectValue.Mode.Counter, name = name };
+    private static BossEffectValue Variable(string name) => new BossEffectValue { mode = BossEffectValue.Mode.Variable, name = name };
 
     [Test]
     public void LightningChargesTheStonelingAndHurtsMoreEachTime()
@@ -110,7 +110,7 @@ public class BossWidgetTests
             game.DismissMessages();
         }
         Assert.That((bar.IsVisible(state), countdown.IsVisible(state)), Is.EqualTo((false, true)));
-        Assert.That(countdown.GetValue(state), Is.EqualTo(game.Boss.GetCounter("Startet in")).And.GreaterThan(0));
+        Assert.That(countdown.GetValue(state), Is.EqualTo(game.Boss.GetVariable("Startet in")).And.GreaterThan(0));
     }
 
     [Test]
@@ -147,18 +147,19 @@ public class BossWidgetTests
     public void MistakesInDisplaysAreReported()
     {
         var boss = ScriptableObject.CreateInstance<BossData>();
+        boss.variables.Add(new BossVariableData { name = "Zorn" });
         int Count(params BossWidget[] widgets)
         {
             boss.widgets = widgets.ToList();
             return boss.FindProblems().Count;
         }
-        BossStepsWidget Steps() => new BossStepsWidget { value = Counter("Zorn") };
+        BossStepsWidget Steps() => new BossStepsWidget { value = Variable("Zorn") };
 
         Assert.That(Count(Steps(), Steps()), Is.Zero);
         Assert.That(Count(Steps(), Steps(), Steps()), Is.EqualTo(1), "Too many in one place.");
-        Assert.That(Count(new BossStepsWidget()), Is.EqualTo(1), "No counter.");
-        Assert.That(Count(new BossBarWidget { value = Counter("Zorn") }), Is.EqualTo(1), "No maximum.");
-        Assert.That(Count(new BossCountdownWidget { value = Counter("Zorn"), slot = BossWidgetSlot.BelowName }), Is.EqualTo(1), "Wrong place.");
+        Assert.That(Count(new BossStepsWidget()), Is.EqualTo(1), "No variable.");
+        Assert.That(Count(new BossBarWidget { value = Variable("Zorn") }), Is.EqualTo(1), "No maximum.");
+        Assert.That(Count(new BossCountdownWidget { value = Variable("Zorn"), slot = BossWidgetSlot.BelowName }), Is.EqualTo(1), "Wrong place.");
         Assert.That(Count(new BossPartsWidget { parts = { new BossPartEntry { part = "Kopf" } } }), Is.EqualTo(1), "No such part.");
         BossStepsWidget byChance = Steps();
         byChance.conditions.Add(new BossChanceCondition());

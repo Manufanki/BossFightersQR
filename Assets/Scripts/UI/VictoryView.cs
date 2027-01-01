@@ -104,6 +104,15 @@ public sealed class VictoryView : HudView
         if (boss == null)
             return;
 
+        // The figures belong to the usual pictures. A state with its own picture falls as a whole.
+        BossFormData form = Session.Boss.Form;
+        if (form != null && (form.fightPicture != null || form.banner != null))
+        {
+            Split("", form.fightPicture != null ? form.fightPicture : boss.fightPicture, boss.backdrop);
+            Split("-wide", form.banner != null ? form.banner : boss.banner, boss.backdrop);
+            return;
+        }
+
         Texture2D fight = boss.fightPicture != null ? boss.fightPicture : boss.backdrop;
         Split("", boss.fightFigure != null ? boss.fightFigure : fight, boss.backdrop);
         bool isSplit = boss.bannerFigure != null && boss.bannerBackdrop != null;
@@ -113,7 +122,8 @@ public sealed class VictoryView : HudView
     private void Split(string suffix, Texture2D figure, Texture2D scene)
     {
         _root.Q("fight-figure" + suffix).style.backgroundImage = new StyleBackground(figure);
-        _root.Q("fight-picture" + suffix).style.backgroundImage = new StyleBackground(scene);
+        // A picture made by the players has no scene of its own behind the boss.
+        _root.Q("fight-picture" + suffix).style.backgroundImage = new StyleBackground(scene != figure ? scene : null);
     }
 
     // Without new cards, the message about the victory is enough.

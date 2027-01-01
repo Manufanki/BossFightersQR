@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine.UIElements;
 
 // The displays of the boss in their places, see BossWidget. Below its name also its form, the hero
-// with its mark, and all parts and counters that have no display of their own.
+// with its mark, and all parts and variables that have no display of their own.
 public sealed class BossBodyView : HudView
 {
     private readonly Label _form;
@@ -24,7 +24,7 @@ public sealed class BossBodyView : HudView
         AddWidgets(root, boss.Data);
         Bind(() => boss.OnFormEntered += ShowForm, () => boss.OnFormEntered -= ShowForm);
         Bind(() => boss.OnPartsChanged += ShowChips, () => boss.OnPartsChanged -= ShowChips);
-        Bind(() => boss.OnCounterChanged += HandleCounterChanged, () => boss.OnCounterChanged -= HandleCounterChanged);
+        Bind(() => boss.OnVariableChanged += HandleVariableChanged, () => boss.OnVariableChanged -= HandleVariableChanged);
         Bind(() => boss.OnMarkedHeroChanged += ShowChips, () => boss.OnMarkedHeroChanged -= ShowChips);
         Bind(() => session.OnRoundChanged += HandleNumberChanged, () => session.OnRoundChanged -= HandleNumberChanged);
         Bind(() => session.OnCurrentPlayerChanged += HandleHeroChanged, () => session.OnCurrentPlayerChanged -= HandleHeroChanged);
@@ -70,7 +70,7 @@ public sealed class BossBodyView : HudView
         ShowChips();
     }
 
-    private void HandleCounterChanged(string counter, int before, int now) => ShowChips();
+    private void HandleVariableChanged(string variable, decimal before, decimal now) => ShowChips();
 
     private void ShowChips()
     {
@@ -97,9 +97,9 @@ public sealed class BossBodyView : HudView
             if (part.Data.weakness.TryGetShield(out ShieldType type))
                 AddIcon(chip, $"art-type-{type.ToString().ToLowerInvariant()}");
         }
-        foreach (KeyValuePair<string, int> counter in boss.Counters.Where(entry => entry.Value != 0 && BossController.IsVisibleCounter(entry.Key)
-            && !shown.Any(widget => widget.ShowsCounter(entry.Key))))
-            AddChip(counter.Key, counter.Value.ToString()).AddToClassList("boss-chip--counter");
+        foreach (KeyValuePair<string, decimal> variable in boss.Variables.Where(entry => entry.Value != 0 && boss.IsVisibleVariable(entry.Key)
+            && !shown.Any(widget => widget.ShowsVariable(entry.Key))))
+            AddChip(variable.Key, boss.Data.FindVariable(variable.Key)?.type == BossVariableType.YesNo ? string.Empty : GameText.GetNumber(variable.Value)).AddToClassList("boss-chip--counter");
         if (boss.MarkedHero != null)
             AddChip($"{boss.HeroMark}:", boss.MarkedHero.DisplayName).AddToClassList("boss-chip--counter");
     }
@@ -111,7 +111,7 @@ public sealed class BossBodyView : HudView
     {
         var chip = new VisualElement { name = "boss-chip", pickingMode = PickingMode.Ignore };
         chip.AddToClassList("boss-chip");
-        var label = new Label($"{name} {value}") { pickingMode = PickingMode.Ignore };
+        var label = new Label($"{name} {value}".TrimEnd()) { pickingMode = PickingMode.Ignore };
         label.AddToClassList("boss-chip-label");
         chip.Add(label);
         _chips.Add(chip);

@@ -117,10 +117,21 @@ public class GameManager : MonoBehaviour
 
     private void RecordVictory(FightRequest request, IReadOnlyList<CardData> cards)
     {
+        if (request.IsTrial)
+            return;
+
         var groups = new GroupStore();
         HeroGroup group = groups.Find(request.GroupId);
         if (group == null)
             return;
+
+        // Everybody can make a weak boss with a high rank, so it brings neither rank nor loot.
+        if (CustomBoss.IsCustom(request.Boss))
+        {
+            group.RecordVictory(request.Boss.name, 0, request.Difficulty);
+            groups.Save();
+            return;
+        }
 
         int oldRank = group.rank;
         group.RecordVictory(request.Boss, request.Difficulty);

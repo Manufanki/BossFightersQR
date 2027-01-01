@@ -314,6 +314,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57bd32bc3554781da676fedc843be0ba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BossFighters.Game::MenuHUD
+  fightScreen: {fileID: 9197481963319205126, guid: 9908edd7f2901804ba5818840a71a4c6, type: 3}
   library: {fileID: 11400000, guid: a8c273a81d005cc59ee5db88f7620a10, type: 2}
   cardDatabase: {fileID: 11400000, guid: f372b430d7db9ca47a7920b351733416, type: 2}
   heroCardDatabase: {fileID: 11400000, guid: c5ff8d5d865783a83467ea4f37fc7592, type: 2}

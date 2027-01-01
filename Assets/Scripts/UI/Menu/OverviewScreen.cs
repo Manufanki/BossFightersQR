@@ -10,16 +10,18 @@ public sealed class OverviewScreen : MenuScreen
     private readonly CampaignLibrary _library;
     private readonly GroupStore _groups;
     private readonly Action<CampaignData> _onOpen;
+    private readonly Action _onBossEditor;
     private readonly Label _groupStar;
     private readonly Label _groupName;
     private readonly VisualElement _list;
 
     public OverviewScreen(VisualElement root, CampaignLibrary library, GroupStore groups, Action onGroups,
-        Action<CampaignData> onOpen) : base(root, "overview-screen")
+        Action<CampaignData> onOpen, Action onBossEditor) : base(root, "overview-screen")
     {
         _library = library;
         _groups = groups;
         _onOpen = onOpen;
+        _onBossEditor = onBossEditor;
         _list = root.Q("overview-list");
         _groupStar = root.Q<Label>("overview-group-star");
         _groupName = root.Q<Label>("overview-group-name");
@@ -41,11 +43,11 @@ public sealed class OverviewScreen : MenuScreen
                 AddSection(GetTitle(category), campaigns.Select(campaign => CreateCard(campaign, group)));
         }
 
-        var bossEditor = new BannerCard("Monster-Editor", null, null) { name = "boss-editor-card" };
+        var bossEditor = new BannerCard("Monster-Editor", null, _onBossEditor) { name = "boss-editor-card" };
         bossEditor.Picture.AddToClassList("art-boss-editor");
         var campaignEditor = new BannerCard("Kampagnen-Editor", null, null) { name = "campaign-editor-card" };
         campaignEditor.Picture.AddToClassList("art-campaign-editor");
-        AddSection("Werkstatt", new[] { bossEditor.ComingSoon(), campaignEditor.ComingSoon() });
+        AddSection("Werkstatt", new[] { bossEditor, campaignEditor.ComingSoon() });
     }
 
     private BannerCard CreateCard(CampaignData campaign, HeroGroup group)

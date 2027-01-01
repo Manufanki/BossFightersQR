@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// The changing body of the boss: its form, its parts, the marks on its shields, counters, and
+// The changing body of the boss: its form, its parts, the marks on its shields, its variables, and
 // what it hides.
 public partial class BossController
 {
     private readonly List<BossPart> _parts = new List<BossPart>();
     private readonly Dictionary<ShieldType, ShieldMark> _marks = new Dictionary<ShieldType, ShieldMark>();
-    private readonly SortedDictionary<string, int> _counters = new SortedDictionary<string, int>(StringComparer.Ordinal);
+    private readonly SortedDictionary<string, decimal> _variables = new SortedDictionary<string, decimal>(StringComparer.Ordinal);
     private BossPart _guard;
 
     // Null if the values on BossData count.
     public BossFormData Form { get; private set; }
     public string FormName => Form?.name ?? string.Empty;
     public IReadOnlyList<BossPart> Parts => _parts;
-    public IReadOnlyDictionary<string, int> Counters => _counters;
+    public IReadOnlyDictionary<string, decimal> Variables => _variables;
     public BossSecret Secrets { get; private set; }
 
     // The hero who has something of the boss in front of them, e.g. a bomb, and what it is.
@@ -29,7 +29,7 @@ public partial class BossController
     public event Action<BossPart> OnPartHit;
     public event Action<BossPart> OnPartDefeated;
     public event Action<ShieldType, ShieldMark> OnShieldMarkChanged;
-    public event Action<string, int, int> OnCounterChanged;
+    public event Action<string, decimal, decimal> OnVariableChanged;
     public event Action OnSecretsChanged;
 
     private void ResetBody()
@@ -39,7 +39,9 @@ public partial class BossController
         _parts.AddRange(_data.parts.Select(part => new BossPart(part, _data.ScaleHealth(part.health, Difficulty, _players.Count))));
         _guard = null;
         _marks.Clear();
-        _counters.Clear();
+        _variables.Clear();
+        foreach (BossVariableData variable in _data.variables.Where(variable => !string.IsNullOrEmpty(variable.name)))
+            _variables[variable.name] = variable.Start;
         Secrets = BossSecret.None;
         MarkedHero = null;
         HeroMark = string.Empty;
@@ -155,21 +157,37 @@ public partial class BossController
         }
     }
 
-    // Counters
+    // Variables
 
-    // Names with an underscore are for the abilities only.
-    public static bool IsVisibleCounter(string counter) => !string.IsNullOrEmpty(counter) && counter[0] != '_';
+    public bool IsVisibleVariable(string variable) => !string.IsNullOrEmpty(variable) && _data.FindVariable(variable)?.isHidden != true;
 
-    public int GetCounter(string counter) => _counters.TryGetValue(counter ?? string.Empty, out int value) ? value : 0;
+    public decimal GetVariable(string variable) => _variables.TryGetValue(variable ?? string.Empty, out decimal value) ? value : 0;
 
-    public void SetCounter(string counter, int value)
+    // Without a definition, a variable is a whole number without limits.
+    public static decimal FitVariable(BossVariableData data, decimal value)
     {
-        int before = GetCounter(counter);
-        if (before == value || string.IsNullOrEmpty(counter))
+        value = BossNumber.Limit(value);
+        return data != null ? data.Fit(value) : Math.Floor(value);
+    }
+
+    public void SetVariable(string variable, decimal value)
+    {
+        if (string.IsNullOrEmpty(variable))
             return;
 
-        _counters[counter] = value;
-        OnCounterChanged?.Invoke(counter, before, value);
+        decimal before = GetVariable(variable);
+        decimal now = FitVariable(_data.FindVariable(variable), value);
+        if (before == now)
+            return;
+
+        _variables[variable] = now;
+        OnVariableChanged?.Invoke(variable, before, now);
+    }
+
+    private void ResetRoundVariables()
+    {
+        foreach (BossVariableData variable in _data.variables.Where(variable => variable.reset == BossVariableReset.EveryRound))
+            SetVariable(variable.name, variable.Start);
     }
 
     // The mark moves; only one hero has it at a time. Null takes it away.

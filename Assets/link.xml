@@ -1,0 +1,4 @@
+<!-- Bosses are saved and edited through the fields of their building blocks, which the compiler cannot see. -->
+<linker>
+  <assembly fullname="BossFighters.Core" preserve="all"/>
+</linker>

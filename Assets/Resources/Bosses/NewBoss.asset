@@ -38,6 +38,7 @@ MonoBehaviour:
     maxDamage: 5
     statusEffect: 1
     description: 
+  variables: []
   modularTriggers:
   - rid: 8571227123635191885
   - rid: 8571227123635191887
@@ -66,6 +67,19 @@ MonoBehaviour:
           constant: 100
           min: 0
           max: 0
+          name: 
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
+          perDifficulty: 0
+          rounding: 0
     - rid: 8571227123635191887
       type: {class: BossHealthTrigger, ns: , asm: BossFighters.Core}
       data:
@@ -83,6 +97,19 @@ MonoBehaviour:
           constant: 5
           min: 0
           max: 0
+          name: 
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
+          perDifficulty: 0
+          rounding: 0
     - rid: 8571227123635191889
       type: {class: BossShieldBrokenTrigger, ns: , asm: BossFighters.Core}
       data:
@@ -99,6 +126,19 @@ MonoBehaviour:
           constant: 0
           min: 0
           max: 0
+          name: 
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
+          perDifficulty: 0
+          rounding: 0
         hitAllPlayers: 1
     - rid: 8571227123635191891
       type: {class: BossHitReactionTrigger, ns: , asm: BossFighters.Core}
@@ -117,4 +157,17 @@ MonoBehaviour:
           constant: 3
           min: 0
           max: 0
+          name: 
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
+          perDifficulty: 0
+          rounding: 0
         hitAllPlayers: 0

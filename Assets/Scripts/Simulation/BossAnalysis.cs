@@ -52,6 +52,9 @@ public sealed class AnalysisSetup
     // The heroes of a group, or null for any groups of this size.
     public (HeroType Hero, ClassType Class)[] Party;
     public int Heroes = 2;
+
+    public AnalysisSetup With(BossData boss) =>
+        new AnalysisSetup { Boss = boss, Difficulty = Difficulty, Tactic = Tactic, Party = Party, Heroes = Heroes };
 }
 
 // Tests in a few seconds whether a boss can be defeated, for every rank a group can have. Works
@@ -114,7 +117,7 @@ public sealed class BossAnalysis
 
         RankResult rank = _ranks[_next];
         if (!IsDecided(rank))
-            rank.Add(Play(rank.Rank, _pass));
+            rank.Add(Play(_cards, _setup, rank.Rank, _pass, _seed));
         if (++_next == _ranks.Length)
         {
             _next = 0;
@@ -126,15 +129,15 @@ public sealed class BossAnalysis
     private static bool IsDecided(RankResult rank) => rank.Fights >= FirstFights && (rank.Wins == 0 || rank.Wins == rank.Fights);
 
     // Every rank meets the same luck, so a difference between two ranks comes from the cards.
-    private SimulationResult Play(int rank, int fight)
+    public static SimulationResult Play(SimulationCards cards, AnalysisSetup setup, int rank, int fight, int firstSeed)
     {
-        int seed = unchecked(_seed * 7919 + fight * 104729);
-        return new SimulatedBattle(_cards, new SimulationSetup
+        int seed = unchecked(firstSeed * 7919 + fight * 104729);
+        return new SimulatedBattle(cards, new SimulationSetup
         {
-            Boss = _setup.Boss,
-            Difficulty = _setup.Difficulty,
-            Tactic = _setup.Tactic,
-            Party = _setup.Party ?? DrawParty(_setup.Heroes, new SystemRandom(seed)),
+            Boss = setup.Boss,
+            Difficulty = setup.Difficulty,
+            Tactic = setup.Tactic,
+            Party = setup.Party ?? DrawParty(setup.Heroes, new SystemRandom(seed)),
             Rank = rank
         }, seed).Play();
     }

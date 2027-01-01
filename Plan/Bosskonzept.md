@@ -10,34 +10,34 @@ Jede Fähigkeit beantwortet vier Fragen:
 | --- | --- | --- |
 | **Wann?** | Auslöser (`BossTrigger`) | Ein Held heilt sich |
 | **Nur wenn?** | Bedingungen (`BossCondition`), alle müssen stimmen | Der Boss ist am Boden, ab Runde 3 |
-| **Was?** | Effekte (`BossEffect`), beliebig viele | Zähler steigt um 1, 2 Schaden |
+| **Was?** | Effekte (`BossEffect`), beliebig viele | Variable steigt um 1, 2 Schaden |
 | **Wer und wie viel?** | Ziel und Wert im Effekt | Held mit den meisten Leben, 1 pro Schild |
 
 Dazu kommt ein **Limit** (einmal pro Runde, pro Held und Runde, pro Kampf). Mit „Silent“ läuft eine Fähigkeit ohne Fenster.
 
-Beispiel „Steinling-Attacke“: Auslöser *Karte gespielt (Zusatzaktion)*, Effekt *Schaden*, Ziel *aktiver Held*, Wert *Zähler „Steinling“*.
+Beispiel „Steinling-Attacke“: Auslöser *Karte gespielt (Zusatzaktion)*, Effekt *Schaden*, Ziel *aktiver Held*, Wert *Variable „Steinling“*.
 
 ## Was es gibt
 
-**Auslöser:** Runde und Phase, Leben (Punkte oder Prozent, auf Wunsch sofort), harter Treffer, Schild zerstört, markierter Schild zerstört, Karte gespielt (nach Art, Schadensart und Anzahl), Held verletzt, Boss besiegt, Form gewechselt, Körperteil getroffen oder besiegt, Zähler erreicht.
+**Auslöser:** Runde und Phase, Leben (Punkte oder Prozent, auf Wunsch sofort), harter Treffer, Schild zerstört, markierter Schild zerstört, Karte gespielt (nach Art, Schadensart und Anzahl), Held verletzt, Boss besiegt, Form gewechselt, Körperteil getroffen oder besiegt, Variable steigt, sinkt oder ändert sich.
 
-**Bedingungen:** Form, Körperteil, Zahl der Körperteile, Zähler, Leben in Prozent, übrige Schilde, Runde (auch im Zyklus), Schwierigkeit, Spielerzahl, Zufall, Marke beim aktiven Helden.
+**Bedingungen:** Form, Körperteil, Zahl der Körperteile, Werte vergleichen (gleich, größer, zwischen und so weiter), Leben in Prozent, übrige Schilde, Runde (auch im Zyklus), Schwierigkeit, Spielerzahl, Zufall, Marke beim aktiven Helden.
 
 **Effekte gegen Helden:** Schaden (auch pro Handkarte, Marker oder Fluch), Marker und Flüche, Karten ablegen, entfernen, verlieren oder ziehen, Angriffe der Helden schwächen, Entscheidung, Bedrohen, Marke vor einen Helden legen.
 
-**Effekte am Boss:** Angriffe stärker oder schwächer, sofort angreifen, heilen, Leben verlieren, Gift erhöhen oder senken, Schilde und Schildmarken ändern, Form wechseln, Körperteile ändern, Verteidiger wechseln, Zähler ändern, etwas verbergen.
+**Effekte am Boss:** Angriffe stärker oder schwächer, sofort angreifen, heilen, Leben verlieren, Gift erhöhen oder senken, Schilde und Schildmarken ändern, Form wechseln, Körperteile ändern, Verteidiger wechseln, Variable ändern (plus, minus, mal, geteilt, setzen, umschalten), etwas verbergen.
 
 **Verbindende Effekte:** Zufall (eines von mehreren) und Anweisung (freier Text für alles, was am Tisch passiert).
 
 **Ziele:** alle, aktiver Held, zufälliger Held, zwei zufällige, alle anderen, meiste oder wenigste Leben, meiste Marker, Held mit der Marke, alle ohne Marke.
 
-**Werte:** feste Zahl, Zufallsbereich, Runde, Spielerzahl, Leben oder fehlende Leben des Bosses, Zähler, Leben und Zahl der Körperteile, Summe oder Zahl der Schilde, Zahl der markierten Schilde, Gift auf dem Boss. Jeder Wert lässt sich malnehmen, verschieben und an die Schwierigkeit anpassen.
+**Werte:** feste Zahl, Zufallsbereich, Runde, Spielerzahl, Leben oder fehlende Leben des Bosses, Variable, Leben und Zahl der Körperteile, Summe oder Zahl der Schilde, Zahl der markierten Schilde, Gift auf dem Boss. Zwei Werte lassen sich verrechnen, dazu kommen ein fester Zuschlag, die Anpassung an die Schwierigkeit und die Rundung.
 
 ## Der Zustand des Bosses
 
-- **Formen** haben eigene Schilde, Angriffe, Immunitäten und auf Wunsch neue Leben. Damit gehen Fliegen, Auferstehung und wechselnde Köpfe.
+- **Formen** haben eigene Schilde, Angriffe, Immunitäten, auf Wunsch neue Leben und ein eigenes Bild. Im Editor heißen sie **Zustände**. Damit gehen Fliegen, Auferstehung und wechselnde Köpfe.
 - **Körperteile** haben eigene Leben und eine Schwäche. Es gibt drei Regeln: *Shares* (Teil und Boss verlieren beide), *Blocks* (das Teil fängt alles ab) und *Guards* (nur eines verteidigt zurzeit).
-- **Zähler** merken sich eine Zahl. Beginnt der Name mit `_`, sehen die Spieler ihn nicht.
+- **Variablen** (`BossVariableData`) merken sich etwas: ganze Zahl, Kommazahl (zwei Stellen) oder Ja/Nein, mit Startwert, auf Wunsch mit Grenzen, Rücksetzen jede Runde oder unsichtbar für die Spieler. Die Wirkungen einer Fähigkeit gelten von oben nach unten: Wer zuerst zählt und dann Schaden macht, nutzt den neuen Wert.
 - **Marke vor einem Helden**, zum Beispiel eine Bombe oder eine Puppe. Immer nur ein Held hat sie.
 - **Schildregeln** legen fest, ob Schilde wachsen, schwanken und welche Zeichen sie tragen.
 - **Wut** ab einer Runde, **Leben nach Spielerzahl** und Schwierigkeit.
@@ -49,7 +49,7 @@ Ein Boss kann eigene Anzeigen in den Kampfbildschirm bringen (`BossData.widgets`
 | Art | Zeigt | Beispiel |
 | --- | --- | --- |
 | `bar` | einen Wert als Balken | Flughöhe des Ätherdrachen |
-| `steps` | einen Zähler als Stufen | Steinling des Steinriesen |
+| `steps` | einen Wert als Stufen | Steinling des Steinriesen |
 | `parts` | mehrere Körperteile mit Leben, die aktiven hervorgehoben | Köpfe des Ogers |
 | `countdown` | eine Zahl | „Hebt ab in 5 Karten“ |
 
@@ -59,11 +59,23 @@ Jede Anzeige hat Titel, Symbol, Farbe, einen Hinweis (`{zahl}` steht für einen 
 
 **Neue Art:** eine Klasse, die von `BossWidget` erbt, und eine View, die in `BossWidgetViews` eingetragen wird. Die Views brauchen nur `IBossState` und keinen Code aus dem Unity-Editor, damit ein Boss-Editor im Spiel sie als Vorschau verwenden kann. Die Kennung (`Kind`) ändert sich nie, weil gespeicherte Bosse sie enthalten.
 
+## Der Boss-Editor im Spiel
+
+Menü, „Monster-Editor“: eigene Bosse anlegen (leer, aus einer Vorlage oder zufällig) und in fünf Reitern bearbeiten. Code: `Assets/Scripts/UI/Menu/BossEditor`, Aussehen: `BossEditorStyle.uss`.
+
+- **Format** (`Boss/Format`): `BossFormat` schreibt einen Boss als JSON mit Versionsnummer und liest ihn wieder. `BossBlocks` nennt jeden Baustein mit fester Kennung, Gruppe und deutschem Satz. `BossWords` enthält alle deutschen Namen. `BossCheck` findet Fehler, `BossLinks` findet und ändert benutzte Namen.
+- **Speichern** (`Game/Bosses`): `BossStore` legt jeden Boss als Datei auf dem Gerät ab, `BossPictures` schneidet hochgeladene Bilder zu. `BossDraft` speichert von selbst und merkt sich Schritte zum Rückgängigmachen.
+- **Vorschau:** `FightPreview` zeigt den echten Kampfbildschirm in einer eigenen Textur.
+- **Zufall und Ziel:** `BossGenerator` erfindet Bosse, `BossBalancer` stellt die Leben mit Probekämpfen ein.
+- Eigene Bosse bringen weder Rang noch Beute. Online gibt es sie noch nicht, weil die anderen Geräte sie nicht kennen.
+
+Die Eingaben entstehen aus den Feldern der Klassen. Ein neuer Baustein braucht nur eine Zeile in `BossBlocks` und Namen in `BossWords`; ein Test meldet, was fehlt.
+
 ## Eine neue Idee einbauen
 
 **Ohne Code:** `BossData` öffnen, Fähigkeit hinzufügen, Bausteine wählen. Der Inspector meldet fehlende Namen und leere Einträge.
 
-**Mit Code**, wenn ein Baustein fehlt. Es ist immer genau eine neue Klasse. Sie erscheint von selbst im Inspector:
+**Mit Code**, wenn ein Baustein fehlt. Es ist immer eine neue Klasse und eine Zeile in `BossBlocks`. Im Inspector erscheint sie von selbst:
 
 ```csharp
 // Der Boss verdoppelt sein Gift und gibt es den Helden.

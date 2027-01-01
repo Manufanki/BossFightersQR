@@ -79,6 +79,15 @@ MonoBehaviour:
   forms: []
   startForm: 
   parts: []
+  variables:
+  - name: Steinling
+    type: 0
+    start: 0
+    hasLimits: 1
+    min: 0
+    max: 99
+    reset: 0
+    isHidden: 0
   modularTriggers:
   - rid: 1002
   - rid: 1003
@@ -153,9 +162,9 @@ MonoBehaviour:
         - rid: 1015
         mark: 7
     - rid: 1009
-      type: {class: BossCounterEffect, ns: , asm: BossFighters.Core}
+      type: {class: BossVariableEffect, ns: , asm: BossFighters.Core}
       data:
-        counter: Steinling
+        variable: Steinling
         change: 0
         amount:
           mode: 0
@@ -163,9 +172,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1010
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -178,9 +196,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: Steinling
-          multiplier: 0
-          bonus: 1
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
+          bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 0
     - rid: 1011
       type: {class: BossShieldCondition, ns: , asm: BossFighters.Core}
@@ -198,9 +225,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         mark: 0
     - rid: 1015
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
@@ -214,9 +250,18 @@ MonoBehaviour:
           min: 0
           max: 0
           name: 
-          multiplier: 0
+          mark: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 0
     - rid: 1004
       type: {class: BossRoundTrigger, ns: , asm: BossFighters.Core}
@@ -258,11 +303,19 @@ MonoBehaviour:
           constant: 0
           min: 0
           max: 0
-          name:
+          name: 
           mark: 7
-          multiplier: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1013
       type: {class: BossDamagePlayersEffect, ns: , asm: BossFighters.Core}
       data:
@@ -274,11 +327,19 @@ MonoBehaviour:
           constant: 2
           min: 0
           max: 0
-          name:
+          name: 
           mark: 0
-          multiplier: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         per: 4
     - rid: 1018
       type: {class: BossReducePoisonEffect, ns: , asm: BossFighters.Core}
@@ -288,11 +349,19 @@ MonoBehaviour:
           constant: 1
           min: 0
           max: 0
-          name:
+          name: 
           mark: 0
-          multiplier: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
     - rid: 1019
       type: {class: BossStepsWidget, ns: , asm: BossFighters.Core}
       data:
@@ -308,9 +377,17 @@ MonoBehaviour:
           max: 0
           name: "Steinling"
           mark: 0
-          multiplier: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 1
           perDifficulty: 0
+          rounding: 0
         conditions: []
         value:
           mode: 6
@@ -319,7 +396,15 @@ MonoBehaviour:
           max: 0
           name: "Steinling"
           mark: 0
-          multiplier: 0
+          operation: 0
+          second:
+            mode: 0
+            constant: 0
+            min: 0
+            max: 0
+            name: 
+            mark: 0
           bonus: 0
           perDifficulty: 0
+          rounding: 0
         steps: 10

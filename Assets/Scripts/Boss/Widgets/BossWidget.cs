@@ -37,22 +37,22 @@ public abstract class BossWidget
     public bool IsVisible(IBossState state) => conditions.All(condition => condition == null || condition.IsMet(state));
 
     public string GetHint(IBossState state) =>
-        string.IsNullOrEmpty(hint) ? string.Empty : hint.Replace("{zahl}", hintValue.Evaluate(state).ToString());
+        string.IsNullOrEmpty(hint) ? string.Empty : hint.Replace("{zahl}", GameText.GetNumber(hintValue.Calculate(state)));
 
     // What the players can already read here, so it is not listed a second time.
-    public virtual bool ShowsCounter(string counter) => false;
+    public virtual bool ShowsVariable(string variable) => false;
     public virtual bool ShowsPart(string part) => false;
 
     public virtual void Check(BossNames names)
     {
         if (!Slots.Contains(slot))
-            names.Report(names.Owner, $"Die Anzeige passt nicht an den Platz „{slot}“.");
+            names.Report(names.Owner, $"Die Anzeige passt nicht an den Platz „{BossWords.GetName(slot)}“.");
         CheckValue(names, hintValue);
         foreach (BossCondition condition in conditions)
         {
             if (condition == null)
                 names.Report(names.Owner, "Eine Bedingung der Anzeige fehlt.");
-            else if (condition is BossChanceCondition)
+            else if (condition.IsRandom)
                 names.Report(names.Owner, "Eine Anzeige kann nicht vom Zufall abhängen.");
             condition?.Check(names);
         }
@@ -70,11 +70,11 @@ public abstract class BossWidget
 [Serializable]
 public abstract class BossValueWidget : BossWidget
 {
-    public BossEffectValue value = new BossEffectValue { mode = BossEffectValue.Mode.Counter };
+    public BossEffectValue value = new BossEffectValue { mode = BossEffectValue.Mode.Variable };
 
     public int GetValue(IBossState state) => Math.Max(0, value.Evaluate(state));
 
-    public override bool ShowsCounter(string counter) => value.mode == BossEffectValue.Mode.Counter && value.name == counter;
+    public override bool ShowsVariable(string variable) => value.mode == BossEffectValue.Mode.Variable && value.name == variable;
     public override bool ShowsPart(string part) => value.mode == BossEffectValue.Mode.PartHealth && value.name == part;
 
     public override void Check(BossNames names)

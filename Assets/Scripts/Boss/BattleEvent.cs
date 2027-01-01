@@ -69,15 +69,15 @@ public sealed class PartDefeatedEvent : BattleEvent
     public PartDefeatedEvent(string part) => Part = part;
 }
 
-public sealed class CounterChangedEvent : BattleEvent
+public sealed class VariableChangedEvent : BattleEvent
 {
-    public string Counter { get; }
-    public int Before { get; }
-    public int Now { get; }
+    public string Variable { get; }
+    public decimal Before { get; }
+    public decimal Now { get; }
 
-    public CounterChangedEvent(string counter, int before, int now)
+    public VariableChangedEvent(string variable, decimal before, decimal now)
     {
-        Counter = counter;
+        Variable = variable;
         Before = before;
         Now = now;
     }
