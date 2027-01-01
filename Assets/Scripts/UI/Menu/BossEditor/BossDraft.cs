@@ -84,7 +84,7 @@ public sealed class BossDraft : IDisposable
             return;
 
         to.Add(_saved);
-        Boss.Read(from[from.Count - 1]);
+        Boss.ReadEarlier(from[from.Count - 1]);
         from.RemoveAt(from.Count - 1);
         Keep();
         _pictures.Apply(Boss);

@@ -11,17 +11,19 @@ public sealed class OverviewScreen : MenuScreen
     private readonly GroupStore _groups;
     private readonly Action<CampaignData> _onOpen;
     private readonly Action _onBossEditor;
+    private readonly Action _onCommunity;
     private readonly Label _groupStar;
     private readonly Label _groupName;
     private readonly VisualElement _list;
 
     public OverviewScreen(VisualElement root, CampaignLibrary library, GroupStore groups, Action onGroups,
-        Action<CampaignData> onOpen, Action onBossEditor) : base(root, "overview-screen")
+        Action<CampaignData> onOpen, Action onBossEditor, Action onCommunity) : base(root, "overview-screen")
     {
         _library = library;
         _groups = groups;
         _onOpen = onOpen;
         _onBossEditor = onBossEditor;
+        _onCommunity = onCommunity;
         _list = root.Q("overview-list");
         _groupStar = root.Q<Label>("overview-group-star");
         _groupName = root.Q<Label>("overview-group-name");
@@ -42,6 +44,10 @@ public sealed class OverviewScreen : MenuScreen
             if (campaigns.Length > 0)
                 AddSection(GetTitle(category), campaigns.Select(campaign => CreateCard(campaign, group)));
         }
+
+        var community = new BannerCard("Alle Bosse", null, _onCommunity) { name = "community-entry-card" };
+        community.Picture.AddToClassList("art-community");
+        AddSection("Von Spielern gebaut", new[] { community });
 
         var bossEditor = new BannerCard("Monster-Editor", null, _onBossEditor) { name = "boss-editor-card" };
         bossEditor.Picture.AddToClassList("art-boss-editor");

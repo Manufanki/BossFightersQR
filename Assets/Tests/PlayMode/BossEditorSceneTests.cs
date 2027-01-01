@@ -8,8 +8,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
-// Builds bosses in the real menu scene.
-public class BossEditorSceneTests
+// Builds bosses in the real menu scene. Uploading them is in CommunityTests.cs.
+public partial class BossEditorSceneTests
 {
     private static string Folder => Path.Combine(Application.persistentDataPath, "Bosses");
     private static string SavedFolder => Folder + ".saved-by-test";
@@ -303,9 +303,10 @@ public class BossEditorSceneTests
             yield return null;
     }
 
+    // Unity itself sometimes stands still for ten seconds when it has no connection to its server.
     private IEnumerator WaitUntilSaved()
     {
-        for (float end = Time.realtimeSinceStartup + 10; _root.Q<Label>("editor-saved").text != "Gespeichert" && Time.realtimeSinceStartup < end;)
+        for (float end = Time.realtimeSinceStartup + 30; _root.Q<Label>("editor-saved").text != "Gespeichert" && Time.realtimeSinceStartup < end;)
             yield return null;
     }
 

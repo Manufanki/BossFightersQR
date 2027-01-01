@@ -10,14 +10,16 @@ public sealed class BossPictures : IDisposable
     public static readonly Vector2Int Upright = new Vector2Int(800, 1600);
     public static readonly Vector2Int Wide = new Vector2Int(1000, 400);
 
-    private readonly BossStore _store;
+    private readonly Func<string, byte[]> _readPicture;
     private readonly Func<string, BossData> _findTemplate;
     private readonly Dictionary<string, Texture2D> _originals = new Dictionary<string, Texture2D>();
     private readonly Dictionary<string, Texture2D> _cuts = new Dictionary<string, Texture2D>();
 
-    public BossPictures(BossStore store, Func<string, BossData> findTemplate)
+    public BossPictures(BossStore store, Func<string, BossData> findTemplate) : this(store.ReadPicture, findTemplate) { }
+
+    public BossPictures(Func<string, byte[]> readPicture, Func<string, BossData> findTemplate)
     {
-        _store = store;
+        _readPicture = readPicture;
         _findTemplate = findTemplate;
     }
 
@@ -71,7 +73,7 @@ public sealed class BossPictures : IDisposable
         return _cuts[key] = Cut(original, cut, size);
     }
 
-    public static Texture2D Cut(Texture2D original, PictureCut cut, Vector2Int size)
+    public static Texture2D Cut(Texture2D original, PictureCut cut, Vector2Int size, bool isReadable = false)
     {
         Rect part = GetPart(new Vector2(original.width, original.height), cut, (float)size.x / size.y);
         RenderTexture target = RenderTexture.GetTemporary(size.x, size.y, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -80,7 +82,7 @@ public sealed class BossPictures : IDisposable
         RenderTexture.active = target;
         var result = new Texture2D(size.x, size.y, TextureFormat.RGB24, false) { hideFlags = HideFlags.DontUnloadUnusedAsset };
         result.ReadPixels(new Rect(0, 0, size.x, size.y), 0, 0);
-        result.Apply(false, true);
+        result.Apply(false, !isReadable);
         RenderTexture.active = before;
         RenderTexture.ReleaseTemporary(target);
         return result;
@@ -100,7 +102,7 @@ public sealed class BossPictures : IDisposable
     {
         if (_originals.TryGetValue(file, out Texture2D known) && known != null)
             return known;
-        byte[] bytes = _store.ReadPicture(file);
+        byte[] bytes = _readPicture(file);
         Texture2D texture = Decode(bytes);
         if (texture != null)
             _originals[file] = texture;
@@ -125,5 +127,14 @@ public sealed class BossPictures : IDisposable
         foreach (Texture2D texture in _originals.Values)
             UnityEngine.Object.Destroy(texture);
         _originals.Clear();
+    }
+
+    // For bosses nobody looks at any longer.
+    public void DisposeAll()
+    {
+        Dispose();
+        foreach (Texture2D texture in _cuts.Values)
+            UnityEngine.Object.Destroy(texture);
+        _cuts.Clear();
     }
 }

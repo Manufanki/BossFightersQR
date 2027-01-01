@@ -6,7 +6,7 @@ Die Lobbys liegen in einer Postgres-Datenbank. Der Server speichert nur eine Lis
 
 1. Auf [supabase.com](https://supabase.com) ein Projekt anlegen, Region Europa.
 2. Im SQL Editor den Inhalt von `lobby.sql` einfügen und ausführen.
-3. Die Projekt-URL und den öffentlichen Schlüssel (publishable key) in `Assets/Scripts/Game/OnlineServer.cs` bei `Url` und `PublicKey` eintragen. Den geheimen Schlüssel (secret key) niemals ins Projekt schreiben.
+3. Die Projekt-URL und den öffentlichen Schlüssel (publishable key) in `Assets/Scripts/Game/Community/SupabaseProject.cs` bei `Url` und `PublicKey` eintragen. Den geheimen Schlüssel (secret key) niemals ins Projekt schreiben.
 
 Der öffentliche Schlüssel darf im Spiel stehen: Die Tabellen sind gesperrt, erreichbar sind nur `lobby_create`, `lobby_send` und `lobby_read`.
 

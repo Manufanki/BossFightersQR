@@ -230,7 +230,14 @@
 /* Own bosses */
 .my-boss { align-items: stretch; margin-bottom: 10px; }
 .my-boss-buttons { flex-direction: row; justify-content: center; margin-top: -2px; }
-.my-boss-buttons .ed-button { margin: 0 4px; }
+.my-boss-buttons .ed-button { margin: 0 3px; padding: 0 10px; }
+.my-boss-state { margin-top: 2px; font-size: 16px; color: rgb(222, 218, 210); -unity-text-align: middle-center; white-space: normal; }
+.account-row { flex-shrink: 0; flex-direction: row; justify-content: center; align-items: center; margin-top: 6px; }
+.account-text { margin: 0 10px 0 0; font-size: 17px; color: rgb(222, 218, 210); }
+
+/* The bosses of all players */
+.community-search { flex-grow: 0; flex-shrink: 0; align-self: center; width: 440px; max-width: 90%; margin-bottom: 8px; }
+.community-more { align-self: center; width: 300px; margin-bottom: 16px; }
 
 /* Upright phones */
 .portrait .ed-trial { width: 48px; }

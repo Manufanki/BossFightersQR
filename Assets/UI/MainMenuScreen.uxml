@@ -228,7 +228,26 @@
             <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
                 <ui:VisualElement name="my-bosses-list" class="banner-row"/>
             </ui:ScrollView>
+            <ui:VisualElement name="account-row" class="account-row">
+                <ui:Label name="account-text" class="account-text"/>
+                <ui:Button name="account-button" class="ed-button"/>
+            </ui:VisualElement>
             <ui:Button name="new-boss-button" text="Neuer Boss" class="group-text-button new-group-button"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="community-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="community-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label text="Alle Bosse" class="screen-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="header-spacer"/>
+            </ui:VisualElement>
+            <ui:TextField name="community-search" class="ed-input community-search"/>
+            <ui:Label name="community-hint" class="group-hint"/>
+            <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="community-list" class="banner-row"/>
+                <ui:Button name="community-more-button" text="Weitere Bosse" class="ed-wide-button community-more"/>
+            </ui:ScrollView>
         </ui:VisualElement>
         <ui:VisualElement name="boss-editor-screen" class="screen ed-screen" style="display: none;">
             <ui:VisualElement class="ed-header">

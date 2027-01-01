@@ -55,6 +55,24 @@ public sealed class BossStore
         return boss;
     }
 
+    // A boss from the server with its pictures. Without an id it becomes a new boss.
+    public CustomBoss Add(CustomBoss loaded, Func<string, byte[]> readPicture, string id = null)
+    {
+        var boss = new CustomBoss(id ?? Guid.NewGuid().ToString("N"), BossFormat.Read(BossFormat.Write(loaded.Data)));
+        foreach (BossPicture picture in loaded.Pictures)
+        {
+            string file = picture.file.Length > 0 ? AddPicture(boss, readPicture(picture.file)) : string.Empty;
+            boss.Pictures.Add(picture.WithFile(file));
+            if (id != null && file.Length > 0)
+                boss.Online.files.Add(new OnlineFile { here = file, there = picture.file });
+        }
+        _bosses.Add(boss);
+        Save(boss);
+        if (id != null)
+            SaveOnline(boss, boss.Changed, boss.Online.files);
+        return boss;
+    }
+
     public CustomBoss Copy(CustomBoss boss)
     {
         BossData data = BossFormat.Read(BossFormat.Write(boss.Data));
@@ -70,6 +88,21 @@ public sealed class BossStore
     public void Save(CustomBoss boss)
     {
         boss.MarkChanged();
+        Write(boss);
+    }
+
+    // Remembers what the server has now, or that it has nothing any more.
+    public void SaveOnline(CustomBoss boss, string changed, List<OnlineFile> files)
+    {
+        boss.Online.changed = changed;
+        boss.Online.files = files;
+        // The boss may have been deleted while it was on its way.
+        if (_bosses.Contains(boss))
+            Write(boss);
+    }
+
+    private void Write(CustomBoss boss)
+    {
         File.WriteAllText(GetPath(boss.Id + Ending), boss.Write());
         ImagePicker.KeepFiles();
     }
