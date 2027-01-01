@@ -274,6 +274,9 @@ public class MenuSceneTests
         Assert.That(boss.rank, Is.EqualTo(4));
         Assert.That(boss.fightPicture, Is.Not.Null);
         Assert.That(_root.Q<Label>("boss-info-name").text, Is.EqualTo(boss.bossName));
+        Assert.That(IsVisible("legend-panel"), Is.False, "No text covers the new monster.");
+        yield return Click("legend-ribbon");
+        Assert.That(IsVisible("legend-panel"), Is.True);
 
         yield return Click("start-fight-button");
         yield return WaitForScene(GameScenes.Fight);

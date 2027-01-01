@@ -797,6 +797,11 @@
     padding: 0 40px;
 }
 
+/* Leaves the view free for a monster behind it. */
+.chapters--closed {
+    justify-content: flex-end;
+}
+
 .ribbon {
     height: 42px;
     flex-shrink: 0;
