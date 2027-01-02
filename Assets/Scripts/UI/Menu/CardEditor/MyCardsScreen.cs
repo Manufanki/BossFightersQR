@@ -171,7 +171,7 @@ public sealed class MyCardsScreen : MenuScreen
     private void OpenNew() => _sheet.Pick(Texts.Get("Neue Karte"), new List<EditorChoice>
     {
         new EditorChoice { Text = Texts.Get("Leer anfangen"), Detail = Texts.Get("Ein einfacher Angriff. Alles andere baust du selbst."), Art = "art-effect-special", OnChosen = () => _onEdit(_setup.Store.Add(CreateEmpty())) },
-        new EditorChoice { Text = Texts.Get("Neuer Gegenstand"), Detail = Texts.Get("Liegt wie der Rucksack neben den Handkarten und lässt sich immer wieder benutzen."), Art = "art-gem", OnChosen = () => _onEdit(_setup.Store.Add(CreateEmptyItem())) },
+        new EditorChoice { Text = Texts.Get("Neuer Gegenstand"), Detail = Texts.Get("Liegt im Kampf wie der Rucksack im Reiter „Gegenstände“ und lässt sich immer wieder benutzen."), Art = "art-gem", OnChosen = () => _onEdit(_setup.Store.Add(CreateEmptyItem())) },
         new EditorChoice { Text = Texts.Get("Karte als Vorlage"), Detail = Texts.Get("Eine Kopie einer bisherigen Karte, die du umbauen kannst."), Art = "art-icon-copy", OnChosen = OpenTemplates },
         new EditorChoice { Text = Texts.Get("Zufällige Karte"), Detail = Texts.Get("Das Spiel denkt sich eine Karte aus. Du wählst nur die Sterne."), Art = "art-effect-repeat", OnChosen = OpenRandom },
         new EditorChoice { Text = Texts.Get("Zufälliger Gegenstand"), Detail = Texts.Get("Das Spiel denkt sich einen Gegenstand aus."), Art = "art-effect-repeat", OnChosen = InventItem }

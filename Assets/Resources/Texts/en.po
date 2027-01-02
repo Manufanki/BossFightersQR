@@ -4598,8 +4598,8 @@ msgid "Wer darf ihn benutzen?"
 msgstr "Who may use it?"
 
 #: CardEditorScreen.cs
-msgid "Gegenstände liegen offen neben den Handkarten. Ihr nehmt sie im Schnellen Spiel mit oder legt in eurer Kampagne fest, ab wann es sie gibt."
-msgstr "Items lie open beside the hand cards. Take them along to the quick game, or decide in your campaign when the heroes get them."
+msgid "Gegenstände liegen im Kampf in einem eigenen Reiter. Ihr nehmt sie im Schnellen Spiel mit oder legt in eurer Kampagne fest, ab wann es sie gibt."
+msgstr "In the fight, items have their own tab. Take them along to the quick game, or decide in your campaign when the heroes get them."
 
 #: CardEditorScreen.cs
 msgid "Nur {0}"
@@ -4742,8 +4742,8 @@ msgid "Neuer Gegenstand"
 msgstr "New item"
 
 #: MyCardsScreen.cs
-msgid "Liegt wie der Rucksack neben den Handkarten und lässt sich immer wieder benutzen."
-msgstr "Lies beside the hand cards like the backpack and can be used again and again."
+msgid "Liegt im Kampf wie der Rucksack im Reiter „Gegenstände“ und lässt sich immer wieder benutzen."
+msgstr "Lies in the “Items” tab like the backpack and can be used again and again."
 
 #: MyCardsScreen.cs
 msgid "Karte als Vorlage"

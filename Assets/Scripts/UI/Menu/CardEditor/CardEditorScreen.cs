@@ -119,7 +119,7 @@ public sealed class CardEditorScreen : MenuScreen
         {
             Text = GetHeroName(hero), IsChosen = hero == Card.heroType, OnChosen = () => Change(() => Card.heroType = hero, true)
         }).ToList()));
-        EditorParts.Text(panel, "ed-hint", Texts.Get("Gegenstände liegen offen neben den Handkarten. Ihr nehmt sie im Schnellen Spiel mit oder legt in eurer Kampagne fest, ab wann es sie gibt."));
+        EditorParts.Text(panel, "ed-hint", Texts.Get("Gegenstände liegen im Kampf in einem eigenen Reiter. Ihr nehmt sie im Schnellen Spiel mit oder legt in eurer Kampagne fest, ab wann es sie gibt."));
     }
 
     private static string GetHeroName(HeroType hero) => hero == HeroType.All ? Texts.Get("Alle Helden") : Texts.Format($"Nur {GameText.GetName(hero)}");
