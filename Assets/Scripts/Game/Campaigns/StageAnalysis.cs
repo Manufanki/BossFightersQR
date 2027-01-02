@@ -18,6 +18,7 @@ public sealed class StageAnalysis
     private readonly int _rank;
     private readonly int _cardsPerHero;
     private readonly List<CardData[]> _chests;
+    private readonly List<CardData> _items;
     private int _wins;
     private int _rounds;
 
@@ -34,6 +35,7 @@ public sealed class StageAnalysis
         _rank = content.GetRank(stage);
         _cardsPerHero = content.Plan.cardsPerHero;
         _chests = content.Plan.stages.Take(stage).Select(before => content.GetLoot(before).Where(card => !card.isItem && CardCheck.Run(card).Count == 0).ToArray()).ToList();
+        _items = content.GetItems(content.Plan.stages.Take(stage), _rank).Where(card => CardCheck.Run(card).Count == 0).ToList();
     }
 
     public void Run(float seconds)
@@ -48,7 +50,7 @@ public sealed class StageAnalysis
         int seed = unchecked(7919 + Fights * 104729);
         var random = new SystemRandom(seed);
         (HeroType, ClassType)[] party = Draw(Heroes, 2, random).Zip(Draw(Classes, 2, random), (hero, heroClass) => (hero, heroClass)).ToArray();
-        var battle = new SimulatedBattle(_cards, new SimulationSetup { Boss = _boss, Difficulty = Difficulty.Advanced, Party = party, Rank = _rank, Loot = DrawLoot(party.Length, random) }, seed);
+        var battle = new SimulatedBattle(_cards, new SimulationSetup { Boss = _boss, Difficulty = Difficulty.Advanced, Party = party, Rank = _rank, Loot = DrawLoot(party.Length, random), Items = _items }, seed);
         SimulationResult result = battle.Play();
         _wins += result.IsVictory ? 1 : 0;
         _rounds += result.Rounds;

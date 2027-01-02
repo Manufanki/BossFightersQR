@@ -31,10 +31,10 @@ public sealed class VirtualTable : ICardTable
     public bool LetsPlayersChoose => true;
     public bool MovesCardsOf(Player player) => player != null && _byPlayer.ContainsKey(player);
 
-    // One deck per player, null for a hero with printed cards. The group owns the items of its rank and
-    // those it has found.
+    // One deck per player, null for a hero with printed cards. Without a choice of items the group owns
+    // those of its rank.
     public VirtualTable(IReadOnlyList<Player> players, IReadOnlyList<IReadOnlyList<CardData>> decks, IReadOnlyCollection<CardData> cards, int rank, IRandom random,
-        IEnumerable<CardData> foundItems = null)
+        IEnumerable<CardData> items = null)
     {
         _random = random;
         Seats = players.Zip(decks, (player, deck) => (player, deck)).Where(seat => seat.deck != null).Select(seat =>
@@ -45,10 +45,14 @@ public sealed class VirtualTable : ICardTable
             return piles;
         }).ToList();
         _byPlayer = Seats.ToDictionary(piles => piles.Player);
-        Items = cards.Where(card => card != null && card.isItem && card.fromRank <= rank).Union(foundItems ?? Enumerable.Empty<CardData>()).OrderBy(card => card.fromRank).ThenBy(card => card.cardName, StringComparer.Ordinal).ToList();
+        Items = Sort(items ?? GetItemsOfRank(cards, rank));
         _usesLeft = Items.Where(item => item.usesPerHero > 0).ToDictionary(item => item, item => item.usesPerHero * Seats.Count);
         _slime = cards.FirstOrDefault(card => card != null && HasRule(card, SpecialRule.RecoverLostCards));
     }
+
+    public static IEnumerable<CardData> GetItemsOfRank(IEnumerable<CardData> cards, int rank) => cards.Where(card => card != null && card.isItem && card.fromRank <= rank);
+
+    public static List<CardData> Sort(IEnumerable<CardData> items) => items.OrderBy(card => card.fromRank).ThenBy(card => card.cardName, StringComparer.Ordinal).ToList();
 
     // The hand limit depends on tokens, so the first cards are drawn when the fight starts.
     internal void Begin(GameSession session)

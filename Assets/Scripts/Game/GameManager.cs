@@ -52,10 +52,12 @@ public class GameManager : MonoBehaviour
         ? new LocalFightControl(Session)
         : new OnlineFight(Lobby, FightRequest.Current.OnlineFight, Session);
 
-    private VirtualTable CreateTable(FightRequest request, IReadOnlyList<CardData> cards, IRandom random)
+    private VirtualTable CreateTable(FightRequest request, IReadOnlyList<CardData> cards, IReadOnlyList<CardData> items, IRandom random)
     {
         CardData test = request.TestCard;
-        var table = new VirtualTable(players, request.Decks, test != null && test.isItem ? cards.Append(test).ToList() : cards, request.Rank, random, request.Run?.Items);
+        if (test != null && test.isItem)
+            items = (items ?? VirtualTable.GetItemsOfRank(cards, request.Rank)).Append(test).ToList();
+        var table = new VirtualTable(players, request.Decks, cards, request.Rank, random, items);
         if (test != null && !test.isItem)
             table.PutInHand(table.Seats[0].Player, test);
         return table;
@@ -84,20 +86,28 @@ public class GameManager : MonoBehaviour
             player.SetMaxHealth(Settings.GetStartHealth(player.PlayerNumber));
 
         IReadOnlyList<CardData> cards = request?.Run != null ? request.Run.AllCards : cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
+        IReadOnlyList<CardData> items = request?.Run?.Items ?? request?.Items;
+        // If somebody has chosen them, the others stay in the box.
+        bool isChoice = request?.Items != null || request?.Run?.Plan.choosesItems == true;
+        if (items != null)
+            cards = cards.Union(items).ToList();
         // Virtual cards need no printed ones, so it does not matter which the players own.
         CardCollection collection = UsesVirtualCards ? null : new CardCollection();
+        IReadOnlyList<CardData> playable = collection?.GetPlayable(cards) ?? cards;
+        List<CardData> locked = playable.Where(card => isChoice && card != null && card.isItem).Except(items ?? new List<CardData>()).ToList();
         var random = new SystemRandom();
         var session = new GameSession(new GameSetup
         {
             Boss = bossData,
             Difficulty = request?.Difficulty ?? Difficulty.Advanced,
             Players = players,
-            Cards = collection?.GetPlayable(cards) ?? cards,
+            Cards = playable.Except(locked).ToList(),
+            LockedItems = locked,
             MissingCards = collection?.GetMissing(cards) ?? new List<CardData>(),
             Curses = referenceCards != null ? referenceCards.Curses : new List<CurseCardData>(),
             ActionsPerPlayer = actionsPerPlayer,
             TrackHeroes = TracksHeroes,
-            CardTable = UsesVirtualCards ? CreateTable(request, cards, random) : null,
+            CardTable = UsesVirtualCards ? CreateTable(request, cards, items, random) : null,
             Random = random,
             OnlyNecessaryMessages = Settings.OnlyNecessaryMessages,
             PhaseInstructions = phaseInstructions

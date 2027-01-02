@@ -112,11 +112,15 @@
         </ui:VisualElement>
         <ui:VisualElement name="hand-panel" class="hand-panel" style="display: none;">
             <ui:VisualElement class="hand-header">
-                <ui:Label name="hand-title" class="hand-title"/>
+                <ui:VisualElement class="hand-tabs">
+                    <ui:Button name="hand-tab" text="Handkarten" class="hand-tab"/>
+                    <ui:Button name="items-tab" text="Gegenstände" class="hand-tab"/>
+                </ui:VisualElement>
                 <ui:Button name="hand-minimize-button" text="Minimieren" class="hand-minimize-button"/>
             </ui:VisualElement>
+            <ui:Label name="hand-title" class="hand-title"/>
             <ui:VisualElement class="hand-body">
-                <ui:VisualElement class="hand-piles">
+                <ui:VisualElement name="hand-piles" class="hand-piles">
                     <ui:Button name="draw-pile" class="draw-pile art-card-back">
                         <ui:Label name="draw-pile-count" text="0" picking-mode="Ignore" class="draw-pile-count"/>
                     </ui:Button>

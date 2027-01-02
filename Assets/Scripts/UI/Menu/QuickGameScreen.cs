@@ -1,8 +1,9 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-// The quick game: the players only choose a rank, the game invents a monster for it.
+// The quick game: the players choose a rank and their items, the game invents a monster.
 public sealed class QuickGameScreen : MenuScreen
 {
     private const float SecondsPerFrame = 0.02f;
@@ -11,9 +12,11 @@ public sealed class QuickGameScreen : MenuScreen
     private readonly Func<SimulationCards> _getCards;
     private readonly Func<int> _getGroupRank;
     private readonly Func<string, BossData> _findStandardBoss;
+    private readonly QuickItems _items;
     private readonly Action _onReady;
     private readonly VisualElement _ranks;
     private readonly Label _hint;
+    private readonly VisualElement _itemTiles;
     private readonly VisualElement _last;
     private readonly VisualElement _lastMonster;
     private readonly Button _start;
@@ -22,15 +25,17 @@ public sealed class QuickGameScreen : MenuScreen
     private BossInvention _invention;
     private IVisualElementScheduledItem _work;
 
-    public QuickGameScreen(VisualElement root, Func<SimulationCards> getCards, Func<int> getGroupRank, Func<string, BossData> findStandardBoss,
+    public QuickGameScreen(VisualElement root, Func<SimulationCards> getCards, Func<int> getGroupRank, Func<string, BossData> findStandardBoss, QuickItems items,
         Action onBack, Action onReady) : base(root, "quick-game-screen")
     {
         _getCards = getCards;
         _getGroupRank = getGroupRank;
         _findStandardBoss = findStandardBoss;
+        _items = items;
         _onReady = onReady;
         _ranks = root.Q("quick-ranks");
         _hint = root.Q<Label>("quick-hint");
+        _itemTiles = root.Q("quick-items");
         _last = root.Q("quick-last");
         _lastMonster = root.Q("quick-last-monster");
         _start = root.Q<Button>("quick-game-start-button");
@@ -58,7 +63,21 @@ public sealed class QuickGameScreen : MenuScreen
         _lastMonster.Clear();
         if (last != null)
             _lastMonster.Add(new BannerCard(last.bossName, last.banner, _onReady) { name = "quick-last-card" }.WithStar(last.rank));
+        ShowItems();
         Choose(last != null ? last.rank : Mathf.Clamp(_getGroupRank() + 1, 1, HeroGroup.MaxRank));
+    }
+
+    private void ShowItems()
+    {
+        _itemTiles.Clear();
+        List<CardData> chosen = _items.GetChosen(_getGroupRank());
+        foreach (CardData item in _items.GetAll())
+        {
+            CardView tile = null;
+            tile = new CardView(item, () => tile.SetSelected(_items.Toggle(item, _getGroupRank()))) { name = "quick-item" };
+            tile.SetSelected(chosen.Contains(item));
+            _itemTiles.Add(tile);
+        }
     }
 
     // Leaving the screen ends the search.
@@ -111,6 +130,7 @@ public sealed class QuickGameScreen : MenuScreen
     {
         _start.SetEnabled(!isBusy);
         _ranks.SetEnabled(!isBusy);
+        _itemTiles.SetEnabled(!isBusy);
         _lastMonster.SetEnabled(!isBusy);
     }
 }

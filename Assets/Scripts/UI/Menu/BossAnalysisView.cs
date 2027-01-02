@@ -15,6 +15,7 @@ public sealed class BossAnalysisView : UiView
     private readonly Func<SimulationCards> _getCards;
     private readonly Func<IReadOnlyList<PartyMember>> _getMembers;
     private readonly Func<int?> _getRank;
+    private readonly Func<BossData, IReadOnlyCollection<CardData>> _getItems;
     private readonly Label _summary;
     private readonly ChanceTable _table = new ChanceTable();
     private IVisualElementScheduledItem _work;
@@ -22,11 +23,13 @@ public sealed class BossAnalysisView : UiView
     private BossData _boss;
     private string _group;
 
-    public BossAnalysisView(VisualElement root, Func<SimulationCards> getCards, Func<IReadOnlyList<PartyMember>> getMembers, Func<int?> getRank)
+    public BossAnalysisView(VisualElement root, Func<SimulationCards> getCards, Func<IReadOnlyList<PartyMember>> getMembers, Func<int?> getRank,
+        Func<BossData, IReadOnlyCollection<CardData>> getItems)
     {
         _getCards = getCards;
         _getMembers = getMembers;
         _getRank = getRank;
+        _getItems = getItems;
         _summary = root.Q<Label>("analysis-text");
         VisualElement place = root.Q("analysis-ranks");
         place.Clear();
@@ -41,7 +44,7 @@ public sealed class BossAnalysisView : UiView
         (HeroType, ClassType)[] party = _getMembers().Where(member => member.HasCards).Select(member => (member.hero, member.heroClass)).ToArray();
         bool isKnown = party.Length >= 2 && party.Length <= MostHeroes;
         _group = isKnown ? Texts.Get("Eure Helden") : Texts.Get("Beliebige Gruppen mit 2 Helden");
-        _analysis = new BossAnalysis(_getCards(), new AnalysisSetup { Boss = boss, Difficulty = difficulty, Party = isKnown ? party : null });
+        _analysis = new BossAnalysis(_getCards(), new AnalysisSetup { Boss = boss, Difficulty = difficulty, Party = isKnown ? party : null, Items = _getItems(boss) });
         ShowResults();
         _work = _table.schedule.Execute(Continue).Every(0);
     }

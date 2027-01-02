@@ -118,15 +118,14 @@ public partial class BossEditorSceneTests
     [UnityTest]
     public IEnumerator AnItemForOnePeopleFindsSomebodyToUseIt([Values("Nur Zwerg", "Nur Elf", "Nur Troll", "Nur Halbling")] string people)
     {
-        yield return OpenNewCard("Leer anfangen");
-        yield return Click(_root.Query<Button>(className: "ed-option").ToList().Find(button => button.text == "Gegenstand"));
+        yield return OpenNewCard("Neuer Gegenstand");
         yield return Click(_root.Q("card-editor-form").Q<Button>(className: "ed-choice"));
         yield return Pick(people);
         yield return Click("card-editor-trial-button");
         yield return Pick("Der Steinriese");
         yield return WaitForScene(GameScenes.Fight);
         GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
-        Assert.That(session.Players.Any(player => session.Table.GetItems(player).Any(item => item.cardName == "Neue Karte")), Is.True);
+        Assert.That(session.Players.Any(player => session.Table.GetItems(player).Any(item => item.cardName == "Neuer Gegenstand")), Is.True);
         Assert.That(session.Table.Seats.All(seat => seat.Hand.Count + seat.DrawPile.Count >= HeroDeck.SmallestDeck), Is.True);
     }
 

@@ -124,4 +124,21 @@ public class BossAnalysisTests
         using var game = new GameFixture();
         Assert.That(game.Game.Heroes.CardTable, Is.Null);
     }
+
+    // Otherwise the chances of a campaign would be wrong.
+    [Test]
+    public void ItemsDecideAboutTheChances()
+    {
+        CardData item = ScriptableObject.CreateInstance<CardData>();
+        item.cardName = item.name = item.qrId = "Donnerbüchse";
+        item.description = string.Empty;
+        item.isItem = true;
+        item.effects.Add(new AttackCardEffect { damageType = DamageType.Ranged, damage = new EffectValue { constant = 40 } });
+        _boss.maxHP = 700;
+        _boss.attacks = new List<BossAttack> { new BossAttack { name = "Hieb", minDamage = 8, maxDamage = 8 } };
+        int Count(params CardData[] items) => Enumerable.Range(0, 10).Count(fight => BossAnalysis.Play(_cards, new AnalysisSetup { Boss = _boss, Items = items }, 0, fight, 1).IsVictory);
+        Assert.That(Count(), Is.LessThan(5));
+        Assert.That(Count(item), Is.EqualTo(10));
+        Object.DestroyImmediate(item);
+    }
 }

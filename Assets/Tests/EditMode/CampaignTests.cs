@@ -291,4 +291,61 @@ public class CampaignTests
         }
         Assert.That(new[] { 1, 4, 5 }.Select(CountPages), Is.EqualTo(new[] { 1, 1, 2 }));
     }
+
+    private List<string> GetItems(CampaignRun run) => run.Items.Select(item => item.name).ToList();
+
+    private CustomCard CreateItem(string name)
+    {
+        CardData item = MyCardsScreen.CreateEmptyItem();
+        item.cardName = name;
+        return _cards.Add(item);
+    }
+
+    [Test]
+    public void WithoutAChoiceItemsComeWithTheRankAndOwnOnesFromTheChest()
+    {
+        CampaignPlan plan = CreatePlan();
+        CustomCard start = CreateItem("Kompass"), found = CreateItem("Laterne");
+        plan.startItems.Add(start.Data.name);
+        plan.stages[0].loot.Add(found.Data.name);
+        CampaignContent content = Open(plan);
+        Assert.That(CampaignCheck.IsReady(content), Is.True);
+        Assert.That(content.GetOwnCards(), Is.EquivalentTo(new[] { start, found }), "Both belong to the campaign.");
+        var run = new CampaignRun(content, CampaignRun.CreateProgress(content, "group"), CreateHeroes(), null);
+        Assert.That(GetItems(run), Is.EquivalentTo(new[] { "Heiltrank", "Rucksack", start.Data.name }));
+        VictoryLoot loot = run.RecordVictory(0, Difficulty.Advanced, true);
+        Assert.That(loot.Items.Select(item => item.name), Is.EquivalentTo(new[] { "Glücksbringer", found.Data.name }));
+        Assert.That(GetItems(run), Is.EquivalentTo(new[] { "Heiltrank", "Rucksack", "Glücksbringer", start.Data.name, found.Data.name }));
+    }
+
+    [Test]
+    public void ACampaignCanDecideWhenTheHeroesGetWhichItem()
+    {
+        CampaignPlan plan = CreatePlan();
+        plan.choosesItems = true;
+        plan.startItems.Add("Trinkschlauch");
+        plan.stages[1].loot.Add("Rucksack");
+        CampaignContent content = Open(plan);
+        var run = new CampaignRun(content, CampaignRun.CreateProgress(content, "group"), CreateHeroes(), null);
+        Assert.That(GetItems(run), Is.EqualTo(new[] { "Trinkschlauch" }));
+        Assert.That(run.RecordVictory(0, Difficulty.Advanced, true).Items, Is.Empty, "The rank brings nothing.");
+        Assert.That(run.RecordVictory(1, Difficulty.Advanced, true).Items.Select(item => item.name), Is.EqualTo(new[] { "Rucksack" }));
+        Assert.That(GetItems(run), Is.EquivalentTo(new[] { "Trinkschlauch", "Rucksack" }));
+        Assert.That(GetItems(CampaignRun.CreateTrial(content, new CampaignPlace(), CreateHeroes(), 2)), Is.EquivalentTo(new[] { "Trinkschlauch", "Rucksack" }));
+    }
+
+    [Test]
+    public void AMissingStartItemIsNoticedAndACopyBringsItAlong()
+    {
+        CampaignPlan plan = CreatePlan();
+        CustomCard item = CreateItem("Kompass");
+        plan.startItems.Add(item.Data.name);
+        CustomCampaign campaign = _campaigns.Add(plan);
+        Assert.That(_campaigns.FindUsers(item.Data.name), Is.EqualTo(new[] { campaign }));
+        CustomCampaign copy = _campaigns.Import(Open(plan), _bosses, _cards);
+        Assert.That(copy.Plan.startItems.Single(), Is.Not.EqualTo(item.Data.name));
+        Assert.That(_cards.FindByName(copy.Plan.startItems.Single()).Data.cardName, Is.EqualTo("Kompass"));
+        _cards.Delete(item);
+        Assert.That(CampaignCheck.Run(Open(plan)).Single(problem => !problem.IsHint).Page, Is.EqualTo(CampaignPage.Items));
+    }
 }

@@ -150,18 +150,20 @@
 /* In the hand the symbols say enough; a tap shows the whole card. */
 .card--hand {
     width: 112px;
-    height: 160px;
+    height: 152px;
     margin: 0 3px;
     border-width: 3px;
 }
 
 .card--hand .card-name { height: 32px; padding: 0 2px; font-size: 12px; }
-.card--hand .card-picture { height: 80px; }
+.card--hand .card-picture { height: 72px; }
 .card--hand .card-text { display: none; }
 .card--hand .card-symbols { position: relative; left: 0; top: 0; flex-grow: 1; flex-direction: row; align-items: center; justify-content: center; }
 .card--hand .card-symbol { width: 30px; height: 30px; margin: 0 5px 4px 0; }
 .card--hand .card-symbol-value { left: 14px; font-size: 19px; }
 .card--hand .star.card-star { top: 33px; width: 30px; height: 30px; font-size: 13px; }
+
+.card--hand .card-badge { top: 76px; height: 26px; font-size: 16px; }
 
 .card--large {
     width: 320px;
@@ -307,15 +309,35 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    height: 38px;
+    height: 34px;
     flex-shrink: 0;
 }
 
-.hand-title {
+.hand-tabs { flex-direction: row; flex-grow: 1; flex-shrink: 1; }
+
+.hand-tab {
     flex-shrink: 1;
+    width: 170px;
+    height: 32px;
+    margin: 0 4px 0 0;
+    padding: 0 4px;
+    font-size: 16px;
+    color: rgb(200, 194, 184);
+    background-color: rgb(58, 48, 44);
+    border-width: 0;
+    border-bottom-width: 4px;
+    border-color: rgb(58, 48, 44);
+    border-radius: 8px 8px 0 0;
+}
+
+.hand-tab--open { color: rgb(255, 255, 255); background-color: rgb(46, 112, 138); border-color: rgb(222, 184, 40); }
+
+.hand-title {
+    height: 20px;
+    flex-shrink: 0;
     margin: 0 8px;
     padding: 0;
-    font-size: 19px;
+    font-size: 16px;
     color: rgb(222, 184, 40);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -324,7 +346,7 @@
 
 .hand-minimize-button {
     flex-shrink: 0;
-    height: 34px;
+    height: 32px;
     margin: 0;
     padding: 0 14px;
     font-size: 16px;
@@ -332,7 +354,7 @@
 
 .hand-body {
     flex-direction: row;
-    height: 176px;
+    height: 164px;
     flex-shrink: 0;
 }
 

@@ -112,7 +112,6 @@ public sealed class CardEditorScreen : MenuScreen
             EditorParts.Options(panel, Texts.Get("Nach dem Spielen"), new[] { Texts.Get("Auf den Ablagestapel"), Texts.Get("Aus dem Kampf") }, Card.leavesFight ? 1 : 0, chosen => Change(() => Card.leavesFight = chosen == 1));
             return;
         }
-        EditorParts.Number(panel, Texts.Get("Ab Rang"), Card.fromRank, 0, HeroGroup.MaxRank, true, rank => Change(() => Card.fromRank = (int)rank));
         EditorParts.Options(panel, Texts.Get("Einsätze im Kampf"), new[] { Texts.Get("Beliebig viele"), Texts.Get("Begrenzt") }, Card.usesPerHero > 0 ? 1 : 0, chosen => Change(() => Card.usesPerHero = chosen, true));
         if (Card.usesPerHero > 0)
             EditorParts.Number(panel, Texts.Get("Einsätze je Held"), Card.usesPerHero, 1, MostUses, true, uses => Change(() => Card.usesPerHero = (int)uses));
@@ -120,6 +119,7 @@ public sealed class CardEditorScreen : MenuScreen
         {
             Text = GetHeroName(hero), IsChosen = hero == Card.heroType, OnChosen = () => Change(() => Card.heroType = hero, true)
         }).ToList()));
+        EditorParts.Text(panel, "ed-hint", Texts.Get("Gegenstände liegen offen neben den Handkarten. Ihr nehmt sie im Schnellen Spiel mit oder legt in eurer Kampagne fest, ab wann es sie gibt."));
     }
 
     private static string GetHeroName(HeroType hero) => hero == HeroType.All ? Texts.Get("Alle Helden") : Texts.Format($"Nur {GameText.GetName(hero)}");
@@ -202,7 +202,7 @@ public sealed class CardEditorScreen : MenuScreen
         ShowState();
         _preview.Clear();
         _preview.Add(new CardView(Card, null, "card--large") { name = "card-preview" });
-        EditorParts.Text(_preview, "ed-hint", Texts.Get("Auf der Hand"));
+        EditorParts.Text(_preview, "ed-hint", Card.isItem ? Texts.Get("Im Kampf") : Texts.Get("Auf der Hand"));
         _preview.Add(new CardView(Card, null, "card--hand"));
     }
 

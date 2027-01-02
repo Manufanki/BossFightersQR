@@ -11,6 +11,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
     private readonly PhaseStateMachine _phaseStateMachine;
     private readonly CardRegistry _cardRegistry;
     private readonly CardRegistry _missingCards;
+    private readonly CardRegistry _lockedItems;
     private readonly CardEffectResolver _cardEffectResolver;
     private readonly BossAbilitySystem _bossAbilitySystem;
     private readonly GameStepQueue _stepQueue;
@@ -71,6 +72,7 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
 
         _cardRegistry = new CardRegistry(setup.Cards);
         _missingCards = new CardRegistry(setup.MissingCards);
+        _lockedItems = new CardRegistry(setup.LockedItems);
 
         Boss = new BossController(setup.Random);
         // The health of the boss depends on the size of the group.
@@ -648,6 +650,8 @@ public sealed class GameSession : ICardInteraction, IBossInteraction
             Log($"No card registered for QR ID '{qrId}'.");
             if (_missingCards.TryGetCard(qrId, out CardData missing))
                 ShowRefusal(Texts.Get("Karte nicht aktiviert"), Texts.Format($"„{missing.Title}“ ist in eurer Kartenbibliothek nicht aktiviert."));
+            else if (_lockedItems.TryGetCard(qrId, out CardData locked))
+                ShowRefusal(Texts.Get("Gegenstand nicht dabei"), Texts.Format($"„{locked.Title}“ habt ihr in diesem Kampf nicht dabei."));
             else
                 ShowRefusal(Texts.Get("Unbekannte Karte"), Texts.Format($"Zu diesem QR-Code gibt es keine Karte: {qrId}"));
             return false;

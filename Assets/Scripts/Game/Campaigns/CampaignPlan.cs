@@ -17,11 +17,30 @@ public class CampaignPlan
     // The rank of the heroes before the first stage. It rises with every defeated boss.
     public int startRank;
     public int cardsPerHero = 1;
+    // True: the heroes own startItems and the items of the chests, nothing else. False: they also get
+    // the items of the game with their rank.
+    public bool choosesItems;
+    // The asset names of the items the heroes own from the beginning.
+    public List<string> startItems = new List<string>();
     public List<StoryPage> intro = new List<StoryPage>();
     public List<CampaignStage> stages = new List<CampaignStage>();
 
     public IEnumerable<StoryPage> Pages => intro.Concat(stages.SelectMany(stage => stage.before.Concat(stage.after)));
     public IEnumerable<StoryPicture> Pictures => Pages.Select(page => page.picture).Prepend(cover);
+
+    // Everything the heroes can get, by its asset name.
+    public IEnumerable<string> CardNames => startItems.Concat(stages.SelectMany(stage => stage.loot));
+
+    // The stage whose chest has the card, or -1.
+    public int FindChest(string card) => stages.FindIndex(stage => stage.loot.Contains(card));
+
+    // There is only one of everything, so it leaves its old place.
+    public void RemoveCard(string card)
+    {
+        startItems.Remove(card);
+        foreach (CampaignStage stage in stages)
+            stage.loot.Remove(card);
+    }
 
     public bool IsLast(CampaignStage stage) => stages.Count > 0 && stages[stages.Count - 1] == stage;
 

@@ -64,8 +64,8 @@ public sealed class StageLootPage
         return entry;
     }
 
-    // Everything that already lies in a chest of this campaign.
-    private HashSet<string> Used => new HashSet<string>(_tools.Plan.stages.SelectMany(stage => stage.loot));
+    // Everything the heroes already get in this campaign.
+    private HashSet<string> Used => new HashSet<string>(_tools.Plan.CardNames);
 
     private void Put(params string[] cards) => _tools.Change(() => Stage.loot.AddRange(cards));
 

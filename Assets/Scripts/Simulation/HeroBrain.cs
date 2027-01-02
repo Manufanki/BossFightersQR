@@ -651,8 +651,8 @@ public sealed class HeroBrain
                 if (curse.rule == CurseRule.ForEachHandCard && card.Contains(curse.handCards))
                     score -= curse.token == StatusEffectType.None ? LossCost(player, curse.amount) : curse.amount * TokenCost(player, curse.token);
 
-        // Healing potions are few, so they wait until they are needed.
-        if (_table.Cards.IsPotion(card))
+        // Healing potions and the like are few, so they wait until they are needed.
+        if (card.isItem && card.usesPerHero > 0)
             score -= 5 * _tactic.Healing;
         return score;
     }

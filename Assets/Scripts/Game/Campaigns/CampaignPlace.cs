@@ -1,5 +1,5 @@
 // The pages of the campaign editor and of one stage.
-public enum CampaignPage { Stages, General, Check }
+public enum CampaignPage { Stages, General, Items, Check }
 public enum StagePage { Story, Boss, Loot }
 
 // A place in the campaign editor to come back to, for example after a trial or after building a boss.

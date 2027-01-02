@@ -17,6 +17,9 @@ public sealed class SimulationSetup
 
     // The loot of every hero, at most one card of every star. Null: drawn at random.
     public CardData[][] Loot;
+
+    // What lies on the table for all heroes. Null: the items of the rank.
+    public IReadOnlyCollection<CardData> Items;
 }
 
 public sealed class SimulationResult
@@ -45,6 +48,8 @@ public sealed class SimulatedBattle
     private readonly SimulatedTable _table;
     private readonly HeroBrain _brain;
     private readonly int _rank;
+    private readonly List<CardData> _items;
+    private readonly Dictionary<CardData, int> _usesLeft;
     private Player _dwarfTurn;
     private CardData _lastCard;
     private string _title;
@@ -68,6 +73,8 @@ public sealed class SimulatedBattle
         CardData[][] loot = setup.Loot ?? DrawLoot(library, _rank, setup.Party.Length, _random);
         List<SimulatedSeat> seats = setup.Party.Select((member, index) => CreateSeat(member, index, loot[index])).ToList();
         CardsPerDeck = seats[0].Deck.Length;
+        _items = (setup.Items ?? GetUsualItems()).ToList();
+        _usesLeft = _items.Where(item => item.usesPerHero > 0).ToDictionary(item => item, item => item.usesPerHero * seats.Count);
         _table = new SimulatedTable(library, seats, _random);
 
         _game = new GameSession(new GameSetup
@@ -75,8 +82,8 @@ public sealed class SimulatedBattle
             Boss = setup.Boss,
             Difficulty = setup.Difficulty,
             Players = seats.Select(seat => seat.Player).ToList(),
-            // Loot can also be made by players.
-            Cards = library.All.Union(loot.SelectMany(cards => cards)).ToList(),
+            // Loot and items can also be made by players.
+            Cards = library.All.Union(loot.SelectMany(cards => cards)).Union(_items).ToList(),
             Curses = library.Curses,
             TrackHeroes = true,
             CardTable = _table,
@@ -84,7 +91,7 @@ public sealed class SimulatedBattle
         });
         _brain = new HeroBrain(_game, _table, setup.Tactic, _random);
         _table.Brain = _brain;
-        if (_rank >= 3)
+        if (_items.Contains(library.Item("Trinkschlauch")))
             _brain.Waterskin = library.Item("Trinkschlauch");
 
         foreach (SimulatedSeat seat in seats)
@@ -281,7 +288,7 @@ public sealed class SimulatedBattle
     private void PlayFreely(SimulatedSeat seat)
     {
         Player player = seat.Player;
-        CardData item = _brain.ChooseBest(seat, GetItems(), out float itemScore);
+        CardData item = _brain.ChooseBest(seat, GetItems(player), out float itemScore);
 
         bool mustDiscard = player.Curses.Any(curse => curse.ForcesDiscard);
         bool isRandom = player.GetTokens(StatusEffectType.Panic) > 0
@@ -317,13 +324,14 @@ public sealed class SimulatedBattle
 
     private static bool NeedsAnotherCard(CardData card) => card.description.StartsWith("Du darfst diese Karte nur ausspielen, wenn du zusätzlich", StringComparison.Ordinal);
 
+    private IEnumerable<CardData> GetItems(Player player) => _items.Where(item => (item.heroType == HeroType.All || item.heroType == player.HeroType) && (!_usesLeft.TryGetValue(item, out int left) || left > 0))
+        .Prepend(_library.Pass);
+
     // The items a group of this rank owns.
-    private IEnumerable<CardData> GetItems()
+    private IEnumerable<CardData> GetUsualItems()
     {
-        yield return _library.Pass;
         yield return _library.Item("Rucksack");
-        if (_table.Potions > 0)
-            yield return _library.Item("Heiltrank");
+        yield return _library.Item("Heiltrank");
         if (_rank >= 1)
             yield return _library.Item("Glücksbringer");
         if (_rank >= 2)
@@ -343,6 +351,8 @@ public sealed class SimulatedBattle
         Log?.Invoke($"  R{_game.Round} {seat.Player.DisplayName} ({seat.Player.Health} LP): {card.cardName} [{card.description?.Split('\n')[0]}]");
         _lastCard = card;
         _brain.Remember(card);
+        if (_usesLeft.ContainsKey(card))
+            _usesLeft[card]--;
         if (_library.IsPotion(card))
             _table.Potions--;
         if (!card.isItem)

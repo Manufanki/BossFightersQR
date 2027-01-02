@@ -30,7 +30,7 @@ public sealed class CampaignStore
 
     // The campaigns that need this boss or card, by its asset name.
     public IEnumerable<CustomCampaign> FindUsers(string name) => _campaigns.Where(campaign =>
-        campaign.Plan.stages.Any(stage => stage.boss == name || stage.loot.Contains(name)) || campaign.Plan.Pictures.Any(picture => picture.figure == name));
+        campaign.Plan.stages.Any(stage => stage.boss == name) || campaign.Plan.CardNames.Contains(name) || campaign.Plan.Pictures.Any(picture => picture.figure == name));
 
     public CustomCampaign Add(CampaignPlan plan, string id = null)
     {
@@ -65,6 +65,7 @@ public sealed class CampaignStore
         foreach (CustomCard card in content.GetOwnCards())
             names[card.Data.name] = cards.Add(card, content.ReadPicture).Data.name;
         string Rename(string name) => names.TryGetValue(name, out string here) ? here : name;
+        plan.startItems = plan.startItems.Select(Rename).ToList();
         foreach (CampaignStage stage in plan.stages)
         {
             stage.boss = Rename(stage.boss);

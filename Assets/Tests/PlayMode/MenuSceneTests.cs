@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 // Walks through the real menu scene up to the fight.
 public class MenuSceneTests
 {
-    private static readonly string[] SavedKeys = { "Groups", "HeroCards", "LastParty" };
+    private static readonly string[] SavedKeys = { "Groups", "HeroCards", "LastParty", QuickItems.Key };
 
     private VisualElement _root;
     private string[] _savedValues;
@@ -264,6 +264,10 @@ public class MenuSceneTests
         Assert.That(IsVisible("quick-game-screen"), Is.True);
         Assert.That(IsVisible("quick-last"), Is.False);
         Assert.That(_root.Q("quick-rank-1").ClassListContains("quick-rank--chosen"), Is.True, "One more than the rank of the group.");
+        List<CardView> items = _root.Q("quick-items").Query<Button>("quick-item").ToList().Cast<CardView>().ToList();
+        Assert.That(items.Where(tile => tile.IsSelected).Select(tile => tile.Card.name), Is.EquivalentTo(new[] { "Heiltrank", "Rucksack" }), "The items of the rank.");
+        yield return Click(items.Single(tile => tile.Card.name == "Heiltrank"));
+        yield return Click(items.Single(tile => tile.Card.name == "Trinkschlauch"));
         yield return Click("quick-rank-4");
         yield return Click("quick-game-start-button");
         Assert.That(_root.Q("quick-game-start-button").enabledSelf, Is.False);
@@ -281,6 +285,11 @@ public class MenuSceneTests
         yield return Click("start-fight-button");
         yield return WaitForScene(GameScenes.Fight);
         GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
+        // With printed cards the others are refused.
+        yield return ReachAction(session);
+        CardData[] game = Resources.LoadAll<CardData>("Cards/Items");
+        Assert.That(session.UseCardByQrId(game.Single(card => card.name == "Heiltrank").qrId), Is.False);
+        Assert.That(session.UseCardByQrId(game.Single(card => card.name == "Trinkschlauch").qrId), Is.True);
         session.Boss.TakeDamage(session.Boss.MaxHP * 20, DamageType.True);
         for (int i = 0; i < 5 && session.Outcome != GameOutcome.Victory; i++)
             session.Boss.LoseHP(session.Boss.MaxHP);
@@ -292,6 +301,7 @@ public class MenuSceneTests
         yield return WaitForScene(GameScenes.Menu);
         Assert.That(IsVisible("quick-game-screen"), Is.True);
         Assert.That(_root.Q("quick-rank-4").ClassListContains("quick-rank--chosen"), Is.True);
+        Assert.That(_root.Q("quick-items").Query<Button>("quick-item").ToList().Cast<CardView>().Where(tile => tile.IsSelected).Select(tile => tile.Card.name), Is.EquivalentTo(new[] { "Trinkschlauch", "Rucksack" }));
         yield return Click("quick-last-card");
         Assert.That(_root.Q<Label>("boss-info-name").text, Is.EqualTo(boss.bossName));
         yield return Click("boss-info-back-button");
@@ -489,6 +499,31 @@ public class MenuSceneTests
         Assert.That(_root.Q("hero-hand").Q<Label>().text, Is.EqualTo(session.Table[first].Hand.Count.ToString()));
     }
 
+    private List<CardView> Items() => _root.Q("hand-cards").Query<Button>("item-card").ToList().Cast<CardView>().ToList();
+
+    [UnityTest]
+    public IEnumerator ItemsAreCardsInTheirOwnTab()
+    {
+        yield return StartVirtualFight(2);
+        GameSession session = Object.FindAnyObjectByType<GameManager>().Session;
+        yield return ReachAction(session);
+        yield return TapHand(0);
+        Assert.That(Items(), Is.Empty);
+        yield return Click("items-tab");
+        Assert.That(Items().Select(tile => tile.Card), Is.EqualTo(session.Table.GetItems(session.Players[0])));
+        Assert.That(IsVisible("hand-piles"), Is.False);
+        CardView potion = Items().Single(tile => tile.Card.name == "Heiltrank");
+        Assert.That(potion.Q<Label>("card-badge").text, Is.EqualTo("2×"));
+        CardView bag = Items().Single(tile => tile.Card.name == "Rucksack");
+        int cards = session.Table[session.Players[0]].Hand.Count;
+        yield return Click(bag);
+        yield return Click("card-popup-play");
+        yield return Wait(3);
+        Assert.That(session.Table[session.Players[0]].Hand.Count, Is.GreaterThan(cards));
+        Assert.That(Items(), Is.Empty, "The new cards are on the other tab.");
+        Assert.That(IsVisible("hand-piles"), Is.True);
+    }
+
     // The boss falls, the chest appears, and the heroes take their new cards out of it.
     [UnityTest]
     public IEnumerator AVictoryBringsAChestWithNewCards(
@@ -614,13 +649,19 @@ public class MenuSceneTests
         yield return TapHand(0);
         yield return Wait(5);
         AssertFits("hand-panel", "melee-shield-icon", "magic-shield-icon", "report-defeat-button", "settings-button");
-        AssertFits("draw-pile", "discard-count", "hand-cards", "hand-minimize-button", "hand-actions");
+        AssertFits("draw-pile", "discard-count", "hand-cards", "hand-minimize-button", "hand-actions", "hand-tab", "items-tab", "hand-title");
         AssertFits(_root.Query("hero-hand").ToList().Append(_root.Q("hand-panel")).ToArray());
-        foreach (string name in new[] { "draw-pile", "discard-count", "hand-cards", "hand-minimize-button", "hand-actions" })
+        foreach (string name in new[] { "draw-pile", "discard-count", "hand-cards", "hand-minimize-button", "hand-actions", "hand-tab", "items-tab", "hand-title" })
             AssertInside(_root.Q("hand-panel"), _root.Q(name));
         foreach (CardView tile in Tiles("hand-cards"))
             Assert.That(tile.worldBound.yMax, Is.LessThanOrEqualTo(_root.Q("hand-cards").worldBound.yMax + 1));
 
+        yield return Click("items-tab");
+        yield return Wait(5);
+        AssertInside(_root.Q("hand-panel"), _root.Q("hand-cards"));
+        foreach (CardView tile in Items())
+            Assert.That(tile.worldBound.yMax, Is.LessThanOrEqualTo(_root.Q("hand-cards").worldBound.yMax + 1));
+        yield return Click("hand-tab");
         yield return Click(Tiles("hand-cards")[0]);
         yield return Wait(5);
         AssertOnScreen(_root.Q("card-popup-content"), "card-popup-content");

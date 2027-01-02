@@ -77,7 +77,14 @@ public sealed class CampaignContent
 
     public List<CardData> GetLoot(CampaignStage stage) => stage.loot.Select(FindCard).Where(card => card != null).ToList();
 
-    public List<CustomCard> GetOwnCards() => Plan.stages.SelectMany(stage => stage.loot).Distinct().Select(_sources.FindCard).Where(card => card != null).ToList();
+    public List<CustomCard> GetOwnCards() => Plan.CardNames.Distinct().Select(_sources.FindCard).Where(card => card != null).ToList();
+
+    // What lies on the table of heroes with this rank who have won these stages.
+    public List<CardData> GetItems(IEnumerable<CampaignStage> won, int rank)
+    {
+        IEnumerable<CardData> found = Plan.startItems.Select(FindCard).Concat(won.SelectMany(GetLoot)).Where(card => card != null && card.isItem);
+        return VirtualTable.Sort(Plan.choosesItems ? found.Distinct() : found.Union(VirtualTable.GetItemsOfRank(GameCards, rank)));
+    }
 
     public List<CustomBoss> GetOwnBosses() => Plan.stages.Select(stage => stage.boss).Concat(Plan.Pictures.Where(picture => !picture.IsUploaded).SelectMany(picture => new[] { picture.figure, picture.scene }))
         .Distinct().Select(FindCustomBoss).Where(boss => boss != null).ToList();

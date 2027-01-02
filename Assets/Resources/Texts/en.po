@@ -1207,6 +1207,14 @@ msgid "„{0}“ ist in eurer Kartenbibliothek nicht aktiviert."
 msgstr "“{0}” is not activated in your card library."
 
 #: GameSession.cs
+msgid "Gegenstand nicht dabei"
+msgstr "Item not with you"
+
+#: GameSession.cs
+msgid "„{0}“ habt ihr in diesem Kampf nicht dabei."
+msgstr "You do not have “{0}” with you in this fight."
+
+#: GameSession.cs
 msgid "Unbekannte Karte"
 msgstr "Unknown card"
 
@@ -1636,6 +1644,20 @@ msgid "Die Kampagne braucht mindestens eine Etappe."
 msgstr "The campaign needs at least one stage."
 
 #: CampaignCheck.cs
+#: CampaignItemsPage.cs
+msgid "Ein Gegenstand wurde gelöscht."
+msgstr "An item was deleted."
+
+#: CampaignCheck.cs
+#: CampaignItemsPage.cs
+msgid "„{0}“ ist kein Gegenstand mehr."
+msgstr "“{0}” is no longer an item."
+
+#: CampaignCheck.cs
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#: CampaignCheck.cs
 msgid "Die Etappe hat keinen Titel."
 msgstr "The stage has no title."
 
@@ -1653,10 +1675,6 @@ msgid "Das Monster wurde gelöscht."
 msgstr "The monster was deleted."
 
 #: CampaignCheck.cs
-msgid "{0}: {1}"
-msgstr "{0}: {1}"
-
-#: CampaignCheck.cs
 msgid "Das Monster ist schwächer als die Helden an dieser Stelle."
 msgstr "The monster is weaker than the heroes at this point."
 
@@ -1671,6 +1689,10 @@ msgstr "A card of the chest was deleted."
 #: CampaignCheck.cs
 msgid "„{0}“ liegt schon in einer früheren Truhe. Jede Karte gibt es nur einmal."
 msgstr "“{0}” is already in an earlier chest. Every card exists only once."
+
+#: CampaignCheck.cs
+msgid "„{0}“ haben die Helden schon von Anfang an."
+msgstr "The heroes already have “{0}” from the start."
 
 #: CampaignCheck.cs
 msgid "Für {0} Helden braucht die Truhe mindestens {1} Karten."
@@ -1804,6 +1826,54 @@ msgstr "Ram"
 #: CardGenerator.cs
 msgid "säge"
 msgstr "Saw"
+
+#: CardGenerator.cs
+msgid "salbe"
+msgstr "Ointment"
+
+#: CardGenerator.cs
+msgid "beutel"
+msgstr "Pouch"
+
+#: CardGenerator.cs
+msgid "karte"
+msgstr "Map"
+
+#: CardGenerator.cs
+msgid "buch"
+msgstr "Book"
+
+#: CardGenerator.cs
+msgid "kräuter"
+msgstr "Herbs"
+
+#: CardGenerator.cs
+msgid "seife"
+msgstr "Soap"
+
+#: CardGenerator.cs
+msgid "balsam"
+msgstr "Balm"
+
+#: CardGenerator.cs
+msgid "amulett"
+msgstr "Amulet"
+
+#: CardGenerator.cs
+msgid "mantel"
+msgstr "Cloak"
+
+#: CardGenerator.cs
+msgid "ring"
+msgstr "Ring"
+
+#: CardGenerator.cs
+msgid "bombe"
+msgstr "Bomb"
+
+#: CardGenerator.cs
+msgid "schleuder"
+msgstr "Sling"
 
 #: CardPdf.cs
 msgid "1. In Originalgröße (100 %) drucken, am besten auf festem Papier."
@@ -2432,8 +2502,24 @@ msgid "oder zeigt die nächste Karte"
 msgstr "or show the next card"
 
 #: HandView.cs
+msgid "Handkarten ({0})"
+msgstr "Hand cards ({0})"
+
+#: HandView.cs
+msgid "Gegenstände ({0})"
+msgstr "Items ({0})"
+
+#: HandView.cs
 msgid "{0}: Tippe auf den Nachziehstapel"
 msgstr "{0}: Tap the draw pile"
+
+#: HandView.cs
+msgid "{0}: Ein Gegenstand kostet 1 Aktion"
+msgstr "{0}: An item costs 1 action"
+
+#: HandView.cs
+msgid "{0}: In diesem Kampf gibt es keine Gegenstände"
+msgstr "{0}: There are no items in this fight"
 
 #: HandView.cs
 msgid "{0}: {1} von {2} Handkarten"
@@ -3740,6 +3826,12 @@ msgid "Etappen"
 msgstr "Stages"
 
 #: CampaignEditorScreen.cs
+#: GameCards.cs
+#: BossFightScreen.uxml
+msgid "Gegenstände"
+msgstr "Items"
+
+#: CampaignEditorScreen.cs
 msgid "Prüfen"
 msgstr "Check"
 
@@ -3851,6 +3943,101 @@ msgstr "Print all cards of the campaign"
 #: CampaignGeneralPage.cs
 msgid "Druckt eure eigenen Karten, vier auf ein Blatt A4. Karten des Spiels nehmt ihr aus der Schachtel."
 msgstr "Prints your own cards, four on a sheet of A4. Take cards of the game from the box."
+
+#: CampaignItemsPage.cs
+msgid "Gegenstände des Spiels"
+msgstr "Items of the game"
+
+#: CampaignItemsPage.cs
+msgid "Kommen mit dem Rang"
+msgstr "Come with the rank"
+
+#: CampaignItemsPage.cs
+msgid "Selbst festlegen"
+msgstr "Choose yourself"
+
+#: CampaignItemsPage.cs
+msgid "Ihr bestimmt bei jedem Gegenstand, ab wann ihn die Helden haben."
+msgstr "You decide for every item when the heroes get it."
+
+#: CampaignItemsPage.cs
+msgid "Wie im Spiel: Je höher der Rang der Helden, desto mehr Gegenstände haben sie."
+msgstr "As in the game: the higher the rank of the heroes, the more items they have."
+
+#: CampaignItemsPage.cs
+msgid "Wann gibt es was?"
+msgstr "What comes when?"
+
+#: CampaignItemsPage.cs
+msgid "Was nach einer Etappe kommt, liegt dort in der Truhe. Tippt auf den Knopf, um es zu ändern."
+msgstr "Whatever comes after a stage lies in the chest there. Tap the button to change it."
+
+#: CampaignItemsPage.cs
+msgid "Aus der Kampagne nehmen"
+msgstr "Remove from the campaign"
+
+#: CampaignItemsPage.cs
+msgid "Eigener Gegenstand"
+msgstr "Own item"
+
+#: CampaignItemsPage.cs
+#: StageLootPage.cs
+msgid "Aus „Meine Karten“"
+msgstr "From “My cards”"
+
+#: CampaignItemsPage.cs
+msgid "Gegenstände, die du schon gebaut hast"
+msgstr "Items you have already built"
+
+#: CampaignItemsPage.cs
+#: StageLootPage.cs
+msgid "Neu designen"
+msgstr "Design a new one"
+
+#: CampaignItemsPage.cs
+#: StageLootPage.cs
+msgid "Öffnet den Karten-Editor und kommt hierher zurück"
+msgstr "Opens the card editor and comes back here"
+
+#: CampaignItemsPage.cs
+#: StageLootPage.cs
+msgid "Eigene"
+msgstr "Own"
+
+#: CampaignItemsPage.cs
+msgid "Von Anfang an"
+msgstr "From the start"
+
+#: CampaignItemsPage.cs
+msgid "Ab Rang {0}"
+msgstr "From rank {0}"
+
+#: CampaignItemsPage.cs
+msgid "Nach Etappe {0}"
+msgstr "After stage {0}"
+
+#: CampaignItemsPage.cs
+msgid "Nicht dabei"
+msgstr "Not included"
+
+#: CampaignItemsPage.cs
+msgid "Ab wann gibt es „{0}“?"
+msgstr "When do the heroes get “{0}”?"
+
+#: CampaignItemsPage.cs
+#: StageLootPage.cs
+#: GameCards.cs
+#: MainMenuScreen.uxml
+msgid "Meine Karten"
+msgstr "My cards"
+
+#: CampaignItemsPage.cs
+msgid "Alle eigenen Gegenstände gibt es schon in dieser Kampagne."
+msgstr "All of your own items are already in this campaign."
+
+#: CampaignItemsPage.cs
+msgid "Welcher Gegenstand?"
+msgstr "Which item?"
 
 #: CampaignMapScreen.cs
 msgid "Zur Probe. Der Spielstand eurer Gruppe ändert sich nicht."
@@ -4192,20 +4379,8 @@ msgid "Beutekarten und Gegenstände der Schachtel"
 msgstr "Loot cards and items of the box"
 
 #: StageLootPage.cs
-msgid "Aus „Meine Karten“"
-msgstr "From “My cards”"
-
-#: StageLootPage.cs
 msgid "Karten, die du schon gebaut hast"
 msgstr "Cards you have already built"
-
-#: StageLootPage.cs
-msgid "Neu designen"
-msgstr "Design a new one"
-
-#: StageLootPage.cs
-msgid "Öffnet den Karten-Editor und kommt hierher zurück"
-msgstr "Opens the card editor and comes back here"
 
 #: StageLootPage.cs
 #: MyCardsScreen.cs
@@ -4227,16 +4402,6 @@ msgstr "All cards with {0}"
 #: StageLootPage.cs
 msgid "Truhe leeren"
 msgstr "Empty the chest"
-
-#: StageLootPage.cs
-msgid "Eigene"
-msgstr "Own"
-
-#: StageLootPage.cs
-#: GameCards.cs
-#: MainMenuScreen.uxml
-msgid "Meine Karten"
-msgstr "My cards"
 
 #: StageLootPage.cs
 msgid "Alle eigenen Karten liegen schon in einer Truhe dieser Kampagne. Jede Karte gibt es nur einmal."
@@ -4413,10 +4578,6 @@ msgid "Aus dem Kampf"
 msgstr "Out of the fight"
 
 #: CardEditorScreen.cs
-msgid "Ab Rang"
-msgstr "From rank"
-
-#: CardEditorScreen.cs
 msgid "Einsätze im Kampf"
 msgstr "Uses per fight"
 
@@ -4435,6 +4596,10 @@ msgstr "Uses per hero"
 #: CardEditorScreen.cs
 msgid "Wer darf ihn benutzen?"
 msgstr "Who may use it?"
+
+#: CardEditorScreen.cs
+msgid "Gegenstände liegen offen neben den Handkarten. Ihr nehmt sie im Schnellen Spiel mit oder legt in eurer Kampagne fest, ab wann es sie gibt."
+msgstr "Items lie open beside the hand cards. Take them along to the quick game, or decide in your campaign when the heroes get them."
 
 #: CardEditorScreen.cs
 msgid "Nur {0}"
@@ -4477,6 +4642,10 @@ msgid "Als PDF herunterladen"
 msgstr "Download as PDF"
 
 #: CardEditorScreen.cs
+msgid "Im Kampf"
+msgstr "In the fight"
+
+#: CardEditorScreen.cs
 msgid "Auf der Hand"
 msgstr "In your hand"
 
@@ -4516,10 +4685,6 @@ msgid "Beute mit {0}"
 msgstr "Loot with {0}"
 
 #: GameCards.cs
-msgid "Gegenstände"
-msgstr "Items"
-
-#: GameCards.cs
 #: DeckScreen.cs
 #: VictoryView.cs
 msgid "1 Stern"
@@ -4552,8 +4717,8 @@ msgid "Tippt auf eine Karte, um sie zu bearbeiten."
 msgstr "Tap a card to edit it."
 
 #: MyCardsScreen.cs
-msgid " Spielen könnt ihr sie im Probekampf und als Beute eurer Kampagnen. Hochgeladene Karten stehen in der Kartenbibliothek und gelten dort aktiviert in jedem Kampf."
-msgstr " You can play them in a trial fight and as loot of your campaigns. Uploaded cards are in the card library and, once activated there, count in every fight."
+msgid " Spielen könnt ihr sie im Probekampf und als Beute eurer Kampagnen, Gegenstände auch im Schnellen Spiel. Hochgeladene Karten stehen in der Kartenbibliothek und gelten dort aktiviert in jedem Kampf."
+msgstr " You can play them in a trial fight and as loot of your campaigns, items also in the quick game. Uploaded cards are in the card library and, once activated there, count in every fight."
 
 #: MyCardsScreen.cs
 msgid " {0} gespeicherte Karten kann diese Version nicht lesen."
@@ -4573,6 +4738,14 @@ msgid "Ein einfacher Angriff. Alles andere baust du selbst."
 msgstr "A simple attack. You build everything else yourself."
 
 #: MyCardsScreen.cs
+msgid "Neuer Gegenstand"
+msgstr "New item"
+
+#: MyCardsScreen.cs
+msgid "Liegt wie der Rucksack neben den Handkarten und lässt sich immer wieder benutzen."
+msgstr "Lies beside the hand cards like the backpack and can be used again and again."
+
+#: MyCardsScreen.cs
 msgid "Karte als Vorlage"
 msgstr "Card as template"
 
@@ -4583,6 +4756,14 @@ msgstr "A copy of an existing card that you can rebuild."
 #: MyCardsScreen.cs
 msgid "Das Spiel denkt sich eine Karte aus. Du wählst nur die Sterne."
 msgstr "The game invents a card. You only choose the stars."
+
+#: MyCardsScreen.cs
+msgid "Zufälliger Gegenstand"
+msgstr "Random item"
+
+#: MyCardsScreen.cs
+msgid "Das Spiel denkt sich einen Gegenstand aus."
+msgstr "The game thinks up an item."
 
 #: MyCardsScreen.cs
 msgid "Je mehr Sterne, desto stärker die Karte."
@@ -7447,6 +7628,10 @@ msgid "Play"
 msgstr "Play"
 
 #: BossFightScreen.uxml
+msgid "Handkarten"
+msgstr "Hand cards"
+
+#: BossFightScreen.uxml
 msgid "Minimieren"
 msgstr "Minimise"
 
@@ -7515,6 +7700,14 @@ msgstr "Decks"
 #: MainMenuScreen.uxml
 msgid "Rang des Monsters"
 msgstr "Rank of the monster"
+
+#: MainMenuScreen.uxml
+msgid "Eure Gegenstände"
+msgstr "Your items"
+
+#: MainMenuScreen.uxml
+msgid "Tippt an, was ihr mitnehmt. Mehr Gegenstände machen den Kampf leichter, weniger machen ihn schwerer."
+msgstr "Tap what you take along. More items make the fight easier, fewer make it harder."
 
 #: MainMenuScreen.uxml
 msgid "Letztes Monster"

@@ -1,16 +1,21 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine.UIElements;
 
-// The virtual cards of one hero: hand, draw pile and the items of the group. It opens with a tap on
+// The virtual cards of one hero, with one tab for the hand and one for the items. It opens with a tap on
 // the cards beside a hero, follows the hero whose turn it is and stays open until it is minimized.
 public sealed class HandView : HudView
 {
     private const string OpenClass = "hand-open";
+    private const string OpenTabClass = "hand-tab--open";
 
     private readonly VisualElement _root;
     private readonly VisualElement _panel;
     private readonly Label _title;
+    private readonly Button _handTab;
+    private readonly Button _itemsTab;
+    private readonly VisualElement _piles;
     private readonly Button _drawPile;
     private readonly Label _drawCount;
     private readonly Label _discardCount;
@@ -24,6 +29,8 @@ public sealed class HandView : HudView
     // The hero whose cards were tapped, until the next turn. Null: the hero whose turn it is.
     private Player _viewed;
     private bool _isOpen;
+    private bool _showsItems;
+    private bool _wasFromPile;
     private int _shownOwn;
 
     // The card shown large, and what its button does.
@@ -35,6 +42,9 @@ public sealed class HandView : HudView
         _root = root;
         _panel = root.Q("hand-panel");
         _title = root.Q<Label>("hand-title");
+        _handTab = root.Q<Button>("hand-tab");
+        _itemsTab = root.Q<Button>("items-tab");
+        _piles = root.Q("hand-piles");
         _drawPile = root.Q<Button>("draw-pile");
         _drawCount = root.Q<Label>("draw-pile-count");
         _discardCount = root.Q<Label>("discard-count");
@@ -54,6 +64,8 @@ public sealed class HandView : HudView
         }
 
         BindClick(root.Q<Button>("hand-minimize-button"), Minimize);
+        BindClick(_handTab, () => ShowTab(false));
+        BindClick(_itemsTab, () => ShowTab(true));
         BindClick(root.Q<Button>("card-popup-close"), HideCard);
         BindClick(_playButton, PlayShownCard);
         BindClick(_drawPile, () =>
@@ -95,6 +107,13 @@ public sealed class HandView : HudView
 
         _isOpen = true;
         _viewed = player;
+        _showsItems = false;
+        Refresh();
+    }
+
+    private void ShowTab(bool showsItems)
+    {
+        _showsItems = showsItems;
         Refresh();
     }
 
@@ -108,6 +127,7 @@ public sealed class HandView : HudView
     private void Follow()
     {
         _viewed = null;
+        _showsItems = false;
         HideCard();
         Refresh();
     }
@@ -156,14 +176,27 @@ public sealed class HandView : HudView
 
         CardPiles piles = Table[player];
         bool isFromPile = IsTurnShown && Table.MustPlayFromPile;
+        // The draw pile lies beside the hand.
+        _showsItems &= !isFromPile || _wasFromPile;
+        _wasFromPile = isFromPile;
+        List<CardData> items = Table.GetItems(player).ToList();
+        _handTab.text = Texts.Format($"Handkarten ({piles.Hand.Count})");
+        _itemsTab.text = Texts.Format($"Gegenstände ({items.Count})");
+        _handTab.EnableInClassList(OpenTabClass, !_showsItems);
+        _itemsTab.EnableInClassList(OpenTabClass, _showsItems);
+        SetVisible(_piles, !_showsItems);
         _title.text = isFromPile
             ? Texts.Format($"{player.DisplayName}: Tippe auf den Nachziehstapel")
+            : _showsItems ? items.Count > 0 ? Texts.Format($"{player.DisplayName}: Ein Gegenstand kostet 1 Aktion") : Texts.Format($"{player.DisplayName}: In diesem Kampf gibt es keine Gegenstände")
             : Texts.Format($"{player.DisplayName}: {piles.Hand.Count} von {VirtualTable.GetHandLimit(player)} Handkarten");
         _drawCount.text = piles.DrawPile.Count.ToString();
         _drawPile.EnableInClassList("draw-pile--ready", isFromPile);
         _discardCount.text = Texts.Format($"Ablage: {piles.DiscardPile.Count}") + (piles.Lost.Count > 0 ? Texts.Format($"\nVerloren: {piles.Lost.Count}") : string.Empty);
         _discardCount.EnableInClassList("discard-count--long", piles.Lost.Count > 0);
-        ShowHand(piles);
+        if (_showsItems)
+            ShowItems(items);
+        else
+            ShowHand(piles);
         ShowActions(player);
     }
 
@@ -178,6 +211,20 @@ public sealed class HandView : HudView
         }
     }
 
+    // They look like the cards, with a note how many are left.
+    private void ShowItems(IEnumerable<CardData> items)
+    {
+        _hand.Clear();
+        foreach (CardData item in items)
+        {
+            var view = new CardView(item, () => ShowCard(item, true), "card--hand") { name = "item-card" };
+            int? left = Table.GetUsesLeft(item);
+            view.SetSelected(false, left.HasValue ? $"{left}×" : null);
+            view.EnableInClassList("card--out", left == 0 || (IsTurnShown && Table.FindItemObstacle(item) != null));
+            _hand.Add(view);
+        }
+    }
+
     // Only for the hero whose turn it is.
     private void ShowActions(Player player)
     {
@@ -187,22 +234,8 @@ public sealed class HandView : HudView
 
         if (Table.MustPlayRandomCard(player) && !Session.IsNextCardFromPile)
             AddAction("random-card-button", Texts.Get("Zufällige Karte spielen"), () => Control.Submit(FightMove.Of(FightAction.PlayRandomCard))).AddToClassList("hand-action--important");
-        // The way out comes first once no card can be played.
-        bool isStuck = !Session.IsNextCardFromPile && Table[player].Hand.All(card => Table.FindObstacle(card) != null) && !Table.MustPlayRandomCard(player);
-        if (isStuck)
-            AddSkipButton();
-        foreach (CardData item in Table.GetItems(player))
-        {
-            int? left = Table.GetUsesLeft(item);
-            if (left != 0)
-                AddAction("item-button", item.Title + (left.HasValue ? $" ({left}×)" : string.Empty), () => ShowCard(item, true))
-                    .EnableInClassList("card--out", Table.FindItemObstacle(item) != null);
-        }
-        if (!isStuck)
-            AddSkipButton();
+        AddAction("skip-action-button", Texts.Get("Aktion auslassen"), () => Control.Submit(FightMove.Of(FightAction.SkipAction)));
     }
-
-    private void AddSkipButton() => AddAction("skip-action-button", Texts.Get("Aktion auslassen"), () => Control.Submit(FightMove.Of(FightAction.SkipAction)));
 
     private Button AddAction(string name, string text, Action onTap)
     {
@@ -244,6 +277,7 @@ public sealed class HandView : HudView
     {
         CardData card = _shownCard;
         HideCard();
+        _showsItems = false;
         Control.Submit(FightMove.Play(_isItemShown ? FightAction.UseItem : FightAction.PlayHandCard, card.name));
     }
 }
