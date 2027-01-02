@@ -289,6 +289,8 @@ public class MenuSceneTests
         yield return ReachAction(session);
         CardData[] game = Resources.LoadAll<CardData>("Cards/Items");
         Assert.That(session.UseCardByQrId(game.Single(card => card.name == "Heiltrank").qrId), Is.False);
+        Assert.That(_root.Q<Label>("message-popup-title").text, Is.EqualTo("Gegenstand nicht dabei"));
+        session.DismissMessagePopup();
         Assert.That(session.UseCardByQrId(game.Single(card => card.name == "Trinkschlauch").qrId), Is.True);
         session.Boss.TakeDamage(session.Boss.MaxHP * 20, DamageType.True);
         for (int i = 0; i < 5 && session.Outcome != GameOutcome.Victory; i++)
@@ -518,7 +520,12 @@ public class MenuSceneTests
         int cards = session.Table[session.Players[0]].Hand.Count;
         yield return Click(bag);
         yield return Click("card-popup-play");
-        yield return Wait(3);
+        for (int i = 0; i < 20; i++)
+        {
+            if (session.Dialogs.HasActiveMessagePopup)
+                session.DismissMessagePopup();
+            yield return null;
+        }
         Assert.That(session.Table[session.Players[0]].Hand.Count, Is.GreaterThan(cards));
         Assert.That(Items(), Is.Empty, "The new cards are on the other tab.");
         Assert.That(IsVisible("hand-piles"), Is.True);
