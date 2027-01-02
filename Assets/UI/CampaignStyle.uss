@@ -91,6 +91,8 @@
 .ce-card { flex-shrink: 0; }
 .ce-card-remove { position: absolute; right: 2px; bottom: 2px; width: 40px; height: 40px; }
 .ce-card-remove .ed-icon-art { width: 20px; height: 20px; }
+.ce-item-place { width: 162px; height: 42px; margin: 0 4px 8px 4px; padding: 0 4px; font-size: 16px; }
+.ce-item-rank { width: 162px; height: 42px; margin: 0 4px 8px 4px; padding: 0; font-size: 16px; color: rgb(232, 228, 218); -unity-text-align: middle-center; }
 .ce-own { position: absolute; left: 8px; top: 124px; margin: 0; padding: 0 8px; font-size: 13px; color: rgb(255, 255, 255); background-color: rgb(46, 112, 138); border-radius: 4px; }
 
 /* Beside the inputs */

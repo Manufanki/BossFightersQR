@@ -83,7 +83,7 @@ public sealed class MyCardsScreen : MenuScreen
     {
         List<CustomCard> cards = _setup.Store.Cards.ToList();
         _hint.text = cards.Count == 0 && _online.Count == 0 ? Texts.Get("Hier entstehen eure eigenen Beutekarten und Gegenstände.") : Texts.Get("Tippt auf eine Karte, um sie zu bearbeiten.");
-        _hint.text += Texts.Get(" Spielen könnt ihr sie im Probekampf und als Beute eurer Kampagnen. Hochgeladene Karten stehen in der Kartenbibliothek und gelten dort aktiviert in jedem Kampf.");
+        _hint.text += Texts.Get(" Spielen könnt ihr sie im Probekampf und als Beute eurer Kampagnen, Gegenstände auch im Schnellen Spiel. Hochgeladene Karten stehen in der Kartenbibliothek und gelten dort aktiviert in jedem Kampf.");
         if (_setup.Store.Unreadable > 0)
             _hint.text += Texts.Format($" {_setup.Store.Unreadable} gespeicherte Karten kann diese Version nicht lesen.");
         _account.text = _setup.Service.IsSignedIn ? Texts.Get("Angemeldet") : Texts.Get("Zum Hochladen anmelden");
@@ -171,8 +171,10 @@ public sealed class MyCardsScreen : MenuScreen
     private void OpenNew() => _sheet.Pick(Texts.Get("Neue Karte"), new List<EditorChoice>
     {
         new EditorChoice { Text = Texts.Get("Leer anfangen"), Detail = Texts.Get("Ein einfacher Angriff. Alles andere baust du selbst."), Art = "art-effect-special", OnChosen = () => _onEdit(_setup.Store.Add(CreateEmpty())) },
+        new EditorChoice { Text = Texts.Get("Neuer Gegenstand"), Detail = Texts.Get("Liegt im Kampf wie der Rucksack im Reiter „Gegenstände“ und lässt sich immer wieder benutzen."), Art = "art-gem", OnChosen = () => _onEdit(_setup.Store.Add(CreateEmptyItem())) },
         new EditorChoice { Text = Texts.Get("Karte als Vorlage"), Detail = Texts.Get("Eine Kopie einer bisherigen Karte, die du umbauen kannst."), Art = "art-icon-copy", OnChosen = OpenTemplates },
-        new EditorChoice { Text = Texts.Get("Zufällige Karte"), Detail = Texts.Get("Das Spiel denkt sich eine Karte aus. Du wählst nur die Sterne."), Art = "art-effect-repeat", OnChosen = OpenRandom }
+        new EditorChoice { Text = Texts.Get("Zufällige Karte"), Detail = Texts.Get("Das Spiel denkt sich eine Karte aus. Du wählst nur die Sterne."), Art = "art-effect-repeat", OnChosen = OpenRandom },
+        new EditorChoice { Text = Texts.Get("Zufälliger Gegenstand"), Detail = Texts.Get("Das Spiel denkt sich einen Gegenstand aus."), Art = "art-effect-repeat", OnChosen = InventItem }
     });
 
     public static CardData CreateEmpty()
@@ -182,6 +184,21 @@ public sealed class MyCardsScreen : MenuScreen
         card.lootStars = 1;
         card.effects.Add((CardEffect)BossBlocks.Find(typeof(AttackCardEffect)).Create());
         return card;
+    }
+
+    public static CardData CreateEmptyItem()
+    {
+        var item = ScriptableObject.CreateInstance<CardData>();
+        item.cardName = Texts.Get("Neuer Gegenstand");
+        item.isItem = true;
+        item.effects.Add((CardEffect)BossBlocks.Find(typeof(HealCardEffect)).Create());
+        return item;
+    }
+
+    private void InventItem()
+    {
+        (CardData item, string template) = CardGenerator.CreateItem(new SystemRandom(), _setup.Cards);
+        _onEdit(_setup.Store.Add(item, new BossPicture { template = template }));
     }
 
     private void OpenTemplates()

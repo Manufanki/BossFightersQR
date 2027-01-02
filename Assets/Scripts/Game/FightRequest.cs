@@ -20,6 +20,9 @@ public sealed class FightRequest
     // The virtual deck of every member of the party, or null if the heroes play with printed cards.
     public IReadOnlyList<IReadOnlyList<CardData>> Decks;
 
+    // What the heroes take along. Null: the items of their rank. A campaign knows its own.
+    public IReadOnlyList<CardData> Items;
+
     // Only if several devices play together. The lobby then knows party, rank and decks.
     public OnlineLobby Lobby;
     public LobbyFight OnlineFight;

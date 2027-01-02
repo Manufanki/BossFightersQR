@@ -97,20 +97,18 @@ public sealed class CampaignRun
     // Every card that can be shown to the camera.
     public IReadOnlyList<CardData> AllCards => Content.GameCards.Where(card => card != null).Union(Content.GetOwnCards().Select(card => Content.FindCard(card.Data.name))).ToList();
 
-    public IReadOnlyList<CardData> Items => Found.Where(card => card.isItem).ToList();
+    public IReadOnlyList<CardData> Items => Content.GetItems(Plan.stages.Where(Progress.HasBeaten), Rank);
 
     // Brings the rank, opens the next stage and hands over the chest. Winning again brings nothing new.
     public VictoryLoot RecordVictory(int index, Difficulty difficulty, bool canChoose)
     {
         CampaignStage stage = Plan.stages[index];
-        int oldRank = Rank;
         List<CardData> before = Found;
+        IReadOnlyList<CardData> oldItems = Items;
         Progress.RecordVictory(stage, Content.FindBoss(stage)?.rank ?? 0, difficulty);
         List<CardData> chest = Content.GetLoot(stage).Except(before).ToList();
-        List<CardData> items = Content.GameCards.Where(card => card != null && card.isItem && card.fromRank > oldRank && card.fromRank <= Rank)
-            .Union(chest.Where(card => card.isItem)).OrderBy(card => card.fromRank).ToList();
         SaveDecks();
-        return new VictoryLoot(chest.Where(card => !card.isItem).ToList(), Cards, items, Plan.cardsPerHero, canChoose ? Party.Members : null, _ => SaveDecks());
+        return new VictoryLoot(chest.Where(card => !card.isItem).ToList(), Cards, Items.Except(oldItems).ToList(), Plan.cardsPerHero, canChoose ? Party.Members : null, _ => SaveDecks());
     }
 
     public void SawIntro()

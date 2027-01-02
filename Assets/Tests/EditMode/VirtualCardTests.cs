@@ -517,4 +517,13 @@ public class VirtualCardTests
         Assert.That(_game.Boss.CurrentHP, Is.EqualTo(health - 1));
         Assert.That(_game.CurrentPlayer, Is.SameAs(Hero(1)));
     }
+
+    [Test]
+    public void ChosenItemsReplaceThoseOfTheRank()
+    {
+        CardData potion = Item("Potion"), charm = Item("Charm");
+        charm.fromRank = 5;
+        var table = new VirtualTable(new[] { new Player(1) }, new IReadOnlyList<CardData>[] { new CardData[0] }, new[] { potion }, 0, new KeepsOrder(), new[] { charm });
+        Assert.That(table.Items, Is.EqualTo(new[] { charm }));
+    }
 }

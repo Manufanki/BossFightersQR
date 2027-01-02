@@ -58,6 +58,7 @@ public sealed class CampaignEditorScreen : MenuScreen
     private StageBossPage _boss;
     private StageLootPage _loot;
     private CampaignGeneralPage _general;
+    private CampaignItemsPage _items;
     private CampaignCheckPage _check;
     private IVisualElementScheduledItem _clock;
 
@@ -99,6 +100,7 @@ public sealed class CampaignEditorScreen : MenuScreen
         _boss = new StageBossPage(_tools);
         _loot = new StageLootPage(_tools);
         _general = new CampaignGeneralPage(_tools);
+        _items = new CampaignItemsPage(_tools);
         _check = new CampaignCheckPage(_tools);
         _clock = Screen.schedule.Execute(Draft.Update).Every(100);
         Go(place ?? new CampaignPlace());
@@ -152,6 +154,7 @@ public sealed class CampaignEditorScreen : MenuScreen
         switch (Place.Page)
         {
             case CampaignPage.General: _general.Build(_form); break;
+            case CampaignPage.Items: _items.Build(_form); break;
             case CampaignPage.Check: _check.Build(_form); break;
             default:
                 BuildStages(_list);
@@ -173,6 +176,7 @@ public sealed class CampaignEditorScreen : MenuScreen
         _tabRow.Clear();
         AddTab(_tabRow, Texts.Get("Etappen"), "campaign-tab-stages", Place.Page == CampaignPage.Stages, problems.Exists(problem => problem.Page == CampaignPage.Stages), () => Go(new CampaignPlace()));
         AddTab(_tabRow, Texts.Get("Allgemein"), "campaign-tab-general", Place.Page == CampaignPage.General, problems.Exists(problem => problem.Page == CampaignPage.General), () => Go(new CampaignPlace { Page = CampaignPage.General }));
+        AddTab(_tabRow, Texts.Get("Gegenstände"), "campaign-tab-items", Place.Page == CampaignPage.Items, problems.Exists(problem => problem.Page == CampaignPage.Items), () => Go(new CampaignPlace { Page = CampaignPage.Items }));
         AddTab(_tabRow, Texts.Get("Prüfen"), "campaign-tab-check", Place.Page == CampaignPage.Check, false, () => Go(new CampaignPlace { Page = CampaignPage.Check }));
         _stageTabRow.Clear();
         SetVisible(_stageTabRow, IsStage);

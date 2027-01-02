@@ -461,4 +461,41 @@ public partial class BossEditorSceneTests
             foreach (VisualElement child in _root.Q(name).Query(className: row).ToList().SelectMany(box => box.Children()))
                 Assert.That(child.worldBound.xMax, Is.LessThanOrEqualTo(form.xMax + 1), $"{child.name} {(child as TextElement)?.text} in {row} is cut off.");
     }
+
+    private Button FindPlace(string item) => _root.Query<Button>("campaign-item").ToList().Cast<CardView>().Single(tile => tile.Card.cardName == item).parent.Q<Button>("item-place");
+
+    [UnityTest]
+    public IEnumerator ItemsAreUnlockedWhereTheCampaignSaysSo([Values("390x844", "844x390", "1280x720")] string size)
+    {
+        int[] parts = size.Split('x').Select(int.Parse).ToArray();
+        CreateCampaign();
+        CreateHeroes();
+        yield return Reload();
+        Object.FindAnyObjectByType<PanelRenderer>().panelSettings.targetTexture = new RenderTexture(parts[0], parts[1], 24);
+        yield return Wait(4);
+        yield return Click("campaign-editor-card");
+        yield return Click("my-campaign-edit");
+        yield return Click("campaign-tab-items");
+        Assert.That(_root.Query<Button>("item-place").ToList(), Is.Empty, "At first they follow the rank.");
+        yield return Click(_root.Query<Button>(className: "ed-option").ToList().Find(button => button.text == "Selbst festlegen"));
+        Assert.That((FindPlace("Rucksack").text, FindPlace("Glücksbringer").text, FindPlace("Trinkschlauch").text), Is.EqualTo(("Von Anfang an", "Nach Etappe 1", "Nicht dabei")));
+        yield return Click(FindPlace("Rucksack"));
+        yield return Pick("Nach Etappe 1");
+        yield return Click(FindPlace("Glücksbringer"));
+        yield return Pick("Nicht dabei");
+        yield return Wait(4);
+        AssertRowsFit("campaign-editor-form");
+
+        yield return Click("item-new");
+        AssertVisible("card-editor-screen");
+        _root.Q("card-name-input").Q<TextField>().value = "Kompass";
+        yield return WaitUntilCardSaved();
+        yield return Click("card-editor-back-button");
+        AssertVisible("campaign-editor-screen");
+        Assert.That(FindPlace("Kompass").text, Is.EqualTo("Von Anfang an"));
+        yield return WaitUntilCampaignSaved();
+        CampaignPlan plan = SavedCampaign.Plan;
+        Assert.That(plan.startItems, Has.Count.EqualTo(2).And.Contain("Heiltrank"));
+        Assert.That(plan.stages[0].loot, Does.Contain("Rucksack").And.Not.Contain("Glücksbringer"));
+    }
 }

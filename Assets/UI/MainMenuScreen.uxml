@@ -232,6 +232,11 @@
                         <ui:VisualElement name="quick-ranks" class="quick-ranks"/>
                         <ui:Label name="quick-hint" class="group-note quick-hint"/>
                     </ui:VisualElement>
+                    <ui:VisualElement class="group-panel">
+                        <ui:Label text="Eure Gegenstände" class="quick-caption"/>
+                        <ui:Label text="Tippt an, was ihr mitnehmt. Mehr Gegenstände machen den Kampf leichter, weniger machen ihn schwerer." class="group-note quick-hint"/>
+                        <ui:VisualElement name="quick-items" class="card-grid"/>
+                    </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="quick-last">
                     <ui:Label text="Letztes Monster" class="section-title"/>

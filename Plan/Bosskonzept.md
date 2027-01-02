@@ -79,6 +79,7 @@ Menü, „Schnelles Spiel“: nur den Rang des Monsters wählen, das Spiel erfin
 - `BossInvention` verbindet `BossGenerator`, `MonsterMaker` und `BossBalancer`. Der Monster-Editor nutzt für zufällige Bosse dasselbe.
 - `QuickMonster` hält genau ein Monster im Speicher, für die Revanche. Es wird nicht gespeichert und verschwindet mit dem nächsten oder beim Schließen des Spiels.
 - Es bringt weder Rang noch Beute und geht nicht in Online-Lobbys, wie alle eigenen Bosse.
+- `QuickItems` merkt sich, welche Gegenstände die Helden mitnehmen: die des Spiels, eigene fertige und aktivierte aus der Kartenbibliothek. Ohne Auswahl gelten die Gegenstände des Rangs. `FightRequest.Items` gibt sie an den Kampf weiter. Mit gedruckten Karten lehnt die App die anderen beim Scannen ab (`GameSetup.LockedItems`).
 
 ## Der Monster-Baukasten
 
@@ -93,7 +94,7 @@ Wer kein Bild hochladen will, baut im Reiter „Allgemein“ unter „Bild“ ei
 
 ## Der Karten-Editor im Spiel
 
-Menü, „Karten-Editor“: eigene Beutekarten (1 bis 10 Sterne) und Gegenstände anlegen, leer, aus einer Vorlage oder zufällig. Code: `Assets/Scripts/UI/Menu/CardEditor`.
+Menü, „Karten-Editor“: eigene Beutekarten (1 bis 10 Sterne) und Gegenstände anlegen, leer, aus einer Vorlage oder zufällig. Gegenstände liegen im Kampf im zweiten Reiter neben den Handkarten (`HandView`). Code: `Assets/Scripts/UI/Menu/CardEditor`.
 
 - **Bausteine:** `CardBlocks` nennt jede Kartenwirkung mit Kennung und Satz, `CardWords` schreibt daraus den Kartentext, `CardCheck` findet Fehler. Format, Eingaben, Bildzuschnitt und Rückgängig (`EditorDraft`) teilt er sich mit dem Boss-Editor.
 - **Speichern** (`Game/Cards`): `CardStore` legt jede Karte als Datei auf dem Gerät ab. `CardPictures` zeigt das hochgeladene Bild oder eine Zeichnung des Spiels.
@@ -118,7 +119,8 @@ Menü, Werkstatt, „Kampagnen“: ein gerader Weg aus Etappen. Jede Etappe hat 
 
 - **Inhalt:** `CampaignPlan` ist die gespeicherte Form. Monster und Karten stehen darin nur mit ihrer Kennung, `CampaignContent` sucht sie bei den eigenen, denen des Spiels oder im Paket einer fremden Kampagne. Ändert man ein Monster im Monster-Editor, ändert es sich auch in der Kampagne.
 - **Spielstand:** `CampaignProgress` hält je Gruppe und Kampagne Rang, Beute, Decks und besiegte Etappen fest. Der normale Rang und die normalen Decks ändern sich nie. `CampaignRun` verbindet Plan, Helden und Spielstand, für den Menüablauf sorgt `MenuHUD.Campaigns.cs`.
-- **Prüfen:** `CampaignCheck` findet Lücken, `StageAnalysis` simuliert jede Etappe mit dem Rang und der Beute, die Helden dort haben.
+- **Gegenstände:** Reiter „Gegenstände“ (`CampaignItemsPage`). Entweder kommen die des Spiels mit dem Rang, oder die Kampagne legt bei jedem fest, ab wann es ihn gibt (`CampaignPlan.choosesItems`). „Von Anfang an“ steht in `startItems`, „Nach Etappe N“ in der Truhe dieser Etappe. `CampaignContent.GetItems` rechnet aus, was die Helden gerade haben.
+- **Prüfen:** `CampaignCheck` findet Lücken, `StageAnalysis` simuliert jede Etappe mit dem Rang, der Beute und den Gegenständen, die Helden dort haben.
 - **Zufall:** `CampaignInventor` erfindet eine ganze Kampagne mit Monstern und Beute.
 - **Hochladen:** `CampaignBundle` packt Plan, eigene Monster, Karten und Bilder zusammen. Regeln und Grenzen des Servers stehen in `Tools/CommunityServer`.
 - **Noch nicht dabei:** Kampagnen in der Online-Lobby und Wege, die sich verzweigen.

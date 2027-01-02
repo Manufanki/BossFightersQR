@@ -189,4 +189,17 @@ public class CardEditorTests
         });
         Assert.That(Average(10), Is.GreaterThan(Average(1)));
     }
+
+    [Test]
+    public void RandomItemsAreReadyToUse()
+    {
+        var random = new SystemRandom(7);
+        for (int i = 0; i < 100; i++)
+        {
+            (CardData item, string template) = CardGenerator.CreateItem(random, GameCardAssets);
+            Assert.That(CardCheck.Run(item), Is.Empty);
+            Assert.That((item.isItem, item.lootStars, template.Length > 0), Is.EqualTo((true, 0, true)), item.cardName);
+        }
+        Assert.That(CardCheck.Run(MyCardsScreen.CreateEmptyItem()), Is.Empty);
+    }
 }

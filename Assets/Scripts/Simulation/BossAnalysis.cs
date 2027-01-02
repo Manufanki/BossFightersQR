@@ -53,8 +53,11 @@ public sealed class AnalysisSetup
     public (HeroType Hero, ClassType Class)[] Party;
     public int Heroes = 2;
 
+    // The same for every rank. Null: each rank has its own.
+    public IReadOnlyCollection<CardData> Items;
+
     public AnalysisSetup With(BossData boss) =>
-        new AnalysisSetup { Boss = boss, Difficulty = Difficulty, Tactic = Tactic, Party = Party, Heroes = Heroes };
+        new AnalysisSetup { Boss = boss, Difficulty = Difficulty, Tactic = Tactic, Party = Party, Heroes = Heroes, Items = Items };
 }
 
 // Tests in a few seconds whether a boss can be defeated, for every rank a group can have. Works
@@ -138,7 +141,8 @@ public sealed class BossAnalysis
             Difficulty = setup.Difficulty,
             Tactic = setup.Tactic,
             Party = setup.Party ?? DrawParty(setup.Heroes, new SystemRandom(seed)),
-            Rank = rank
+            Rank = rank,
+            Items = setup.Items
         }, seed).Play();
     }
 

@@ -42,6 +42,25 @@ public static class CardGenerator
         (-1.5f, () => new HealCardEffect { healing = Fixed(-2), targetMode = TargetMode.ActivePlayer })
     };
 
+    private sealed class Tool
+    {
+        // For one hero of their choice, or only for the hero who uses it.
+        public Func<int, TargetMode, CardEffect> Create;
+        // What an item can do that is used up, and one that lasts for the whole fight.
+        public int Once, Always;
+        public string[] Nouns;
+    }
+
+    // As strong as the items of the game.
+    [TextSource] private static readonly Tool[] Tools =
+    {
+        new Tool { Create = (number, who) => new HealCardEffect { healing = Fixed(number), targetMode = who }, Once = 8, Always = 3, Nouns = new[] { "trank", "kelch", "salbe" } },
+        new Tool { Create = (number, who) => new DrawCardEffect { cardsToDraw = Fixed(number), targetMode = who }, Once = 5, Always = 3, Nouns = new[] { "beutel", "karte", "buch" } },
+        new Tool { Create = (number, who) => new RemoveStatusCardEffect { tokensToRemove = Fixed(number), targetMode = who }, Once = 5, Always = 2, Nouns = new[] { "kräuter", "seife", "balsam" } },
+        new Tool { Create = (number, who) => new ProtectionCardEffect { protection = Fixed(number), targetMode = TargetMode.OnePlayer }, Once = 8, Always = 3, Nouns = new[] { "amulett", "mantel", "ring" } },
+        new Tool { Create = (number, who) => new AttackCardEffect { damageType = DamageType.Ranged, damage = Fixed(number) }, Once = 8, Always = 2, Nouns = new[] { "bombe", "schleuder", "kugel" } }
+    };
+
     private static EffectValue Fixed(int number) => new EffectValue { constant = number };
 
     // Also returns the card of the game whose drawing fits.
@@ -62,6 +81,21 @@ public static class CardGenerator
 
         CardData[] drawn = cards.Where(other => other != null && other.picture != null && other.lootStars > 0 && IsAlike(other.effects.FirstOrDefault(), mainEffect)).ToArray();
         return (card, drawn.Length > 0 ? Pick(drawn, random).name : string.Empty);
+    }
+
+    // An item with one effect. Half of them can be used only once for every hero, but do more.
+    public static (CardData Item, string Template) CreateItem(IRandom random, IEnumerable<CardData> cards)
+    {
+        var item = ScriptableObject.CreateInstance<CardData>();
+        item.isItem = true;
+        bool isOnce = random.Range(0, 2) == 0;
+        Tool tool = Pick(Tools, random);
+        item.usesPerHero = isOnce ? 1 : 0;
+        CardEffect effect = isOnce ? tool.Create(tool.Once, TargetMode.OnePlayer) : tool.Create(tool.Always, TargetMode.ActivePlayer);
+        item.effects.Add(effect);
+        item.cardName = Texts.Format($"{Texts.Get(Pick(Beginnings, random))}{Texts.Get(Pick(tool.Nouns, random))}");
+        CardData[] drawn = cards.Where(other => other != null && other.picture != null && IsAlike(other.effects.FirstOrDefault(), effect)).ToArray();
+        return (item, drawn.Length > 0 ? Pick(drawn, random).name : string.Empty);
     }
 
     private static bool IsAlike(CardEffect one, CardEffect other) => one != null && one.GetType() == other.GetType()

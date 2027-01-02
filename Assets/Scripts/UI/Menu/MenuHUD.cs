@@ -49,6 +49,8 @@ public partial class MenuHUD : MonoBehaviour
     private CardEditorScreen _cardEditor;
     private CardLibraryScreen _cardLibrary;
     private CardStore _cardStore;
+    private CardCollection _cardCollection;
+    private QuickItems _quickItems;
     private CardPictures _cardPictures;
     private CardPrinter _cardPrinter;
     private BossStore _bossStore;
@@ -95,6 +97,8 @@ public partial class MenuHUD : MonoBehaviour
         _bossPictures = new BossPictures(_bossStore, FindStandardBoss);
         _cardStore = new CardStore();
         _cardPictures = new CardPictures(_cardStore, name => GameDeck.FirstOrDefault(card => card != null && card.name == name));
+        _cardCollection = new CardCollection();
+        _quickItems = new QuickItems(GameDeck, _cardStore, _cardPictures, _cardCollection);
         CreateCampaignStores();
         Party.OnChanged += SaveParty;
         _invitation = LobbyRunner.TakeInvitation();
@@ -174,7 +178,7 @@ public partial class MenuHUD : MonoBehaviour
             _popup, () => _afterTable());
         _bossList = new BossListScreen(_root, _groups, ShowOverview, ShowBossInfo, settings.Open);
         bool canAnalyze = cardDatabase != null && heroCardDatabase != null && referenceCards != null;
-        BossAnalysisView analysis = canAnalyze ? new BossAnalysisView(_root, GetSimulationCards, () => Party.Members, () => _run != null ? _run.Rank : _groups.Active?.rank) : null;
+        BossAnalysisView analysis = canAnalyze ? new BossAnalysisView(_root, GetSimulationCards, () => Party.Members, () => _run != null ? _run.Rank : _groups.Active?.rank, GetChosenItems) : null;
         _bossInfo = new BossInfoScreen(_root, _groups, analysis, ShowBossList, StartFight);
         _decks = new DeckScreen(_root, cards, SaveDecks, settings.Open);
         _lobby = new LobbyScreen(_root, _popup, LeaveLobby, () => ShowTable(ShowLobby), ShowLobbyDeck, ShowOverview, OpenOnlineFight);
@@ -185,7 +189,7 @@ public partial class MenuHUD : MonoBehaviour
             Store = _bossStore, Pictures = _bossPictures, Templates = StandardBosses, GetCards = GetSimulationCards, GetMembers = () => Party.Members,
             Preview = _fightPreview, Builder = _monsterBuilder, FindCampaigns = _campaignStore.FindUsers, OnBack = LeaveBossEditor, OnTrial = StartTrial
         };
-        _quickGame = new QuickGameScreen(_root, GetSimulationCards, () => Rank, FindStandardBoss, ShowOverview, ShowQuickMonster);
+        _quickGame = new QuickGameScreen(_root, GetSimulationCards, () => Rank, FindStandardBoss, _quickItems, ShowOverview, ShowQuickMonster);
         _myBosses = new MyBossesScreen(_root, editor, sheet, CommunityServer.Service, () => Rank, ShowOverview, ShowBossEditor, boss => ShowBossInfo(MyBossesCampaign, boss.Data));
         _bossEditor = new BossEditorScreen(_root, editor, sheet);
         _community = new CommunityScreen(_root, CommunityServer.Service, _bossStore, sheet, _bossPictures, FindStandardBoss, ShowOverview, OpenCommunityBoss, ShowBossEditor);
@@ -197,7 +201,7 @@ public partial class MenuHUD : MonoBehaviour
         _cardEditor = new CardEditorScreen(_root, cardEditor, sheet);
         _cardLibrary = new CardLibraryScreen(_root, new CardLibrarySetup
         {
-            Service = CommunityServer.Service, Collection = new CardCollection(), Cards = cards, Printer = _cardPrinter, OnBack = ShowOverview
+            Service = CommunityServer.Service, Collection = _cardCollection, Cards = cards, Printer = _cardPrinter, OnBack = ShowOverview
         }, sheet);
         UiView[] campaignViews = BuildCampaignViews(sheet, settings.Open);
         // The editors save before their window closes for good.
@@ -815,6 +819,14 @@ public partial class MenuHUD : MonoBehaviour
             OpenFight(campaign, boss, difficulty, null);
     }
 
+    // Null if the heroes have the items of their rank.
+    private IReadOnlyList<CardData> GetChosenItems(BossData boss)
+    {
+        if (_run != null)
+            return _run.Plan.choosesItems ? _run.Items : null;
+        return QuickMonster.Is(boss) ? _quickItems.GetChosen(Rank) : null;
+    }
+
     // The heroes may change their decks before every fight.
     private void ShowDecks(CampaignData campaign, BossData boss, Difficulty difficulty)
     {
@@ -832,6 +844,7 @@ public partial class MenuHUD : MonoBehaviour
             Rank = Rank,
             HeroCards = _heroCards,
             Decks = decks,
+            Items = GetChosenItems(boss),
             Campaign = campaign,
             Boss = boss,
             Difficulty = difficulty

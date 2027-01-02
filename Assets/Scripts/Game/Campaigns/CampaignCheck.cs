@@ -26,9 +26,21 @@ public static class CampaignCheck
             problems.Add(new CampaignProblem { Page = CampaignPage.General, Text = Texts.Get("Die Kampagne braucht einen Namen.") });
         if (plan.stages.Count == 0)
             problems.Add(new CampaignProblem { Text = Texts.Get("Die Kampagne braucht mindestens eine Etappe.") });
+        foreach (string name in plan.startItems)
+            foreach (string problem in CheckStartItem(content.FindCard(name)))
+                problems.Add(new CampaignProblem { Page = CampaignPage.Items, Text = problem });
         for (int i = 0; i < plan.stages.Count; i++)
             problems.AddRange(Run(content, i));
         return problems;
+    }
+
+    private static IEnumerable<string> CheckStartItem(CardData card)
+    {
+        if (card == null)
+            return new[] { Texts.Get("Ein Gegenstand wurde gelöscht.") };
+        if (!card.isItem)
+            return new[] { Texts.Format($"„{card.Title}“ ist kein Gegenstand mehr.") };
+        return card.IsMadeByPlayers ? CardCheck.Run(card).Select(problem => Texts.Format($"{card.Title}: {problem}")) : Enumerable.Empty<string>();
     }
 
     public static List<CampaignProblem> Run(CampaignContent content, int index)
@@ -67,6 +79,8 @@ public static class CampaignCheck
                 Add(StagePage.Loot, Texts.Format($"{card.Title}: {problem}"));
             if (plan.stages.Take(index).Any(other => other.loot.Contains(card.name)))
                 Add(StagePage.Loot, Texts.Format($"„{card.Title}“ liegt schon in einer früheren Truhe. Jede Karte gibt es nur einmal."));
+            if (plan.startItems.Contains(card.name))
+                Add(StagePage.Loot, Texts.Format($"„{card.Title}“ haben die Helden schon von Anfang an."));
         }
         int cards = loot.Count(card => !card.isItem);
         if (cards > 0 && cards < UsualHeroes * plan.cardsPerHero)
