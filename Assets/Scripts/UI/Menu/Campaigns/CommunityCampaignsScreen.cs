@@ -117,7 +117,8 @@ public sealed class CommunityCampaignsScreen : MenuScreen
             description.AddToClassList("campaign-description");
             description.enableRichText = false;
         }
-        EditorParts.Button(EditorParts.Box("my-boss-buttons", box), Texts.Get("Als Vorlage nehmen"), "ed-button", () => Load(entry, content =>
+        VisualElement buttons = EditorParts.Box("my-boss-buttons", box);
+        EditorParts.Button(buttons, Texts.Get("Als Vorlage nehmen"), "ed-button", () => Load(entry, content =>
         {
             CustomCampaign copy = _setup.Store.Import(content, _setup.Bosses, _setup.Cards);
             copy.Plan.title = Texts.Format($"{copy.Plan.title} (Kopie)");
@@ -125,13 +126,21 @@ public sealed class CommunityCampaignsScreen : MenuScreen
             content.DisposePictures();
             _onEdit(copy);
         }), "community-campaign-copy");
+        MyCampaignsScreen.AddPrintButton(buttons, onDone => Load(entry, content => _setup.Print(content, _sheet, () =>
+        {
+            content.DisposePictures();
+            onDone();
+        }), onDone), "community-campaign-print");
         return box;
     }
 
-    private void Load(CampaignEntry entry, Action<CampaignContent> onLoaded)
+    private void Load(CampaignEntry entry, Action<CampaignContent> onLoaded, Action onFailed = null)
     {
         if (_isLoading)
+        {
+            onFailed?.Invoke();
             return;
+        }
         _isLoading = true;
         string before = _hint.text;
         _hint.text = Texts.Format($"„{entry.name}“ wird geladen …");
@@ -143,7 +152,10 @@ public sealed class CommunityCampaignsScreen : MenuScreen
             _isLoading = false;
             _hint.text = before;
             if (content == null)
+            {
+                onFailed?.Invoke();
                 _sheet.Message(Texts.Get("Das ging nicht"), CampaignErrors.Describe(error));
+            }
             else
             {
                 content.Banner = entry.banner;

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-// Talks to the database and the picture store of the players' bosses and campaigns. It outlives the scenes, so
+// Talks to the database and the picture store of the players' bosses, cards and campaigns. It outlives the scenes, so
 // an upload goes on when a fight starts.
 public sealed class CommunityServer : MonoBehaviour, ICommunityService
 {
@@ -13,6 +13,8 @@ public sealed class CommunityServer : MonoBehaviour, ICommunityService
     // Files never change, so the browser does not have to ask again for a year.
     private const string KeepForever = "max-age=31536000";
     private const int PageSize = 20;
+    // As many as one person may have.
+    private const int MostOwnCards = 100;
 
     [Serializable]
     private class ListRequest
@@ -79,6 +81,13 @@ public sealed class CommunityServer : MonoBehaviour, ICommunityService
     public void PublishCampaign(CampaignUpload campaign, Action<CommunityReply> onReply) => StartCoroutine(Call("campaign_publish", campaign, Fail, reply => Finish(reply, onReply)));
 
     public void RemoveCampaign(string id, Action<CommunityReply> onReply) => StartCoroutine(Call("campaign_remove", new BossRequest { p_id = id }, Fail, reply => Finish(reply, onReply)));
+
+    public void ListCards(string search, bool onlyMine, int offset, Action<CardList> onReply) => StartCoroutine(Call("card_list",
+        new ListRequest { p_search = search, p_only_mine = onlyMine, p_offset = offset, p_count = onlyMine ? MostOwnCards : PageSize }, error => new CardList { error = error }, onReply));
+
+    public void PublishCard(CardUpload card, Action<CommunityReply> onReply) => StartCoroutine(Call("card_publish", card, Fail, reply => Finish(reply, onReply)));
+
+    public void RemoveCard(string id, Action<CommunityReply> onReply) => StartCoroutine(Call("card_remove", new BossRequest { p_id = id }, Fail, reply => Finish(reply, onReply)));
 
     public void UploadPicture(string path, byte[] jpeg, Action<string> onReply) => StartCoroutine(Upload(path, jpeg, onReply));
     public void DownloadPicture(string path, Action<byte[]> onReply) => StartCoroutine(Download(path, onReply));

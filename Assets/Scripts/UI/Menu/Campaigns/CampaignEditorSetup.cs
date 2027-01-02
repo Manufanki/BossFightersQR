@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // Everything the screens around own campaigns need from the menu.
 public sealed class CampaignEditorSetup
@@ -41,7 +42,7 @@ public sealed class CampaignEditorSetup
         }
         foreach (CustomCard card in cards)
             content.CardPictures.Apply(card);
-        Printer.PrintSheets(cards, content.CardPictures, pdf =>
+        Printer.PrintSheets(cards.Select(card => card.Data).ToList(), data => content.CardPictures.CreateForPrint(cards.Find(card => card.Data == data)), null, pdf =>
         {
             FileSaver.SavePdf(content.Plan.title, pdf);
             onDone?.Invoke();

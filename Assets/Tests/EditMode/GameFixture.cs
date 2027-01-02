@@ -20,7 +20,8 @@ public sealed class GameFixture : IDisposable
     public GameFixture(int playerCount = 3, int actionsPerPlayer = 3, int bossHP = 50, int shield = 0,
         int bossDamage = 5, BossTrigger[] triggers = null, CardEffect[][] cards = null, IRandom random = null,
         bool trackHeroes = false, CurseCardData[] curses = null, HeroType hero = HeroType.All, ClassType heroClass = ClassType.All,
-        Action<BossData> configure = null, bool onlyNecessaryMessages = false)
+        Action<BossData> configure = null, bool onlyNecessaryMessages = false,
+        CardCollection collection = null, CardData[] owned = null)
     {
         BossData boss = Create<BossData>();
         boss.bossName = "Test Boss";
@@ -50,7 +51,8 @@ public sealed class GameFixture : IDisposable
         {
             Boss = boss,
             Players = Enumerable.Range(1, playerCount).Select(number => new Player(number, null, hero, heroClass)).ToList(),
-            Cards = _cards,
+            Cards = collection != null ? collection.GetPlayable(owned) : _cards,
+            MissingCards = collection != null ? collection.GetMissing(owned) : new List<CardData>(),
             Curses = curses ?? new CurseCardData[0],
             ActionsPerPlayer = actionsPerPlayer,
             TrackHeroes = trackHeroes,

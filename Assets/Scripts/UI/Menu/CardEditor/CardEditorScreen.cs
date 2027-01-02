@@ -178,7 +178,7 @@ public sealed class CardEditorScreen : MenuScreen
             CustomCard card = _draft.Card;
             _draft.Settle();
             button.SetEnabled(false);
-            _setup.Printer.Print(card, _setup.Pictures, pdf =>
+            _setup.Printer.Print(card.Data, _ => _setup.Pictures.CreateForPrint(card), pdf =>
             {
                 FileSaver.SavePdf(card.Data.cardName, pdf);
                 button.SetEnabled(true);

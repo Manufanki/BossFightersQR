@@ -34,7 +34,7 @@ public sealed class UploadWindow
         else
             _dialog.AskForName(Texts.Get("Boss hochladen"), Texts.Format($"Danach kann jeder „{boss.Data.bossName}“ sehen, spielen und als Vorlage nehmen."),
                 (author, onProgress, onDone) => _uploader.Upload(boss, author, onProgress, error => onDone(error.Length > 0 ? CommunityErrors.Describe(error) : string.Empty)),
-                Texts.Format($"„{boss.Data.bossName}“ steht jetzt unter „Alle Bosse“."), _onChanged);
+                () => Texts.Format($"„{boss.Data.bossName}“ steht jetzt unter „Alle Bosse“."), _onChanged);
     }
 
     public void AskToSignIn() => _dialog.AskToSignIn();

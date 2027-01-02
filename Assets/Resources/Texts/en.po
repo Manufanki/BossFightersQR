@@ -1199,6 +1199,14 @@ msgid "Niederlage"
 msgstr "Defeat"
 
 #: GameSession.cs
+msgid "Karte nicht aktiviert"
+msgstr "Card not activated"
+
+#: GameSession.cs
+msgid "„{0}“ ist in eurer Kartenbibliothek nicht aktiviert."
+msgstr "“{0}” is not activated in your card library."
+
+#: GameSession.cs
 msgid "Unbekannte Karte"
 msgstr "Unknown card"
 
@@ -1873,6 +1881,22 @@ msgstr "This campaign needs a newer version of the game. Reload the page."
 #: ICommunityService.cs
 msgid "Der Server hat die Kampagne nicht angenommen."
 msgstr "The server did not accept the campaign."
+
+#: ICommunityService.cs
+msgid "Diese Karte gibt es nicht mehr."
+msgstr "This card no longer exists."
+
+#: ICommunityService.cs
+msgid "Die Karte ist zu groß. Entfernt ein paar Wirkungen oder kürzt den Text."
+msgstr "The card is too large. Remove a few effects or shorten the text."
+
+#: ICommunityService.cs
+msgid "Mehr als 100 Karten pro Person gehen nicht. Nehmt zuerst eine andere offline."
+msgstr "More than 100 cards per person are not possible. Take another one offline first."
+
+#: ICommunityService.cs
+msgid "Der Server hat die Karte nicht angenommen."
+msgstr "The server did not accept the card."
 
 #: GroupStore.cs
 msgid "Gruppe {0}"
@@ -2730,6 +2754,7 @@ msgstr "Saving …"
 #: CampaignUploadWindow.cs
 #: MyCampaignsScreen.cs
 #: CardEditorScreen.cs
+#: CardUploadWindow.cs
 msgid "Noch nicht bereit"
 msgstr "Not ready yet"
 
@@ -2815,6 +2840,7 @@ msgid "Testen: {0}"
 msgstr "Test: {0}"
 
 #: EditorSheet.cs
+#: CardLibraryScreen.cs
 #: MainMenuScreen.uxml
 msgid "Abbrechen"
 msgstr "Cancel"
@@ -3252,16 +3278,19 @@ msgstr " This version cannot read {0} saved bosses."
 
 #: MyBossesScreen.cs
 #: MyCampaignsScreen.cs
+#: MyCardsScreen.cs
 msgid "Angemeldet"
 msgstr "Signed in"
 
 #: MyBossesScreen.cs
 #: MyCampaignsScreen.cs
+#: MyCardsScreen.cs
 msgid "Zum Hochladen anmelden"
 msgstr "Sign in to upload"
 
 #: MyBossesScreen.cs
 #: MyCampaignsScreen.cs
+#: MyCardsScreen.cs
 msgid "Abmelden"
 msgstr "Sign out"
 
@@ -3269,6 +3298,7 @@ msgstr "Sign out"
 #: UploadDialog.cs
 #: MenuHUD.Campaigns.cs
 #: MyCampaignsScreen.cs
+#: MyCardsScreen.cs
 #: MenuHUD.cs
 msgid "Anmelden"
 msgstr "Sign in"
@@ -3281,6 +3311,8 @@ msgstr "Only online. Tap to get it onto this device."
 #: UploadWindow.cs
 #: CampaignUploadWindow.cs
 #: MyCampaignsScreen.cs
+#: CardUploadWindow.cs
+#: MyCardsScreen.cs
 msgid "Offline nehmen"
 msgstr "Take offline"
 
@@ -3288,6 +3320,7 @@ msgstr "Take offline"
 #: CommunityCampaignsScreen.cs
 #: MyCampaignsScreen.cs
 #: StageBossPage.cs
+#: MyCardsScreen.cs
 #: CommunityScreen.cs
 msgid "„{0}“ wird geladen …"
 msgstr "Loading “{0}” …"
@@ -3298,21 +3331,27 @@ msgstr "Loading “{0}” …"
 #: CommunityCampaignsScreen.cs
 #: MenuHUD.Campaigns.cs
 #: MyCampaignsScreen.cs
+#: CardUploadWindow.cs
+#: MyCardsScreen.cs
+#: CardLibraryScreen.cs
 #: CommunityScreen.cs
 msgid "Das ging nicht"
 msgstr "That did not work"
 
 #: MyBossesScreen.cs
+#: MyCardsScreen.cs
 msgid "Nur auf diesem Gerät"
 msgstr "Only on this device"
 
 #: MyBossesScreen.cs
 #: MyCampaignsScreen.cs
+#: MyCardsScreen.cs
 msgid "Online, aber noch ohne die letzten Änderungen"
 msgstr "Online, but without the latest changes"
 
 #: MyBossesScreen.cs
 #: MyCampaignsScreen.cs
+#: MyCardsScreen.cs
 msgid "Online"
 msgstr "Online"
 
@@ -3322,12 +3361,14 @@ msgstr "Fight"
 
 #: MyBossesScreen.cs
 #: MyCampaignsScreen.cs
+#: MyCardsScreen.cs
 msgid "Aktualisieren"
 msgstr "Update"
 
 #: MyBossesScreen.cs
 #: UploadDialog.cs
 #: MyCampaignsScreen.cs
+#: MyCardsScreen.cs
 msgid "Hochladen"
 msgstr "Upload"
 
@@ -3337,6 +3378,7 @@ msgstr "Delete boss?"
 
 #: MyBossesScreen.cs
 #: MyCampaignsScreen.cs
+#: MyCardsScreen.cs
 msgid "„{0}“ verschwindet von diesem Gerät, bleibt aber online."
 msgstr "“{0}” disappears from this device but stays online."
 
@@ -3628,6 +3670,7 @@ msgid "Hochgeladen"
 msgstr "Uploaded"
 
 #: UploadWindow.cs
+#: CardUploadWindow.cs
 msgid "Der Name darf höchstens {0} Zeichen haben und kein < oder > enthalten."
 msgstr "The name may have at most {0} characters and must not contain < or >."
 
@@ -3645,6 +3688,7 @@ msgstr "“{0}” can now be found under “All bosses”."
 
 #: UploadWindow.cs
 #: CampaignUploadWindow.cs
+#: CardUploadWindow.cs
 msgid "Offline nehmen?"
 msgstr "Take offline?"
 
@@ -3845,6 +3889,7 @@ msgid "Kampagnen werden geladen …"
 msgstr "Loading campaigns …"
 
 #: CommunityCampaignsScreen.cs
+#: CardLibraryScreen.cs
 #: CommunityScreen.cs
 msgid "Noch einmal versuchen"
 msgstr "Try again"
@@ -3952,6 +3997,11 @@ msgid "Monster und eigene Karten bleiben in der Werkstatt."
 msgstr "Monsters and own cards stay in the workshop."
 
 #: MyCampaignsScreen.cs
+msgid "Karten als PDF"
+msgstr "Cards as PDF"
+
+#: MyCampaignsScreen.cs
+#: MyCardsScreen.cs
 msgid "Nur online. Antippen holt sie auf dieses Gerät."
 msgstr "Only online. Tap to get it onto this device."
 
@@ -4434,6 +4484,32 @@ msgstr "In your hand"
 msgid "Gegen welchen Boss?"
 msgstr "Against which boss?"
 
+#: CardUploadWindow.cs
+msgid "Karte hochladen"
+msgstr "Upload card"
+
+#: CardUploadWindow.cs
+msgid "Danach findet jeder „{0}“ in der Kartenbibliothek, kann sie drucken und damit spielen."
+msgstr "After that, everybody finds “{0}” in the card library and can print and play it."
+
+#: CardUploadWindow.cs
+msgid "„{0}“ steht jetzt in der Kartenbibliothek. Ihr QR-Code gehört nur ihr."
+msgstr "“{0}” is now in the card library. Its QR code belongs to this card only."
+
+#: CardUploadWindow.cs
+msgid ""
+"\n"
+"\n"
+"Ein QR-Code war schon vergeben, darum gibt es einen neuen für: {0}. Falls ihr sie schon ausgedruckt habt, druckt sie bitte noch einmal."
+msgstr ""
+"\n"
+"\n"
+"A QR code was already taken, so there is a new one for: {0}. If you have already printed it, please print it again."
+
+#: CardUploadWindow.cs
+msgid "Danach findet niemand mehr „{0}“ in der Kartenbibliothek. Wer sie schon aktiviert hat, behält sie."
+msgstr "After that, nobody finds “{0}” in the card library any more. Whoever has already activated it keeps it."
+
 #: GameCards.cs
 #: VictoryView.cs
 msgid "Beute mit {0}"
@@ -4476,8 +4552,8 @@ msgid "Tippt auf eine Karte, um sie zu bearbeiten."
 msgstr "Tap a card to edit it."
 
 #: MyCardsScreen.cs
-msgid " Spielen könnt ihr sie im Probekampf und als Beute eurer Kampagnen."
-msgstr " You can play them in a trial fight and as loot of your campaigns."
+msgid " Spielen könnt ihr sie im Probekampf und als Beute eurer Kampagnen. Hochgeladene Karten stehen in der Kartenbibliothek und gelten dort aktiviert in jedem Kampf."
+msgstr " You can play them in a trial fight and as loot of your campaigns. Uploaded cards are in the card library and, once activated there, count in every fight."
 
 #: MyCardsScreen.cs
 msgid " {0} gespeicherte Karten kann diese Version nicht lesen."
@@ -4515,6 +4591,106 @@ msgstr "The more stars, the stronger the card."
 #: MyCardsScreen.cs
 msgid "Karte erfinden"
 msgstr "Invent card"
+
+#: CardLibraryScreen.cs
+msgid "Karte oder Name suchen"
+msgstr "Search card or name"
+
+#: CardLibraryScreen.cs
+msgid "Karte suchen"
+msgstr "Search card"
+
+#: CardLibraryScreen.cs
+#: SettingsWindow.uxml
+msgid "Alle"
+msgstr "All"
+
+#: CardLibraryScreen.cs
+msgid "Aktivierte"
+msgstr "Activated"
+
+#: CardLibraryScreen.cs
+msgid "Tippt auf die Karten, die ins PDF sollen."
+msgstr "Tap the cards you want in the PDF."
+
+#: CardLibraryScreen.cs
+msgid "Tippt auf eine Karte, um sie zu aktivieren oder auszuschalten. Der Kampf erkennt nur die QR-Codes aktivierter Karten."
+msgstr "Tap a card to switch it on or off. The fight only recognizes the QR codes of activated cards."
+
+#: CardLibraryScreen.cs
+msgid "Dazu gibt es keine Karte."
+msgstr "No card matches."
+
+#: CardLibraryScreen.cs
+msgid "{0} Karten passen, hier stehen die ersten {1}."
+msgstr "{0} cards match, these are the first {1}."
+
+#: CardLibraryScreen.cs
+msgid "Ihr habt noch keine Karte von Spielern aktiviert."
+msgstr "You have not activated any player cards yet."
+
+#: CardLibraryScreen.cs
+msgid "Karten werden geladen …"
+msgstr "Loading cards …"
+
+#: CardLibraryScreen.cs
+msgid "Hier ist noch nichts. Baut in der Werkstatt die erste Karte und ladet sie hoch."
+msgstr "Nothing here yet. Build the first card in the workshop and upload it."
+
+#: CardLibraryScreen.cs
+#: MainMenuScreen.uxml
+msgid "Weitere Karten"
+msgstr "More cards"
+
+#: CardLibraryScreen.cs
+msgid "von dir"
+msgstr "by you"
+
+#: CardLibraryScreen.cs
+msgid "von {0}"
+msgstr "by {0}"
+
+#: CardLibraryScreen.cs
+msgid "{0} von {1}"
+msgstr "{0} of {1}"
+
+#: CardLibraryScreen.cs
+msgid "Keine"
+msgstr "None"
+
+#: CardLibraryScreen.cs
+msgid "PDF erstellen"
+msgstr "Create PDF"
+
+#: CardLibraryScreen.cs
+msgid "Alle aktivierten"
+msgstr "All activated"
+
+#: CardLibraryScreen.cs
+msgid "PDF herunterladen"
+msgstr "Download PDF"
+
+#: CardLibraryScreen.cs
+msgid "{0} ausgewählt"
+msgstr "{0} selected"
+
+#: CardLibraryScreen.cs
+msgid "{0} aktiviert"
+msgstr "{0} activated"
+
+#: CardLibraryScreen.cs
+msgid "Das PDF wird erstellt …"
+msgstr "Creating the PDF …"
+
+#: CardLibraryScreen.cs
+msgid "Das PDF wird erstellt: {0} von {1}"
+msgstr "Creating the PDF: {0} of {1}"
+
+#: CardLibraryScreen.cs
+#: OverviewScreen.cs
+#: MainMenuScreen.uxml
+msgid "Kartenbibliothek"
+msgstr "Card library"
 
 #: ChanceTable.cs
 msgid "Rang {0}"
@@ -4837,6 +5013,10 @@ msgstr "Create group"
 #: OverviewScreen.cs
 msgid "Zufälliges Monster"
 msgstr "Random Monster"
+
+#: OverviewScreen.cs
+msgid "Eure Karten"
+msgstr "Your cards"
 
 #: OverviewScreen.cs
 msgid "Von Spielern gebaut"
@@ -7345,6 +7525,14 @@ msgid "Monster rufen"
 msgstr "Summon a monster"
 
 #: MainMenuScreen.uxml
+msgid "Offizielle Karten"
+msgstr "Official cards"
+
+#: MainMenuScreen.uxml
+msgid "Karten von Spielern"
+msgstr "Player cards"
+
+#: MainMenuScreen.uxml
 msgid "Ab hier spielen"
 msgstr "Play from here"
 
@@ -7395,10 +7583,6 @@ msgstr "Starting health (hero card + class card)"
 #: SettingsWindow.uxml
 msgid "Hinweise im Kampf"
 msgstr "Messages in the fight"
-
-#: SettingsWindow.uxml
-msgid "Alle"
-msgstr "All"
 
 #: SettingsWindow.uxml
 msgid "Nur nötige"
