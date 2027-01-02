@@ -4,10 +4,22 @@
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity Web Player | BossFightersQR</title>
+    <style>
+      #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 16px; padding: 24px; background: #231F20; color: #F3E6C8; font: 18px/1.4 sans-serif; text-align: center; }
+      #loading-track { width: min(320px, 80vw); height: 14px; border-radius: 7px; background: #4A4143; overflow: hidden; }
+      #loading-bar { width: 0; height: 100%; border-radius: 7px; background: #E0A63A; transition: width 0.2s; }
+      #loading-help { max-width: 420px; }
+      #loading-help button { margin-top: 12px; padding: 12px 24px; border: 0; border-radius: 8px; background: #E0A63A; color: #231F20; font: bold 18px sans-serif; }
+    </style>
   </head>
   <body style="text-align: center; padding: 0; border: 0; margin: 0;">
     <canvas id="unity-canvas" width=960 height=600 tabindex="-1" style="width: 960px; height: 600px; background: #231F20"></canvas>
-    <script src="Build/Build.loader.js"></script>
+    <div id="loading">
+      <div id="loading-text"></div>
+      <div id="loading-track"><div id="loading-bar"></div></div>
+      <div id="loading-help" hidden><div id="loading-help-text"></div><button id="loading-again" type="button"></button></div>
+    </div>
     <script>
       // iPads introduce themselves as Macs, but Macs have no touch screen.
       var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
@@ -28,21 +40,161 @@
 
       }
 
-      createUnityInstance(document.querySelector("#unity-canvas"), {
-        arguments: [],
-        dataUrl: "Build/Build.data",
-        frameworkUrl: "Build/Build.framework.js",
-        codeUrl: "Build/Build.wasm",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "DefaultCompany",
-        productName: "BossFightersQR",
-        productVersion: "1.0",
-        // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
-        // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
-      }).then((unityInstance) => {
-      }).catch((message) => {
-        alert(message);
-      });
+      // The names of the game files come from their content, so a file with a known name never changes.
+      // They are kept here instead of in Unity's own cache: that one waits 20 seconds when the browser
+      // storage does not answer, and it loads everything again after every upload. What the players
+      // saved is in another storage, which is never touched here.
+      var CACHE = "BossFighters-files";
+      var CACHE_TIMEOUT = 3000;
+      var HELP_AFTER = 15000;
+      // The server only tells the packed size. The factors only matter for the loading bar.
+      var files = [
+        { url: "Build/d5b41502f56440ff8edc4c13f8f59b9b.data", type: "application/octet-stream", unpacked: 1.37, loaded: 0, total: 0 },
+        { url: "Build/2d5eb9cfec5607e0852c4c7bb4cafd9e.wasm", type: "application/wasm", unpacked: 3.55, loaded: 0, total: 0 }
+      ];
+      var german = /^de/i.test(navigator.language);
+      var texts = german ? {
+        load: "Spiel wird geladen", start: "Spiel wird gestartet", again: "Neu laden",
+        slow: "Das dauert länger als sonst. Neu laden hilft oft. Eure Gruppen, Bosse und Karten bleiben erhalten.",
+        broken: "Das Spiel konnte nicht geladen werden. Eure Gruppen, Bosse und Karten bleiben erhalten."
+      } : {
+        load: "Loading the game", start: "Starting the game", again: "Load again",
+        slow: "This takes longer than usual. Loading again often helps. Your groups, bosses and cards are kept.",
+        broken: "The game could not be loaded. Your groups, bosses and cards are kept."
+      };
+      var helpTimer = 0;
+      var element = (id) => document.getElementById(id);
+      element("loading-text").textContent = texts.load;
+      element("loading-again").textContent = texts.again;
+      element("loading-again").addEventListener("click", () => location.reload());
+
+      function showHelp(text) {
+        element("loading-help-text").textContent = text;
+        element("loading-help").hidden = false;
+      }
+
+      // Every sign of progress starts the wait again, so a slow connection alone shows no help.
+      function noteProgress() {
+        clearTimeout(helpTimer);
+        element("loading-help").hidden = true;
+        helpTimer = setTimeout(() => showHelp(texts.slow), HELP_AFTER);
+        var total = files[0].total + files[1].total;
+        if (files[0].total && files[1].total)
+          element("loading-bar").style.width = Math.min(100, 100 * (files[0].loaded + files[1].loaded) / total) + "%";
+      }
+
+      function finish(addresses) {
+        clearTimeout(helpTimer);
+        element("loading").remove();
+        sessionStorage.removeItem("bf-page-renewed");
+        addresses.forEach((address) => URL.revokeObjectURL(address));
+        // Earlier versions kept the game files here. Saved games are not in it.
+        if (window.caches) caches.delete("UnityCache_" + "DefaultCompany" + "_" + "BossFightersQR").catch(() => {});
+      }
+
+      function fail(error) {
+        console.error(error);
+        clearTimeout(helpTimer);
+        // For some minutes after an upload, the browser may still have the old page with names that are gone.
+        if (error && error.isMissing && !sessionStorage.getItem("bf-page-renewed")) {
+          sessionStorage.setItem("bf-page-renewed", "1");
+          fetch(location.href, { cache: "reload" }).finally(() => location.reload());
+          return;
+        }
+        if (element("loading")) showHelp(texts.broken);
+        else alert(error);
+      }
+
+      function within(milliseconds, promise) {
+        return Promise.race([promise, new Promise((resolve, reject) =>
+          setTimeout(() => reject(new Error("The browser storage does not answer.")), milliseconds))]);
+      }
+
+      function missing(url) {
+        var error = new Error(url + " is missing");
+        error.isMissing = true;
+        return error;
+      }
+
+      async function findKept(url) {
+        try {
+          var kept = await within(CACHE_TIMEOUT, caches.open(CACHE).then((cache) => cache.match(url)));
+          return kept ? await within(CACHE_TIMEOUT, kept.blob()) : null;
+        } catch (error) {
+          console.warn("Kept game file not used: " + error);
+          return null;
+        }
+      }
+
+      async function download(file) {
+        var response = await fetch(file.url);
+        if (response.status === 404) throw missing(file.url);
+        if (!response.ok) throw new Error(file.url + ": " + response.status);
+        var size = Number(response.headers.get("Content-Length")) || 1;
+        file.total = response.headers.get("Content-Encoding") ? size * file.unpacked : size;
+        var parts = [];
+        var reader = response.body.getReader();
+        for (var part = await reader.read(); !part.done; part = await reader.read()) {
+          parts.push(part.value);
+          file.loaded += part.value.length;
+          noteProgress();
+        }
+        return new Blob(parts, { type: file.type });
+      }
+
+      // Keeping is a bonus: without it the game still starts, it is only loaded again next time.
+      async function keep(file, blob) {
+        try {
+          var cache = await caches.open(CACHE);
+          await cache.put(file.url, new Response(blob, { headers: { "Content-Type": file.type } }));
+          var current = files.map((other) => new URL(other.url, location.href).href);
+          for (var request of await cache.keys())
+            if (!current.includes(request.url)) await cache.delete(request);
+        } catch (error) {
+          console.warn("Game file could not be kept: " + error);
+        }
+      }
+
+      async function loadFile(index) {
+        var file = files[index];
+        var blob = await findKept(file.url);
+        if (!blob) {
+          blob = await download(file);
+          keep(file, blob);
+        }
+        file.loaded = file.total = blob.size;
+        noteProgress();
+        return URL.createObjectURL(blob);
+      }
+
+      function loadScript(url) {
+        return new Promise((resolve, reject) => {
+          var script = document.createElement("script");
+          script.src = url;
+          script.onload = resolve;
+          script.onerror = () => reject(missing(url));
+          document.body.appendChild(script);
+        });
+      }
+
+      noteProgress();
+      Promise.all([loadFile(0), loadFile(1), loadScript("Build/785616b02797929ad7089527cbe01d7c.loader.js")]).then((addresses) => {
+        element("loading-text").textContent = texts.start;
+        return createUnityInstance(document.querySelector("#unity-canvas"), {
+          arguments: [],
+          dataUrl: addresses[0],
+          frameworkUrl: "Build/58c1d44f0ff7416c29e170b2c5568bb6.framework.js",
+          codeUrl: addresses[1],
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "DefaultCompany",
+          productName: "BossFightersQR",
+          productVersion: "1.0",
+          // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
+          // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
+        }).then((unityInstance) => {
+          finish(addresses);
+        });
+      }).catch(fail);
     </script>
   </body>
 </html>
