@@ -35,9 +35,12 @@ public sealed class CampaignUploadWindow
         else if (!_setup.Service.IsSignedIn)
             _dialog.AskToSignIn(NotePrefix + campaign.Id);
         else
+        {
+            var renewed = new List<CustomCard>();
             _dialog.AskForName(Texts.Get("Kampagne hochladen"), Texts.Format($"Danach kann jeder „{title}“ sehen, spielen und als Vorlage nehmen. Monster, eigene Karten und Bilder reisen mit."),
-                (author, onProgress, onDone) => _uploader.Upload(campaign, content, author, onProgress, error => onDone(error.Length > 0 ? CampaignErrors.Describe(error) : string.Empty)),
-                Texts.Format($"„{title}“ steht jetzt unter „Alle Kampagnen“."), _onChanged);
+                (author, onProgress, onDone) => _uploader.Upload(campaign, content, author, renewed, onProgress, error => onDone(error.Length > 0 ? CampaignErrors.Describe(error) : string.Empty)),
+                () => Texts.Format($"„{title}“ steht jetzt unter „Alle Kampagnen“.") + CardUploadWindow.DescribeNewCodes(renewed), _onChanged);
+        }
     }
 
     public void AskToSignIn() => _dialog.AskToSignIn(NotePrefix);

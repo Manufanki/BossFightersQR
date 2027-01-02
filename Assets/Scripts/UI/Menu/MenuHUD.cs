@@ -47,6 +47,7 @@ public partial class MenuHUD : MonoBehaviour
     private CommunityScreen _community;
     private MyCardsScreen _myCards;
     private CardEditorScreen _cardEditor;
+    private CardLibraryScreen _cardLibrary;
     private CardStore _cardStore;
     private CardPictures _cardPictures;
     private CardPrinter _cardPrinter;
@@ -165,7 +166,7 @@ public partial class MenuHUD : MonoBehaviour
         var settings = new SettingsView(_root, _settings, CreatePlayers, onLanguage: ChangeLanguage);
         _popup = new MenuPopup(_root);
         IReadOnlyList<CardData> cards = GameDeck;
-        _overview = new OverviewScreen(_root, library, _groups, ShowGroupsOrLobby, OpenQuickGame, ShowBossList, ShowMyBosses, ShowMyCards, ShowCommunity,
+        _overview = new OverviewScreen(_root, library, _groups, ShowGroupsOrLobby, OpenQuickGame, ShowBossList, ShowMyBosses, ShowMyCards, ShowCardLibrary, ShowCommunity,
             ShowMyCampaigns, OpenCommunityCampaigns, CreateBegunCampaigns);
         _groupList = new GroupListScreen(_root, _groups, () => _afterGroup(), ChooseGroup, EditGroup, JoinLobby);
         _group = new GroupScreen(_root, _groups, _heroCards, CreatePlayers, _popup, LeaveGroup, () => ShowTable(ShowGroup), OpenLobby, () => _afterGroup());
@@ -190,14 +191,18 @@ public partial class MenuHUD : MonoBehaviour
         _community = new CommunityScreen(_root, CommunityServer.Service, _bossStore, sheet, _bossPictures, FindStandardBoss, ShowOverview, OpenCommunityBoss, ShowBossEditor);
         var cardEditor = new CardEditorSetup
         {
-            Store = _cardStore, Pictures = _cardPictures, Cards = cards, GetBosses = GetTrialBosses, Printer = _cardPrinter, FindCampaigns = _campaignStore.FindUsers, OnBack = LeaveCardEditor, OnTrial = StartCardTrial
+            Store = _cardStore, Pictures = _cardPictures, Cards = cards, GetBosses = GetTrialBosses, Printer = _cardPrinter, Service = CommunityServer.Service, FindCampaigns = _campaignStore.FindUsers, OnBack = LeaveCardEditor, OnTrial = StartCardTrial
         };
         _myCards = new MyCardsScreen(_root, cardEditor, sheet, ShowOverview, ShowCardEditor);
         _cardEditor = new CardEditorScreen(_root, cardEditor, sheet);
+        _cardLibrary = new CardLibraryScreen(_root, new CardLibrarySetup
+        {
+            Service = CommunityServer.Service, Collection = new CardCollection(), Cards = cards, Printer = _cardPrinter, OnBack = ShowOverview
+        }, sheet);
         UiView[] campaignViews = BuildCampaignViews(sheet, settings.Open);
         // The editors save before their window closes for good.
         _views.AddRange(campaignViews);
-        _views.AddRange(new UiView[] { _quickGame, _myBosses, _community, _bossEditor, _myCards, _cardEditor, sheet, _monsterBuilder });
+        _views.AddRange(new UiView[] { _quickGame, _myBosses, _community, _bossEditor, _myCards, _cardEditor, _cardLibrary, sheet, _monsterBuilder });
         if (analysis != null)
             _views.Add(analysis);
         _views.AddRange(new UiView[] { settings, _popup, new CameraView(_root, qrCodeReader, _settings), _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby });
@@ -634,11 +639,25 @@ public partial class MenuHUD : MonoBehaviour
             ShowCampaignSignIn(result);
             return;
         }
+        if (result.Note.StartsWith(CardUploadWindow.NotePrefix))
+        {
+            ShowCardSignIn(result);
+            return;
+        }
         ShowMyBosses();
         if (!result.IsSignedIn)
             _popup.ShowMessage(Texts.Get("Anmelden"), Texts.Get("Die Anmeldung hat nicht geklappt. Versucht es noch einmal."));
         else if (result.Note.Length > 0)
             _myBosses.ContinueUpload(result.Note);
+    }
+
+    private void ShowCardSignIn(SignInResult result)
+    {
+        ShowMyCards();
+        if (!result.IsSignedIn)
+            _popup.ShowMessage(Texts.Get("Anmelden"), Texts.Get("Die Anmeldung hat nicht geklappt. Versucht es noch einmal."));
+        else
+            _myCards.ContinueUpload(result.Note.Substring(CardUploadWindow.NotePrefix.Length));
     }
 
     private void ShowMyBosses()
@@ -662,6 +681,13 @@ public partial class MenuHUD : MonoBehaviour
         _showCurrent = ShowMyCards;
         ShowOnly(_myCards);
         _myCards.Refresh();
+    }
+
+    private void ShowCardLibrary()
+    {
+        _showCurrent = ShowCardLibrary;
+        ShowOnly(_cardLibrary);
+        _cardLibrary.Refresh();
     }
 
     private void ShowCardEditor(CustomCard card)
@@ -756,7 +782,7 @@ public partial class MenuHUD : MonoBehaviour
 
     private void ShowOnly(MenuScreen visible)
     {
-        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby, _quickGame, _myBosses, _community, _bossEditor, _myCards, _cardEditor, _map, _story, _myCampaigns, _communityCampaigns, _campaignEditor })
+        foreach (MenuScreen screen in new MenuScreen[] { _overview, _groupList, _group, _table, _bossList, _bossInfo, _decks, _lobby, _quickGame, _myBosses, _community, _bossEditor, _myCards, _cardEditor, _cardLibrary, _map, _story, _myCampaigns, _communityCampaigns, _campaignEditor })
             screen.SetActive(screen == visible);
     }
 

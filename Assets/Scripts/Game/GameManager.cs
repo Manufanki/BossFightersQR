@@ -84,13 +84,16 @@ public class GameManager : MonoBehaviour
             player.SetMaxHealth(Settings.GetStartHealth(player.PlayerNumber));
 
         IReadOnlyList<CardData> cards = request?.Run != null ? request.Run.AllCards : cardDatabase != null ? cardDatabase.Cards : new List<CardData>();
+        // Virtual cards need no printed ones, so it does not matter which the players own.
+        CardCollection collection = UsesVirtualCards ? null : new CardCollection();
         var random = new SystemRandom();
         var session = new GameSession(new GameSetup
         {
             Boss = bossData,
             Difficulty = request?.Difficulty ?? Difficulty.Advanced,
             Players = players,
-            Cards = cards,
+            Cards = collection?.GetPlayable(cards) ?? cards,
+            MissingCards = collection?.GetMissing(cards) ?? new List<CardData>(),
             Curses = referenceCards != null ? referenceCards.Curses : new List<CurseCardData>(),
             ActionsPerPlayer = actionsPerPlayer,
             TrackHeroes = TracksHeroes,

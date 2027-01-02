@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// The bosses and campaigns of all players, see Tools/CommunityServer. Answers arrive some frames later. An empty
+// The bosses, cards and campaigns of all players, see Tools/CommunityServer. Answers arrive some frames later. An empty
 // error means that it worked; otherwise it is one of CommunityErrors.
 public interface ICommunityService
 {
@@ -24,6 +24,10 @@ public interface ICommunityService
     void PublishCampaign(CampaignUpload campaign, Action<CommunityReply> onReply);
     void RemoveCampaign(string id, Action<CommunityReply> onReply);
 
+    void ListCards(string search, bool onlyMine, int offset, Action<CardList> onReply);
+    void PublishCard(CardUpload card, Action<CommunityReply> onReply);
+    void RemoveCard(string id, Action<CommunityReply> onReply);
+
     void UploadPicture(string path, byte[] jpeg, Action<string> onReply);
     // Null if it could not be loaded.
     void DownloadPicture(string path, Action<byte[]> onReply);
@@ -39,7 +43,9 @@ public static class CommunityErrors
     public const string Full = "full";
     public const string NameTaken = "nametaken";
     public const string Unreadable = "unreadable";
-    // The server does not know campaigns yet.
+    // The QR code belongs to another card, see CommunityReply.taken.
+    public const string CodeTaken = "codetaken";
+    // The server does not know campaigns or cards yet.
     public const string NotReady = "notready";
 
     public static string Describe(string error)
@@ -81,6 +87,26 @@ public static class CampaignErrors
     }
 }
 
+// The same for cards.
+public static class CardErrors
+{
+    public static string Describe(string error)
+    {
+        switch (error)
+        {
+            case CommunityErrors.Unknown: return Texts.Get("Diese Karte gibt es nicht mehr.");
+            case CommunityErrors.TooLarge: return Texts.Get("Die Karte ist zu groß. Entfernt ein paar Wirkungen oder kürzt den Text.");
+            case CommunityErrors.TooMany: return Texts.Get("Mehr als 100 Karten pro Person gehen nicht. Nehmt zuerst eine andere offline.");
+            case CommunityErrors.NoConnection:
+            case CommunityErrors.SignIn:
+            case CommunityErrors.Full:
+            case CommunityErrors.NameTaken:
+            case CommunityErrors.NotReady: return CommunityErrors.Describe(error);
+            default: return Texts.Get("Der Server hat die Karte nicht angenommen.");
+        }
+    }
+}
+
 // One boss in the list. The names match the answer of the server.
 [Serializable]
 public class CommunityEntry
@@ -115,6 +141,8 @@ public class CommunityReply
     public string error = string.Empty;
     public string data = string.Empty;
     public List<string> unused = new List<string>();
+    // The code that belongs to another card.
+    public string taken = string.Empty;
 }
 
 [Serializable]
@@ -172,5 +200,40 @@ public class CampaignUpload
     public string p_banner = string.Empty;
     public string p_template = string.Empty;
     public List<string> p_pictures = new List<string>();
+    public string p_data = string.Empty;
+}
+
+// One card in the list, complete except for its picture.
+[Serializable]
+public class CardEntry
+{
+    public string id = string.Empty;
+    public string name = string.Empty;
+    public string author = string.Empty;
+    public string data = string.Empty;
+    public string changed = string.Empty;
+    public bool isMine;
+
+    // The same form as on this device.
+    public string LocalId => id.Replace("-", string.Empty);
+}
+
+[Serializable]
+public class CardList
+{
+    public string error = string.Empty;
+    // The name this person used last time.
+    public string author = string.Empty;
+    public bool hasMore;
+    public List<CardEntry> cards = new List<CardEntry>();
+}
+
+[Serializable]
+public class CardUpload
+{
+    public string p_id = string.Empty;
+    public string p_author = string.Empty;
+    public string p_name = string.Empty;
+    public string p_picture = string.Empty;
     public string p_data = string.Empty;
 }

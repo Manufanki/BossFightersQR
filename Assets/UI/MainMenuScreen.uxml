@@ -313,7 +313,37 @@
             <ui:ScrollView horizontal-scroller-visibility="Hidden" class="screen-scroll">
                 <ui:VisualElement name="my-cards-list" class="card-grid"/>
             </ui:ScrollView>
+            <ui:VisualElement class="account-row">
+                <ui:Label name="cards-account-text" class="account-text"/>
+                <ui:Button name="cards-account-button" class="ed-button"/>
+            </ui:VisualElement>
             <ui:Button name="new-card-button" text="Neue Karte" class="group-text-button new-group-button"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="card-library-screen" class="screen" style="display: none;">
+            <ui:VisualElement class="screen-header">
+                <ui:Button name="library-back-button" class="icon-button art-button-back"/>
+                <ui:VisualElement class="screen-header-title">
+                    <ui:Label text="Kartenbibliothek" class="screen-title"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="header-spacer"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="ed-tabs library-tabs">
+                <ui:Button name="library-game-tab" text="Offizielle Karten" class="ed-tab"/>
+                <ui:Button name="library-players-tab" text="Karten von Spielern" class="ed-tab"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="library-tools">
+                <ui:TextField name="library-search" class="ed-input library-search"/>
+                <ui:VisualElement name="library-filter" class="library-filter"/>
+            </ui:VisualElement>
+            <ui:Label name="library-hint" class="deck-hint"/>
+            <ui:ScrollView name="library-scroll" horizontal-scroller-visibility="Hidden" class="screen-scroll">
+                <ui:VisualElement name="library-list"/>
+                <ui:Button name="library-more-button" text="Weitere Karten" class="ed-wide-button community-more"/>
+            </ui:ScrollView>
+            <ui:VisualElement class="library-footer">
+                <ui:Label name="library-count" class="library-count"/>
+                <ui:VisualElement name="library-buttons" class="library-buttons"/>
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="card-editor-screen" class="screen ed-screen" style="display: none;">
             <ui:VisualElement class="ed-header">

@@ -20,8 +20,9 @@ public sealed class CampaignUploader
         _cards = cards;
     }
 
-    // Progress goes from 0 to 1. The answer is empty or an error.
-    public void Upload(CustomCampaign campaign, CampaignContent content, string author, Action<float> onProgress, Action<string> onDone)
+    // Progress goes from 0 to 1. The answer is empty or an error. Cards whose QR code was taken get a new
+    // one and are added to the list.
+    public void Upload(CustomCampaign campaign, CampaignContent content, string author, List<CustomCard> renewed, Action<float> onProgress, Action<string> onDone)
     {
         string changed = campaign.Changed;
         Dictionary<string, string> known = campaign.Online.files.ToDictionary(file => file.here, file => file.there);
@@ -89,6 +90,14 @@ public sealed class CampaignUploader
 
         void Finish(CommunityReply reply)
         {
+            if (reply.error == CommunityErrors.CodeTaken && renewed.Count < CardUploader.MostNewCodes && content.GetOwnCards().Find(card => card.Code == reply.taken) is CustomCard twin)
+            {
+                _cards.ChangeCode(twin);
+                renewed.Add(twin);
+                upload.p_data = CampaignBundle.Write(content, files);
+                _service.PublishCampaign(upload, Finish);
+                return;
+            }
             if (reply.error.Length == 0)
                 _campaigns.SaveOnline(campaign, changed, files.Select(file => new OnlineFile { here = file.Key, there = file.Value }).ToList());
             onDone(reply.error);

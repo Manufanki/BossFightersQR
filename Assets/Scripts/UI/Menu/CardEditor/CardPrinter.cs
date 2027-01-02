@@ -14,17 +14,26 @@ public sealed class CardPrinter : MonoBehaviour
     private const float LayoutWidth = 320;
     private const int FramesToDraw = 4;
     private const float SmallestText = 8;
+    private const int Quality = 95;
+    // A file with the whole game would be too large for phones.
+    private const int QualityForMany = 82;
+    private const int Many = 24;
 
     private PanelRenderer _renderer;
     private RenderTexture _texture;
     private VisualElement _root;
     // One after the other on the same panel.
-    private readonly Queue<CustomCard> _waiting = new Queue<CustomCard>();
+    private readonly Queue<CardData> _waiting = new Queue<CardData>();
     private readonly List<CardPdf.Picture> _fronts = new List<CardPdf.Picture>();
     private readonly List<string> _codes = new List<string>();
-    private CardPictures _pictures;
+    private Func<CardData, Texture2D> _createPicture;
+    private Action<int> _onProgress;
     private bool _isSheet;
-    private CustomCard _card;
+    private int _quality;
+    private CardData _card;
+
+    public bool IsPrinting => _card != null;
+
     private Texture2D _picture;
     private Action<byte[]> _onDone;
     private Label _text;
@@ -68,18 +77,21 @@ public sealed class CardPrinter : MonoBehaviour
         _text = null;
     }
 
-    // Takes a few frames. A second request while one is running replaces it.
-    public void Print(CustomCard card, CardPictures pictures, Action<byte[]> onDone) => Print(new[] { card }, pictures, false, onDone);
+    // Takes a few frames. A second request while one is running replaces it. Every card needs its
+    // picture; createPicture may add a sharper one or answer with null.
+    public void Print(CardData card, Func<CardData, Texture2D> createPicture, Action<byte[]> onDone) => Print(new[] { card }, createPicture, false, null, onDone);
 
-    // All cards on as few sheets as possible.
-    public void PrintSheets(IReadOnlyList<CustomCard> cards, CardPictures pictures, Action<byte[]> onDone) => Print(cards, pictures, true, onDone);
+    // All cards on as few sheets as possible. Progress is the number of finished cards.
+    public void PrintSheets(IReadOnlyList<CardData> cards, Func<CardData, Texture2D> createPicture, Action<int> onProgress, Action<byte[]> onDone) => Print(cards, createPicture, true, onProgress, onDone);
 
-    private void Print(IReadOnlyList<CustomCard> cards, CardPictures pictures, bool isSheet, Action<byte[]> onDone)
+    private void Print(IReadOnlyList<CardData> cards, Func<CardData, Texture2D> createPicture, bool isSheet, Action<int> onProgress, Action<byte[]> onDone)
     {
         Clean();
-        foreach (CustomCard card in cards)
+        foreach (CardData card in cards)
             _waiting.Enqueue(card);
-        _pictures = pictures;
+        _createPicture = createPicture;
+        _onProgress = onProgress;
+        _quality = cards.Count > Many ? QualityForMany : Quality;
         _isSheet = isSheet;
         _onDone = onDone;
         _texture = new RenderTexture(Width, Height, 24);
@@ -93,7 +105,7 @@ public sealed class CardPrinter : MonoBehaviour
         if (_picture != null)
             Destroy(_picture);
         _card = _waiting.Dequeue();
-        _picture = _pictures.CreateForPrint(_card);
+        _picture = _createPicture(_card);
         _text = null;
     }
 
@@ -116,7 +128,8 @@ public sealed class CardPrinter : MonoBehaviour
             return;
 
         _fronts.Add(new CardPdf.Picture { Jpeg = ReadTexture(), Width = Width, Height = Height });
-        _codes.Add(_card.Code);
+        _codes.Add(_card.qrId);
+        _onProgress?.Invoke(_fronts.Count);
         if (_waiting.Count > 0)
         {
             TakeNext();
@@ -136,7 +149,7 @@ public sealed class CardPrinter : MonoBehaviour
     private void ShowCard()
     {
         _root.Clear();
-        var view = new CardView(_card.Data, null, "card--large");
+        var view = new CardView(_card, null, "card--large");
         view.AddToClassList("card--print");
         if (_picture != null)
             view.Q(className: "card-picture").style.backgroundImage = new StyleBackground(_picture);
@@ -161,7 +174,7 @@ public sealed class CardPrinter : MonoBehaviour
         var copy = new Texture2D(Width, Height, TextureFormat.RGB24, false);
         copy.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
         RenderTexture.active = before;
-        byte[] jpeg = copy.EncodeToJPG(95);
+        byte[] jpeg = copy.EncodeToJPG(_quality);
         Destroy(copy);
         return jpeg;
     }
@@ -172,7 +185,8 @@ public sealed class CardPrinter : MonoBehaviour
         _waiting.Clear();
         _fronts.Clear();
         _codes.Clear();
-        _pictures = null;
+        _createPicture = null;
+        _onProgress = null;
         _text = null;
         _card = null;
         _onDone = null;

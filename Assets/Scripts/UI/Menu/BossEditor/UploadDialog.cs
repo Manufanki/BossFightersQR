@@ -42,7 +42,7 @@ public sealed class UploadDialog
 
     // The upload gets the name and how to show its progress from 0 to 1. Closing the window does not
     // stop it. Its answer is empty or the description of an error.
-    public void AskForName(string title, string text, Action<string, Action<float>, Action<string>> upload, string success, Action onChanged) => _sheet.Open(title, content =>
+    public void AskForName(string title, string text, Action<string, Action<float>, Action<string>> upload, Func<string> describeSuccess, Action onChanged) => _sheet.Open(title, content =>
     {
         string name = PlayerPrefs.GetString(NameKey, string.Empty);
         Button start = null;
@@ -73,7 +73,7 @@ public sealed class UploadDialog
                 if (error.Length > 0)
                     _sheet.Message(Texts.Get("Nicht hochgeladen"), error);
                 else if (isOpen)
-                    _sheet.Message(Texts.Get("Hochgeladen"), success);
+                    _sheet.Message(Texts.Get("Hochgeladen"), describeSuccess());
             });
         }, "upload-start");
         start.SetEnabled(IsGoodName(name));

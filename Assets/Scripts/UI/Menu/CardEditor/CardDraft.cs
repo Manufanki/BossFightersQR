@@ -19,7 +19,7 @@ public sealed class CardDraft : EditorDraft
     public string AddPicture(byte[] jpeg) => _store.AddPicture(Card, jpeg);
 
     protected override string Write() => Card.Write();
-    protected override void Read(string text) => Card.Read(text);
+    protected override void Read(string text) => Card.ReadEarlier(text);
     protected override void Save() => _store.Save(Card);
     protected override void ApplyPictures() => _pictures.Apply(Card);
     protected override void Tidy() => _store.Tidy(Card);

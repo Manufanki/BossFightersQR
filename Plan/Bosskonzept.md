@@ -98,10 +98,19 @@ Menü, „Karten-Editor“: eigene Beutekarten (1 bis 10 Sterne) und Gegenständ
 - **Bausteine:** `CardBlocks` nennt jede Kartenwirkung mit Kennung und Satz, `CardWords` schreibt daraus den Kartentext, `CardCheck` findet Fehler. Format, Eingaben, Bildzuschnitt und Rückgängig (`EditorDraft`) teilt er sich mit dem Boss-Editor.
 - **Speichern** (`Game/Cards`): `CardStore` legt jede Karte als Datei auf dem Gerät ab. `CardPictures` zeigt das hochgeladene Bild oder eine Zeichnung des Spiels.
 - **Zufall:** `CardGenerator` verteilt Punkte auf zwei Wirkungen, mehr Sterne geben mehr Punkte.
-- **Spielen:** im Probekampf (`FightRequest.TestCard`). Eine Beutekarte liegt dort gleich auf der Hand des ersten Helden, ein Gegenstand auf dem Tisch. In echten Kämpfen gibt es eigene Karten nur innerhalb einer Kampagne (siehe unten).
+- **Spielen:** im Probekampf (`FightRequest.TestCard`). Eine Beutekarte liegt dort gleich auf der Hand des ersten Helden, ein Gegenstand auf dem Tisch. In echten Kämpfen gibt es eigene Karten innerhalb einer Kampagne und gedruckt, sobald sie in der Kartenbibliothek aktiviert sind (siehe unten).
 - **Ausdrucken:** `CardPrinter` zeichnet die Karte groß auf einer unsichtbaren Fläche, `CardPdf` schreibt daraus ein Blatt A4 mit Vorder- und Rückseite zum Falten (63 × 88 mm). Der QR-Code (`CustomCard.Code`, auch `qrId`) entsteht aus der Kennung der Karte und ist so lang wie die der gedruckten Karten. Rückseite: `Tools/BossArt/print_back.py`.
 
 Eine neue Kartenwirkung braucht eine Zeile in `CardBlocks`; ein Test meldet, was fehlt.
+
+## Die Kartenbibliothek im Spiel
+
+Menü, „Kartenbibliothek“: ein Reiter mit allen Karten des Spiels, einer mit den hochgeladenen Karten der Spieler. Ein Tipp aktiviert eine Karte oder schaltet sie aus. Code: `CardLibraryScreen`, `Game/Cards/CardCollection`.
+
+- **Besitz:** Am Anfang sind alle offiziellen Karten aktiviert und keine von Spielern. `CardCollection` merkt sich die ausgeschalteten Karten und legt aktivierte Karten von Spielern als Datei auf dem Gerät ab, damit ein Kampf keinen Server braucht.
+- **Kampf:** `GameManager` gibt dem Kampf nur die aktivierten Karten (`GameSetup.Cards`). Wer eine ausgeschaltete zeigt, liest ihren Namen und dass sie nicht aktiviert ist. Das gilt auch in Kampagnen. Virtuelle Karten und Online-Kämpfe ändern sich nicht.
+- **Hochladen:** in der Werkstatt unter „Meine Karten“ (`CardUploader`). Der Server vergibt jeden QR-Code nur einmal, auch an Karten in Kampagnen (`community.card_codes`). Ist ein Code vergeben, bekommt die Karte beim Hochladen von selbst einen neuen, und das Spiel sagt es.
+- **PDF:** „PDF erstellen“, Karten beider Reiter antippen, herunterladen. Vier Karten passen auf ein Blatt (`CardPrinter.PrintSheets`).
 
 ## Der Kampagnen-Editor im Spiel
 

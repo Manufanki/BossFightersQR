@@ -9,18 +9,20 @@ using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 // Builds bosses in the real menu scene. Uploading them is in CommunityTests.cs,
-// cards are in CardEditorTests.cs, campaigns in CampaignTests.cs.
+// cards are in CardEditorTests.cs and CardLibraryTests.cs, campaigns in CampaignTests.cs.
 public partial class BossEditorSceneTests
 {
     private static string Folder => Path.Combine(Application.persistentDataPath, "Bosses");
     private static string CardFolder => Path.Combine(Application.persistentDataPath, "Cards");
     private static string CampaignFolder => Path.Combine(Application.persistentDataPath, "Campaigns");
-    private static string[] Folders => new[] { Folder, CardFolder, CampaignFolder };
+    private static string LibraryFolder => Path.Combine(Application.persistentDataPath, "CardLibrary");
+    private static string[] Folders => new[] { Folder, CardFolder, CampaignFolder, LibraryFolder };
     private static string GetSavedFolder(string folder) => folder + ".saved-by-test";
 
     private VisualElement _root;
     private string _groups;
     private string _progress;
+    private string _missingCards;
     private bool _usedVirtualCards;
 
     // The scene uses the real bosses and groups of this computer, so they are put aside.
@@ -34,6 +36,8 @@ public partial class BossEditorSceneTests
         PlayerPrefs.DeleteKey("Groups");
         _progress = PlayerPrefs.GetString(CampaignProgressStore.Key, string.Empty);
         PlayerPrefs.DeleteKey(CampaignProgressStore.Key);
+        _missingCards = PlayerPrefs.GetString(CardCollection.Key, string.Empty);
+        PlayerPrefs.DeleteKey(CardCollection.Key);
         _usedVirtualCards = new GameSettings().VirtualCards;
         new GameSettings().VirtualCards = false;
         FightRequest.Current = null;
@@ -59,6 +63,10 @@ public partial class BossEditorSceneTests
             PlayerPrefs.SetString(CampaignProgressStore.Key, _progress);
         else
             PlayerPrefs.DeleteKey(CampaignProgressStore.Key);
+        if (_missingCards.Length > 0)
+            PlayerPrefs.SetString(CardCollection.Key, _missingCards);
+        else
+            PlayerPrefs.DeleteKey(CardCollection.Key);
         new GameSettings().VirtualCards = _usedVirtualCards;
         foreach (string folder in Folders)
         {

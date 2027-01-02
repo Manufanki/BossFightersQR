@@ -13,6 +13,7 @@ public sealed class OverviewScreen : MenuScreen
     private readonly Action<CampaignData> _onOpen;
     private readonly Action _onBossEditor;
     private readonly Action _onCardEditor;
+    private readonly Action _onCardLibrary;
     private readonly Action _onCommunity;
     private readonly Action _onCampaignEditor;
     private readonly Action _onCommunityCampaigns;
@@ -22,7 +23,7 @@ public sealed class OverviewScreen : MenuScreen
     private readonly VisualElement _list;
 
     public OverviewScreen(VisualElement root, CampaignLibrary library, GroupStore groups, Action onGroups,
-        Action onQuickGame, Action<CampaignData> onOpen, Action onBossEditor, Action onCardEditor, Action onCommunity,
+        Action onQuickGame, Action<CampaignData> onOpen, Action onBossEditor, Action onCardEditor, Action onCardLibrary, Action onCommunity,
         Action onCampaignEditor, Action onCommunityCampaigns, Func<IEnumerable<BannerCard>> getBegun) : base(root, "overview-screen")
     {
         _library = library;
@@ -31,6 +32,7 @@ public sealed class OverviewScreen : MenuScreen
         _onOpen = onOpen;
         _onBossEditor = onBossEditor;
         _onCardEditor = onCardEditor;
+        _onCardLibrary = onCardLibrary;
         _onCommunity = onCommunity;
         _onCampaignEditor = onCampaignEditor;
         _onCommunityCampaigns = onCommunityCampaigns;
@@ -64,6 +66,9 @@ public sealed class OverviewScreen : MenuScreen
                 AddSection(GetTitle(category), cards);
         }
 
+        var cardLibrary = new BannerCard(Texts.Get("Kartenbibliothek"), null, _onCardLibrary) { name = "card-library-card" };
+        cardLibrary.Picture.AddToClassList("art-card-library");
+        AddSection(Texts.Get("Eure Karten"), new[] { cardLibrary });
         AddSection(Texts.Get("Von Spielern gebaut"), new[]
         {
             CreateTile(Texts.Get("Alle Bosse"), "art-community", _onCommunity, "community-entry-card", "banner-card--half"),

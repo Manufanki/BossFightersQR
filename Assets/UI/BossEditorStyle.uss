@@ -237,6 +237,25 @@
 /* Own cards */
 .my-card { align-items: center; margin: 2px 4px 10px 4px; }
 .my-card-buttons { flex-direction: row; }
+.my-card-state { width: 166px; margin: 2px 0 0 0; padding: 0; font-size: 14px; color: rgb(222, 218, 210); -unity-text-align: middle-center; white-space: normal; }
+.my-card-upload { width: 162px; min-height: 38px; margin: 3px 0; padding: 0 4px; font-size: 16px; }
+
+/* The library of all cards */
+.library-tabs { align-self: center; width: 100%; max-width: 720px; margin-bottom: 8px; }
+.library-tools { flex-direction: row; flex-shrink: 0; align-self: center; width: 100%; max-width: 720px; padding: 0 10px; }
+.library-search { flex-basis: 0; }
+.library-filter { flex-shrink: 0; width: 210px; margin-left: 6px; }
+.library-group { flex-direction: row; align-items: center; align-self: center; width: 96%; max-width: 760px; margin: 3px 0; }
+.library-group-title { flex-grow: 1; flex-shrink: 1; flex-direction: row; align-items: center; height: 46px; margin: 0 6px 0 0; padding: 0 10px; background-color: rgba(26, 24, 23, 0.9); border-width: 2px; border-color: rgb(84, 84, 98); border-radius: 8px; }
+.library-arrow { flex-shrink: 0; width: 22px; height: 22px; margin-right: 8px; background-size: contain; background-repeat: no-repeat; background-position: center; rotate: -90deg; }
+.library-arrow--open { rotate: 0deg; }
+.library-group-name { flex-grow: 1; flex-shrink: 1; margin: 0; padding: 0; font-size: 19px; color: rgb(222, 184, 40); -unity-text-align: middle-left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-group-count { flex-shrink: 0; margin: 0 0 0 8px; padding: 0; font-size: 17px; color: rgb(222, 218, 210); }
+.library-group-all { flex-shrink: 0; width: 84px; margin: 0; padding: 0; }
+.library-card { align-items: center; margin-bottom: 8px; }
+.library-footer { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; align-items: center; justify-content: space-between; padding: 6px 10px 8px 16px; background-color: rgba(10, 16, 14, 0.82); }
+.library-count { margin: 0 8px 0 0; padding: 0; font-size: 19px; color: rgb(130, 226, 144); }
+.library-buttons { flex-direction: row; flex-wrap: wrap; }
 .ed-body--card .ed-preview { width: 350px; }
 .ed-body--card .ed-preview .unity-scroll-view__content-container { align-items: center; }
 
@@ -276,6 +295,7 @@
 .portrait .ed-trial-text { display: none; }
 .portrait .ed-eye, .phone-landscape .ed-eye { display: flex; }
 .portrait .ed-tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; padding: 4px; background-color: rgb(28, 24, 23); }
+.portrait .library-tabs { position: relative; height: auto; padding: 0 8px; background-color: rgba(0, 0, 0, 0); }
 .portrait .ed-tab { height: 56px; margin: 0 1px; font-size: 16px; letter-spacing: -0.5px; }
 .portrait .ed-body { margin-bottom: 64px; }
 .portrait .ed-body--card { margin-bottom: 0; }

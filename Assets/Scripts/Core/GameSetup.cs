@@ -8,6 +8,8 @@ public class GameSetup
     public Difficulty Difficulty = Difficulty.Advanced;
     public IReadOnlyList<Player> Players;
     public IEnumerable<CardData> Cards;
+    // Cards of the game the players do not own. Nobody can play them, but the app knows their names.
+    public IEnumerable<CardData> MissingCards = new List<CardData>();
     public IEnumerable<CurseCardData> Curses = new List<CurseCardData>();
     public int ActionsPerPlayer = 3;
 

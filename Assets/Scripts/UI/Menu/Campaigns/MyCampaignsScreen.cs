@@ -131,6 +131,8 @@ public sealed class MyCampaignsScreen : MenuScreen
             EditorParts.Button(buttons, isOnline ? Texts.Get("Aktualisieren") : Texts.Get("Hochladen"), "ed-button", () => _upload.Open(campaign), "my-campaign-upload");
         else if (online != null)
             EditorParts.Button(buttons, Texts.Get("Offline nehmen"), "ed-button", () => _upload.AskToRemove(online), "my-campaign-remove");
+        if (own > 0)
+            AddPrintButton(buttons, onDone => _setup.Print(content, _sheet, onDone), "my-campaign-print");
         EditorParts.Button(buttons, Texts.Get("Kopieren"), "ed-button", () =>
         {
             _setup.Store.Copy(campaign);
@@ -142,6 +144,17 @@ public sealed class MyCampaignsScreen : MenuScreen
             Refresh();
         }), "my-campaign-delete").AddToClassList("ed-button--danger");
         return entry;
+    }
+
+    // Nobody can press it again before it is done.
+    public static void AddPrintButton(VisualElement parent, Action<Action> print, string name)
+    {
+        Button button = null;
+        button = EditorParts.Button(parent, Texts.Get("Karten als PDF"), "ed-button", () =>
+        {
+            button.SetEnabled(false);
+            print(() => button.SetEnabled(true));
+        }, name);
     }
 
     // A campaign from another device of this person.

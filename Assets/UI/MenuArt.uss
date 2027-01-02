@@ -56,6 +56,7 @@
 .art-shield-cracked { background-image: url("Art/shield-cracked.png"); }
 .art-attack-plus { background-image: url("Art/attack-plus.png"); }
 .art-card-editor { background-image: url("Art/editor-card.png"); }
+.art-card-library { background-image: url("Art/card-library.png"); }
 .art-card-back { background-image: url("Art/card-back.png"); }
 .art-icon-undo { background-image: url("Art/icon-undo.png"); }
 .art-icon-redo { background-image: url("Art/icon-redo.png"); }
