@@ -7,7 +7,13 @@
   </head>
   <body style="text-align: center; padding: 0; border: 0; margin: 0;">
     <canvas id="unity-canvas" width=960 height=600 tabindex="-1" style="width: 960px; height: 600px; background: #231F20"></canvas>
-    <script src="Build/Build.loader.js"></script>
+    <script>
+      // Every build uses the same file names and browsers keep files for a few minutes. An old script
+      // with a new game file crashes at the start, so the scripts are always loaded anew. The game
+      // files need no help: the Unity loader checks them itself.
+      var fresh = "?t=" + Date.now();
+      document.write('<script src="Build/Build.loader.js' + fresh + '"><\/script>');
+    </script>
     <script>
       // iPads introduce themselves as Macs, but Macs have no touch screen.
       var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
@@ -31,7 +37,7 @@
       createUnityInstance(document.querySelector("#unity-canvas"), {
         arguments: [],
         dataUrl: "Build/Build.data",
-        frameworkUrl: "Build/Build.framework.js",
+        frameworkUrl: "Build/Build.framework.js" + fresh,
         codeUrl: "Build/Build.wasm",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",

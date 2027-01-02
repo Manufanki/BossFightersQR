@@ -16,7 +16,13 @@
         <img id="diagnostics-icon" src="TemplateData/webmemd-icon.png">
     </div>
 #endif
-    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      // Every build uses the same file names and browsers keep files for a few minutes. An old script
+      // with a new game file crashes at the start, so the scripts are always loaded anew. The game
+      // files need no help: the Unity loader checks them itself.
+      var fresh = "?t=" + Date.now();
+      document.write('<script src="Build/{{{ LOADER_FILENAME }}}' + fresh + '"><\/script>');
+    </script>
     <script>
       // iPads introduce themselves as Macs, but Macs have no touch screen.
       var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
@@ -48,7 +54,7 @@
       createUnityInstance(document.querySelector("#unity-canvas"), {
         arguments: [],
         dataUrl: "Build/{{{ DATA_FILENAME }}}",
-        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}" + fresh,
 #if USE_WASM
         codeUrl: "Build/{{{ CODE_FILENAME }}}",
 #endif
